@@ -423,6 +423,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 | `sea` | 하늘·수평선·떠오르는 해·바다 | 물결선 두 줄이 천천히 흐름 | 지역·도시 소개, 해양·항만·관광, 새 출발 |
 | `rise` | 위로 오르는 곡선 하나와 끝점 | 끝점이 숨 쉬듯 커졌다 작아짐 | 성과·실적·성장 보고 |
 | `geo` | 겹친 원 세 개와 중심점 | 바깥 호 하나가 아주 천천히 돎 | 기술·연구·혁신 |
+| `lines` | 가는 선 34개가 아래쪽에 겹친 물결(주색 → 포인트 색 → 주색) | 선 묶음이 아주 천천히 옆으로 흐름 | 데이터·연결·흐름, 간지 배경 |
 
 ```html
 <div class="sheet-wrap"><section class="sheet cover simple" data-scene="sea" id="p1" aria-label="1쪽: 표지"><div class="cover-top"><span>자료 종류</span><span>2026. 11. 04.</span></div><div class="cover-label">관련 기관·행사명</div><h1>제목 앞부분<br><em>강조할 뒷부분</em></h1><div class="cover-sub">부제 한 줄</div><div class="cover-bottom"><span class="who"><b>발표자 성명 직위</b></span><img class="logo" src="data:image/png;base64,…(logo-ko-h-white)" alt="(재)포항테크노파크"></div></section></div>
@@ -430,9 +431,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 
 - 간결형 표지(A2)와 함께 쓴다. 제목은 왼쪽, 그림은 오른쪽이라 글자를 가리지 않는다.
 - `sea`는 아래쪽이 바다라 `cover-bottom`이 흰 글자가 된다. 로고는 **흰색판**(`logo-ko-h-white` 등)을 쓴다. `rise`·`geo`는 기본 로고.
-- 감사 쪽에 같은 `data-scene`을 주면 같은 그림이 **멈춘 채로** 나온다(수미상관).
+- 감사 쪽에 같은 `data-scene`을 주면 같은 그림이 **멈춘 채로** 나온다(수미상관). 간지(`divider`)에도 쓸 수 있다.
 - 움직임은 발표 화면·보기 화면에서만 돈다. 편집 중·인쇄·움직임 줄이기 설정에서는 멈춘 한 장면이다.
-- **단순하게 유지한다.** 장면은 표지와 감사 쪽에만 쓰고 내용 쪽에는 넣지 않는다. 표지에는 장면 하나만 쓰고, 배경과 상관없는 움직임이나 장식(제목·로고 말고)을 더하지 않는다. 빠르거나 깜박이는 움직임, 글자 위를 지나가는 움직임은 쓰지 않는다.
+- **단순하게 유지한다.** 장면은 표지·간지·감사 쪽에만 쓰고 내용 쪽에는 넣지 않는다. 표지에는 장면 하나만 쓰고, 배경과 상관없는 움직임이나 장식(제목·로고 말고)을 더하지 않는다. 빠르거나 깜박이는 움직임, 글자 위를 지나가는 움직임은 쓰지 않는다.
 - **배경 효과 모음(보관용)**: `assets/extras/cover-motifs.js`·`cover-motifs.css`에 물결선(`wave`)·궤도(`orbit`)·연결망(`net`) 캔버스 움직임을 보관해 두었다. 기본 덱에는 넣지 않는다. **배경 그림(장면 또는 사용자 사진)과 어울리는 배경 효과일 때만** 사용자가 원하면 쓴다. 예: 바다 사진 위 물결선, 연구소·가속기 사진 위 궤도, 산업단지 야경 위 연결망. 배경 없이 효과만 쓰지 않고, 쓰면 그 표지의 장면 움직임은 끈다(움직임은 한 종류). 쓰는 법은 파일 머리말에 있다.
 - 사용자가 배경 사진을 주면 장면 대신 `has-art`로 사진을 쓴다(둘을 함께 쓰지 않는다).
 
@@ -603,8 +604,12 @@ pts=[(round((i+.5)*1000/n),round(290-(v-lo)/(hi-lo)*250)) for i,v in enumerate(v
 **W. 섹션 간지** (`sheet divider`, 틀 없이) — 10쪽 이상일 때 섹션 시작마다. 머리글·바닥글 없음
 
 ```html
-<div class="sheet-wrap"><section class="sheet divider" id="p4" aria-label="4쪽: 02 대응 전략"><div class="div-num">02</div><div class="div-body"><span>섹션</span><h2>섹션 이름</h2><ul><li>이 섹션에서 다룰 것 1</li><li>2</li><li>3</li></ul></div></section></div>
+<div class="sheet-wrap"><section class="sheet divider" id="p4" aria-label="4쪽: 02 대응 전략"><div class="div-num">02</div><div class="div-body"><span>섹션 한 줄 설명</span><h2>섹션 이름</h2><ol class="div-list"></ol></div></section></div>
 ```
+
+- `<ol class="div-list"></ol>`를 비워 두면 JS가 그 섹션의 쪽 번호와 제목(h2)으로 채운다(다음 간지·감사 쪽 전까지). 누르면 그 쪽으로 간다. 간지가 그 장의 목차가 되므로 다룰 것을 따로 적지 않는다. 직접 쓰고 싶으면 `<ul><li>…</li></ul>`를 쓴다.
+- 발표 중 간지로 들어가고 나올 때는 확대 전환이 된다(덱이나 그 쪽에 `data-transition`을 따로 주면 그 값, 덱이 `none`이면 전환 없음).
+- 간지에도 `data-scene="lines"`(선 물결)를 줄 수 있다. 표지와 같은 장면을 쓰면 덱의 통일감이 생긴다.
 
 **X. 핵심 메시지** — 큰 문장 하나(발표 전환점·결론 강조). 덱당 1~2쪽만. `main`에 그대로
 
@@ -851,6 +856,9 @@ src='data:image/jpeg;base64,'+b64   # <img src="..."> 또는 style="--art:url(..
 - **개체 복사·삭제**: 글·사진·카드 모두 선택해 다룬다. `상위 선택`을 누르면 글 → 카드 → 카드 묶음 순으로 한 단계씩 큰 개체가 선택된다. `복제`(Ctrl+D)는 원본 바로 뒤에 사본을 넣고, Ctrl+C 후 Ctrl+V는 현재 쪽에 붙여 넣는다(다른 쪽에도 가능). 사본은 16px 어긋난 위치에 생기는데 카드처럼 격자·플렉스 안의 개체는 배치가 재정렬되고, 필요하면 드래그로 옥긴다. Delete는 선택한 개체를 지우고, Ctrl+Z로 복원한다(복제·붙여넣기·삭제도 되돌릴 수 있다).
 - **편집본 저장**(Ctrl+S): 편집 표시를 지운 깨끗한 HTML을 `제목-편집본.html`로 내려받는다. 인쇄·PDF에는 편집 표시가 나오지 않는다.
 - 편집은 화면에서만 바뀌고 원본 파일은 그대로다. 저장하지 않고 닫으면 수정이 사라진다는 점을 사용자에게 알린다.
+
+- **진행 막대와 현재 위치**: 화면 맨 아래 얇은 막대가 섹션마다 칸으로 나뉘어 지금 어느 섹션의 몇 번째 쪽인지 보여 준다(지금 섹션 칸은 포인트 색). 칸을 누르면 그 섹션 첫 쪽으로 간다. 툴바 왼쪽에는 "자료 제목 › 섹션 › 쪽 제목"이 나온다(넓은 화면에서만). 섹션은 머리글의 섹션 번호·간지로 자동으로 나뉘므로 따로 적을 것이 없다. 인쇄에는 나오지 않는다.
+- **쪽 번호로 이동**: 숫자를 치고 Enter를 누르면 그 쪽으로 간다(발표 중에도). Esc로 취소.
 
 ## 파일 구성
 
@@ -1141,6 +1149,7 @@ body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:no
 .cover[data-scene] .cover-top span{color:var(--slate)}
 .cover[data-scene="sea"] .cover-bottom,.thanks[data-scene="sea"] .thanks-bottom{color:#fff;border-top-color:rgba(255,255,255,.35)}.cover[data-scene="sea"] .cover-bottom .who b{color:#fff}
 .scene-bg .sc-wave{animation:scWave 26s linear infinite}.scene-bg .sc-wave2{animation:scWave 38s linear infinite reverse}.scene-bg .sc-glow{transform-box:fill-box;transform-origin:center;animation:scGlow 7s ease-in-out infinite alternate}
+.scene-bg .sc-drift{animation:scWave2 70s linear infinite}@keyframes scWave2{to{transform:translateX(-1600px)}}.divider[data-scene]{background:#fff}.divider[data-scene] .div-num{position:relative;z-index:1}
 .scene-bg .sc-spin{transform-box:view-box;transform-origin:var(--sc-o,1240px 450px);animation:scSpin 90s linear infinite}.scene-bg .sc-pulse{transform-box:fill-box;transform-origin:center;animation:scGlow 4s ease-in-out infinite alternate}
 @keyframes scWave{to{transform:translateX(-400px)}}@keyframes scGlow{from{transform:scale(1);opacity:.14}to{transform:scale(1.12);opacity:.3}}@keyframes scSpin{to{transform:rotate(360deg)}}
 .thanks .scene-bg *,body.editing .scene-bg *{animation:none!important}
@@ -1149,6 +1158,13 @@ body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:no
 .section-number{box-shadow:inset 0 -4px 0 var(--accent)}
 .cover .cover-label::before{content:"";display:block;width:16mm;height:4px;margin-bottom:5mm;background:var(--accent)}
 thead th{box-shadow:inset 0 -4px 0 var(--accent)}.metric:not(.primary):not(.forecast)>span,.fact>span{color:var(--accent-ink);font-weight:700}
+/* 진행 막대·현재 위치·간지 쪽 목록·자체 검수 */
+#prog{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;gap:3px;height:9px;padding:0 4px 4px}#prog a{display:block;min-width:4px;border-radius:3px;background:#c4ced980;overflow:hidden;cursor:pointer}#prog a.cur{background:#c4ced9}#prog i{display:block;height:100%;width:0;background:var(--blue);border-radius:3px;transition:width .3s}#prog a.cur i{background:var(--accent)}
+body.present #prog{opacity:.55}body.present #prog:hover{opacity:1}
+#crumb{position:absolute;left:14px;top:50%;transform:translateY(-50%);max-width:calc(50% - 330px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--muted)}#crumb b{color:var(--blue)}@media(max-width:1280px){#crumb{display:none}}
+.div-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 9mm;margin:7mm 0 0;padding:0;font-size:max(9pt,calc(14pt*var(--k,1)))}.div-list a{display:flex;gap:3.5mm;padding:2.6mm 0;border-bottom:1px solid var(--line);color:var(--ink)}.div-list a:hover{color:var(--blue)}.div-list b{flex:none;font-weight:800;color:var(--accent-ink);font-variant-numeric:tabular-nums}.div-list span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet.ck-bad{outline:4px solid var(--red);outline-offset:2px}#ckp{position:fixed;top:64px;right:14px;z-index:60;width:340px;max-height:70vh;overflow:auto;padding:12px 14px;border-radius:12px;background:#fff;box-shadow:0 10px 34px #0f1f3a33;font-size:14.5px;line-height:1.45}#ckp>b{display:block;margin:0 22px 8px 0;font-size:16.5px}#ckp .ckx{position:absolute;top:8px;right:8px;border:0;background:none;font-size:17px;cursor:pointer;color:var(--muted)}#ckp a{display:block;padding:7px 0;border-top:1px solid var(--line);cursor:pointer;color:var(--ink)}#ckp em{display:block;font-style:normal;font-weight:800;color:var(--red-ink)}
+@media print{#prog,#crumb,#ckp{display:none!important}.sheet.ck-bad{outline:0}}
 /* 차트(Chart.js, 선택) */
 .cjs{position:relative;margin:0;width:100%;min-width:0;height:300px;overflow:hidden}.split>*,.two-cols>*,.three-cols>*{min-width:0}.cjs canvas{display:block}.cjs:has(.cjs-fb){height:auto!important}.cjs table.cjs-fb{font-size:max(9pt,calc(13pt*var(--k,1)))}.cjs p.cjs-fb{margin-top:8px}
 /* QR 코드·ECharts(선택) */
@@ -1244,7 +1260,7 @@ function setEditing(on){if(on)setTool('none',true);if(on&&presenting)setPresent(
 $('edit').onclick=()=>setEditing(!editing);
 $('addtext').onclick=()=>{const s=wraps[current].firstElementChild,d=document.createElement('div');d.className='tbox';d.textContent='새 텍스트';s.appendChild(d);select(d);startTyping(d);getSelection().selectAllChildren(d)};
 $('fdown').onclick=()=>sel&&scaleFonts(sel,.9);$('fup').onclick=()=>sel&&scaleFonts(sel,1.1);$('undo').onclick=doUndo;
-function cleanHtml(){endTyping();sel=null;placeBox();countReset();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.is-on,.timer.done,.fx-in,.a-run,.a-prev').forEach(n=>n.classList.remove('is-on','done','fx-in','a-run','a-prev'));c.querySelectorAll('[data-anim]').forEach(n=>{n.style.removeProperty('animation-delay');n.style.removeProperty('animation-duration');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('[style*="--fi"]').forEach(n=>{n.style.removeProperty('--fi');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('dialog[open]').forEach(n=>n.removeAttribute('open'));c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#szp,#fsnote,.cjs-fb,.qr-fb,.ec-c').forEach(n=>n.remove());c.querySelector('body').className='';c.classList.remove('js');c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
+function cleanHtml(){endTyping();sel=null;placeBox();countReset();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.is-on,.timer.done,.fx-in,.a-run,.a-prev').forEach(n=>n.classList.remove('is-on','done','fx-in','a-run','a-prev'));c.querySelectorAll('[data-anim]').forEach(n=>{n.style.removeProperty('animation-delay');n.style.removeProperty('animation-duration');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('[style*="--fi"]').forEach(n=>{n.style.removeProperty('--fi');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('dialog[open]').forEach(n=>n.removeAttribute('open'));c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#szp,#fsnote,.cjs-fb,.qr-fb,.ec-c,#prog,#crumb,#ckp').forEach(n=>n.remove());c.querySelectorAll('.ck-bad').forEach(n=>n.classList.remove('ck-bad'));c.querySelector('body').className='';c.classList.remove('js');c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
 function downloadHtml(name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cleanHtml()],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 function saveHtml(){markDirty(false);downloadHtml((document.title||'deck')+'-편집본.html')}
 $('save').onclick=saveHtml;
@@ -1306,7 +1322,7 @@ if(!on){setTool('none',true);toc(false);ky.classList.remove('open');try{navigato
 {const k=$('toast');k.innerHTML=hint0;k.classList.toggle('on',on);clearTimeout(ft);if(on)ft=setTimeout(()=>k.classList.remove('on'),4000)}if(on)stepEnter(current,false);else countReset();show(current)}
 $('mode').onclick=()=>setPresent(!presenting);
 /* 화면 전환 효과(발표 중): #deck의 data-transition = fade(기본, 서서히 나타남) · slide(진행 방향으로 살짝 밀며 나타남) · none. 여러 쪽을 건너뛰면 fade. 움직임 줄이기 설정이면 즉시 전환 */
-function animIn(w,d){const m=w.firstElementChild.dataset.transition||$('deck').dataset.transition||'fade';if(m==='none')return;const c=m==='slide'?(!d?'tp-fade':d>0?'tp-next':'tp-prev'):({zoom:'tp-zoom',up:'tp-up',wipe:'tp-wipe'})[m]||'tp-fade';w.classList.remove('tp-next','tp-prev','tp-fade','tp-zoom','tp-up','tp-wipe');void w.offsetWidth;w.classList.add(c);clearTimeout(w._at);w._at=setTimeout(()=>w.classList.remove(c),700)}
+function animIn(w,d){const s=w.firstElementChild,dk=$('deck').dataset.transition,m=s.dataset.transition||(dk!=='none'&&(s.matches('.divider')||(wraps[current-(d||1)]&&wraps[current-(d||1)].firstElementChild.matches('.divider')))?'zoom':dk)||'fade';if(m==='none')return;const c=m==='slide'?(!d?'tp-fade':d>0?'tp-next':'tp-prev'):({zoom:'tp-zoom',up:'tp-up',wipe:'tp-wipe'})[m]||'tp-fade';w.classList.remove('tp-next','tp-prev','tp-fade','tp-zoom','tp-up','tp-wipe');void w.offsetWidth;w.classList.add(c);clearTimeout(w._at);w._at=setTimeout(()=>w.classList.remove(c),700)}
 /* 화면 크기 추적: 창·전체 화면·앱 미리보기 창이 바뀌면 resize 이벤트가 오지 않아도 다시 맞춘다 */
 {const v=document.createElement('div');v.id='vp';v.setAttribute('aria-hidden','true');v.style.cssText='position:fixed;inset:0;visibility:hidden;pointer-events:none;z-index:-1';document.body.appendChild(v);
 let fr=0;const refit=()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(fit)};try{new ResizeObserver(refit).observe(v)}catch(_){}
@@ -1340,7 +1356,7 @@ if(!g){g=document.createElement('span');g.className='dens';g.setAttribute('role'
 g.textContent='밀도 '+lv+' '+nm+' · 글자 '+pc+'% · '+ch+'자'+(over?' · 쪽을 넘침':'');g.classList.toggle('warn',over);g.title=(over?'내용이 쪽을 넘칩니다(밀도를 올리거나 쪽을 나누세요) · ':'')+(much?'권장 분량보다 많음 · ':'')+'글자 '+ch+'(권장 '+c+') · 블록 '+b+'(권장 '+bl+') · 표 행 '+r+'(권장 '+rw+')'})}
 document.addEventListener('pointerup',()=>{if(editing)setTimeout(densUpdate,0)});document.addEventListener('keyup',()=>{if(editing)densUpdate()});
 /* 목차 쪽 항목: 누르면 그 쪽으로 */
-$('deck').addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.agenda a');if(!a||editing)return;e.preventDefault();e.stopPropagation();const m=/#p(\d+)/.exec(a.getAttribute('href')||'');if(m)show(+m[1]-1,true)},true);addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});$('pn').onclick=()=>toggleTool('pen');
+$('deck').addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.agenda a,.div-list a');if(!a||editing)return;e.preventDefault();e.stopPropagation();const m=/#p(\d+)/.exec(a.getAttribute('href')||'');if(m)show(+m[1]-1,true)},true);addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});$('pn').onclick=()=>toggleTool('pen');
 const lz=document.createElement('div');lz.id='laser';document.body.appendChild(lz);addEventListener('mousemove',e=>{lz.style.left=e.clientX+'px';lz.style.top=e.clientY+'px'});
 /* 레이저 잔상: 포인터 모드에서 누른 채 움직이면 붉은 궤적이 0.7초 남았다 사라진다(쪽은 넘어가지 않음). 포인터 모드의 쪽 넘김은 더블클릭(왼쪽 1/3 이전)과 키보드 */
 const tr=document.createElement('canvas');tr.id='trail';document.body.appendChild(tr);const tx=tr.getContext('2d');let trail=[],trOn=false,trRaf=0,trS=0;
@@ -1546,9 +1562,42 @@ function sceneSVG(t){const W=(y,a,c)=>{let d='M0 '+y;for(let x=0;x<=2000;x+=100)
  if(t==='sea')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><circle cx="1240" cy="630" r="250" style="fill:var(--accent)" opacity=".16"/><circle cx="1240" cy="630" r="150" style="fill:var(--accent)"/><rect y="630" width="1600" height="270" fill="url(#scSea)"/><g stroke="#fff" stroke-linecap="round" opacity=".5"><path d="M1150 665h180M1180 695h120M1205 725h70" stroke-width="4"/></g><g stroke="#fff" stroke-width="2" opacity=".28">'+W(760,9,'sc-wave')+W(830,7,'sc-wave2')+'</g></svg>';
  if(t==='rise')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><g stroke="var(--line-card)" stroke-width="1">'+[300,450,600,750].map(y=>'<path d="M760 '+y+'H1600"/>').join('')+'</g><path d="M760 820 C1000 800 1150 640 1300 470 S1500 220 1600 170 V900 H760Z" fill="url(#scFill)"/><path d="M760 820 C1000 800 1150 640 1300 470 S1500 220 1600 170" fill="none" stroke="var(--blue)" stroke-width="5" stroke-linecap="round"/><circle class="sc-pulse" cx="1520" cy="205" r="34" fill="var(--blue)" style="opacity:.2"/><circle cx="1520" cy="205" r="13" fill="var(--blue)"/></svg>';
  if(t==='geo')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><g fill="none" stroke="var(--blue)"><circle cx="1240" cy="450" r="330" stroke-opacity=".12" stroke-width="2"/><circle cx="1240" cy="450" r="230" stroke-opacity=".2" stroke-width="2"/><circle cx="1240" cy="450" r="130" stroke-opacity=".3" stroke-width="2"/><g class="sc-spin"><path d="M1240 120 A330 330 0 0 1 1570 450" stroke-width="6" stroke-linecap="round"/><circle cx="1570" cy="450" r="12" fill="var(--blue)" stroke="none"/></g></g><circle cx="1240" cy="450" r="16" style="fill:var(--accent)"/></svg>';
+ if(t==='lines'){let p='';const N=34;for(let k=0;k<N;k++){const f=k/(N-1),y0=680+f*120,a1=48+28*Math.sin(k*.4),a2=18*Math.cos(k*.3);let d='';for(let x=0;x<=3200;x+=40){const y=y0+a1*Math.sin(x/1600*Math.PI*2+f*2.2)+a2*Math.sin(x/800*Math.PI*2+f*4);d+=(x?'L':'M')+x+' '+y.toFixed(1)}p+='<path d="'+d+'" stroke-opacity="'+(.18+.5*Math.sin(f*Math.PI)).toFixed(2)+'"/>'}
+  return head.replace('</defs>','<linearGradient id="scLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--blue)"/><stop offset=".5" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--blue)"/></linearGradient></defs>')+'<rect width="1600" height="900" fill="url(#scSky)"/><g class="sc-drift" fill="none" stroke="url(#scLine)" stroke-width="1.6">'+p+'</g></svg>'}
  return ''}
-let sceneN=0;function sceneInit(){document.querySelectorAll('.cover[data-scene],.thanks[data-scene]').forEach(s=>{if(s.querySelector(':scope>.scene-bg'))return;const h=sceneSVG(s.dataset.scene).replace(/sc(Sky|Sea|Fill)/g,'$&'+(++sceneN));if(h)s.insertAdjacentHTML('afterbegin',h)})}
+let sceneN=0;function sceneInit(){document.querySelectorAll('.cover[data-scene],.thanks[data-scene],.divider[data-scene]').forEach(s=>{if(s.querySelector(':scope>.scene-bg'))return;const h=sceneSVG(s.dataset.scene).replace(/sc(Sky|Sea|Fill|Line)/g,'$&'+(++sceneN));if(h)s.insertAdjacentHTML('afterbegin',h)})}
 sceneInit();
+
+/* ===== 간지 쪽 목록: .divider 안의 빈 <ol class="div-list"></ol>을 그 섹션 쪽들의 번호·제목으로 채운다(누르면 그 쪽으로) ===== */
+function divLists(){wraps.forEach((w,i)=>{const s=w.firstElementChild,ol=s.matches('.divider')&&s.querySelector('ol.div-list');if(!ol||ol.children.length)return;let h='';for(let j=i+1;j<wraps.length;j++){const t=wraps[j].firstElementChild;if(t.matches('.divider,.thanks'))break;const h2=t.querySelector('h2');if(!h2)continue;h+='<li><a href="#p'+(j+1)+'"><b>'+String(j+1).padStart(2,'0')+'</b><span>'+cjsEsc(h2.textContent.trim())+'</span></a></li>'}ol.innerHTML=h})}
+divLists();
+
+/* ===== 진행 막대(섹션별 칸)와 현재 위치 =====
+ 화면 아래 얇은 막대가 섹션마다 칸으로 나뉘어 지금 어느 섹션의 몇 번째인지 보여 준다. 칸을 누르면 그 섹션 첫 쪽으로. 툴바 왼쪽에는 "자료 제목 › 섹션 › 쪽 제목". */
+function progKey(s){if(s.matches('.cover,.agenda-page'))return['시작','표지·목차'];if(s.matches('.thanks'))return['끝','마무리'];if(s.matches('.divider')){const n=(s.querySelector('.div-num')||{}).textContent||'',t=(s.querySelector('.div-body h2')||{}).textContent||'';return[n.trim()||t.trim(),(n.trim()+' '+t.trim()).trim()]}const n=s.querySelector('header .section-number'),m=s.querySelector('header .section-name'),a=n?n.textContent.trim():'',b=m?m.textContent.trim():'';return[a||b||'·',(a+' '+b).trim()]}
+const progSegs=[];(()=>{let last=null;wraps.forEach((w,i)=>{const [k,name]=progKey(w.firstElementChild);if(!last||last.k!==k){last={k,name,start:i,n:0};progSegs.push(last)}last.n++})})();
+const prog=document.createElement('div');prog.id='prog';prog.setAttribute('aria-hidden','true');prog.innerHTML=progSegs.map((g,i)=>'<a data-g="'+i+'" title="'+cjsEsc(g.name)+' ('+(g.start+1)+'–'+(g.start+g.n)+'쪽)" style="flex:'+g.n+'"><i></i></a>').join('');document.body.appendChild(prog);
+prog.addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if(a)show(progSegs[+a.dataset.g].start,true)});
+const crumb=document.createElement('span');crumb.id='crumb';{const tb=document.querySelector('.toolbar');tb&&tb.prepend(crumb)}
+function chrome(){progSegs.forEach((g,i)=>{const a=prog.children[i],f=Math.max(0,Math.min(1,(current-g.start+1)/g.n));a.firstChild.style.width=(f*100)+'%';a.classList.toggle('cur',current>=g.start&&current<g.start+g.n)});
+ const s=wraps[current]&&wraps[current].firstElementChild;if(!s)return;const [,sec]=progKey(s),h=s.querySelector('h2,h1');crumb.innerHTML='<b>'+cjsEsc((document.title||'').split(/ — | · /)[0])+'</b>'+(sec?' › '+cjsEsc(sec):'')+(h&&!s.matches('.cover')?' › '+cjsEsc(h.textContent.trim()):'')}
+new MutationObserver(chrome).observe($('count'),{childList:true,characterData:true,subtree:true});chrome();
+$('count').title='목차 열기 (G) · 숫자를 치고 Enter로 그 쪽으로 이동';
+
+/* ===== 자체 검수: 주소 끝에 ?check를 붙여 열거나, 콘솔에서 deckCheck()
+ 쪽·본문의 세로·가로 넘침과 쪽 밖·본문 밖으로 나간 개체를 찾아 오른쪽 위에 목록으로 보여 준다(문제 쪽은 빨간 테두리). 보기 화면(발표 전)에서 잰다. */
+function deckCheck(panel){if(presenting)setPresent(false);const out=[],desc=e=>(e.tagName.toLowerCase()+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/)[0]:'')+' "'+(e.textContent||'').trim().slice(0,18)+'"');
+ wraps.forEach((w,i)=>{const s=w.firstElementChild,R=s.getBoundingClientRect(),k=R.width/(s.offsetWidth||1),tol=2*k,iss=[],m=s.querySelector(':scope>main'),bad=new Set();
+  if(s.scrollHeight>s.clientHeight+1)iss.push('쪽 세로 넘침 '+(s.scrollHeight-s.clientHeight)+'px');if(s.scrollWidth>s.clientWidth+1)iss.push('쪽 가로 넘침 '+(s.scrollWidth-s.clientWidth)+'px');
+  if(m&&m.scrollHeight>m.clientHeight+1)iss.push('본문 세로 넘침 '+(m.scrollHeight-m.clientHeight)+'px');
+  const M=m&&m.getBoundingClientRect();s.querySelectorAll('*').forEach(e=>{if(e.closest('.scene-bg,dialog:not([open]),.dens,.edit-box,svg *,canvas')||[...bad].some(b=>b.contains(e)))return;const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return;
+   if(r.right>R.right+tol||r.left<R.left-tol||r.bottom>R.bottom+tol||r.top<R.top-tol){bad.add(e);iss.push('쪽 밖: '+desc(e))}else if(M&&m.contains(e)&&(r.right>M.right+tol||r.left<M.left-tol)){bad.add(e);iss.push('본문 영역 밖: '+desc(e))}});
+  s.classList.toggle('ck-bad',iss.length>0);if(iss.length)out.push({page:i+1,issues:[...new Set(iss)].slice(0,6)})});
+ if(panel){let p=$('ckp');if(!p){p=document.createElement('div');p.id='ckp';document.body.appendChild(p);p.addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(a)show(+a.dataset.p-1,true);if(e.target.closest('.ckx'))p.remove()})}
+  p.innerHTML='<b>검수 결과 · '+(out.length?'문제 '+out.length+'쪽':'문제 없음')+'</b><button class="ckx" type="button" aria-label="닫기">✕</button>'+out.map(o=>'<a data-p="'+o.page+'"><em>'+o.page+'쪽</em>'+o.issues.map(cjsEsc).join('<br>')+'</a>').join('')}
+ console.table&&console.table(out.map(o=>({쪽:o.page,문제:o.issues.join(' / ')})));return out}
+window.deckCheck=deckCheck;
+if(/[?&]check\b/.test(location.search))addEventListener('load',()=>setTimeout(()=>deckCheck(true),1200));
 /* ===== QR 코드(선택) =====
  figure.qr의 data-qr(주소·글)을 QR 코드(SVG)로 그린다. 도구는 qrcode-generator(MIT, assets/vendor/qrcode.js)로, 덱에 넣거나 CDN으로 불러온다.
  도구가 없으면 이미 그려 둔 그림(저장본)을 그대로 두고, 그것도 없으면 주소를 글자로 보여 준다. 인쇄에도 선명하다. */
@@ -1595,6 +1644,8 @@ if(document.readyState==='complete'){qrInit();ecInit()}else addEventListener('lo
 
 ## 검수 (건너뛰지 않는다)
 
+**브라우저 자체 검수(어디서나 됨)** — 완성 파일 주소 끝에 `?check`를 붙여 열면(예: `deck.html?check`) 모든 쪽을 재서 오른쪽 위에 결과를 보여 준다. 문제 쪽은 빨간 테두리가 생기고, 목록을 누르면 그 쪽으로 간다. 찾는 것은 쪽·본문의 세로·가로 넘침과 쪽 밖·본문 영역 밖으로 나간 개체다. 브라우저 도구만 있는 환경에서는 파일을 열고 `deckCheck()`를 실행해 돌려받은 목록(`[{page, issues}]`)을 읽는다. 결과가 `[]`이어야 한다. 아래 파이썬 검수가 안 되는 환경(playwright 없음)에서는 이것으로 대신하고, 쪽별 화면을 눈으로 확인한다.
+
 쪽은 높이(`--sh`) 고정이라 내용이 넘치면 잘리거나 바닥글과 겹친다. HTML을 저장한 뒤 매번 실행한다. 브라우저 자동화가 없으면 먼저 설치한다: `pip install playwright` 후 `playwright install chromium`(작업 환경의 일반 절차).
 
 ```python
@@ -1640,7 +1691,7 @@ with sync_playwright() as p:
 
 ## 하지 않는 것
 
-- "디자인 보기"에 없는 색·글꼴, 그라디언트·이모지·장식 도형을 추가하지 않는다(표지 장면의 그림은 예외, 정해진 세 장면만).
+- "디자인 보기"에 없는 색·글꼴, 그라디언트·이모지·장식 도형을 추가하지 않는다(표지 장면의 그림은 예외, 정해진 장면만).
 - 배경과 상관없는 연출을 넣지 않는다. 움직이는 배경은 표지(와 감사 쪽)에 한 종류뿐이다. 요소가 많은 움직임(물결선·궤도·연결망)은 "배경 효과 모음"대로 배경 그림과 어울릴 때만 쓴다. 같은 기관명·로고를 한 쪽에 두 번 넣지 않는다.
 - 사진·로고를 인터넷에서 가져오지 않는다(인터넷에서 불러오는 것은 글꼴과 선택 기능인 Chart.js·ECharts뿐). 재단 로고는 `assets/`의 CI 파일, 그 밖의 사진·로고는 사용자가 준 파일만 쓴다.
 - 자료에 없는 내용으로 쪽을 채우지 않는다. 쪽이 비면 쪽 수를 줄인다.
