@@ -21,7 +21,7 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 | 질문 | 보기(첫 보기는 모두 "시안으로 비교") |
 |---|---|
 | 비율 | A4 가로(인쇄·배포 겸용) / 16:9(화면 발표) / 4:3 |
-| 색 | 포항TP 파랑 / CI 짙은 파랑 / 청록 (남색은 직접 입력·시안에서) |
+| 색 | 포항TP 파랑 / 청록 / 차콜 (그 밖의 색은 직접 입력·시안에서) — 계열이 서로 다른 셋을 보기로 낸다 |
 | 타이포그래피 | 절제(서체 하나·작은 제목) / 표준 / 적극(굵은 제목 서체·큰 제목과 숫자) — 원하는 서체 이름은 직접 입력 |
 | 밀도 | 발표형(글 적게·크게) / 표준 / 상세(표·근거 많이) / 배포·보고서형(작게·촘촘하게) — "글씨 더 크게", "한 쪽에 더 많이"처럼 직접 입력 가능 |
 
@@ -83,16 +83,21 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 
 ## 디자인 보기
 
-색과 글꼴은 아래 표의 값만 쓴다. 새 색·새 글꼴을 임의로 만들지 않는다. 빨강(`--red`, `--red-ink`)은 상태 표시용이라 어느 안에서도 바꾸지 않는다.
+색과 글꼴은 아래 표의 값만 쓴다. 새 색·새 글꼴을 임의로 만들지 않는다. 빨강(`--red`, `--red-ink`)은 상태 표시용이라 어느 안에서도 바꾸지 않는다. 모든 주색은 흰 바탕 글자 대비 4.5:1 이상이다. 색은 **계열**(파랑·초록·보라·무채)로 묶어 고른다. 같은 계열끼리는 나란히 놓으면 거의 같아 보인다.
 
-**색** — `:root`(시안에서는 각 안의 `style`)에 다섯 값을 함께 넣는다.
+**포인트 색** — 주색 한 가지로만 칠하면 밋밋하다. 테마마다 표의 포인트 색 하나를 `--accent`(장식용)·`--accent-ink`(글자용, 흰 바탕 대비 4.5:1 이상)로 함께 넣는다. CSS가 정해진 자리에만 쓴다: 쪽 머리글 섹션 번호 밑줄, 표 머리행 밑줄, 지표·사실 카드의 작은 라벨, 표지 제목 위 짧은 띠, 감사 쪽 띠 끝, 표지 섹션 안내 번호, 작은 분류 라벨(`eyebrow`), 적극 타이포의 본문 핵심어(`kw`), 표지 장면의 해·중심점. 덱을 넘겨 볼 때 쪽마다 포인트 색이 한두 군데 보이는 정도가 알맞다. 포인트 색은 상태 표시(빨강), 차트, 긴 글, 큰 면적에는 쓰지 않는다. 사용자가 포인트 색을 지정하면 그 색을 쓰고 글자용은 대비 4.5:1이 되게 어둡게 만든다.
 
-| 이름 | 쓰기 좋은 경우 | `--blue` | `--pale` | `--sky` | `--sky-soft` | `--line-card` |
-|---|---|---|---|---|---|---|
-| 포항TP 파랑 (기본) | 대부분의 보고·설명 | `#005BAC` | `#edf4fb` | `#eaf2fa` | `#edf5fe` | `#c9d9e9` |
-| CI 짙은 파랑 | 재단 공식 행사·대외 발표 | `#0D4D96` | `#ecf2f9` | `#e7eef7` | `#eef3fa` | `#c5d3e6` |
-| 청록 | 산업·환경·에너지·바이오 주제 | `#00737A` | `#e8f4f4` | `#e3f1f1` | `#ebf6f6` | `#bfdcdc` |
-| 남색 | 정책·예산·심사처럼 차분해야 할 때 | `#243B6B` | `#eceff6` | `#e8ebf3` | `#eef0f7` | `#c7cee0` |
+**색** — `:root`(시안에서는 각 안의 `style`)에 주색 다섯 값과 포인트 색 두 값을 함께 넣는다.
+
+| 이름 | 계열 | 쓰기 좋은 경우 | `--blue` | `--pale` | `--sky` | `--sky-soft` | `--line-card` | 포인트 `--accent` / `--accent-ink` |
+|---|---|---|---|---|---|---|---|---|
+| 포항TP 파랑 (기본) | 파랑 | 대부분의 보고·설명 | `#005BAC` | `#edf4fb` | `#eaf2fa` | `#edf5fe` | `#c9d9e9` | 주황 `#F5821E` / `#B85A06` |
+| CI 짙은 파랑 | 파랑 | 재단 공식 행사·대외 발표 | `#0D4D96` | `#ecf2f9` | `#e7eef7` | `#eef3fa` | `#c5d3e6` | 주황 `#F5821E` / `#B85A06` |
+| 청록 | 초록 | 산업·에너지·해양 주제 | `#00737A` | `#e8f4f4` | `#e3f1f1` | `#ebf6f6` | `#bfdcdc` | 주황 `#F5821E` / `#B85A06` |
+| 남색 | 파랑 | 정책·예산·심사처럼 차분해야 할 때 | `#243B6B` | `#eceff6` | `#e8ebf3` | `#eef0f7` | `#c7cee0` | 골드 `#D4A017` / `#8A6A00` |
+| 숲 초록 | 초록 | 환경·농업·바이오·탄소중립 | `#2E7D4F` | `#f0f6f3` | `#edf4f0` | `#f2f7f4` | `#d5e5dc` | 앰버 `#E8A33D` / `#94600A` |
+| 보라 | 보라 | 교육·문화·행사·창업 | `#5B3FA0` | `#f4f2f8` | `#f1eff7` | `#f5f3f9` | `#ded9ec` | 민트 `#1FB5A2` / `#0B7A6C` |
+| 차콜 | 무채 | 격식 있는 보고·심사, 사진이 많은 자료 | `#3B4452` | `#f1f2f3` | `#eeeff0` | `#f3f4f5` | `#d8dadc` | 하늘 `#3FA9F5` / `#0B6FB8` |
 
 **글꼴 조합** — 모두 무료 웹폰트(상업적 이용 가능, 대부분 SIL OFL)다. `--font`(본문)와 `--font-head`(제목 h1·h2)를 **둘 다** 넣는다. 끝에는 항상 `"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif`를 붙여 인터넷이 없을 때 맑은 고딕으로 보이게 한다(아래 표는 앞부분만 적음).
 
@@ -132,12 +137,18 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 | 열린 항목 | A안 | B안 | C안 |
 |---|---|---|---|
 | 비율 | A4 가로 | 16:9 | A4 가로 |
-| 색 | 포항TP 파랑 | 청록 | 남색(재단 공식 행사면 CI 짙은 파랑) |
+| 색(계열·포인트가 모두 다르게) | 포항TP 파랑 + 주황 | 숲 초록 + 앰버 (주제가 산업·해양이면 청록 + 주황, 이때 A안 포인트와 겹치지 않게 조정) | 차콜 + 하늘 또는 보라 + 민트 |
 | 타이포그래피 | 표준 · 프리텐다드 | 적극 · G마켓 산스 제목 + 프리텐다드 | 절제 · 명조 제목 + 프리텐다드 |
 | 밀도 | 표준(2) | 발표형(1) | 배포·보고서형(4) |
 | 표지(항상) | A1 기본형 | A3 띠형 | A2 간결형 |
 
-자료의 주제가 표의 색 설명과 더 맞으면(예: 에너지 사업에 청록) 그 색을 A안에 두고 나머지를 돌려 쓴다.
+**세 안은 서로 다르게 느껴져야 한다.** 사용자가 참조 자료(서식·이미지·로고 색)나 구체적인 색 요청을 주지 않았으면, 세 안의 색은 반드시 **서로 다른 계열**에서 하나씩 고른다(파랑 계열인 포항TP 파랑·CI 짙은 파랑·남색 가운데 둘을 함께 쓰지 않는다). 표지 형태·타이포그래피도 표대로 안마다 다르게 해서, 축소 화면으로 나란히 봐도 한눈에 구별되게 한다.
+
+- 주제에 맞는 색을 A안에 둔다(환경·바이오 → 숲 초록, 교육·문화·행사 → 보라, 격식 있는 심사 → 차콜, 그 밖 → 포항TP 파랑). 나머지 두 안은 남은 계열에서 하나씩.
+- 재단 공식 행사면 파랑 계열 자리에 포항TP 파랑 대신 CI 짙은 파랑을 쓴다.
+- 세 안의 포인트 색도 겹치지 않게 한다(예: 포항TP 파랑+주황 · 숲 초록+앰버 · 차콜+하늘). 청록을 쓰면 포인트가 주황이라 A안(주황)과 겹치므로 A안이 포항TP 파랑일 때는 초록 계열 자리에 숲 초록을 쓴다.
+- 사용자가 참조 자료나 색을 주었으면 세 안 모두 그 색으로 두고, 틀·서체·밀도만 다르게 한다(포인트 색은 참조에 있으면 그 색, 없으면 표에서 어울리는 것).
+- 시안을 다 만든 뒤 세 안을 나란히 찍은 화면에서 색이 비슷해 보이면 계열을 바꿔 다시 만든다.
 
 **파일 틀** — 툴바·편집·발표 기능은 넣지 않는다. 쪽은 본 자료와 같은 마크업·CSS로 만든다. 안마다 `section.variant`의 `style`에 그 안의 크기·색·글꼴 값을 넣는다. **`style` 속성 안에서는 글꼴 이름을 작은따옴표로** 쓴다(`--font:'Noto Sans KR','Malgun Gothic',sans-serif`). 큰따옴표를 쓰면 속성이 끊겨 그 안의 값이 모두 무시된다.
 
@@ -412,6 +423,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 | `sea` | 하늘·수평선·떠오르는 해·바다 | 물결선 두 줄이 천천히 흐름 | 지역·도시 소개, 해양·항만·관광, 새 출발 |
 | `rise` | 위로 오르는 곡선 하나와 끝점 | 끝점이 숨 쉬듯 커졌다 작아짐 | 성과·실적·성장 보고 |
 | `geo` | 겹친 원 세 개와 중심점 | 바깥 호 하나가 아주 천천히 돎 | 기술·연구·혁신 |
+| `lines` | 가는 선 34개가 아래쪽에 겹친 물결(주색 → 포인트 색 → 주색) | 선 묶음이 아주 천천히 옆으로 흐름 | 데이터·연결·흐름, 간지 배경 |
 
 ```html
 <div class="sheet-wrap"><section class="sheet cover simple" data-scene="sea" id="p1" aria-label="1쪽: 표지"><div class="cover-top"><span>자료 종류</span><span>2026. 11. 04.</span></div><div class="cover-label">관련 기관·행사명</div><h1>제목 앞부분<br><em>강조할 뒷부분</em></h1><div class="cover-sub">부제 한 줄</div><div class="cover-bottom"><span class="who"><b>발표자 성명 직위</b></span><img class="logo" src="data:image/png;base64,…(logo-ko-h-white)" alt="(재)포항테크노파크"></div></section></div>
@@ -419,9 +431,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 
 - 간결형 표지(A2)와 함께 쓴다. 제목은 왼쪽, 그림은 오른쪽이라 글자를 가리지 않는다.
 - `sea`는 아래쪽이 바다라 `cover-bottom`이 흰 글자가 된다. 로고는 **흰색판**(`logo-ko-h-white` 등)을 쓴다. `rise`·`geo`는 기본 로고.
-- 감사 쪽에 같은 `data-scene`을 주면 같은 그림이 **멈춘 채로** 나온다(수미상관).
+- 감사 쪽에 같은 `data-scene`을 주면 같은 그림이 **멈춘 채로** 나온다(수미상관). 간지(`divider`)에도 쓸 수 있다.
 - 움직임은 발표 화면·보기 화면에서만 돈다. 편집 중·인쇄·움직임 줄이기 설정에서는 멈춘 한 장면이다.
-- **단순하게 유지한다.** 장면은 표지와 감사 쪽에만 쓰고 내용 쪽에는 넣지 않는다. 표지에는 장면 하나만 쓰고, 움직이는 요소를 더하지 않는다. 입자·연결망·여러 개의 궤도, 빠르거나 깜박이는 움직임, 글자 위를 지나가는 움직임, 제목·로고 말고 다른 장식은 넣지 않는다. 사용자가 더 화려하게 원해도 이 스킬에서는 위 세 장면 안에서 고르고, 그 밖의 연출은 별도 작업으로 안내한다.
+- **단순하게 유지한다.** 장면은 표지·간지·감사 쪽에만 쓰고 내용 쪽에는 넣지 않는다. 표지에는 장면 하나만 쓰고, 배경과 상관없는 움직임이나 장식(제목·로고 말고)을 더하지 않는다. 빠르거나 깜박이는 움직임, 글자 위를 지나가는 움직임은 쓰지 않는다.
+- **배경 효과 모음(보관용)**: `assets/extras/cover-motifs.js`·`cover-motifs.css`에 물결선(`wave`)·궤도(`orbit`)·연결망(`net`) 캔버스 움직임을 보관해 두었다. 기본 덱에는 넣지 않는다. **배경 그림(장면 또는 사용자 사진)과 어울리는 배경 효과일 때만** 사용자가 원하면 쓴다. 예: 바다 사진 위 물결선, 연구소·가속기 사진 위 궤도, 산업단지 야경 위 연결망. 배경 없이 효과만 쓰지 않고, 쓰면 그 표지의 장면 움직임은 끈다(움직임은 한 종류). 쓰는 법은 파일 머리말에 있다.
 - 사용자가 배경 사진을 주면 장면 대신 `has-art`로 사진을 쓴다(둘을 함께 쓰지 않는다).
 
 **Y. 목차** (`sheet agenda-page`) — 내용 쪽이 6쪽 이상이거나 섹션이 3개 이상이면 표지 바로 뒤에 둔다. 5쪽 이하면 두지 않는다(필요하면 A1 표지의 섹션 안내로 흐름만 보여 준다). 목차 쪽을 두면 표지에는 섹션 안내를 넣지 않는다. 섹션 번호·이름은 각 쪽 머리글·표지 `cover-route`와 같게, 쪽 범위는 실제 쪽 번호와 맞춘다. 항목을 누르면 그 쪽으로 이동한다.
@@ -591,8 +604,12 @@ pts=[(round((i+.5)*1000/n),round(290-(v-lo)/(hi-lo)*250)) for i,v in enumerate(v
 **W. 섹션 간지** (`sheet divider`, 틀 없이) — 10쪽 이상일 때 섹션 시작마다. 머리글·바닥글 없음
 
 ```html
-<div class="sheet-wrap"><section class="sheet divider" id="p4" aria-label="4쪽: 02 대응 전략"><div class="div-num">02</div><div class="div-body"><span>섹션</span><h2>섹션 이름</h2><ul><li>이 섹션에서 다룰 것 1</li><li>2</li><li>3</li></ul></div></section></div>
+<div class="sheet-wrap"><section class="sheet divider" id="p4" aria-label="4쪽: 02 대응 전략"><div class="div-num">02</div><div class="div-body"><span>섹션 한 줄 설명</span><h2>섹션 이름</h2><ol class="div-list"></ol></div></section></div>
 ```
+
+- `<ol class="div-list"></ol>`를 비워 두면 JS가 그 섹션의 쪽 번호와 제목(h2)으로 채운다(다음 간지·감사 쪽 전까지). 누르면 그 쪽으로 간다. 간지가 그 장의 목차가 되므로 다룰 것을 따로 적지 않는다. 직접 쓰고 싶으면 `<ul><li>…</li></ul>`를 쓴다.
+- 발표 중 간지로 들어가고 나올 때는 확대 전환이 된다(덱이나 그 쪽에 `data-transition`을 따로 주면 그 값, 덱이 `none`이면 전환 없음).
+- 간지에도 `data-scene="lines"`(선 물결)를 줄 수 있다. 표지와 같은 장면을 쓰면 덱의 통일감이 생긴다.
 
 **X. 핵심 메시지** — 큰 문장 하나(발표 전환점·결론 강조). 덱당 1~2쪽만. `main`에 그대로
 
@@ -840,6 +857,9 @@ src='data:image/jpeg;base64,'+b64   # <img src="..."> 또는 style="--art:url(..
 - **편집본 저장**(Ctrl+S): 편집 표시를 지운 깨끗한 HTML을 `제목-편집본.html`로 내려받는다. 인쇄·PDF에는 편집 표시가 나오지 않는다.
 - 편집은 화면에서만 바뀌고 원본 파일은 그대로다. 저장하지 않고 닫으면 수정이 사라진다는 점을 사용자에게 알린다.
 
+- **진행 막대와 현재 위치**: 화면 맨 아래 얇은 막대가 섹션마다 칸으로 나뉘어 지금 어느 섹션의 몇 번째 쪽인지 보여 준다(지금 섹션 칸은 포인트 색). 칸을 누르면 그 섹션 첫 쪽으로 간다. 툴바 왼쪽에는 "자료 제목 › 섹션 › 쪽 제목"이 나온다(넓은 화면에서만). 섹션은 머리글의 섹션 번호·간지로 자동으로 나뉘므로 따로 적을 것이 없다. 인쇄에는 나오지 않는다.
+- **쪽 번호로 이동**: 숫자를 치고 Enter를 누르면 그 쪽으로 간다(발표 중에도). Esc로 취소.
+
 ## 파일 구성
 
 **CSS·JS는 옮겨 적지 않고 파일에서 넣는다.** 아래 "CSS"·"JS" 블록과 같은 내용이 스킬 폴더의 `assets/deck.css`·`assets/deck.js`에 있다. 둘을 합치면 9만 자가 넘어 손으로 옮기면 빠뜨리거나 예전 내용이 섞이기 쉽고, 그러면 발표 시작·도구가 동작하지 않는다. 코드 실행이 되는 환경에서는 쪽 마크업만 쓰고 자리표시(`/*DECK_CSS*/`·`/*DECK_JS*/`)를 파일 내용으로 바꾼다.
@@ -875,7 +895,7 @@ pathlib.Path('deck.html').write_text(html,encoding='utf-8')
 ### CSS (`assets/deck.css`와 같음 — 코드 실행이 안 될 때만 옮겨 적는다)
 
 ```css
-:root{--k:1;--font:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
+:root{--k:1;--accent:#F5821E;--accent-ink:#B85A06;--font:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:#e8edf3;color:var(--ink);font-family:var(--font);font-size:max(9pt,calc(15pt*var(--k,1)));font-weight:400;line-height:1.5;word-break:keep-all}
 button,a{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer}
@@ -883,7 +903,7 @@ button,a{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer
 .toolbar .grp{display:flex;align-items:center;gap:2px}.toolbar .sep{width:1px;height:22px;margin:0 6px;background:var(--line)}
 .toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:#2b3a4f;white-space:nowrap}.toolbar button:hover{background:#eef3f9}.toolbar button.ic{width:36px;padding:0;font-weight:700}
 .toolbar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.toolbar .i-play path{fill:currentColor}.toolbar .counter{min-width:76px;font-weight:700;color:var(--blue);background:var(--pale)}
-.toolbar .primary{margin-left:8px;padding:0 18px;background:var(--blue);color:#fff;font-weight:700}.toolbar .primary:hover{background:#00498a}.toolbar .i-stop{display:none}body.present .toolbar .i-play{display:none}body.present .toolbar .i-stop{display:inline}
+.toolbar .primary{margin-left:8px;padding:0 18px;background:var(--blue);color:#fff;font-weight:700}.toolbar .primary:hover{filter:brightness(.88)}.toolbar .i-stop{display:none}body.present .toolbar .i-play{display:none}body.present .toolbar .i-stop{display:inline}
 .toolbar button.on{background:#e6effa;color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}body.editing .toolbar .tools,body.editing .toolbar .sep-t{display:none}
 #deck{padding:14px 16px 45px}.sheet-wrap{width:var(--sw);height:var(--sh);margin:0 auto 16px;position:relative;scroll-snap-align:start;scroll-margin-top:calc(var(--tbh,56px) + 14px)}html{scroll-snap-type:y mandatory}body.present,body.editing{scroll-snap-type:none}html:has(body.editing){scroll-snap-type:none}
 .sheet{position:absolute;top:0;left:0;width:var(--sw);height:var(--sh);padding:12mm 14mm 10mm;background:#fff;display:flex;flex-direction:column;transform-origin:top left;box-shadow:0 4px 20px #15233518;overflow:hidden;border-top:2mm solid var(--blue);isolation:isolate}
@@ -899,7 +919,7 @@ footer{margin-top:4mm;border-top:1px solid var(--line);padding-top:3mm}footer sp
 h2{margin:4.5mm 0 6mm;font-size:max(9pt,calc(27pt*var(--k,1)));line-height:1.23;font-weight:800;letter-spacing:-.7px}
 h3{margin:0 0 12px;font-size:max(9pt,calc(18pt*var(--k,1)));line-height:1.35;letter-spacing:-.25px;font-weight:800}
 p{margin:0 0 12px}p:last-child{margin-bottom:0}main{flex:1;min-height:0}b,strong{font-weight:700}
-.eyebrow{display:block;color:var(--blue);font-size:max(9pt,calc(13pt*var(--k,1)));font-weight:700;margin-bottom:9px}
+.eyebrow{display:block;color:var(--accent-ink);font-size:max(9pt,calc(13pt*var(--k,1)));font-weight:700;margin-bottom:9px}
 .status{display:inline-block;border:1.5px solid currentColor;padding:4px 10px;font-size:max(9pt,calc(13pt*var(--k,1)));font-weight:700;white-space:nowrap;line-height:1.4;border-radius:4px}
 .status.done{background:var(--blue);color:#fff;border-color:var(--blue)}
 .status.pending,.status.planned{background:#f6f8fb;color:var(--muted)}.status.pending{border-style:dashed}.status.planned{border-style:dotted}
@@ -910,7 +930,7 @@ p{margin:0 0 12px}p:last-child{margin-bottom:0}main{flex:1;min-height:0}b,strong
 .intro{border-left:7px solid var(--blue);margin-bottom:22px}.intro h3{font-size:max(9pt,calc(21pt*var(--k,1)));margin-bottom:10px}
 .learning{border-left:6px solid var(--blue);margin-top:24px}.learning b{font-size:max(9pt,calc(18pt*var(--k,1)));color:var(--blue)}.learning p{margin-top:8px;font-size:max(9pt,calc(14.5pt*var(--k,1)))}
 .next{padding:14px 18px;margin-top:19px}.next b{font-size:max(9pt,calc(15pt*var(--k,1)));color:var(--blue)}.next p{font-size:max(9pt,calc(14pt*var(--k,1)));margin-top:5px}
-.note{margin-top:16px;padding:12px 16px;border-left:3px solid var(--blue);background:#f2f5f9;color:#334155;font-size:max(9pt,calc(13pt*var(--k,1)));line-height:1.5}
+.note{margin-top:16px;padding:12px 16px;border-left:3px solid var(--blue);background:var(--pale);color:#334155;font-size:max(9pt,calc(13pt*var(--k,1)));line-height:1.5}
 .banner{display:flex;align-items:center;gap:22px;padding:17px 22px;margin-bottom:17px;background:var(--sky);border-left:7px solid var(--blue);border-radius:5px}
 .banner>div{flex:1}.banner>div>span{display:block;margin-bottom:4px;font-size:max(9pt,calc(13pt*var(--k,1)));font-weight:700;color:var(--muted)}
 .banner strong{display:block;font-size:max(9pt,calc(22pt*var(--k,1)));line-height:1.25;color:var(--blue)}.banner p{font-size:max(9pt,calc(14pt*var(--k,1)));line-height:1.5}
@@ -923,7 +943,7 @@ p{margin:0 0 12px}p:last-child{margin-bottom:0}main{flex:1;min-height:0}b,strong
 .plain{border-top:3px solid var(--blue);padding-top:17px;background:rgba(255,255,255,.87)}.plain p{font-size:max(9pt,calc(14.5pt*var(--k,1)));line-height:1.75;margin-bottom:18px}
 .improve-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px}
 .improve{padding:15px 22px 18px;border:1.5px solid var(--line-card);border-left:5px solid var(--blue);border-radius:6px;background:rgba(255,255,255,.94)}
-.improve.future{border:2px dashed var(--slate);background:#f4f8fc}
+.improve.future{border:2px dashed var(--slate);background:var(--sky-soft)}
 .improve-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.improve-top>span:first-child{font-size:max(9pt,calc(22pt*var(--k,1)));font-weight:800;color:var(--blue);line-height:1.2}
 .improve h3{font-size:max(9pt,calc(19pt*var(--k,1)))}.improve p{font-size:max(9pt,calc(15pt*var(--k,1)));line-height:1.55}
 .metrics{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:20px;margin-bottom:22px}
@@ -976,18 +996,18 @@ tr.tint{background:#fff7f4}tr.total{background:#eaf2fa;font-weight:700}.row-note
 .action{position:relative;padding:8px 14px 0;border-top:5px solid var(--blue);border-radius:5px;background:rgba(255,255,255,.87)}
 .action-number{position:absolute;right:14px;top:10px;font-size:max(9pt,calc(26pt*var(--k,1)));font-weight:800;line-height:1.15;color:#8da5bd}
 .action h3{margin:12px 0 14px;font-size:max(9pt,calc(20pt*var(--k,1)))}.action p{margin-bottom:13px;font-size:max(9pt,calc(14pt*var(--k,1)));line-height:1.5}.action p b{display:block;font-size:max(9pt,calc(13.5pt*var(--k,1)));color:var(--blue)}.action-foot{padding-top:10px;border-top:1px solid var(--line);font-size:max(9pt,calc(13pt*var(--k,1)));line-height:1.5;color:var(--muted)}
-.cover{padding:14mm 16mm 12mm;border-top:none;background:linear-gradient(130deg,#fff 0%,#fff 72%,#f2f7fc 72%)}
+.cover{padding:14mm 16mm 12mm;border-top:none;background:linear-gradient(130deg,#fff 0%,#fff 72%,var(--sky-soft) 72%)}
 .cover-top{display:flex;justify-content:space-between;color:var(--blue);font-size:max(9pt,calc(16pt*var(--k,1)));font-weight:700}.cover-top span{color:var(--slate);font-size:max(9pt,calc(14pt*var(--k,1)))}
 .cover-label{margin:17mm 0 6mm;font-size:max(9pt,calc(17pt*var(--k,1)));font-weight:700;color:var(--slate)}
 .cover h1{margin:0;font-size:max(9pt,calc(42pt*var(--k,1)));line-height:1.3;letter-spacing:-1.3px;font-weight:800}.cover h1 em{font-style:normal;color:var(--blue)}
 .cover-sub{margin-top:6mm;font-size:max(9pt,calc(24pt*var(--k,1)));line-height:1.45;font-weight:700}
 .cover-route{display:flex;gap:23px;margin-top:auto;padding:25px 0;border-top:2px solid var(--blue);border-bottom:1px solid var(--line);align-items:center;background:rgba(255,255,255,.85)}
-.cover-route div{flex:1}.cover-route b{display:block;margin-bottom:3px;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--blue)}.cover-route strong{display:block;font-size:max(9pt,calc(21pt*var(--k,1)))}.cover-route span{display:block;margin-top:7px;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--muted)}.cover-route i{font-size:max(9pt,calc(25pt*var(--k,1)));font-style:normal;color:var(--blue)}
+.cover-route div{flex:1}.cover-route b{display:block;margin-bottom:3px;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--accent-ink)}.cover-route strong{display:block;font-size:max(9pt,calc(21pt*var(--k,1)))}.cover-route span{display:block;margin-top:7px;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--muted)}.cover-route i{font-size:max(9pt,calc(25pt*var(--k,1)));font-style:normal;color:var(--blue)}
 .cover-bottom{display:flex;justify-content:space-between;margin-top:8mm;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--muted)}
 .thanks{border-top:0;padding:14mm 16mm 13mm}.thanks.has-art::before{opacity:.65}
 .thanks-top,.thanks-bottom{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:max(9pt,calc(14pt*var(--k,1)))}.thanks-top>span:first-child{font-weight:700;color:var(--blue)}
 .thanks-main{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:18mm}
-.thanks-rule{width:95px;height:6px;background:var(--blue);border-right:19px solid var(--red)}
+.thanks-rule{width:95px;height:6px;background:var(--blue);border-right:19px solid var(--accent)}
 .thanks-main h2{margin:19px 0 20px;font-size:max(9pt,calc(64pt*var(--k,1)));line-height:1.2;letter-spacing:-2px;color:var(--blue)}.thanks-main p{margin:0;font-size:max(9pt,calc(23pt*var(--k,1)));font-weight:700;color:var(--ink)}
 .thanks-bottom{border-top:1px solid var(--line);padding-top:7mm}
 body.present #deck{padding-top:14px}body.present .sheet-wrap{display:none}body.present .sheet-wrap.active{display:block}
@@ -1129,10 +1149,22 @@ body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:no
 .cover[data-scene] .cover-top span{color:var(--slate)}
 .cover[data-scene="sea"] .cover-bottom,.thanks[data-scene="sea"] .thanks-bottom{color:#fff;border-top-color:rgba(255,255,255,.35)}.cover[data-scene="sea"] .cover-bottom .who b{color:#fff}
 .scene-bg .sc-wave{animation:scWave 26s linear infinite}.scene-bg .sc-wave2{animation:scWave 38s linear infinite reverse}.scene-bg .sc-glow{transform-box:fill-box;transform-origin:center;animation:scGlow 7s ease-in-out infinite alternate}
+.scene-bg .sc-drift{animation:scWave2 70s linear infinite}@keyframes scWave2{to{transform:translateX(-1600px)}}.divider[data-scene]{background:#fff}.divider[data-scene] .div-num{position:relative;z-index:1}
 .scene-bg .sc-spin{transform-box:view-box;transform-origin:var(--sc-o,1240px 450px);animation:scSpin 90s linear infinite}.scene-bg .sc-pulse{transform-box:fill-box;transform-origin:center;animation:scGlow 4s ease-in-out infinite alternate}
 @keyframes scWave{to{transform:translateX(-400px)}}@keyframes scGlow{from{transform:scale(1);opacity:.14}to{transform:scale(1.12);opacity:.3}}@keyframes scSpin{to{transform:rotate(360deg)}}
 .thanks .scene-bg *,body.editing .scene-bg *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.scene-bg *{animation:none!important}}@media print{.scene-bg *{animation:none!important}}
+/* 포인트 색(--accent): 테마마다 하나. 장식·짧은 라벨에만 쓴다(상태 표시의 빨강, 차트, 긴 글에는 쓰지 않음) */
+.section-number{box-shadow:inset 0 -4px 0 var(--accent)}
+.cover .cover-label::before{content:"";display:block;width:16mm;height:4px;margin-bottom:5mm;background:var(--accent)}
+thead th{box-shadow:inset 0 -4px 0 var(--accent)}.metric:not(.primary):not(.forecast)>span,.fact>span{color:var(--accent-ink);font-weight:700}
+/* 진행 막대·현재 위치·간지 쪽 목록·자체 검수 */
+#prog{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;gap:3px;height:9px;padding:0 4px 4px}#prog a{display:block;min-width:4px;border-radius:3px;background:#c4ced980;overflow:hidden;cursor:pointer}#prog a.cur{background:#c4ced9}#prog i{display:block;height:100%;width:0;background:var(--blue);border-radius:3px;transition:width .3s}#prog a.cur i{background:var(--accent)}
+body.present #prog{opacity:.55}body.present #prog:hover{opacity:1}
+#crumb{position:absolute;left:14px;top:50%;transform:translateY(-50%);max-width:calc(50% - 330px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--muted)}#crumb b{color:var(--blue)}@media(max-width:1280px){#crumb{display:none}}
+.div-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 9mm;margin:7mm 0 0;padding:0;font-size:max(9pt,calc(14pt*var(--k,1)))}.div-list a{display:flex;gap:3.5mm;padding:2.6mm 0;border-bottom:1px solid var(--line);color:var(--ink)}.div-list a:hover{color:var(--blue)}.div-list b{flex:none;font-weight:800;color:var(--accent-ink);font-variant-numeric:tabular-nums}.div-list span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet.ck-bad{outline:4px solid var(--red);outline-offset:2px}#ckp{position:fixed;top:64px;right:14px;z-index:60;width:340px;max-height:70vh;overflow:auto;padding:12px 14px;border-radius:12px;background:#fff;box-shadow:0 10px 34px #0f1f3a33;font-size:14.5px;line-height:1.45}#ckp>b{display:block;margin:0 22px 8px 0;font-size:16.5px}#ckp .ckx{position:absolute;top:8px;right:8px;border:0;background:none;font-size:17px;cursor:pointer;color:var(--muted)}#ckp a{display:block;padding:7px 0;border-top:1px solid var(--line);cursor:pointer;color:var(--ink)}#ckp em{display:block;font-style:normal;font-weight:800;color:var(--red-ink)}
+@media print{#prog,#crumb,#ckp{display:none!important}.sheet.ck-bad{outline:0}}
 /* 차트(Chart.js, 선택) */
 .cjs{position:relative;margin:0;width:100%;min-width:0;height:300px;overflow:hidden}.split>*,.two-cols>*,.three-cols>*{min-width:0}.cjs canvas{display:block}.cjs:has(.cjs-fb){height:auto!important}.cjs table.cjs-fb{font-size:max(9pt,calc(13pt*var(--k,1)))}.cjs p.cjs-fb{margin-top:8px}
 /* QR 코드·ECharts(선택) */
@@ -1147,7 +1179,7 @@ body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:no
 h2 em{font-style:normal;color:var(--blue)}
 [data-type=calm] h2{font-size:max(9pt,calc(24pt*var(--k,1)));font-weight:700;letter-spacing:-.3px}[data-type=calm] h2 em{color:inherit}[data-type=calm] .cover h1{font-size:max(9pt,calc(36pt*var(--k,1)));letter-spacing:-.6px}[data-type=calm] .cover.simple h1{font-size:max(9pt,calc(40pt*var(--k,1)))}[data-type=calm] .statement blockquote{font-size:max(9pt,calc(27pt*var(--k,1)))}[data-type=calm] .thanks-main h2{font-size:max(9pt,calc(52pt*var(--k,1)))}
 [data-type=bold] h2{font-size:max(9pt,calc(31pt*var(--k,1)));line-height:1.18;letter-spacing:-1.2px}[data-type=bold] .cover h1{font-size:max(9pt,calc(52pt*var(--k,1)));line-height:1.18;letter-spacing:-2px}[data-type=bold] .cover.simple h1{font-size:max(9pt,calc(58pt*var(--k,1)))}[data-type=bold] .cover-sub{font-size:max(9pt,calc(26pt*var(--k,1)))}
-[data-type=bold] .statement blockquote{font-size:max(9pt,calc(38pt*var(--k,1)));line-height:1.35;letter-spacing:-1.2px}[data-type=bold] .metric strong{font-size:max(9pt,calc(54pt*var(--k,1)));letter-spacing:-2px}[data-type=bold] .summary-key strong{font-size:max(9pt,calc(29pt*var(--k,1)));letter-spacing:-.6px}[data-type=bold] .divider h2{font-size:max(9pt,calc(48pt*var(--k,1)))}[data-type=bold] .div-num{font-size:max(9pt,calc(130pt*var(--k,1)))}[data-type=bold] .thanks-main h2{font-size:max(9pt,calc(76pt*var(--k,1)));letter-spacing:-3px}[data-type=bold] .kw{color:var(--blue);font-weight:800}
+[data-type=bold] .statement blockquote{font-size:max(9pt,calc(38pt*var(--k,1)));line-height:1.35;letter-spacing:-1.2px}[data-type=bold] .metric strong{font-size:max(9pt,calc(54pt*var(--k,1)));letter-spacing:-2px}[data-type=bold] .summary-key strong{font-size:max(9pt,calc(29pt*var(--k,1)));letter-spacing:-.6px}[data-type=bold] .divider h2{font-size:max(9pt,calc(48pt*var(--k,1)))}[data-type=bold] .div-num{font-size:max(9pt,calc(130pt*var(--k,1)))}[data-type=bold] .thanks-main h2{font-size:max(9pt,calc(76pt*var(--k,1)));letter-spacing:-3px}[data-type=bold] .kw{color:var(--accent-ink);font-weight:800}
 /* 연출 효과(선택): #deck data-fx="enter bars photo" · 배경 영상 · 상세 보기(쪽 안) · 유리 패널 */
 @keyframes slideIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}@keyframes barFillX{from{transform:scaleX(0)}to{transform:none}}@keyframes barFillY{from{transform:scaleY(0)}to{transform:none}}@keyframes photoReveal{from{filter:blur(3px);opacity:.35}to{filter:none;opacity:1}}
 body.present #deck[data-fx~=enter] .sheet-wrap.fx-in :is(h2,main>*,.cover h1,.cover-label,.cover-sub,.thanks-main>*,.div-body>*):not([data-step]):not([data-anim]){animation:slideIn .65s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--fi,0)*90ms)}
@@ -1228,7 +1260,7 @@ function setEditing(on){if(on)setTool('none',true);if(on&&presenting)setPresent(
 $('edit').onclick=()=>setEditing(!editing);
 $('addtext').onclick=()=>{const s=wraps[current].firstElementChild,d=document.createElement('div');d.className='tbox';d.textContent='새 텍스트';s.appendChild(d);select(d);startTyping(d);getSelection().selectAllChildren(d)};
 $('fdown').onclick=()=>sel&&scaleFonts(sel,.9);$('fup').onclick=()=>sel&&scaleFonts(sel,1.1);$('undo').onclick=doUndo;
-function cleanHtml(){endTyping();sel=null;placeBox();countReset();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.is-on,.timer.done,.fx-in,.a-run,.a-prev').forEach(n=>n.classList.remove('is-on','done','fx-in','a-run','a-prev'));c.querySelectorAll('[data-anim]').forEach(n=>{n.style.removeProperty('animation-delay');n.style.removeProperty('animation-duration');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('[style*="--fi"]').forEach(n=>{n.style.removeProperty('--fi');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('dialog[open]').forEach(n=>n.removeAttribute('open'));c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#szp,#fsnote,.cjs-fb,.qr-fb,.ec-c').forEach(n=>n.remove());c.querySelector('body').className='';c.classList.remove('js');c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
+function cleanHtml(){endTyping();sel=null;placeBox();countReset();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.is-on,.timer.done,.fx-in,.a-run,.a-prev').forEach(n=>n.classList.remove('is-on','done','fx-in','a-run','a-prev'));c.querySelectorAll('[data-anim]').forEach(n=>{n.style.removeProperty('animation-delay');n.style.removeProperty('animation-duration');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('[style*="--fi"]').forEach(n=>{n.style.removeProperty('--fi');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('dialog[open]').forEach(n=>n.removeAttribute('open'));c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#szp,#fsnote,.cjs-fb,.qr-fb,.ec-c,#prog,#crumb,#ckp').forEach(n=>n.remove());c.querySelectorAll('.ck-bad').forEach(n=>n.classList.remove('ck-bad'));c.querySelector('body').className='';c.classList.remove('js');c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
 function downloadHtml(name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cleanHtml()],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 function saveHtml(){markDirty(false);downloadHtml((document.title||'deck')+'-편집본.html')}
 $('save').onclick=saveHtml;
@@ -1290,7 +1322,7 @@ if(!on){setTool('none',true);toc(false);ky.classList.remove('open');try{navigato
 {const k=$('toast');k.innerHTML=hint0;k.classList.toggle('on',on);clearTimeout(ft);if(on)ft=setTimeout(()=>k.classList.remove('on'),4000)}if(on)stepEnter(current,false);else countReset();show(current)}
 $('mode').onclick=()=>setPresent(!presenting);
 /* 화면 전환 효과(발표 중): #deck의 data-transition = fade(기본, 서서히 나타남) · slide(진행 방향으로 살짝 밀며 나타남) · none. 여러 쪽을 건너뛰면 fade. 움직임 줄이기 설정이면 즉시 전환 */
-function animIn(w,d){const m=w.firstElementChild.dataset.transition||$('deck').dataset.transition||'fade';if(m==='none')return;const c=m==='slide'?(!d?'tp-fade':d>0?'tp-next':'tp-prev'):({zoom:'tp-zoom',up:'tp-up',wipe:'tp-wipe'})[m]||'tp-fade';w.classList.remove('tp-next','tp-prev','tp-fade','tp-zoom','tp-up','tp-wipe');void w.offsetWidth;w.classList.add(c);clearTimeout(w._at);w._at=setTimeout(()=>w.classList.remove(c),700)}
+function animIn(w,d){const s=w.firstElementChild,dk=$('deck').dataset.transition,m=s.dataset.transition||(dk!=='none'&&(s.matches('.divider')||(wraps[current-(d||1)]&&wraps[current-(d||1)].firstElementChild.matches('.divider')))?'zoom':dk)||'fade';if(m==='none')return;const c=m==='slide'?(!d?'tp-fade':d>0?'tp-next':'tp-prev'):({zoom:'tp-zoom',up:'tp-up',wipe:'tp-wipe'})[m]||'tp-fade';w.classList.remove('tp-next','tp-prev','tp-fade','tp-zoom','tp-up','tp-wipe');void w.offsetWidth;w.classList.add(c);clearTimeout(w._at);w._at=setTimeout(()=>w.classList.remove(c),700)}
 /* 화면 크기 추적: 창·전체 화면·앱 미리보기 창이 바뀌면 resize 이벤트가 오지 않아도 다시 맞춘다 */
 {const v=document.createElement('div');v.id='vp';v.setAttribute('aria-hidden','true');v.style.cssText='position:fixed;inset:0;visibility:hidden;pointer-events:none;z-index:-1';document.body.appendChild(v);
 let fr=0;const refit=()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(fit)};try{new ResizeObserver(refit).observe(v)}catch(_){}
@@ -1324,7 +1356,7 @@ if(!g){g=document.createElement('span');g.className='dens';g.setAttribute('role'
 g.textContent='밀도 '+lv+' '+nm+' · 글자 '+pc+'% · '+ch+'자'+(over?' · 쪽을 넘침':'');g.classList.toggle('warn',over);g.title=(over?'내용이 쪽을 넘칩니다(밀도를 올리거나 쪽을 나누세요) · ':'')+(much?'권장 분량보다 많음 · ':'')+'글자 '+ch+'(권장 '+c+') · 블록 '+b+'(권장 '+bl+') · 표 행 '+r+'(권장 '+rw+')'})}
 document.addEventListener('pointerup',()=>{if(editing)setTimeout(densUpdate,0)});document.addEventListener('keyup',()=>{if(editing)densUpdate()});
 /* 목차 쪽 항목: 누르면 그 쪽으로 */
-$('deck').addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.agenda a');if(!a||editing)return;e.preventDefault();e.stopPropagation();const m=/#p(\d+)/.exec(a.getAttribute('href')||'');if(m)show(+m[1]-1,true)},true);addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});$('pn').onclick=()=>toggleTool('pen');
+$('deck').addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.agenda a,.div-list a');if(!a||editing)return;e.preventDefault();e.stopPropagation();const m=/#p(\d+)/.exec(a.getAttribute('href')||'');if(m)show(+m[1]-1,true)},true);addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});$('pn').onclick=()=>toggleTool('pen');
 const lz=document.createElement('div');lz.id='laser';document.body.appendChild(lz);addEventListener('mousemove',e=>{lz.style.left=e.clientX+'px';lz.style.top=e.clientY+'px'});
 /* 레이저 잔상: 포인터 모드에서 누른 채 움직이면 붉은 궤적이 0.7초 남았다 사라진다(쪽은 넘어가지 않음). 포인터 모드의 쪽 넘김은 더블클릭(왼쪽 1/3 이전)과 키보드 */
 const tr=document.createElement('canvas');tr.id='trail';document.body.appendChild(tr);const tx=tr.getContext('2d');let trail=[],trOn=false,trRaf=0,trS=0;
@@ -1527,12 +1559,45 @@ if(document.readyState==='complete')cjsInit();else addEventListener('load',cjsIn
  움직이는 요소는 장면마다 하나뿐이고 느리다. 감사 쪽·편집 중·인쇄·움직임 줄이기 설정에서는 멈춘다. */
 function sceneSVG(t){const W=(y,a,c)=>{let d='M0 '+y;for(let x=0;x<=2000;x+=100)d+=' Q'+(x+50)+' '+(y+(x/100%2?a:-a))+' '+(x+100)+' '+y;return '<path class="'+c+'" d="'+d+'" fill="none"/>'};
  const head='<svg class="scene-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="scSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#fff"/><stop offset="1" style="stop-color:var(--sky)"/></linearGradient><linearGradient id="scSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--blue),#000 38%)"/></linearGradient><linearGradient id="scFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue);stop-opacity:.16"/><stop offset="1" style="stop-color:var(--blue);stop-opacity:0"/></linearGradient></defs>';
- if(t==='sea')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><circle cx="1240" cy="630" r="250" fill="#F5821E" opacity=".16"/><circle cx="1240" cy="630" r="150" fill="#F5821E"/><rect y="630" width="1600" height="270" fill="url(#scSea)"/><g stroke="#fff" stroke-linecap="round" opacity=".5"><path d="M1150 665h180M1180 695h120M1205 725h70" stroke-width="4"/></g><g stroke="#fff" stroke-width="2" opacity=".28">'+W(760,9,'sc-wave')+W(830,7,'sc-wave2')+'</g></svg>';
+ if(t==='sea')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><circle cx="1240" cy="630" r="250" style="fill:var(--accent)" opacity=".16"/><circle cx="1240" cy="630" r="150" style="fill:var(--accent)"/><rect y="630" width="1600" height="270" fill="url(#scSea)"/><g stroke="#fff" stroke-linecap="round" opacity=".5"><path d="M1150 665h180M1180 695h120M1205 725h70" stroke-width="4"/></g><g stroke="#fff" stroke-width="2" opacity=".28">'+W(760,9,'sc-wave')+W(830,7,'sc-wave2')+'</g></svg>';
  if(t==='rise')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><g stroke="var(--line-card)" stroke-width="1">'+[300,450,600,750].map(y=>'<path d="M760 '+y+'H1600"/>').join('')+'</g><path d="M760 820 C1000 800 1150 640 1300 470 S1500 220 1600 170 V900 H760Z" fill="url(#scFill)"/><path d="M760 820 C1000 800 1150 640 1300 470 S1500 220 1600 170" fill="none" stroke="var(--blue)" stroke-width="5" stroke-linecap="round"/><circle class="sc-pulse" cx="1520" cy="205" r="34" fill="var(--blue)" style="opacity:.2"/><circle cx="1520" cy="205" r="13" fill="var(--blue)"/></svg>';
- if(t==='geo')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><g fill="none" stroke="var(--blue)"><circle cx="1240" cy="450" r="330" stroke-opacity=".12" stroke-width="2"/><circle cx="1240" cy="450" r="230" stroke-opacity=".2" stroke-width="2"/><circle cx="1240" cy="450" r="130" stroke-opacity=".3" stroke-width="2"/><g class="sc-spin"><path d="M1240 120 A330 330 0 0 1 1570 450" stroke-width="6" stroke-linecap="round"/><circle cx="1570" cy="450" r="12" fill="var(--blue)" stroke="none"/></g></g><circle cx="1240" cy="450" r="16" fill="#F5821E"/></svg>';
+ if(t==='geo')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><g fill="none" stroke="var(--blue)"><circle cx="1240" cy="450" r="330" stroke-opacity=".12" stroke-width="2"/><circle cx="1240" cy="450" r="230" stroke-opacity=".2" stroke-width="2"/><circle cx="1240" cy="450" r="130" stroke-opacity=".3" stroke-width="2"/><g class="sc-spin"><path d="M1240 120 A330 330 0 0 1 1570 450" stroke-width="6" stroke-linecap="round"/><circle cx="1570" cy="450" r="12" fill="var(--blue)" stroke="none"/></g></g><circle cx="1240" cy="450" r="16" style="fill:var(--accent)"/></svg>';
+ if(t==='lines'){let p='';const N=34;for(let k=0;k<N;k++){const f=k/(N-1),y0=680+f*120,a1=48+28*Math.sin(k*.4),a2=18*Math.cos(k*.3);let d='';for(let x=0;x<=3200;x+=40){const y=y0+a1*Math.sin(x/1600*Math.PI*2+f*2.2)+a2*Math.sin(x/800*Math.PI*2+f*4);d+=(x?'L':'M')+x+' '+y.toFixed(1)}p+='<path d="'+d+'" stroke-opacity="'+(.18+.5*Math.sin(f*Math.PI)).toFixed(2)+'"/>'}
+  return head.replace('</defs>','<linearGradient id="scLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--blue)"/><stop offset=".5" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--blue)"/></linearGradient></defs>')+'<rect width="1600" height="900" fill="url(#scSky)"/><g class="sc-drift" fill="none" stroke="url(#scLine)" stroke-width="1.6">'+p+'</g></svg>'}
  return ''}
-let sceneN=0;function sceneInit(){document.querySelectorAll('.cover[data-scene],.thanks[data-scene]').forEach(s=>{if(s.querySelector(':scope>.scene-bg'))return;const h=sceneSVG(s.dataset.scene).replace(/sc(Sky|Sea|Fill)/g,'$&'+(++sceneN));if(h)s.insertAdjacentHTML('afterbegin',h)})}
+let sceneN=0;function sceneInit(){document.querySelectorAll('.cover[data-scene],.thanks[data-scene],.divider[data-scene]').forEach(s=>{if(s.querySelector(':scope>.scene-bg'))return;const h=sceneSVG(s.dataset.scene).replace(/sc(Sky|Sea|Fill|Line)/g,'$&'+(++sceneN));if(h)s.insertAdjacentHTML('afterbegin',h)})}
 sceneInit();
+
+/* ===== 간지 쪽 목록: .divider 안의 빈 <ol class="div-list"></ol>을 그 섹션 쪽들의 번호·제목으로 채운다(누르면 그 쪽으로) ===== */
+function divLists(){wraps.forEach((w,i)=>{const s=w.firstElementChild,ol=s.matches('.divider')&&s.querySelector('ol.div-list');if(!ol||ol.children.length)return;let h='';for(let j=i+1;j<wraps.length;j++){const t=wraps[j].firstElementChild;if(t.matches('.divider,.thanks'))break;const h2=t.querySelector('h2');if(!h2)continue;h+='<li><a href="#p'+(j+1)+'"><b>'+String(j+1).padStart(2,'0')+'</b><span>'+cjsEsc(h2.textContent.trim())+'</span></a></li>'}ol.innerHTML=h})}
+divLists();
+
+/* ===== 진행 막대(섹션별 칸)와 현재 위치 =====
+ 화면 아래 얇은 막대가 섹션마다 칸으로 나뉘어 지금 어느 섹션의 몇 번째인지 보여 준다. 칸을 누르면 그 섹션 첫 쪽으로. 툴바 왼쪽에는 "자료 제목 › 섹션 › 쪽 제목". */
+function progKey(s){if(s.matches('.cover,.agenda-page'))return['시작','표지·목차'];if(s.matches('.thanks'))return['끝','마무리'];if(s.matches('.divider')){const n=(s.querySelector('.div-num')||{}).textContent||'',t=(s.querySelector('.div-body h2')||{}).textContent||'';return[n.trim()||t.trim(),(n.trim()+' '+t.trim()).trim()]}const n=s.querySelector('header .section-number'),m=s.querySelector('header .section-name'),a=n?n.textContent.trim():'',b=m?m.textContent.trim():'';return[a||b||'·',(a+' '+b).trim()]}
+const progSegs=[];(()=>{let last=null;wraps.forEach((w,i)=>{const [k,name]=progKey(w.firstElementChild);if(!last||last.k!==k){last={k,name,start:i,n:0};progSegs.push(last)}last.n++})})();
+const prog=document.createElement('div');prog.id='prog';prog.setAttribute('aria-hidden','true');prog.innerHTML=progSegs.map((g,i)=>'<a data-g="'+i+'" title="'+cjsEsc(g.name)+' ('+(g.start+1)+'–'+(g.start+g.n)+'쪽)" style="flex:'+g.n+'"><i></i></a>').join('');document.body.appendChild(prog);
+prog.addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if(a)show(progSegs[+a.dataset.g].start,true)});
+const crumb=document.createElement('span');crumb.id='crumb';{const tb=document.querySelector('.toolbar');tb&&tb.prepend(crumb)}
+function chrome(){progSegs.forEach((g,i)=>{const a=prog.children[i],f=Math.max(0,Math.min(1,(current-g.start+1)/g.n));a.firstChild.style.width=(f*100)+'%';a.classList.toggle('cur',current>=g.start&&current<g.start+g.n)});
+ const s=wraps[current]&&wraps[current].firstElementChild;if(!s)return;const [,sec]=progKey(s),h=s.querySelector('h2,h1');crumb.innerHTML='<b>'+cjsEsc((document.title||'').split(/ — | · /)[0])+'</b>'+(sec?' › '+cjsEsc(sec):'')+(h&&!s.matches('.cover')?' › '+cjsEsc(h.textContent.trim()):'')}
+new MutationObserver(chrome).observe($('count'),{childList:true,characterData:true,subtree:true});chrome();
+$('count').title='목차 열기 (G) · 숫자를 치고 Enter로 그 쪽으로 이동';
+
+/* ===== 자체 검수: 주소 끝에 ?check를 붙여 열거나, 콘솔에서 deckCheck()
+ 쪽·본문의 세로·가로 넘침과 쪽 밖·본문 밖으로 나간 개체를 찾아 오른쪽 위에 목록으로 보여 준다(문제 쪽은 빨간 테두리). 보기 화면(발표 전)에서 잰다. */
+function deckCheck(panel){if(presenting)setPresent(false);const out=[],desc=e=>(e.tagName.toLowerCase()+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/)[0]:'')+' "'+(e.textContent||'').trim().slice(0,18)+'"');
+ wraps.forEach((w,i)=>{const s=w.firstElementChild,R=s.getBoundingClientRect(),k=R.width/(s.offsetWidth||1),tol=2*k,iss=[],m=s.querySelector(':scope>main'),bad=new Set();
+  if(s.scrollHeight>s.clientHeight+1)iss.push('쪽 세로 넘침 '+(s.scrollHeight-s.clientHeight)+'px');if(s.scrollWidth>s.clientWidth+1)iss.push('쪽 가로 넘침 '+(s.scrollWidth-s.clientWidth)+'px');
+  if(m&&m.scrollHeight>m.clientHeight+1)iss.push('본문 세로 넘침 '+(m.scrollHeight-m.clientHeight)+'px');
+  const M=m&&m.getBoundingClientRect();s.querySelectorAll('*').forEach(e=>{if(e.closest('.scene-bg,dialog:not([open]),.dens,.edit-box,svg *,canvas')||[...bad].some(b=>b.contains(e)))return;const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return;
+   if(r.right>R.right+tol||r.left<R.left-tol||r.bottom>R.bottom+tol||r.top<R.top-tol){bad.add(e);iss.push('쪽 밖: '+desc(e))}else if(M&&m.contains(e)&&(r.right>M.right+tol||r.left<M.left-tol)){bad.add(e);iss.push('본문 영역 밖: '+desc(e))}});
+  s.classList.toggle('ck-bad',iss.length>0);if(iss.length)out.push({page:i+1,issues:[...new Set(iss)].slice(0,6)})});
+ if(panel){let p=$('ckp');if(!p){p=document.createElement('div');p.id='ckp';document.body.appendChild(p);p.addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(a)show(+a.dataset.p-1,true);if(e.target.closest('.ckx'))p.remove()})}
+  p.innerHTML='<b>검수 결과 · '+(out.length?'문제 '+out.length+'쪽':'문제 없음')+'</b><button class="ckx" type="button" aria-label="닫기">✕</button>'+out.map(o=>'<a data-p="'+o.page+'"><em>'+o.page+'쪽</em>'+o.issues.map(cjsEsc).join('<br>')+'</a>').join('')}
+ console.table&&console.table(out.map(o=>({쪽:o.page,문제:o.issues.join(' / ')})));return out}
+window.deckCheck=deckCheck;
+if(/[?&]check\b/.test(location.search))addEventListener('load',()=>setTimeout(()=>deckCheck(true),1200));
 /* ===== QR 코드(선택) =====
  figure.qr의 data-qr(주소·글)을 QR 코드(SVG)로 그린다. 도구는 qrcode-generator(MIT, assets/vendor/qrcode.js)로, 덱에 넣거나 CDN으로 불러온다.
  도구가 없으면 이미 그려 둔 그림(저장본)을 그대로 두고, 그것도 없으면 주소를 글자로 보여 준다. 인쇄에도 선명하다. */
@@ -1579,6 +1644,8 @@ if(document.readyState==='complete'){qrInit();ecInit()}else addEventListener('lo
 
 ## 검수 (건너뛰지 않는다)
 
+**브라우저 자체 검수(어디서나 됨)** — 완성 파일 주소 끝에 `?check`를 붙여 열면(예: `deck.html?check`) 모든 쪽을 재서 오른쪽 위에 결과를 보여 준다. 문제 쪽은 빨간 테두리가 생기고, 목록을 누르면 그 쪽으로 간다. 찾는 것은 쪽·본문의 세로·가로 넘침과 쪽 밖·본문 영역 밖으로 나간 개체다. 브라우저 도구만 있는 환경에서는 파일을 열고 `deckCheck()`를 실행해 돌려받은 목록(`[{page, issues}]`)을 읽는다. 결과가 `[]`이어야 한다. 아래 파이썬 검수가 안 되는 환경(playwright 없음)에서는 이것으로 대신하고, 쪽별 화면을 눈으로 확인한다.
+
 쪽은 높이(`--sh`) 고정이라 내용이 넘치면 잘리거나 바닥글과 겹친다. HTML을 저장한 뒤 매번 실행한다. 브라우저 자동화가 없으면 먼저 설치한다: `pip install playwright` 후 `playwright install chromium`(작업 환경의 일반 절차).
 
 ```python
@@ -1624,8 +1691,8 @@ with sync_playwright() as p:
 
 ## 하지 않는 것
 
-- "디자인 보기"에 없는 색·글꼴, 그라디언트·이모지·장식 도형을 추가하지 않는다(표지 장면의 그림은 예외, 정해진 세 장면만).
-- 복잡한 연출을 넣지 않는다. 움직이는 배경은 표지(와 감사 쪽) 장면 하나뿐이고, 입자·연결망·여러 궤도처럼 요소가 많은 움직임은 쓰지 않는다. 같은 기관명·로고를 한 쪽에 두 번 넣지 않는다.
+- "디자인 보기"에 없는 색·글꼴, 그라디언트·이모지·장식 도형을 추가하지 않는다(표지 장면의 그림은 예외, 정해진 장면만).
+- 배경과 상관없는 연출을 넣지 않는다. 움직이는 배경은 표지(와 감사 쪽)에 한 종류뿐이다. 요소가 많은 움직임(물결선·궤도·연결망)은 "배경 효과 모음"대로 배경 그림과 어울릴 때만 쓴다. 같은 기관명·로고를 한 쪽에 두 번 넣지 않는다.
 - 사진·로고를 인터넷에서 가져오지 않는다(인터넷에서 불러오는 것은 글꼴과 선택 기능인 Chart.js·ECharts뿐). 재단 로고는 `assets/`의 CI 파일, 그 밖의 사진·로고는 사용자가 준 파일만 쓴다.
 - 자료에 없는 내용으로 쪽을 채우지 않는다. 쪽이 비면 쪽 수를 줄인다.
 - 발표 스크립트·기획서 같은 별도 문서를 요청 없이 함께 만들지 않는다.

@@ -20,6 +20,7 @@
 ## 구성
 - SKILL.md: 스킬 본문(CSS·JS·쪽 유형·밀도 기준·검수 절차)
 - assets/: 재단 CI 로고(가로형 한글·한영·영문 약식, 세로형 한영 공식, 심볼, 각 흰색판). 압축을 풀 때 SKILL.md와 같은 폴더 구조를 유지해야 로고가 들어간다. assets/vendor/qrcode.js는 QR 코드 도구(qrcode-generator, MIT)
+- assets/extras/: 표지 배경 효과 모음(물결선·궤도·연결망, 보관용 — 배경 그림과 어울릴 때만 사용)
 - examples/: 샘플 덱(5쪽, 간결형 표지)과 쪽 유형 예시(15쪽, 표지 3종·목차·P~Z), 디자인 시안 예시(3안), 발표 효과 예시, Chart.js 차트 예시, ECharts·QR 코드 예시
 
 ## 요청 양식 (복사해서 쓰기)

@@ -73,16 +73,56 @@ test('밀도 단계는 분량을 막지 않고 글자 크기를 함께 바꾼다
   assert.ok(!skill.includes('발표형 덱에서 3단계는 안 된다'), '단계를 막는 규칙이 남아 있으면 안 됩니다');
 });
 
-test('표지 장면은 세 가지뿐이고, 장면마다 움직이는 요소는 하나다', () => {
+test('표지 장면은 정해진 네 가지이고, 장면마다 움직이는 요소는 하나다', () => {
   const js = read('assets/deck.js'), css = read('assets/deck.css');
   const i = js.indexOf('function sceneSVG('), body = js.slice(i, js.indexOf('function sceneInit(', i));
   assert.ok(i > 0, 'sceneSVG가 있어야 합니다');
-  for (const t of ['sea', 'rise', 'geo']) {
+  for (const t of ['sea', 'rise', 'geo', 'lines']) {
     const seg = body.slice(body.indexOf(`if(t==='${t}')`)).split("if(t==='")[1];
-    const moving = new Set((seg.match(/sc-(wave2?|glow|spin|pulse)/g) || []).map(m => m.replace('wave2', 'wave')));
+    const moving = new Set((seg.match(/sc-(wave2?|glow|spin|pulse|drift)/g) || []).map(m => m.replace('wave2', 'wave')));
     assert.equal(moving.size, 1, `${t} 장면의 움직임은 한 가지여야 합니다(물결은 두 줄): ${[...moving]}`);
   }
-  assert.ok(js.includes(".replace(/sc(Sky|Sea|Fill)/g,'$&'+(++sceneN))"), '쪽마다 그림 id가 달라야 숨은 쪽의 그라디언트를 잃지 않습니다');
+  assert.ok(js.includes(".replace(/sc(Sky|Sea|Fill|Line)/g,'$&'+(++sceneN))"), '쪽마다 그림 id가 달라야 숨은 쪽의 그라디언트를 잃지 않습니다');
   assert.ok(css.includes('@media print{.scene-bg *{animation:none!important}}'), '인쇄에서는 멈춰야 합니다');
   assert.ok(skill.includes('**기관명은 표지에 한 번만.**'), '표지 기관명 반복 규칙');
+});
+
+test('색 보기는 계열로 묶여 있고, 시안 세 안은 서로 다른 계열을 쓴다', () => {
+  const rows = [...skill.matchAll(/^\| ([^|]+?) \| (파랑|초록|보라|무채) \| [^|]+ \| `(#[0-9A-Fa-f]{6})` \|/gm)];
+  const fams = new Set(rows.map(r => r[2]));
+  assert.ok(rows.length >= 7 && fams.size >= 4, '색 표에 계열(파랑·초록·보라·무채)이 있어야 합니다');
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  for (const r of rows) assert.ok(1.05 / (lum(r[3]) + 0.05) >= 4.5, `${r[1]}(${r[3]})는 흰 바탕 대비 4.5:1 이상이어야 합니다`);
+  assert.ok(skill.includes('**세 안은 서로 다르게 느껴져야 한다.**'), '시안 색 계열 규칙');
+  assert.ok(!read('assets/deck.css').includes('#f2f7fc'), '표지 배경에 파란 기운을 고정하면 안 됩니다(--sky-soft 사용)');
+});
+
+test('보관용 배경 효과(물결선·궤도·연결망) 코드가 남아 있고 사용 조건이 적혀 있다', () => {
+  const js = read('assets/extras/cover-motifs.js'), css = read('assets/extras/cover-motifs.css');
+  for (const t of ["type==='wave'", "type==='orbit'", "type==='net'"]) assert.ok(js.includes(t), t);
+  assert.ok(js.includes('IntersectionObserver') && js.includes('beforeprint'), '보일 때만 그리고 인쇄에서는 멈춰야 합니다');
+  assert.ok(css.includes('canvas.motif'), 'CSS');
+  assert.ok(skill.includes('배경 그림(장면 또는 사용자 사진)과 어울리는 배경 효과일 때만'), '사용 조건');
+});
+
+test('테마마다 포인트 색(--accent·--accent-ink)이 있고 글자용은 대비 4.5:1 이상이다', () => {
+  const rows = [...skill.matchAll(/^\| ([^|]+?) \| (?:파랑|초록|보라|무채) \|.*\| [^|`]*`(#[0-9A-Fa-f]{6})` \/ `(#[0-9A-Fa-f]{6})` \|$/gm)];
+  assert.ok(rows.length >= 7, '색 표의 모든 테마에 포인트 색이 있어야 합니다');
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  for (const r of rows) assert.ok(1.05 / (lum(r[3]) + 0.05) >= 4.5, `${r[1]} 포인트 글자색 ${r[3]}`);
+  const css = read('assets/deck.css');
+  assert.ok(css.includes('--accent:#F5821E;--accent-ink:#B85A06'), '기본 포인트 색');
+  assert.ok(css.includes('border-right:19px solid var(--accent)') && css.includes('.section-number{box-shadow:inset 0 -4px 0 var(--accent)}'), '포인트 색을 쓰는 자리');
+});
+
+test('자체 검수·진행 막대·간지 쪽 목록·선 물결 장면이 있다', () => {
+  const js = read('assets/deck.js'), css = read('assets/deck.css');
+  assert.ok(js.includes('window.deckCheck=deckCheck') && /\[\?&\]check\b/.test(js), '?check 자체 검수');
+  assert.ok(js.includes("iss.push('쪽 밖: '") && js.includes("iss.push('본문 영역 밖: '"), '쪽 밖·본문 밖 개체 검사');
+  assert.ok(js.includes("prog.id='prog'") && js.includes("crumb.id='crumb'"), '진행 막대와 현재 위치');
+  assert.ok(js.includes('function divLists()') && js.includes(".agenda a,.div-list a"), '간지 쪽 목록과 이동');
+  assert.ok(js.includes("s.matches('.divider')") && js.includes("?'zoom':dk"), '간지 확대 전환');
+  assert.ok(js.includes("if(t==='lines')") && css.includes('.scene-bg .sc-drift'), '선 물결 장면');
+  assert.ok(js.includes("#prog,#crumb,#ckp"), '저장본에서는 검수·막대를 뺀다');
+  assert.ok(css.includes('@media print{#prog,#crumb,#ckp{display:none!important}'), '인쇄에서 숨김');
 });
