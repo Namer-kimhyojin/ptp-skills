@@ -7,7 +7,7 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 
 사용자가 준 자료(보고서, 공문, 엑셀, 메모, 수치)를 읽고 **기획안 단계 없이, 디자인 시안 확인 한 번을 거쳐 완성된 발표자료**를 만든다. 결과물은 쪽(기본 A4 가로) 여러 장으로 이루어진 **단일 HTML 파일 한 개**이고, 브라우저에서 넘겨 보며 발표하고, 브라우저 인쇄(Ctrl+P)로 PDF가 된다. 사업·부서·행사 종류와 무관하게 재단 안에서 범용으로 쓴다.
 
-이 문서만으로 동작한다. CSS·JS·마크업이 모두 여기 들어 있어 별도 아티팩트, 디자인 시스템, 글꼴 파일, 네트워크 접속에 의존하지 않는다(글꼴은 있으면 쓰고 없으면 시스템 글꼴로 대체한다). 예외는 선택 기능인 "차트(Chart.js)" 하나다. 쓰면 인터넷에서 차트 도구를 불러오고, 연결이 없으면 같은 데이터를 표로 보여 준다.
+이 문서만으로 동작한다. CSS·JS·마크업이 모두 여기 들어 있어 별도 아티팩트, 디자인 시스템, 글꼴 파일, 네트워크 접속에 의존하지 않는다(글꼴은 있으면 쓰고 없으면 시스템 글꼴로 대체한다). 예외는 선택 기능인 "차트(Chart.js)"·"차트(ECharts)"다. 쓰면 인터넷에서 차트 도구를 불러오고, 연결이 없으면 같은 데이터를 표로 보여 준다. "QR 코드"는 도구를 파일 안에 넣으므로 인터넷 없이도 그려진다.
 
 - 쪽 틀은 같고 내용만 바뀐다. 이 문서의 CSS·JS·마크업 조각을 그대로 쓰고, 새 스타일을 임의로 만들지 않는다.
 - 슬라이드 기획 문서(MD)만 필요하면 이 스킬이 아니라 슬라이드 기획 스킬을 쓴다. PowerPoint(.pptx)를 명시적으로 요청받으면 pptx 스킬을 쓴다.
@@ -182,7 +182,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 **검사와 보여 주기**
 - "검수"의 넘침 검사를 시안 파일에도 돌린다(`overflow`가 `[]`). 브라우저 자동화가 되면 시안 파일 전체를 한 장 화면 이미지로 찍어 직접 확인한다.
 - 시안 파일을 전달한다(파일 전달 도구가 있으면 HTML과 화면 이미지를 함께 보내고, 없으면 경로). 안내는 짧게: 세 안의 차이 한 줄씩, 추정한 기본 정보(발표 유형·청중, 예상 쪽수와 발표 시간, 발표자·일자, 공개 범위).
-- 질문 도구로 고르게 한다. 질문 1 "어느 시안으로 만들까요?" — 보기 `A안 …`·`B안 …`·`C안 …`(설명에 비율·색·타이포그래피·밀도), 직접 입력으로 "A안에 B안 색"처럼 섞기. 질문 2 "추정한 구성이 맞나요?" — 보기 "맞아요"·"고칠게요"(직접 입력). 질문 3 "발표 효과를 넣을까요?"(여러 개 선택) — 보기 "넣지 않음"·"자동 연출(차례로 등장·막대 차오르기·사진 선명해짐)"·"클릭마다 순차 등장"·"숫자 올라가기·호버 강조". 배경 영상은 사용자가 영상 파일을 줄 때만 묻는다. 타이머 쪽·참여형 계산기·Chart.js 차트는 사용자가 요청하거나 자료에 맞을 때만 쓴다("발표 효과", "차트" 참고).
+- 질문 도구로 고르게 한다. 질문 1 "어느 시안으로 만들까요?" — 보기 `A안 …`·`B안 …`·`C안 …`(설명에 비율·색·타이포그래피·밀도), 직접 입력으로 "A안에 B안 색"처럼 섞기. 질문 2 "추정한 구성이 맞나요?" — 보기 "맞아요"·"고칠게요"(직접 입력). 질문 3 "발표 효과를 넣을까요?"(여러 개 선택) — 보기 "넣지 않음"·"자동 연출(차례로 등장·막대 차오르기·사진 선명해짐)"·"클릭마다 순차 등장"·"숫자 올라가기·호버 강조". 배경 영상은 사용자가 영상 파일을 줄 때만 묻는다. 타이머 쪽·참여형 계산기·Chart.js·ECharts 차트·QR 코드는 사용자가 요청하거나 자료에 맞을 때만 쓴다("발표 효과", "차트", "QR 코드" 참고).
 - 섞은 조합은 항목별로 해당 안의 값을 가져온다. 시안에 없던 값(예: 4:3)을 말하면 그 값으로 만든다.
 - 고른 뒤에는 다시 묻지 않고 전체 자료를 만든다. 최종 답변의 "기본값으로 정한 항목"에 고른 안과 값(비율·색·타이포그래피 강도와 서체·밀도·표지·효과)을 적는다.
 
@@ -677,7 +677,56 @@ pts=[(round((i+.5)*1000/n),round(290-(v-lo)/(hi-lo)*250)) for i,v in enumerate(v
 - 혼합 차트(막대 + 선)는 값 글자가 많아 복잡해지기 쉽다. 결론에 필요한 쪽만 값을 보이거나(`"labels":"bar"`), 선 값을 축으로만 읽게 한다. 완성 후 화면 이미지에서 글자가 겹치지 않는지 눈으로 확인한다.
 - 쓰지 않는 것: 극좌표(polar area, 읽기 어려움), 3D·그라데이션 채우기, 5조각 넘는 파이·도넛, 데이터셋 5개 넘는 차트. 막대 차트의 값축은 0부터 시작한다(Chart.js 기본).
 - 차트 쪽에도 결론 문장(h2), 기준일·단위(`note`)를 둔다. 수치는 자료의 값만 쓴다.
-- 차트가 든 덱은 검수 스크립트가 인터넷에서 차트 도구를 받은 뒤 찍도록 `wait_until='networkidle'`로 연다(아래 "검수"에 반영됨).
+- 차트(Chart.js·ECharts)가 든 덱은 검수 스크립트가 인터넷에서 차트 도구를 받은 뒤 찍도록 `wait_until='networkidle'`로 연다(아래 "검수"에 반영됨).
+
+## 차트 (ECharts, 선택)
+
+Chart.js에 없는 형태 — **흐름(생키)·구성 비중(트리맵·선버스트)·달성률 게이지·요일×시간 같은 표(히트맵)·기관 관계도** — 가 결론을 가장 잘 보여 줄 때만 Apache ECharts를 쓴다. 막대·선·도넛·레이더처럼 Chart.js로 되는 것은 Chart.js로 그린다(한 덱에 두 도구를 섞어도 되지만, 같은 종류의 차트는 한 도구로 통일). 차트 종류는 ECharts 공식 예제(echarts.apache.org/examples)를 따른다.
+
+**불러오기** — ECharts 차트가 하나라도 있으면 `<head>` 끝에 넣는다(버전·무결성 값 그대로, 약 1.1MB).
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js" integrity="sha384-C2iskrW/uPW46KzOjrvJIQo4YkV8lkD+QS0CrDN18IIPIpT/g2USu8bTP3nvmIAD" crossorigin="anonymous" defer></script>
+```
+
+**넣는 법** — `figure.ec` 안에 설정 JSON 하나를 둔다. 높이는 `style="height:…px"`, 화면 읽기 도구용 이름은 `data-label`.
+
+```html
+<figure class="ec" style="height:420px" data-label="2026년 사업비 집행 흐름"><script type="application/json">{"series":[{"type":"sankey","data":[{"name":"국비"},{"name":"도비"},{"name":"기업지원"},{"name":"인력양성"},{"name":"운영"}],"links":[{"source":"국비","target":"기업지원","value":32},{"source":"국비","target":"인력양성","value":12},{"source":"도비","target":"기업지원","value":8},{"source":"도비","target":"운영","value":6}]}],"tooltip":{},"ptp":{"unit":"억원","labels":true}}</script></figure>
+```
+
+- JSON은 ECharts `option` 그대로이고 색·글꼴은 쓰지 않는다. 색(주색 → 회청색 → 연한 주색, 연한 칸은 진한 글자), 글꼴, 축·눈금·범례, 생키(출발 마디 주색·도착 마디 회청색·흐름선), 게이지 모양은 그 쪽의 CSS 변수에서 자동으로 맞춘다. 인쇄가 선명하도록 SVG로 그린다.
+- `ptp` 칸(이 스킬 전용): `unit` 단위(값 표시·마우스 올림·게이지 숫자에 붙음) · `labels: true` 값 표시(파이는 이름과 %, 생키·트리맵·선버스트·깔때기는 이름과 값). 빨강은 쓰지 않는다(예상·목표선은 Chart.js 차트에서).
+- 발표 중 그 쪽(또는 그 단계)이 나타날 때 다시 그려지며 나타나고, 숨어 있던 쪽은 처음 보일 때 그린다. 편집 모드에서 상자를 옮기고 크기를 바꾸면 차트가 따라 맞춰진다. 데이터는 JSON을 고친다.
+- 인터넷 연결이 없거나 설정이 잘못되면 같은 데이터의 표(범주축 차트는 항목별, 히트맵은 가로×세로 칸, 생키·관계도는 출발·도착·값, 그 밖에는 이름·값)와 안내 한 줄이 나온다. 인터넷이 없는 곳에서 발표할 자료면 쓰지 않는다.
+
+| 보여 줄 것 | `series.type`·설정 | 공식 예제 |
+|---|---|---|
+| 예산·인원이 어디서 어디로 가는지 | `sankey` (`data` 이름 목록 + `links` 출발·도착·값) | Sankey › Basic Sankey |
+| 큰 묶음 안의 비중(항목 6개 이상) | `treemap` (`data`의 `name`·`value`, 하위는 `children`) | Treemap › Basic |
+| 2단계 구성비(분야 → 세부) | `sunburst` (`children`, 두 단계까지) | Sunburst › Basic |
+| 목표 달성률 하나 | `gauge` (`data:[{"value":87,"name":"달성률"}]`, `max`, `ptp.unit:"%"`) | Gauge › Progress Gauge |
+| 단계별 감소(신청 → 선정 → 완료) | `funnel` (`sort:"none"`이면 입력 순서) | Funnel › Basic |
+| 두 범주의 교차 크기(지역×분야, 월×과정) | `heatmap` + `xAxis`·`yAxis` 범주 + `visualMap` | Heatmap › Cartesian |
+| 기관·기업 사이 관계 | `graph` (`layout:"circular"` 또는 `"force"`, 노드 15개 이하, 이름은 원 아래) | Graph › Les Miserables(단순화) |
+
+- 게이지는 한 쪽에 하나 또는 나란히 두세 개(같은 크기)까지 쓴다. 바늘·눈금은 기본으로 숨겨져 숫자와 진행 막대만 보인다.
+- 지도는 ECharts에 들어 있지 않아 지역 경계 파일(GeoJSON)이 따로 필요하다. 사용자가 지도 파일을 주면 그때만 `echarts.registerMap`으로 덱 단위 스크립트에 넣고, 인터넷에서 지도 파일을 찾아 넣지 않는다.
+- 쓰지 않는 것: 3D·극좌표 막대·테마 강, 애니메이션 효과(물결·반짝임), 노드 15개 넘는 관계도, 세 단계 넘는 선버스트. 차트 쪽에도 결론 문장(h2), 기준일·단위(`note`)를 둔다.
+
+## QR 코드 (선택)
+
+신청서·설문·자료 받기·행사 안내처럼 **발표를 본 사람이 휴대폰으로 바로 열어야 하는 주소**가 있을 때 마무리 쪽이나 감사 쪽에 QR 코드를 넣는다. 주소는 사용자가 준 것만 쓴다(만들거나 줄임 주소로 바꾸지 않는다).
+
+```html
+<div class="qr-panel"><figure class="qr" data-qr="https://example.or.kr/apply"></figure><div><b>참가 신청</b><span>11. 20.(목)까지 휴대폰으로 신청</span><small>example.or.kr/apply</small></div></div>
+```
+
+- `figure.qr`의 `data-qr`에 주소(또는 짧은 글)를 넣으면 SVG로 그린다. 크기는 `style="width:…px"`(기본 150px, `qr-panel` 안 128px). 인쇄본에서도 2cm보다 작게 하지 않는다.
+- `qr-panel`은 QR 왼쪽 + 이름(`b`)·설명(`span`)·주소 글자(`small`)다. 주소 글자를 꼭 함께 써서 QR을 못 읽는 사람도 입력할 수 있게 한다. 감사 쪽에서는 `thanks-main`의 발표자 줄 아래에 둔다. 한 쪽에 QR은 둘까지.
+- 도구(qrcode-generator, MIT)는 `assets/vendor/qrcode.js`에 있고 "파일 구성"의 넣기 코드가 QR이 있는 덱에만 파일 안에 넣는다. 그래서 인터넷 없이도 그려진다. 코드 실행이 안 되는 환경에서는 대신 `<head>` 끝에 `<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js" integrity="sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA" crossorigin="anonymous" defer></script>`를 넣는다.
+- 도구를 불러오지 못하면 QR 자리에 주소 글자가 나온다. 편집 모드에서 ‘저장’한 파일에는 그려진 QR이 그대로 남는다.
+- 완성 후 화면 이미지의 QR을 휴대폰으로 찍어 주소가 맞게 열리는지 확인한다(검수 체크리스트).
 
 ## 로고 (CI)
 
@@ -770,6 +819,9 @@ html=pathlib.Path('deck.html').read_text(encoding='utf-8')
 css=(SKILL_DIR/'assets'/'deck.css').read_text(encoding='utf-8'); js=(SKILL_DIR/'assets'/'deck.js').read_text(encoding='utf-8')
 assert '/*DECK_CSS*/' in html and '/*DECK_JS*/' in html
 html=html.replace('/*DECK_CSS*/',css,1).replace('/*DECK_JS*/',js,1)
+if 'class="qr"' in html:                                   # QR 코드가 있으면 도구를 파일 안에 넣는다(인터넷 없이 그려짐)
+    qr=(SKILL_DIR/'assets'/'vendor'/'qrcode.js').read_text(encoding='utf-8')
+    html=html.replace('</head>','<script>'+qr+'</script>\n</head>',1)
 pathlib.Path('deck.html').write_text(html,encoding='utf-8')
 ```
 
@@ -1029,6 +1081,10 @@ body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:no
 @media print{[data-step]{opacity:1!important;transform:none!important}.timer-ctl,.timer-in{display:none!important}.hover-focus>*{opacity:1!important;transform:none!important}}
 /* 차트(Chart.js, 선택) */
 .cjs{position:relative;margin:0;width:100%;height:300px}.cjs canvas{display:block}.cjs:has(.cjs-fb){height:auto!important}.cjs table.cjs-fb{font-size:13pt}.cjs p.cjs-fb{margin-top:8px}
+/* QR 코드·ECharts(선택) */
+.qr{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;width:150px}.qr svg.qr-svg{display:block;width:100%;height:auto}.qr figcaption{font-size:12pt;font-weight:700;color:var(--ink);text-align:center;line-height:1.35}.qr .qr-fb{margin:0;width:100%;padding:10px;border:2px dashed var(--line-card);border-radius:8px;font-size:11pt;color:var(--ink);word-break:break-all;text-align:center}
+.qr-panel{display:flex;align-items:center;gap:22px;padding:14px 22px 14px 14px;border:1px solid var(--line-card);border-radius:8px;background:#fff}.qr-panel .qr{width:128px;flex:none}.qr-panel b{display:block;font-size:17pt;color:var(--blue)}.qr-panel span{display:block;margin-top:4px;font-size:14pt;color:var(--ink)}.qr-panel small{display:block;margin-top:6px;font-size:11pt;color:var(--muted);word-break:break-all}.thanks-main .qr-panel{align-self:flex-start;margin-top:26px}
+.ec{position:relative;margin:0;width:100%;height:300px}.ec>.ec-c{position:absolute;inset:0}.ec:has(.cjs-fb){height:auto!important}.ec table.cjs-fb{font-size:13pt}.ec p.cjs-fb{margin-top:8px}
 /* 무료 웹폰트(쓸 때만 내려받음): SUIT·G마켓 산스·페이퍼로지. 프리텐다드는 <head>의 링크, 본고딕·명조·IBM Plex는 Google Fonts 링크 */
 @font-face{font-family:'SUIT Variable';src:url(https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.woff2) format('woff2-variations');font-weight:100 900;font-display:swap}
 @font-face{font-family:GmarketSans;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff) format('woff');font-weight:500;font-display:swap}@font-face{font-family:GmarketSans;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff) format('woff');font-weight:700 900;font-display:swap}
@@ -1104,7 +1160,7 @@ const obs=new IntersectionObserver(syncCur,{threshold:[0,.5,1]});wraps.forEach(w
 /* ===== 편집 모드: 글 수정 · 이동 · 크기(글자 비례) ===== */
 const scaleOf=s=>s.getBoundingClientRect().width/s.offsetWidth||1;
 const hasText=n=>[...n.childNodes].some(c=>c.nodeType===3&&c.textContent.trim());
-function pick(t,sheet){let el=t.nodeType===1?t:t.parentElement;while(el&&el!==sheet){if(el.tagName==='IMG'||el.classList.contains('tbox')||el.matches('figure.cjs')||hasText(el)){while(el.parentElement&&el.parentElement!==sheet&&getComputedStyle(el).display==='inline')el=el.parentElement;return el}el=el.parentElement}return null}
+function pick(t,sheet){let el=t.nodeType===1?t:t.parentElement;while(el&&el!==sheet){if(el.tagName==='IMG'||el.classList.contains('tbox')||el.matches('figure.cjs,figure.ec,figure.qr')||hasText(el)){while(el.parentElement&&el.parentElement!==sheet&&getComputedStyle(el).display==='inline')el=el.parentElement;return el}el=el.parentElement}return null}
 function mkBox(){box=document.createElement('div');box.className='edit-box';for(const h of['nw','ne','sw','se','w','e']){const i=document.createElement('i');i.dataset.h=h;box.appendChild(i)}}
 function placeBox(){if(!box)mkBox();if(!sel||!editing||!sel.isConnected){box.remove();return}const s=sel.closest('.sheet'),sr=s.getBoundingClientRect(),r=sel.getBoundingClientRect(),k=sr.width/s.offsetWidth;if(box.parentElement!==s)s.appendChild(box);box.style.left=((r.left-sr.left)/k-s.clientLeft)+'px';box.style.top=((r.top-sr.top)/k-s.clientTop)+'px';box.style.width=(r.width/k)+'px';box.style.height=(r.height/k)+'px'}
 const setT=(el,x,y)=>{el.dataset.tx=x;el.dataset.ty=y;el.style.transform='translate('+x+'px,'+y+'px)'};
@@ -1118,7 +1174,7 @@ function setEditing(on){if(on)setTool('none',true);if(on&&presenting)setPresent(
 $('edit').onclick=()=>setEditing(!editing);
 $('addtext').onclick=()=>{const s=wraps[current].firstElementChild,d=document.createElement('div');d.className='tbox';d.textContent='새 텍스트';s.appendChild(d);select(d);startTyping(d);getSelection().selectAllChildren(d)};
 $('fdown').onclick=()=>sel&&scaleFonts(sel,.9);$('fup').onclick=()=>sel&&scaleFonts(sel,1.1);$('undo').onclick=doUndo;
-function cleanHtml(){endTyping();sel=null;placeBox();countReset();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.is-on,.timer.done,.fx-in,.a-run,.a-prev').forEach(n=>n.classList.remove('is-on','done','fx-in','a-run','a-prev'));c.querySelectorAll('[data-anim]').forEach(n=>{n.style.removeProperty('animation-delay');n.style.removeProperty('animation-duration');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('[style*="--fi"]').forEach(n=>{n.style.removeProperty('--fi');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('dialog[open]').forEach(n=>n.removeAttribute('open'));c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#szp,#fsnote,.cjs-fb').forEach(n=>n.remove());c.querySelector('body').className='';c.classList.remove('js');c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
+function cleanHtml(){endTyping();sel=null;placeBox();countReset();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.is-on,.timer.done,.fx-in,.a-run,.a-prev').forEach(n=>n.classList.remove('is-on','done','fx-in','a-run','a-prev'));c.querySelectorAll('[data-anim]').forEach(n=>{n.style.removeProperty('animation-delay');n.style.removeProperty('animation-duration');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('[style*="--fi"]').forEach(n=>{n.style.removeProperty('--fi');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('dialog[open]').forEach(n=>n.removeAttribute('open'));c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#szp,#fsnote,.cjs-fb,.qr-fb,.ec-c').forEach(n=>n.remove());c.querySelector('body').className='';c.classList.remove('js');c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
 function downloadHtml(name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cleanHtml()],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 function saveHtml(){markDirty(false);downloadHtml((document.title||'deck')+'-편집본.html')}
 $('save').onclick=saveHtml;
@@ -1316,9 +1372,9 @@ const tick=t=>{const p=Math.min(1,(t-t0)/900),v=num*(1-Math.pow(1-p,3));let s=v.
 function countReset(){document.querySelectorAll('[data-count]').forEach(el=>{cancelAnimationFrame(el._raf);if(el._fin!==undefined){const tn=[...el.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.textContent));if(tn)tn.textContent=el._fin}})}
 const hidden=el=>{const s=el.closest('[data-step]');return s&&!s.classList.contains('is-on')};
 function stepVals(w){return[...new Set([...w.querySelectorAll('[data-step]')].map(e=>+e.dataset.step||0))].sort((a,b)=>a-b)}
-function stepEnter(i,back){const w=wraps[i];typeof cjsReplay==='function'&&cjsReplay(w);fxEnter(w);animPage(w,back);w.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('is-on',!!back));w.querySelectorAll('[data-count]').forEach(e=>{if(!hidden(e))countUp(e)})}
+function stepEnter(i,back){const w=wraps[i];typeof cjsReplay==='function'&&cjsReplay(w);typeof ecReplay==='function'&&ecReplay(w);fxEnter(w);animPage(w,back);w.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('is-on',!!back));w.querySelectorAll('[data-count]').forEach(e=>{if(!hidden(e))countUp(e)})}
 function stepGo(d){const w=wraps[current],vals=stepVals(w);if(!vals.length)return false;const of=v=>[...w.querySelectorAll('[data-step]')].filter(e=>(+e.dataset.step||0)===v);
-if(d>0){const v=vals.find(v=>of(v).some(e=>!e.classList.contains('is-on')));if(v===undefined)return false;of(v).forEach(e=>{e.classList.add('is-on');typeof cjsReplay==='function'&&cjsReplay(e);animRun(e);[e,...e.querySelectorAll('[data-count]')].forEach(c=>c.matches('[data-count]')&&countUp(c))});return true}
+if(d>0){const v=vals.find(v=>of(v).some(e=>!e.classList.contains('is-on')));if(v===undefined)return false;of(v).forEach(e=>{e.classList.add('is-on');typeof cjsReplay==='function'&&cjsReplay(e);typeof ecReplay==='function'&&ecReplay(e);animRun(e);[e,...e.querySelectorAll('[data-count]')].forEach(c=>c.matches('[data-count]')&&countUp(c))});return true}
 const v=[...vals].reverse().find(v=>of(v).some(e=>e.classList.contains('is-on')));if(v===undefined)return false;of(v).forEach(e=>e.classList.remove('is-on'));return true}
 /* 타이머 쪽 */
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.25);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.26)})}catch(_){}}
@@ -1407,8 +1463,49 @@ function cjsBuild(f){if(f._ch||f.querySelector('.cjs-fb'))return;const sc=f.quer
  else if(!round){o.scales=o.scales||{};for(const k of Object.keys(o.scales).concat(['x','y']).filter((v,i,a)=>a.indexOf(v)===i)){const s=o.scales[k]=o.scales[k]||{};s.grid=s.grid||{};s.grid.color??=C.line;s.border=s.border||{};s.border.color??=C.muted;s.ticks=s.ticks||{};s.ticks.color??=C.muted;s.ticks.font??=F;if(s.title&&s.title.display){s.title.color??=C.muted;s.title.font??=F}}}
  try{f._ch=new Chart(cv,{type,data:cfg.data,options:o,plugins:[cjsPlugin]})}catch(e){cjsFallback(f,cfg,'차트 설정을 그리지 못해 표로 표시합니다')}}
 function cjsInit(){document.querySelectorAll('figure.cjs').forEach(f=>{try{cjsBuild(f)}catch(err){console.warn('차트를 그리지 못했습니다',err)}})}
-function cjsReplay(root){if(RMc.matches||!root)return;root.querySelectorAll('figure.cjs').forEach(f=>{if(f._ch){f._ch.reset();f._ch.update()}})}
+function cjsReplay(root){if(RMc.matches||!root)return;[root,...root.querySelectorAll('figure.cjs')].filter(f=>f.matches&&f.matches('figure.cjs')).forEach(f=>{if(f._ch){f._ch.reset();f._ch.update()}})}
 if(document.readyState==='complete')cjsInit();else addEventListener('load',cjsInit);
+/* ===== QR 코드(선택) =====
+ figure.qr의 data-qr(주소·글)을 QR 코드(SVG)로 그린다. 도구는 qrcode-generator(MIT, assets/vendor/qrcode.js)로, 덱에 넣거나 CDN으로 불러온다.
+ 도구가 없으면 이미 그려 둔 그림(저장본)을 그대로 두고, 그것도 없으면 주소를 글자로 보여 준다. 인쇄에도 선명하다. */
+function qrDraw(f){const t=(f.dataset.qr||'').trim();if(!t)return;const old=f.querySelector('svg.qr-svg'),fb=()=>{if(!old&&!f.querySelector('.qr-fb'))f.insertAdjacentHTML('afterbegin','<p class="qr-fb">'+cjsEsc(t)+'</p>')};if(typeof qrcode!=='function'){fb();return}
+ try{qrcode.stringToBytes=s=>Array.from(new TextEncoder().encode(s));const q=qrcode(0,f.dataset.qrLevel||'M');q.addData(t);q.make();const n=q.getModuleCount(),m=2,N=n+m*2;let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
+  f.querySelectorAll('svg.qr-svg,.qr-fb').forEach(e=>e.remove());f.insertAdjacentHTML('afterbegin','<svg class="qr-svg" viewBox="0 0 '+N+' '+N+'" role="img" aria-label="'+cjsEsc('QR 코드: '+t)+'" shape-rendering="crispEdges"><rect width="'+N+'" height="'+N+'" fill="#fff"/><path d="'+d+'" fill="#111"/></svg>')}catch(e){console.warn('QR 코드를 만들지 못했습니다',e);fb()}}
+function qrInit(){document.querySelectorAll('figure.qr').forEach(f=>{try{qrDraw(f)}catch(e){console.warn(e)}})}
+
+/* ===== 차트(ECharts, 선택) =====
+ figure.ec 안의 <script type="application/json">에 ECharts 설정(option)과 ptp 칸({unit,labels})을 쓴다. 생키·트리맵·게이지·선버스트·히트맵·관계도처럼 Chart.js에 없는 형태에 쓴다.
+ 색·글꼴은 그 쪽의 CSS 변수에서 가져오고, 인쇄가 선명하도록 SVG로 그린다. 숨은 쪽은 화면에 나타날 때(크기가 생길 때) 그리고, 발표 중 그 쪽(또는 그 단계)이 나타나면 다시 재생한다.
+ ECharts를 불러오지 못하면(인터넷 없음) 같은 데이터를 표로 보여 준다. */
+function ecCfg(f){const sc=f.querySelector('script[type="application/json"]');if(!sc)return null;try{return JSON.parse(sc.textContent)}catch(e){return{_err:1}}}
+const ecVal=v=>v&&typeof v==='object'&&!Array.isArray(v)?v.value:v;
+function ecFallback(f,o,why){if(f.querySelector('.cjs-fb'))return;o=o||{};const u=(o.ptp||{}).unit||'',S=[].concat(o.series||[]),ax=[].concat(o.xAxis||[],o.yAxis||[]).find(a=>a&&Array.isArray(a.data)),row=c=>'<tr>'+c.map(x=>'<td>'+cjsEsc(x)+'</td>').join('')+'</tr>',hd=c=>'<thead><tr>'+c.map(x=>'<th>'+cjsEsc(x)+'</th>').join('')+'</tr></thead>';let h='';
+ const xa=[].concat(o.xAxis||[])[0],ya=[].concat(o.yAxis||[])[0],ix=(A,v)=>typeof v==='number'?v:A.map(ecVal).indexOf(v);
+ if(S[0]&&S[0].type==='heatmap'&&xa&&ya&&Array.isArray(xa.data)&&Array.isArray(ya.data)){const M=ya.data.map(()=>xa.data.map(()=>''));(S[0].data||[]).forEach(d=>{const a=Array.isArray(d)?d:(d&&d.value)||[],r=M[ix(ya.data,a[1])];if(r)r[ix(xa.data,a[0])]=cjsFmt(a[2],u)});h=hd(['구분',...xa.data.map(ecVal)])+'<tbody>'+ya.data.map((l,i)=>row([ecVal(l),...M[i]])).join('')+'</tbody>'}
+ else if(ax&&S.length)h=hd(['구분',...S.map((s,i)=>s.name||'값'+(i+1))])+'<tbody>'+ax.data.map((l,i)=>row([ecVal(l),...S.map(s=>cjsFmt(ecVal((s.data||[])[i]),u))])).join('')+'</tbody>';
+ else if(S[0]&&Array.isArray(S[0].links))h=hd(['출발','도착','값'])+'<tbody>'+S[0].links.map(l=>row([l.source,l.target,cjsFmt(l.value,u)])).join('')+'</tbody>';
+ else if(S.some(s=>Array.isArray(s.data)&&s.data.some(d=>d&&d.name!=null)))h=hd(['구분','값'])+'<tbody>'+S.flatMap(s=>(s.data||[]).filter(d=>d&&d.name!=null).map(d=>row([d.name,cjsFmt(ecVal(d),u)]))).join('')+'</tbody>';
+ f.insertAdjacentHTML('beforeend',(h?'<table class="cjs-fb">'+h+'</table>':'')+'<p class="cjs-fb note">'+cjsEsc(why)+'</p>')}
+function ecTheme(f){const cs=getComputedStyle(f),g=n=>cs.getPropertyValue(n).trim(),C={blue:g('--blue'),slate:g('--slate'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),card:g('--line-card')},FF=cs.fontFamily,T={color:C.ink,fontFamily:FF,fontSize:15},ax={axisLine:{lineStyle:{color:C.muted}},axisTick:{lineStyle:{color:C.muted}},axisLabel:{color:C.muted,fontFamily:FF,fontSize:15},splitLine:{lineStyle:{color:C.line}},nameTextStyle:{color:C.muted,fontFamily:FF,fontSize:14}};
+ return{color:[C.blue,C.slate,cjsA(C.blue,.55),cjsA(C.slate,.5),cjsA(C.blue,.3),cjsA(C.slate,.28)],backgroundColor:'transparent',textStyle:T,title:{textStyle:{...T,fontSize:17,fontWeight:700}},legend:{bottom:0,itemWidth:14,itemHeight:14,itemGap:16,textStyle:T},tooltip:{textStyle:{fontFamily:FF,fontSize:14}},
+  categoryAxis:ax,valueAxis:ax,timeAxis:ax,logAxis:ax,line:{symbolSize:9,lineStyle:{width:3.5}},bar:{itemStyle:{borderRadius:[4,4,0,0]}},pie:{itemStyle:{borderColor:'#fff',borderWidth:2}},sankey:{lineStyle:{color:'source',opacity:.28},itemStyle:{borderWidth:0},label:{color:C.ink,fontFamily:FF,fontSize:15}},
+  treemap:{breadcrumb:{show:false},roam:false,nodeClick:false,itemStyle:{borderColor:'#fff',borderWidth:2,gapWidth:2},label:{fontFamily:FF,fontSize:17}},sunburst:{itemStyle:{borderColor:'#fff',borderWidth:2},label:{fontFamily:FF,fontSize:14}},graph:{symbolSize:44,label:{show:true,position:'bottom',distance:8,color:C.ink,fontFamily:FF,fontSize:15},lineStyle:{color:C.muted,width:2,opacity:.7},emphasis:{focus:'adjacency'}},
+  gauge:{startAngle:210,endAngle:-30,progress:{show:true,width:22,itemStyle:{color:C.blue}},axisLine:{lineStyle:{width:22,color:[[1,C.card]]}},axisTick:{show:false},splitLine:{show:false},axisLabel:{show:false},pointer:{show:false},anchor:{show:false},title:{color:C.muted,fontFamily:FF,fontSize:16,offsetCenter:[0,'32%']},detail:{color:C.ink,fontFamily:FF,fontSize:44,fontWeight:700,offsetCenter:[0,'-4%'],valueAnimation:true}}}}
+function ecOpt(o,f){o=JSON.parse(JSON.stringify(o));const P=o.ptp||{},u=P.unit||'',S=[].concat(o.series||[]),cs=getComputedStyle(f),B=cs.getPropertyValue('--blue').trim(),SL=cs.getPropertyValue('--slate').trim(),INK=cs.getPropertyValue('--ink').trim(),pal=[B,SL,cjsA(B,.55),cjsA(SL,.5),cjsA(B,.3),cjsA(SL,.28)];delete o.ptp;if(RMc.matches)o.animation=false;
+ S.forEach(s=>{const d=Array.isArray(s.data)?s.data:null;if(!d)return;if(s.type==='sankey'){const tg=new Set((s.links||[]).map(l=>l.target));d.forEach(n=>{if(n&&typeof n==='object'){n.itemStyle=n.itemStyle||{};n.itemStyle.color??=(tg.has(n.name)?SL:B)}})}
+  if(/^(treemap|funnel|sunburst)$/.test(s.type))d.forEach((n,k)=>{if(n&&typeof n==='object'){const i=k%pal.length;n.itemStyle=n.itemStyle||{};n.itemStyle.color??=pal[i];n.label=n.label||{};n.label.color??=(i<3?'#fff':INK)}})});
+ if(u){o.tooltip=o.tooltip||{};o.tooltip.valueFormatter??=(v=>cjsFmt(v,u));S.forEach(s=>{if(s.type==='gauge'){s.detail=s.detail||{};s.detail.formatter??=(v=>cjsFmt(v,u))}})}
+ if(P.labels)S.forEach(s=>{if(s.type==='gauge')return;s.label={show:true,...(s.label||{})};s.label.formatter??=(p=>{const v=cjsFmt(Array.isArray(p.value)?p.value[p.value.length-1]:p.value,u);return s.type==='pie'?p.name+'\n'+(p.percent!=null?p.percent+'%':v):/^(sankey|treemap|sunburst|funnel|graph)$/.test(s.type)?p.name+'\n'+v:v})});
+ return o}
+function ecBuild(f){if(f._ec||f.querySelector('.cjs-fb'))return;const o=ecCfg(f);if(!o)return;if(o._err){f.insertAdjacentHTML('beforeend','<p class="cjs-fb note">차트 설정(JSON)에 오류가 있습니다</p>');return}
+ if(!window.echarts){if(document.readyState==='complete')ecFallback(f,o,'차트 도구를 불러오지 못해(인터넷 연결 없음) 표로 표시합니다');return}
+ if(!f.clientWidth||!f.clientHeight)return;
+ let c=f.querySelector('.ec-c');if(!c){c=document.createElement('div');c.className='ec-c';c.setAttribute('role','img');c.setAttribute('aria-label',f.dataset.label||'차트');f.prepend(c)}
+ try{f._ec=echarts.init(c,ecTheme(f),{renderer:'svg'});f._ec.setOption(ecOpt(o,f),true)}catch(e){console.warn('차트를 그리지 못했습니다',e);if(f._ec){f._ec.dispose();f._ec=null}c.remove();ecFallback(f,o,'차트 설정을 그리지 못해 표로 표시합니다')}}
+const ecRO=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>{const f=e.target;if(!f.clientWidth||!f.clientHeight)return;if(f._ec)f._ec.resize();else ecBuild(f)})):null;
+function ecInit(){document.querySelectorAll('figure.ec').forEach(f=>{try{ecBuild(f)}catch(err){console.warn('차트를 그리지 못했습니다',err)}ecRO&&ecRO.observe(f)})}
+function ecReplay(root){if(RMc.matches||!root)return;[root,...root.querySelectorAll('figure.ec')].filter(f=>f.matches&&f.matches('figure.ec')).forEach(f=>{if(!f._ec){ecBuild(f);return}const o=ecCfg(f);if(o&&!o._err){f._ec.clear();f._ec.setOption(ecOpt(o,f),true)}})}
+if(document.readyState==='complete'){qrInit();ecInit()}else addEventListener('load',()=>{qrInit();ecInit()});
 {const m=/^#p(\d+)(-present)?$/.exec(location.hash);show(m?+m[1]-1:0);if(m&&m[2]){autoP=true;setPresent(true)}}
 ```
 
@@ -1452,14 +1549,15 @@ with sync_playwright() as p:
 - [ ] 쪽별 밀도가 단계 기준 안이고, 덱의 쓰임(발표형·표준·배포형)과 맞다
 - [ ] 쪽 번호 `NN / 총쪽수`, 섹션 번호 순서, 표지 `cover-route`·목차 쪽의 섹션 이름과 쪽 범위가 맞고, 마무리가 발표 목적과 맞는다
 - [ ] 강조가 쪽당 두세 곳 이내이고 빨강을 강조에 쓰지 않았다. 나란한 카드의 글 분량이 비슷하다
-- [ ] 발표 효과·Chart.js 차트는 사용자가 고르거나 요청한 것만 들어갔고, 차트 값·계산기 산식이 자료와 맞다
+- [ ] 발표 효과·Chart.js·ECharts 차트·QR 코드는 사용자가 고르거나 요청한 것만 들어갔고, 차트 값·계산기 산식이 자료와 맞다
+- [ ] QR 코드를 휴대폰으로 찍어 사용자가 준 주소가 열리는지 확인했고, QR 옆에 같은 주소 글자가 있다
 - [ ] 자료에 없는 기관명·수치·날짜가 들어가지 않았다
 - [ ] 최종 공유 파일을 열어 한글·글꼴·이미지·쪽·발표 기능을 확인했다
 
 ## 하지 않는 것
 
 - "디자인 보기"에 없는 색·글꼴, 그라디언트·이모지·장식 도형을 추가하지 않는다.
-- 사진·로고를 인터넷에서 가져오지 않는다(인터넷에서 불러오는 것은 글꼴과 선택 기능인 Chart.js뿐). 재단 로고는 `assets/`의 CI 파일, 그 밖의 사진·로고는 사용자가 준 파일만 쓴다.
+- 사진·로고를 인터넷에서 가져오지 않는다(인터넷에서 불러오는 것은 글꼴과 선택 기능인 Chart.js·ECharts뿐). 재단 로고는 `assets/`의 CI 파일, 그 밖의 사진·로고는 사용자가 준 파일만 쓴다.
 - 자료에 없는 내용으로 쪽을 채우지 않는다. 쪽이 비면 쪽 수를 줄인다.
 - 발표 스크립트·기획서 같은 별도 문서를 요청 없이 함께 만들지 않는다.
 - 확인되지 않은 항목을 그럴듯한 값이나 자리표시(○○명, 추후 기입)로 채우지 않는다.
