@@ -62,3 +62,13 @@ test('Chart.js 차트는 화면 배율과 상관없이 쪽 안 크기로 그리�
   assert.ok(js.includes('function cjsDark('), '막대 색에 따라 안쪽 글자 색을 골라야 합니다');
   assert.ok(css.includes('.split>*,.two-cols>*,.three-cols>*{min-width:0}'), '차트가 커져도 칸이 밀려나지 않아야 합니다');
 });
+
+test('밀도 단계는 분량을 막지 않고 글자 크기를 함께 바꾼다(4단계, 배율 --k)', () => {
+  const css = read('assets/deck.css'), js = read('assets/deck.js');
+  assert.ok(!/font-size:(?!max\()[\d.]+pt/.test(css.replace(/font-size:(?:[0-8](?:\.\d+)?|9)pt/g, '')), '9pt 넘는 글자 크기는 모두 밀도 배율(--k)을 곱해야 합니다');
+  for (const [lv, k] of [['1', '1.15'], ['3', '.88'], ['4', '.78']]) assert.ok(css.includes(`.sheet[data-density="${lv}"]`) && css.includes(`{--k:${k}}`), `${lv}단계 배율 ${k}`);
+  assert.ok(css.includes('.sheet>header,.sheet>footer,.dens{--k:1}'), '머리글·바닥글은 단계와 상관없이 같은 크기');
+  assert.ok(js.includes("4:['밀집',600,6,12,78]"), '편집 배지에 4단계가 있어야 합니다');
+  assert.ok(js.includes('over=m.scrollHeight>m.clientHeight+1'), '배지는 실제로 넘칠 때만 경고해야 합니다');
+  assert.ok(!skill.includes('발표형 덱에서 3단계는 안 된다'), '단계를 막는 규칙이 남아 있으면 안 됩니다');
+});
