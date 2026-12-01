@@ -1,6 +1,6 @@
 ---
 name: "ptp-deck"
-description: "자료(문서·수치·메모)로 포항테크노파크 발표자료를 단일 HTML로 만든다(인쇄·PDF). 비율·색·글꼴·밀도를 보기로 묻고 HTML 디자인 시안을 고르게 한 뒤 발표 유형별 흐름으로 완성한다. '발표자료 만들어줘', '현장방문·성과보고 자료' 요청에 사용."
+description: "자료(문서·수치·메모)로 포항테크노파크 발표자료를 단일 HTML로 만든다(인쇄·PDF). 비율·색·타이포그래피·밀도를 보기로 묻고 HTML 디자인 시안을 고르게 한 뒤 발표 유형별 흐름으로 완성한다. '발표자료 만들어줘', '현장방문·성과보고 자료' 요청에 사용."
 ---
 
 # 포항테크노파크 발표자료 제작
@@ -16,15 +16,16 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 
 사용자에게 묻는 것은 **두 번까지**다. ① 디자인 보기 질문(자료를 읽기 전), ② 시안 선택(시안을 보여 준 뒤). 그 밖에는 되묻지 않는다. 질문 도구(AskUserQuestion 등)가 있으면 그것으로, 없으면 번호 목록과 보기로 쓴다. 최신 요청과 공식 제출 양식의 조건이 있으면 그것을 먼저 따른다.
 
-**① 디자인 보기 질문.** 비율·색·글꼴·밀도 네 가지 중 **사용자가 지정하지 않은 것만** 한 번에 묻는다. 각 질문의 첫 보기는 "시안으로 비교해서 고를게요 (추천)"이고, 나머지는 아래 "디자인 보기"의 값이다.
+**① 디자인 보기 질문.** 비율·색·타이포그래피·밀도 네 가지 중 **사용자가 지정하지 않은 것만** 한 번에 묻는다. 각 질문의 첫 보기는 "시안으로 비교해서 고를게요 (추천)"이고, 나머지는 아래 "디자인 보기"의 값이다.
 
 | 질문 | 보기(첫 보기는 모두 "시안으로 비교") |
 |---|---|
 | 비율 | A4 가로(인쇄·배포 겸용) / 16:9(화면 발표) / 4:3 |
 | 색 | 포항TP 파랑 / CI 짙은 파랑 / 청록 (남색은 직접 입력·시안에서) |
-| 글꼴 | 본고딕 / IBM Plex Sans KR / 명조 제목 + 고딕 본문 |
+| 타이포그래피 | 절제(서체 하나·작은 제목) / 표준 / 적극(굵은 제목 서체·큰 제목과 숫자) — 원하는 서체 이름은 직접 입력 |
 | 밀도 | 발표형(글 적게·크게) / 표준 / 배포형(읽는 자료) |
 
+- 서체를 이름으로 말하면("프리텐다드로", "G마켓 산스") 타이포그래피 질문 대신 그 서체로 정하고, 강도는 표준으로 둔다.
 - 네 가지를 모두 이미 지정했거나, "바로 만들어", "알아서", "시안 없이"라고 하면 질문과 시안을 건너뛰고 바로 만든다(지정하지 않은 값은 A안 값). 무인 실행이면 묻지 않고 A안 값으로 만든다.
 - 기관 서식·PPT·참조 이미지·로고 색을 주면 색 질문은 하지 않고 그 색을 쓴다("서식·참조" 적용 방법).
 - 발표 목적·청중, 쪽수·발표 시간, 발표자·일자, 공개 범위는 이 질문에 넣지 않는다. 자료와 요청에서 추정하고, 추정값을 시안 안내에 적어 시안을 고를 때 함께 고치게 한다. 추정할 수 없는 항목은 쓰지 않는다(공개 범위는 내부용).
@@ -37,7 +38,7 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 - **서식·참조:** 색 참조가 있으면 `:root`의 `--blue`(주색)·`--red`(강조색)와 파생색(`--pale`, `--sky`, `--sky-soft`, `--line-card`)만 바꾼다(다른 새 색은 추가하지 않는다). 레이아웃 참조(PPT·이미지)는 쪽 유형 카탈로그에서 가장 가까운 유형을 고르는 근거로 쓰고, 참조 문서의 로고·그림은 사용자가 사용을 허락한 경우만 넣는다. 기관 서식이 PPT로만 제공되고 그대로 써야 하면 이 스킬 대신 pptx 스킬을 쓴다고 알린다.
 - **공개 범위:** 외부 공유본에는 목적에 필요한 정보만 담는다(내부 검토 수치, 개인정보, 협의 중 내용은 뺀다). 공개가 필요한 출처는 해당 쪽 `note` 또는 부록에 표시한다.
 - **분량·시간:** 쪽당 발표 1.5~2분으로 잡는다(표지·목차·간지·감사 제외). 시간이 주어지면 `시간 ÷ 2`쪽 안팎(예: 10분 → 5~6쪽 내용 + 표지·감사), 쪽수가 주어지면 `쪽수 × 2분`을 발표 시간으로 알린다. 둘 다 없으면 자료의 분량·주제 수로 8~14쪽을 추정하고 예상 발표 시간을 답변에 적는다. 세부 근거가 많으면 본문을 줄이고 부록으로 보낸다.
-- **색·글꼴:** "디자인 보기"의 표에 있는 값을 `:root`에 그대로 넣는다.
+- **색·글꼴·타이포그래피:** "디자인 보기"의 색·글꼴 조합 값을 `:root`에 넣고, 강도가 절제·적극이면 `<body data-type="calm">`·`<body data-type="bold">`를 준다.
 - **밀도:** "콘텐츠 밀도"의 덱 기준표로 쪽별 단계를 정한다.
 - **목적·기본 정보:** 발표 유형으로 흐름을 고른다(아래). 발표자·소속은 표지 하단(`cover-bottom`)과 감사 쪽에, 발표일자는 표지 `cover-top`과 감사 쪽에 넣는다. 실적 기준일은 수치가 있는 쪽에 쓴다. 입력하지 않은 항목은 쓰지 않는다(날짜를 임의로 만들지 않는다).
 
@@ -92,16 +93,31 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 | 청록 | 산업·환경·에너지·바이오 주제 | `#00737A` | `#e8f4f4` | `#e3f1f1` | `#ebf6f6` | `#bfdcdc` |
 | 남색 | 정책·예산·심사처럼 차분해야 할 때 | `#243B6B` | `#eceff6` | `#e8ebf3` | `#eef0f7` | `#c7cee0` |
 
-**글꼴** — `--font`(본문)와 `--font-head`(제목 h1·h2)를 **둘 다** 넣는다. `<head>`에는 고른 글꼴의 링크만 넣는다(시안 파일은 세 링크 모두).
+**글꼴 조합** — 모두 무료 웹폰트(상업적 이용 가능, 대부분 SIL OFL)다. `--font`(본문)와 `--font-head`(제목 h1·h2)를 **둘 다** 넣는다. 끝에는 항상 `"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif`를 붙여 인터넷이 없을 때 맑은 고딕으로 보이게 한다(아래 표는 앞부분만 적음).
 
-| 이름 | 느낌 | `--font` / `--font-head` | 링크(`family=` 부분) |
-|---|---|---|---|
-| 본고딕 (기본) | 무난함·가독성 | 둘 다 `"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif` | `Noto+Sans+KR:wght@400;700;800` |
-| IBM Plex Sans KR | 단정함·기술 | 둘 다 `"IBM Plex Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif` | `IBM+Plex+Sans+KR:wght@400;600;700` |
-| 명조 제목 + 고딕 본문 | 격식·공식 문서 | `--font`: 본고딕 값 / `--font-head`: `"Noto Serif KR","Batang","바탕",serif` | `Noto+Sans+KR:wght@400;700;800&family=Noto+Serif+KR:wght@700;900` |
+| 조합 | 느낌·쓰는 곳 | `--font-head` | `--font` | 불러오기 |
+|---|---|---|---|---|
+| 프리텐다드 (기본) | 현대적·가독성, 대부분의 자료 | `"Pretendard Variable",Pretendard` | 같음 | 프리텐다드 링크 |
+| SUIT | 단정·기하, 도표 많은 자료 | `"SUIT Variable"` | 같음 | CSS에 들어 있음 |
+| 본고딕 | 무난함 | `"Noto Sans KR"` | 같음 | Google `Noto+Sans+KR:wght@400;700;800` |
+| 페이퍼로지 제목 | 친근하고 힘 있음, 보고·설명 | `Paperlogy` | 프리텐다드 | CSS에 들어 있음 + 프리텐다드 링크 |
+| G마켓 산스 제목 | 굵고 시원함, 행사·홍보·모집 | `GmarketSans` | 프리텐다드 | CSS에 들어 있음 + 프리텐다드 링크 |
+| 명조 제목 | 격식, 정책·심사·공식 보고 | `"Noto Serif KR","Batang","바탕",serif` | 프리텐다드 | Google `Noto+Serif+KR:wght@700;900` + 프리텐다드 링크 |
+| IBM Plex | 기술·데이터 | `"IBM Plex Sans KR"` | 같음 | Google `IBM+Plex+Sans+KR:wght@400;600;700` |
 
-- 링크 형식: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=…&display=swap">`(앞에 "글꼴"의 preconnect 두 줄). 오프라인이면 맑은 고딕(명조 제목은 바탕)으로 보인다.
-- 사용자가 Paperlogy 파일을 주면 "글꼴"대로 내장하고 `--font`·`--font-head` 맨 앞에 `Paperlogy,`를 붙인다. 이때 IBM Plex 보기 대신 Paperlogy를 보기로 쓴다.
+- SUIT·G마켓 산스·페이퍼로지는 CSS의 `@font-face`에 이미 있어 쓸 때만 내려받는다. 프리텐다드는 "글꼴"의 링크, Google 글꼴은 `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=…&display=swap">`(preconnect 두 줄 포함)로 넣는다. 고른 조합에 필요한 링크만 넣는다.
+- 한 덱에 서체는 조합 하나(제목 서체 + 본문 서체)까지. 쪽마다 바꾸지 않는다.
+
+**타이포그래피 강도** — `<body data-type="…">`(시안은 `section.variant`의 속성)로 정한다. 강도마다 기본 조합이 있고, 사용자가 서체를 말하면 그 서체를 쓴다.
+
+| 강도 | `data-type` | 하는 일 | 기본 조합 | 어울리는 자료 |
+|---|---|---|---|---|
+| 절제 | `calm` | 제목·표지·핵심 문장을 기본보다 작게, 제목 속 강조색 없음, 서체 하나 | 프리텐다드 | 내부 보고·배포·읽는 자료 |
+| 표준 | 없음(기본) | 기본 크기. 제목(h2)에서 핵심어 하나만 `<em>`으로 주색 강조 가능 | 프리텐다드 또는 페이퍼로지 제목 | 대부분 |
+| 적극 | `bold` | 제목·표지·숫자·핵심 문장을 크게, 자간을 좁혀 굵게. 제목 핵심어 `<em>`, 본문 핵심어 `<span class="kw">`(쪽당 하나) | G마켓 산스 제목 또는 페이퍼로지 제목 | 행사·홍보·제안 발표·모집 |
+
+- 적극은 제목이 커지므로 제목을 한 줄(약 24자) 안으로 쓴다. 넘침 검사에서 걸리면 문장을 줄이고, 글자 크기는 줄이지 않는다.
+- 명조 제목은 절제·표준과 함께 쓴다(적극의 큰 명조는 무거워 보인다).
 
 ## 디자인 시안
 
@@ -116,7 +132,7 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 |---|---|---|---|
 | 비율 | A4 가로 | 16:9 | A4 가로 |
 | 색 | 포항TP 파랑 | 청록 | 남색(재단 공식 행사면 CI 짙은 파랑) |
-| 글꼴 | 본고딕 | IBM Plex Sans KR | 명조 제목 + 고딕 본문 |
+| 타이포그래피 | 표준 · 프리텐다드 | 적극 · G마켓 산스 제목 + 프리텐다드 | 절제 · 명조 제목 + 프리텐다드 |
 | 밀도 | 표준 | 발표형 | 배포형 |
 | 표지(항상) | A1 기본형 | A3 띠형 | A2 간결형 |
 
@@ -126,12 +142,12 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 
 ```html
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>자료 제목 — 디자인 시안</title>
-…preconnect 두 줄 + 글꼴 링크 세 개(본고딕·IBM Plex·명조)…
+…프리텐다드 링크 + 세 안에 쓴 Google 글꼴 링크(명조 등)…
 <style>…"CSS" 전체… + …아래 "시안 CSS"…</style></head>
 <body class="compare">
 <header class="cmp-top"><h1>자료 제목 — 디자인 시안</h1><p>같은 내용을 세 가지 디자인으로 만들었습니다. 쪽을 누르면 크게 보입니다(Esc로 닫기).</p></header>
-<section class="variant" style="--sw:297mm;--sh:210mm;--blue:#005BAC;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe;--line-card:#c9d9e9;--font:…;--font-head:…">
-<div class="variant-head"><b>A안</b><span>A4 가로 · 포항TP 파랑 · 본고딕 · 표준 · 표지 기본형</span></div>
+<section class="variant" data-type="…" style="--sw:297mm;--sh:210mm;--blue:#005BAC;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe;--line-card:#c9d9e9;--font:…;--font-head:…">
+<div class="variant-head"><b>A안</b><span>A4 가로 · 포항TP 파랑 · 타이포 표준(프리텐다드) · 밀도 표준 · 표지 기본형</span></div>
 <div class="variant-sheets">…sheet-wrap 3개(표지·핵심 쪽·수치 쪽)…</div></section>
 …B안·C안 section…
 <script>…아래 "시안 JS"…</script></body></html>
@@ -164,9 +180,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 **검사와 보여 주기**
 - "검수"의 넘침 검사를 시안 파일에도 돌린다(`overflow`가 `[]`). 브라우저 자동화가 되면 시안 파일 전체를 한 장 화면 이미지로 찍어 직접 확인한다.
 - 시안 파일을 전달한다(파일 전달 도구가 있으면 HTML과 화면 이미지를 함께 보내고, 없으면 경로). 안내는 짧게: 세 안의 차이 한 줄씩, 추정한 기본 정보(발표 유형·청중, 예상 쪽수와 발표 시간, 발표자·일자, 공개 범위).
-- 질문 도구로 고르게 한다. 질문 1 "어느 시안으로 만들까요?" — 보기 `A안 …`·`B안 …`·`C안 …`(설명에 비율·색·글꼴·밀도), 직접 입력으로 "A안에 B안 색"처럼 섞기. 질문 2 "추정한 구성이 맞나요?" — 보기 "맞아요"·"고칠게요"(직접 입력). 질문 3 "발표 효과를 넣을까요?"(여러 개 선택) — 보기 "넣지 않음"·"순차 등장"·"숫자 올라가기"·"호버 강조". 타이머 쪽·참여형 계산기·Chart.js 차트는 사용자가 요청하거나 자료에 맞을 때만 쓴다("발표 효과", "차트" 참고).
+- 질문 도구로 고르게 한다. 질문 1 "어느 시안으로 만들까요?" — 보기 `A안 …`·`B안 …`·`C안 …`(설명에 비율·색·타이포그래피·밀도), 직접 입력으로 "A안에 B안 색"처럼 섞기. 질문 2 "추정한 구성이 맞나요?" — 보기 "맞아요"·"고칠게요"(직접 입력). 질문 3 "발표 효과를 넣을까요?"(여러 개 선택) — 보기 "넣지 않음"·"자동 연출(차례로 등장·막대 차오르기·사진 선명해짐)"·"클릭마다 순차 등장"·"숫자 올라가기·호버 강조". 배경 영상은 사용자가 영상 파일을 줄 때만 묻는다. 타이머 쪽·참여형 계산기·Chart.js 차트는 사용자가 요청하거나 자료에 맞을 때만 쓴다("발표 효과", "차트" 참고).
 - 섞은 조합은 항목별로 해당 안의 값을 가져온다. 시안에 없던 값(예: 4:3)을 말하면 그 값으로 만든다.
-- 고른 뒤에는 다시 묻지 않고 전체 자료를 만든다. 최종 답변의 "기본값으로 정한 항목"에 고른 안과 값(비율·색·글꼴·밀도·표지)을 적는다.
+- 고른 뒤에는 다시 묻지 않고 전체 자료를 만든다. 최종 답변의 "기본값으로 정한 항목"에 고른 안과 값(비율·색·타이포그래피 강도와 서체·밀도·표지·효과)을 적는다.
 
 ## 자료 정리와 수치 기준
 
@@ -566,7 +582,7 @@ pts=[(round((i+.5)*1000/n),round(290-(v-lo)/(hi-lo)*250)) for i,v in enumerate(v
 
 ## 발표 효과 (선택)
 
-화면에서 발표할 때만 움직이는 기능이다. **기본은 넣지 않는다.** 시안 선택 질문 3에서 고르거나 사용자가 요청할 때만 넣는다. 화면 크기 맞춤(어느 모니터·프로젝터에서도 비율을 유지하며 꽉 차게)은 기본 기능이라 따로 넣을 것이 없다. 인쇄·PDF와 편집 모드에서는 효과 없이 최종 모습으로 보인다. 운영체제의 '움직임 줄이기'가 켜져 있으면 움직임 없이 바로 보인다.
+화면에서 발표할 때만 움직이는 기능이다. 화려해 보이는 것은 기술보다 연출에서 나온다(차례로 나타나기, 감속 곡선, 흐림에서 선명해지는 사진, 배경 영상). **기본은 넣지 않는다.** 시안 선택 질문 3에서 고르거나 사용자가 요청할 때만 넣는다. 화면 크기 맞춤(어느 모니터·프로젝터에서도 비율을 유지하며 꽉 차게)은 기본 기능이라 따로 넣을 것이 없다. 인쇄·PDF와 편집 모드에서는 효과 없이 최종 모습으로 보인다. 운영체제의 '움직임 줄이기'가 켜져 있으면 움직임 없이 바로 보인다.
 
 | 효과 | 넣는 법 | 발표 중 동작 | 쓰는 곳·한도 |
 |---|---|---|---|
@@ -574,6 +590,10 @@ pts=[(round((i+.5)*1000/n),round(290-(v-lo)/(hi-lo)*250)) for i,v in enumerate(v
 | 숫자 올라가기 | 숫자 요소에 `data-count` (예 `<strong data-count>261<small>명</small></strong>`) | 그 쪽(또는 그 단계)이 나타날 때 0부터 올라감. 끝나면 원래 글자 그대로 | 핵심 숫자(지표 카드·막대 값). 쪽당 3개 이하, 표 안의 숫자에는 쓰지 않음 |
 | 호버 강조 | 카드 묶음에 `hover-focus` 클래스 (예 `<div class="options hover-focus">`) | 마우스를 올린 카드만 선명, 나머지는 흐림 | 대안 비교(S)·2×2 카드(C)·3단 카드. 질의응답 때 짚어 가며 설명할 때 |
 | 타이머 쪽 | 아래 "타이머 쪽" 마크업 | 시작·멈춤, ±1분, 입력(10분 · 30초 · 11:05). 발표 중 Space 시작·멈춤, ↑↓ 1분. 끝나면 빨간 숫자와 짧은 알림음 | 워크숍·교육의 쉬는 시간, 발표 시간 관리. 알림음을 끄려면 `data-sound="off"` |
+| 자동 연출 | `<div id="deck" data-fx="enter bars photo">`(필요한 것만) | `enter` 쪽이 바뀔 때 제목·본문 블록이 차례로 미끄러지듯 등장(감속 곡선) · `bars` 막대·퍼널이 0에서 차오름 · `photo` 사진이 흐림에서 선명해짐 | 덱 전체에 한 번 정한다. 쪽마다 다른 효과를 섞지 않는다. `data-step` 요소는 클릭 순서를 따른다 |
+| 배경 영상 | 아래 "배경 영상" 마크업 | 표지·마무리 쪽에서 소리 없는 MP4를 반복 재생. 화면에 보일 때만 재생, 다른 탭이나 다른 쪽이면 멈춤 | **사용자가 준 영상만**. 표지·감사 쪽에만, 덱에 한두 개 |
+| 상세 패널 | 아래 "상세 패널" 마크업 | 버튼을 누르면 옆에서 패널이 열려 상세 표·설명을 보여 줌. Esc·닫기·바깥 클릭으로 닫음 | 질의응답용 보충 자료. 쪽당 하나. 인쇄에 나오지 않으므로 판단에 필요한 내용은 본문이나 부록에 둔다 |
+| 유리 패널 | 글 묶음에 `glass` 클래스 | 뒤의 영상·사진을 흐리게 비치는 반투명 판 | 배경 영상·배경 그림 위의 글에만. 인쇄에서는 흰 판 |
 | 참여형 계산기 | 아래 "참여형 계산기" 마크업 | 막대를 움직이면 결과 숫자와 칸이 바로 바뀜 | 청중이 직접 값을 바꿔 보는 설명. **자료에 있는 산식만** 쓰고 산식을 옆에 적는다 |
 
 **타이머 쪽** (`sheet timer-page`, 틀 없이)
@@ -588,7 +608,26 @@ pts=[(round((i+.5)*1000/n),round(290-(v-lo)/(hi-lo)*250)) for i,v in enumerate(v
 <div class="split"><div class="sim" data-formula="v*250/24" data-cells="100" data-round="0" style="--cols:20"><label>하루에 줄이는 회의 시간 <output data-v>1</output>시간</label><input type="range" min="0" max="4" step="0.5" value="1" aria-label="하루에 줄이는 회의 시간"><div class="sim-result"><strong data-r>10</strong><span>일 / 1년</span></div><div class="sim-grid" aria-hidden="true"></div></div><div class="side"><h3>계산식</h3><p>줄인 시간 × 근무일 250일 ÷ 24시간</p></div></div>
 ```
 
-**넣지 않는 효과**: 물결·녹아내림 같은 화면 효과, 쪽 넘김 효과음, 3D 회전은 넣지 않는다. 공공기관 보고·심사 자리에서 내용보다 눈에 띄고, 발표 PC·회의실 음향에 따라 결과가 달라진다. 사용자가 꼭 원하면 이 스킬 밖의 별도 작업으로 안내한다.
+**배경 영상** (표지 A1·A2, 감사 쪽에 `has-video`를 더한다. 글은 왼쪽에 두고, 필요하면 `glass` 판 위에 올린다)
+
+```html
+<div class="sheet-wrap"><section class="sheet cover simple has-video" id="p1" aria-label="1쪽: 표지"><video class="bg-video" src="cover.mp4" muted loop playsinline preload="metadata" aria-hidden="true"></video>…표지 내용…</section></div>
+```
+
+- 영상은 사용자가 준 MP4만 쓴다. 소리는 늘 끈다(`muted`). 10~15초, 1280px 폭, 5MB 이하가 좋다. FFmpeg가 있으면 줄여서 쓴다: `ffmpeg -i 원본.mp4 -an -t 15 -vf scale=1280:-2 -c:v libx264 -crf 28 -preset slow -movflags +faststart cover.mp4`(`-an`이 소리 제거).
+- 파일 하나로 배포하려면 `src="data:video/mp4;base64,…"`로 내장한다(영상 크기의 약 1.33배가 늘어난다). 10MB가 넘으면 내장하지 말고 HTML과 같은 폴더에 두고(`src="cover.mp4"`) 두 파일을 함께 전달한다고 알린다.
+- 인쇄·PDF에서는 영상이 빠지고 흰 바탕이 된다. 움직임 줄이기 설정이면 재생하지 않는다.
+
+**상세 패널** (`data-drawer`가 가리키는 `dialog`를 같은 쪽 안에 둔다. 왼쪽에서 열려면 `drawer left`)
+
+```html
+<button type="button" class="more" data-drawer="d-p5">근거 자세히 보기</button>
+<dialog class="drawer" id="d-p5" aria-label="근거 자세히 보기"><div class="drawer-head"><b>패널 제목</b><button type="button" class="drawer-x">닫기</button></div><div class="drawer-body">…표·설명(자료에 있는 내용만)…</div></dialog>
+```
+
+**반영하지 않은 것**
+- 화면 크기에 따라 글자 크기가 바뀌는 방식(`clamp()`·`aspect-ratio`): 이 스킬은 쪽 크기를 고정하고 화면에 맞춰 통째로 확대·축소한다. 그래야 화면·인쇄·PDF가 똑같이 나온다. 결과(어느 화면에서도 비율 유지)는 같다.
+- 물결·녹아내림 같은 화면 효과, 쪽 넘김 효과음, 3D 회전은 넣지 않는다. 공공기관 보고·심사 자리에서 내용보다 눈에 띄고, 발표 PC·회의실 음향에 따라 결과가 달라진다. 사용자가 꼭 원하면 이 스킬 밖의 별도 작업으로 안내한다.
 
 ## 차트 (Chart.js, 선택)
 
@@ -663,15 +702,20 @@ def logo(name): return 'data:image/png;base64,'+base64.b64encode((SKILL_DIR/'ass
 
 ## 글꼴
 
-글꼴은 `:root`의 `--font`(본문)·`--font-head`(제목)로 정한다. 기본값은 `Paperlogy, "Noto Sans KR", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", Arial, sans-serif`이고, 별도 준비 없이도 어느 PC에서나 보이도록 이 순서로 대체된다. 다른 글꼴은 "디자인 보기"의 값만 쓴다.
+글꼴은 무료 웹폰트를 쓴다. `:root`의 `--font`(본문)·`--font-head`(제목)로 정하고, 값은 "디자인 보기"의 글꼴 조합만 쓴다. 기본은 프리텐다드다. 인터넷이 없으면 맑은 고딕(Mac은 Apple SD Gothic Neo)으로 대체된다.
 
-- **기본(필수):** `<head>`에 다음을 넣는다. 온라인이면 Noto Sans KR이 적용되고, 오프라인이면 Windows의 맑은 고딕(Mac은 Apple SD Gothic Neo)으로 표시된다.
+- **기본(필수):** `<head>`의 `<title>` 바로 뒤에 프리텐다드 링크를 넣는다(필요한 글자만 내려받는 방식이라 가볍다).
+  ```html
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  ```
+- **Google 글꼴(본고딕·명조·IBM Plex를 쓸 때):** 그 조합의 `family=`만 넣는다.
   ```html
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap">
   ```
-- **Paperlogy(선택):** 사용자가 `Paperlogy-Regular/Bold/ExtraBold` 폰트 파일(.ttf/.woff2)을 주거나 작업 폴더에 있을 때만 쓴다. base64로 인코딩해 `<style>` 맨 위에 `@font-face{font-family:Paperlogy;src:url(data:font/ttf;base64,…) format("truetype");font-weight:400}`(700, 800도 같은 형식)를 넣는다. 파일을 어디서 구할지 찾아다니지 않는다. 없으면 기본으로 만든다. 3개 합쳐 약 4MB가 늘어난다.
-- Paperlogy 없이 만들었다면 답변에 "기본 글꼴(Noto Sans KR/맑은 고딕)로 만들었다"고 한 줄 쓴다. 자료에 없는 쪽 높이·줄바꾼이 달라질 수 있어 검수는 반드시 최종 글꼴으로 한다.
+- **SUIT·G마켓 산스·페이퍼로지:** CSS의 `@font-face`에 이미 들어 있다. 따로 넣을 것이 없다.
+- **인터넷 없는 곳에서 발표할 자료:** 사용자가 서체 파일(.woff2/.ttf)을 주면 base64로 내장한다(`@font-face{font-family:Paperlogy;src:url(data:font/woff2;base64,…) format("woff2");font-weight:400}`, 굵기마다 하나). 파일을 어디서 구할지 찾아다니지 않는다. 서체 3개면 약 1~4MB가 늘어난다. 파일이 없으면 웹폰트로 만들고 "인터넷이 없으면 맑은 고딕으로 보인다"고 알린다.
+- 검수는 최종 글꼴이 내려받아진 상태로 한다(검수 스크립트가 `networkidle`까지 기다린다). 글꼴에 따라 줄바꿈과 쪽 높이가 달라진다.
 
 ## 이미지 내장
 
@@ -724,7 +768,7 @@ src='data:image/jpeg;base64,'+b64   # <img src="..."> 또는 style="--art:url(..
 ### CSS (그대로 `<style>`에 넣는다)
 
 ```css
-:root{--font:Paperlogy,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
+:root{--font:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:#e8edf3;color:var(--ink);font-family:var(--font);font-size:15pt;font-weight:400;line-height:1.5;word-break:keep-all}
 button,a{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer}
@@ -962,6 +1006,29 @@ body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:no
 @media print{[data-step]{opacity:1!important;transform:none!important}.timer-ctl,.timer-in{display:none!important}.hover-focus>*{opacity:1!important;transform:none!important}}
 /* 차트(Chart.js, 선택) */
 .cjs{position:relative;margin:0;width:100%;height:300px}.cjs canvas{display:block}.cjs:has(.cjs-fb){height:auto!important}.cjs table.cjs-fb{font-size:13pt}.cjs p.cjs-fb{margin-top:8px}
+/* 무료 웹폰트(쓸 때만 내려받음): SUIT·G마켓 산스·페이퍼로지. 프리텐다드는 <head>의 링크, 본고딕·명조·IBM Plex는 Google Fonts 링크 */
+@font-face{font-family:'SUIT Variable';src:url(https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.woff2) format('woff2-variations');font-weight:100 900;font-display:swap}
+@font-face{font-family:GmarketSans;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff) format('woff');font-weight:500;font-display:swap}@font-face{font-family:GmarketSans;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff) format('woff');font-weight:700 900;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2) format('woff2');font-weight:700;font-display:swap}@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2) format('woff2');font-weight:800 900;font-display:swap}
+/* 타이포그래피 강도: <body data-type="calm|bold">(시안은 section.variant). 없으면 표준 */
+h2 em{font-style:normal;color:var(--blue)}
+[data-type=calm] h2{font-size:24pt;font-weight:700;letter-spacing:-.3px}[data-type=calm] h2 em{color:inherit}[data-type=calm] .cover h1{font-size:36pt;letter-spacing:-.6px}[data-type=calm] .cover.simple h1{font-size:40pt}[data-type=calm] .statement blockquote{font-size:27pt}[data-type=calm] .thanks-main h2{font-size:52pt}
+[data-type=bold] h2{font-size:31pt;line-height:1.18;letter-spacing:-1.2px}[data-type=bold] .cover h1{font-size:52pt;line-height:1.18;letter-spacing:-2px}[data-type=bold] .cover.simple h1{font-size:58pt}[data-type=bold] .cover-sub{font-size:26pt}
+[data-type=bold] .statement blockquote{font-size:38pt;line-height:1.35;letter-spacing:-1.2px}[data-type=bold] .metric strong{font-size:54pt;letter-spacing:-2px}[data-type=bold] .summary-key strong{font-size:29pt;letter-spacing:-.6px}[data-type=bold] .divider h2{font-size:48pt}[data-type=bold] .div-num{font-size:130pt}[data-type=bold] .thanks-main h2{font-size:76pt;letter-spacing:-3px}[data-type=bold] .kw{color:var(--blue);font-weight:800}
+/* 연출 효과(선택): #deck data-fx="enter bars photo" · 배경 영상 · 상세 패널 · 유리 패널 */
+@keyframes slideIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}@keyframes barFillX{from{transform:scaleX(0)}to{transform:none}}@keyframes barFillY{from{transform:scaleY(0)}to{transform:none}}@keyframes photoReveal{from{filter:blur(3px);opacity:.35}to{filter:none;opacity:1}}
+body.present #deck[data-fx~=enter] .sheet-wrap.fx-in :is(h2,main>*,.cover h1,.cover-label,.cover-sub,.thanks-main>*,.div-body>*):not([data-step]){animation:slideIn .65s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--fi,0)*90ms)}
+body.present #deck[data-fx~=bars] .sheet-wrap.fx-in :is(.bar span,.bar i){transform-origin:left;animation:barFillX .9s cubic-bezier(.16,1,.3,1) .25s both}body.present #deck[data-fx~=bars] .sheet-wrap.fx-in :is(.colchart i,.funnel .bx i){transform-origin:bottom;animation:barFillY .9s cubic-bezier(.16,1,.3,1) .25s both}
+body.present #deck[data-fx~=photo] .sheet-wrap.fx-in :is(.tour img,main figure:not(.cjs) img){animation:photoReveal 1.1s ease-out .15s both}
+.sheet>video.bg-video{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.sheet.has-video::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(255,255,255,.94) 0%,rgba(255,255,255,.8) 48%,rgba(255,255,255,.2) 100%);pointer-events:none}
+.glass{padding:18px 22px;border:1px solid rgba(255,255,255,.7);border-radius:10px;background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2)}
+.more{display:inline-flex;align-items:center;gap:6px;height:36px;margin-top:12px;padding:0 14px;border:1.5px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);font:inherit;font-size:13pt;font-weight:700;cursor:pointer}.more::after{content:"›";font-size:16pt;line-height:1}
+@keyframes drawerFromRight{from{transform:translateX(100%)}to{transform:none}}@keyframes drawerFromLeft{from{transform:translateX(-100%)}to{transform:none}}
+dialog.drawer{position:fixed;inset:0 0 0 auto;width:min(620px,92vw);height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;color:var(--ink);font-family:var(--font);font-size:14pt;box-shadow:-16px 0 40px #0f1f3a40}dialog.drawer[open]{display:flex;flex-direction:column;animation:drawerFromRight .38s cubic-bezier(.16,1,.3,1)}dialog.drawer.left{inset:0 auto 0 0}dialog.drawer.left[open]{animation-name:drawerFromLeft}dialog.drawer::backdrop{background:rgba(15,23,42,.38)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;border-bottom:2px solid var(--blue)}.drawer-head b{font-size:17pt;color:var(--blue)}.drawer-x{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:12.5pt;cursor:pointer}.drawer-body{flex:1;overflow:auto;padding:20px 22px;line-height:1.6}.drawer-body table{font-size:12.5pt}
+body.present #deck{touch-action:none}
+@media (prefers-reduced-motion:reduce){body.present #deck .sheet-wrap.fx-in *{animation:none!important}dialog.drawer[open]{animation:none}}
+@media print{.bg-video,.more,dialog.drawer{display:none!important}.glass{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* 화면 전환 효과 */
 body.present .sheet-wrap.tp-next{animation:tpNext .34s cubic-bezier(.2,.7,.2,1) both}body.present .sheet-wrap.tp-prev{animation:tpPrev .34s cubic-bezier(.2,.7,.2,1) both}body.present .sheet-wrap.tp-fade{animation:tpFade .3s ease-out both}
 @keyframes tpNext{from{opacity:0;transform:translateX(3%)}to{opacity:1;transform:none}}@keyframes tpPrev{from{opacity:0;transform:translateX(-3%)}to{opacity:1;transform:none}}@keyframes tpFade{from{opacity:0}to{opacity:1}}
@@ -996,7 +1063,7 @@ function setEditing(on){if(on)setTool('none',true);if(on&&presenting)setPresent(
 $('edit').onclick=()=>setEditing(!editing);
 $('addtext').onclick=()=>{const s=wraps[current].firstElementChild,d=document.createElement('div');d.className='tbox';d.textContent='새 텍스트';s.appendChild(d);select(d);startTyping(d);getSelection().selectAllChildren(d)};
 $('fdown').onclick=()=>sel&&scaleFonts(sel,.9);$('fup').onclick=()=>sel&&scaleFonts(sel,1.1);$('undo').onclick=doUndo;
-function cleanHtml(){endTyping();sel=null;placeBox();countReset();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.is-on,.timer.done').forEach(n=>n.classList.remove('is-on','done'));c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#fsnote,.cjs-fb').forEach(n=>n.remove());c.querySelector('body').className='';c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
+function cleanHtml(){endTyping();sel=null;placeBox();countReset();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.is-on,.timer.done,.fx-in').forEach(n=>n.classList.remove('is-on','done','fx-in'));c.querySelectorAll('[style*="--fi"]').forEach(n=>{n.style.removeProperty('--fi');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('dialog[open]').forEach(n=>n.removeAttribute('open'));c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#fsnote,.cjs-fb').forEach(n=>n.remove());c.querySelector('body').className='';c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
 function downloadHtml(name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cleanHtml()],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 function saveHtml(){markDirty(false);downloadHtml((document.title||'deck')+'-편집본.html')}
 $('save').onclick=saveHtml;
@@ -1035,7 +1102,7 @@ $('help').onclick=()=>$('editbar').classList.toggle('help-on');
  쪽 넘김 — 키보드는 언제나 같다(← → PageUp/Down, 발표 중 Space·↑·↓, 숫자+Enter, Home/End, [ ], G 목차).
    마우스는 도구에 따라: 도구 없음 = 클릭(왼쪽 1/3 이전)·휠·드래그 / 포인터 = 더블클릭만(누른 채 움직이면 잔상 궤적) / 펜 = 필기 전용(펜 막대 ◀ ▶ 사용).
  Esc — 도움말·목차 닫기 → 도구 끄기 → 발표 종료, 한 번에 한 단계. 전체 화면에서는 Esc 키 잠금으로 브라우저가 먼저 가로채지 않게 한다. */
-const BC=document.body.classList,inUI=t=>t.closest&&t.closest('.toolbar,#outline,#keys,#penbar,.edit-bar,#blank,.timer,.sim');
+const BC=document.body.classList,inUI=t=>t.closest&&t.closest('.toolbar,#outline,#keys,#penbar,.edit-bar,#blank,.timer,.sim,dialog,.more');
 let tool='none',toolOff=0,refs=false;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.toolbar button');if(b)b.blur()});
 const hint0=$('toast').innerHTML;let nb='',nt,ft;
@@ -1142,6 +1209,7 @@ addEventListener('keydown',e=>{const k=e.key,c=k.toLowerCase(),stop=()=>{e.preve
 if(blankOn){if(!e.ctrlKey&&!e.metaKey&&!e.altKey){stop();blank(false)}return}
 if(e.target.closest&&e.target.closest('.timer-in,.sim input'))return;if(presenting&&!editing&&timerKey(e,stop))return;
 if(k==='F5'&&!e.ctrlKey){stop();if(!presenting)setPresent(true);return}
+if(document.querySelector('dialog[open]')){if(k==='Escape')e.stopImmediatePropagation();return}
 if(k==='Escape'){if(editing)return;stop();if(ky.classList.contains('open')){ky.classList.remove('open');return}if(ol.classList.contains('open')){toc(false);return}if(nb){nb='';flash('쪽 번호 입력 취소',900);return}if(tool!=='none'){setTool('none');return}if(presenting)setPresent(false);return}
 if(e.ctrlKey||e.metaKey||e.altKey||(editing&&(typing||sel)))return;
 const nx=k==='ArrowRight'||k==='PageDown'||(presenting&&(k==='ArrowDown'||(k===' '&&!e.shiftKey))),pv=k==='ArrowLeft'||k==='PageUp'||(presenting&&(k==='ArrowUp'||(k===' '&&e.shiftKey)));
@@ -1177,7 +1245,7 @@ const tick=t=>{const p=Math.min(1,(t-t0)/900),v=num*(1-Math.pow(1-p,3));let s=v.
 function countReset(){document.querySelectorAll('[data-count]').forEach(el=>{cancelAnimationFrame(el._raf);if(el._fin!==undefined){const tn=[...el.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.textContent));if(tn)tn.textContent=el._fin}})}
 const hidden=el=>{const s=el.closest('[data-step]');return s&&!s.classList.contains('is-on')};
 function stepVals(w){return[...new Set([...w.querySelectorAll('[data-step]')].map(e=>+e.dataset.step||0))].sort((a,b)=>a-b)}
-function stepEnter(i,back){const w=wraps[i];typeof cjsReplay==='function'&&cjsReplay(w);w.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('is-on',!!back));w.querySelectorAll('[data-count]').forEach(e=>{if(!hidden(e))countUp(e)})}
+function stepEnter(i,back){const w=wraps[i];typeof cjsReplay==='function'&&cjsReplay(w);fxEnter(w);w.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('is-on',!!back));w.querySelectorAll('[data-count]').forEach(e=>{if(!hidden(e))countUp(e)})}
 function stepGo(d){const w=wraps[current],vals=stepVals(w);if(!vals.length)return false;const of=v=>[...w.querySelectorAll('[data-step]')].filter(e=>(+e.dataset.step||0)===v);
 if(d>0){const v=vals.find(v=>of(v).some(e=>!e.classList.contains('is-on')));if(v===undefined)return false;of(v).forEach(e=>{e.classList.add('is-on');typeof cjsReplay==='function'&&cjsReplay(e);[e,...e.querySelectorAll('[data-count]')].forEach(c=>c.matches('[data-count]')&&countUp(c))});return true}
 const v=[...vals].reverse().find(v=>of(v).some(e=>e.classList.contains('is-on')));if(v===undefined)return false;of(v).forEach(e=>e.classList.remove('is-on'));return true}
@@ -1202,6 +1270,11 @@ function timerKey(e,stop){const tm=wraps[current].querySelector('.timer');if(!tm
 document.querySelectorAll('.sim').forEach(sm=>{const inp=sm.querySelector('input[type=range]');if(!inp)return;const out=sm.querySelector('[data-v]'),res=sm.querySelector('[data-r]'),grid=sm.querySelector('.sim-grid'),f=sm.dataset.formula||'v',fn=/^[\d\sv+\-*/().]+$/.test(f)?new Function('v','return ('+f+')'):v=>v,n=Math.min(+sm.dataset.cells||0,400),dec=+sm.dataset.round||0;
 if(grid){grid.textContent='';for(let i=0;i<n;i++)grid.appendChild(document.createElement('i'))}
 const upd=()=>{const v=+inp.value,x=fn(v);if(out)out.textContent=v;if(res)res.textContent=(+x.toFixed(dec)).toLocaleString('en-US');if(grid){const k=Math.round(x);[...grid.children].forEach((c,i)=>c.classList.toggle('on',i<k))}};inp.addEventListener('input',upd);upd()});
+/* ===== 연출 효과(선택): 쪽 진입 연출(data-fx) · 배경 영상 · 상세 패널 ===== */
+function fxEnter(w){const d=$('deck').dataset.fx||'';if(!d||!presenting)return;let n=0;w.querySelectorAll('h2,main>*,.cover h1,.cover-label,.cover-sub,.thanks-main>*,.div-body>*').forEach(e=>e.style.setProperty('--fi',n++));w.classList.remove('fx-in');void w.offsetWidth;w.classList.add('fx-in')}
+{const vids=[...document.querySelectorAll('video.bg-video')],RMv=matchMedia('(prefers-reduced-motion: reduce)'),vis=v=>{const r=v.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth},sync=()=>vids.forEach(v=>{if(!document.hidden&&!RMv.matches&&vis(v))v.play().catch(()=>{});else v.pause()});
+vids.forEach(v=>{v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');try{new IntersectionObserver(sync,{threshold:[0,.25]}).observe(v)}catch(_){}});if(vids.length){document.addEventListener('visibilitychange',sync);addEventListener('resize',sync);setInterval(sync,1500);sync()}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-drawer]');if(b&&!editing){const d=document.getElementById(b.dataset.drawer);if(d&&d.showModal){e.preventDefault();e.stopPropagation();d.showModal()}return}const x=e.target.closest&&e.target.closest('.drawer-x');if(x){x.closest('dialog').close();return}if(e.target.matches&&e.target.matches('dialog.drawer[open]'))e.target.close()},true);
 /* ===== 차트(Chart.js, 선택) =====
  figure.cjs 안의 <script type="application/json">에 Chart.js 설정({type,data,options,ptp})을 쓴다. 색·글꼴은 그 쪽의 CSS 변수(--blue·--slate·--red·--font)에서 가져온다.
  ptp: unit(단위) · labels(값 표시) · target({value,label} 목표선) · horizontal(가로 막대) · focus(강조할 항목 번호). 데이터셋 ptp:"forecast"는 빨강 점선(예상).
