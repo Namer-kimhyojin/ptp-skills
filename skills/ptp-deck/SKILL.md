@@ -648,7 +648,7 @@ pts=[(round((i+.5)*1000/n),round(290-(v-lo)/(hi-lo)*250)) for i,v in enumerate(v
 ```
 
 - JSON은 Chart.js 설정 그대로(`type`·`data`·`options`)이고, 색은 쓰지 않는다. 색·글꼴·눈금·범례는 그 쪽의 CSS 변수(`--blue`·`--slate`·`--font`)에서 자동으로 맞춘다(시안의 색을 바꿔도 따라감). 여러 데이터셋은 주색 → 회청색 → 연한 주색 순.
-- `ptp` 칸(이 스킬 전용): `unit` 단위 · `labels` 값 표시(막대 끝, 누적 막대는 칸 안, 선은 점 위, 도넛은 %) · `target` `{value,label}` 목표선(빨강 점선) · `horizontal` 가로 막대 · `focus` 강조할 항목 번호(나머지는 연한 색).
+- `ptp` 칸(이 스킬 전용): `unit` 단위 · `labels` 값 표시(`true` 전부, `"bar"` 막대·도넛만, `"line"` 선만). 값 글자는 서로·막대·선의 점과 겹치지 않는 자리를 자동으로 고른다: 막대 값은 막대 위 → 막대 안(흰 글자) → 더 위, 선 값은 점 위 → 아래 → 오른쪽 → 왼쪽, 같은 점의 같은 값은 한 번만. 누적 막대는 칸 안, 도넛은 % · `target` `{value,label}` 목표선(빨강 점선, 이름은 막대와 겹치지 않는 끝에) · `horizontal` 가로 막대 · `focus` 강조할 항목 번호(나머지는 연한 색).
 - 예상·전망 데이터셋에는 `"ptp":"forecast"`를 붙인다(빨강 점선). 빨강은 예상·목표선에만 쓴다.
 - 발표 중 그 쪽(또는 그 단계)이 나타날 때 차트가 다시 그려지며 나타나고, 보기 화면에서는 마우스를 올리면 값이 보인다. 편집 모드에서는 차트 상자를 옮기고 크기를 바꿀 수 있다. 데이터를 고칠 때는 JSON을 고친다.
 - 인터넷 연결이 없거나 설정이 잘못되면 차트 자리에 같은 데이터의 표와 안내 한 줄이 나온다. 인터넷이 없는 곳에서 발표할 자료면 Chart.js 대신 기본 차트 유형을 쓴다.
@@ -670,6 +670,7 @@ pts=[(round((i+.5)*1000/n),round(290-(v-lo)/(hi-lo)*250)) for i,v in enumerate(v
 | 두 수치의 관계 | `scatter`(데이터 `{x,y}`) | Other › Scatter |
 | 세 수치의 관계 | `bubble`(데이터 `{x,y,r}`) | Other › Bubble |
 
+- 혼합 차트(막대 + 선)는 값 글자가 많아 복잡해지기 쉽다. 결론에 필요한 쪽만 값을 보이거나(`"labels":"bar"`), 선 값을 축으로만 읽게 한다. 완성 후 화면 이미지에서 글자가 겹치지 않는지 눈으로 확인한다.
 - 쓰지 않는 것: 극좌표(polar area, 읽기 어려움), 3D·그라데이션 채우기, 5조각 넘는 파이·도넛, 데이터셋 5개 넘는 차트. 막대 차트의 값축은 0부터 시작한다(Chart.js 기본).
 - 차트 쪽에도 결론 문장(h2), 기준일·단위(`note`)를 둔다. 수치는 자료의 값만 쓴다.
 - 차트가 든 덱은 검수 스크립트가 인터넷에서 차트 도구를 받은 뒤 찍도록 `wait_until='networkidle'`로 연다(아래 "검수"에 반영됨).
@@ -1303,13 +1304,26 @@ function cjsA(c,a){c=String(c).trim();if(c[0]!=='#')return c;if(c.length===4)c='
 function cjsFmt(v,u){if(Array.isArray(v))return v.map(x=>cjsFmt(x,'')).join('–')+(u||'');if(v&&typeof v==='object')return'('+[v.x,v.y,v.r].filter(x=>x!=null).join(', ')+')';return(typeof v==='number'?v.toLocaleString('ko-KR'):(v==null?'':v))+(v==null?'':(u||''))}
 function cjsFallback(f,cfg,why){if(f.querySelector('.cjs-fb'))return;const d=cfg.data||{},L=d.labels||[],D=d.datasets||[],u=(cfg.ptp||{}).unit||'',n=Math.max(L.length,...D.map(s=>(s.data||[]).length));let h='<table class="cjs-fb"><thead><tr><th>구분</th>'+D.map(s=>'<th>'+cjsEsc(s.label)+'</th>').join('')+'</tr></thead><tbody>';
 for(let i=0;i<n;i++)h+='<tr><td>'+cjsEsc(L[i]!=null?L[i]:i+1)+'</td>'+D.map(s=>'<td>'+cjsEsc(cjsFmt((s.data||[])[i],u))+'</td>').join('')+'</tr>';f.insertAdjacentHTML('beforeend',h+'</tbody></table><p class="cjs-fb note">'+cjsEsc(why)+'</p>');const c=f.querySelector('canvas');if(c)c.style.display='none'}
-const cjsPlugin={id:'ptp',afterDatasetsDraw(ch){const o=ch.options.plugins.ptp||{},C=o.colors||{},x=ch.ctx,u=o.unit||'',ff=o.font||'sans-serif',a=ch.chartArea,hz=ch.options.indexAxis==='y';
- if(o.target&&o.target.value!=null){const sc=hz?ch.scales.x:ch.scales.y;if(sc){const p=sc.getPixelForValue(o.target.value);x.save();x.setLineDash([8,6]);x.lineWidth=2;x.strokeStyle=C.red;x.beginPath();hz?(x.moveTo(p,a.top),x.lineTo(p,a.bottom)):(x.moveTo(a.left,p),x.lineTo(a.right,p));x.stroke();x.setLineDash([]);if(o.target.label){x.font='700 15px '+ff;x.textBaseline='bottom';x.textAlign='left';const tw=x.measureText(o.target.label).width,lx=hz?p+6:a.right-tw-4,ly=hz?a.top+18:p-5;x.fillStyle='rgba(255,255,255,.9)';x.fillRect(lx-4,ly-19,tw+8,22);x.fillStyle=C.redInk;x.fillText(o.target.label,lx,ly)}x.restore()}}
- if(!o.labels)return;const stk=!!((ch.options.scales||{}).x||{}).stacked||!!((ch.options.scales||{}).y||{}).stacked;x.save();x.font='700 15px '+ff;
- ch.data.datasets.forEach((ds,di)=>{if(!ch.isDatasetVisible(di))return;const m=ch.getDatasetMeta(di),t=m.type||ch.config.type;m.data.forEach((el,i)=>{const v=ds.data[i];if(v==null||typeof v==='object')return;
-  if(t==='doughnut'||t==='pie'){const tot=ds.data.reduce((s,n)=>s+(+n||0),0),pc=tot?Math.round(v/tot*100):0;if(pc<5)return;const q=el.tooltipPosition();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(pc+'%',q.x,q.y);return}
-  if(t==='bar'){if(stk){const q=el.getCenterPoint();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(cjsFmt(v,''),q.x,q.y);return}x.fillStyle=C.ink;x.textAlign=hz?'left':'center';x.textBaseline=hz?'middle':'bottom';hz?x.fillText(cjsFmt(v,u),el.x+6,el.y):x.fillText(cjsFmt(v,u),el.x,el.y-5);return}
-  if(t==='line'){x.fillStyle=ds.borderColor||C.ink;x.textAlign='center';x.textBaseline='bottom';x.fillText(cjsFmt(v,u),el.x,el.y-10)}})});x.restore()}};
+const cjsPlugin={id:'ptp',afterDatasetsDraw(ch){const o=ch.options.plugins.ptp||{},C=o.colors||{},x=ch.ctx,u=o.unit||'',ff=o.font||'sans-serif',a=ch.chartArea,hz=ch.options.indexAxis==='y',sc=ch.options.scales||{},stk=!!(sc.x||{}).stacked||!!(sc.y||{}).stacked,H=17;
+ /* 값 글자 자리 고르기: 후보 자리를 차례로 보며 다른 글자·막대·선의 점과 겹치지 않는 첫 자리에 그린다. 모두 막히면 첫 자리에 흰 테두리를 둘러 그린다 */
+ const bars=[],pts=[],placed=[],seen=new Set(),ov=(r,q)=>r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y,out=r=>r.x<a.left-4||r.x+r.w>a.right+4||r.y<a.top-24||r.y+r.h>a.bottom+2,
+  box=(c,w)=>({x:c.al==='left'?c.x:c.al==='right'?c.x-w:c.x-w/2,y:c.y-H,w,h:H+2}),
+  put=(s,cands,col,obs)=>{const w=x.measureText(s).width+6;let c=cands.find(k=>{const r=box(k,w);return!out(r)&&!placed.some(q=>ov(r,q))&&!obs.some(q=>ov(r,q))});const free=!!c;c=c||cands[0];placed.push(box(c,w));x.textAlign=c.al||'center';x.textBaseline='bottom';const fc=c.col||col;if(fc!=='#fff'){x.lineJoin='round';x.lineWidth=free?3:5;x.strokeStyle='rgba(255,255,255,.95)';x.strokeText(s,c.x,c.y)}x.fillStyle=fc;x.fillText(s,c.x,c.y)};
+ ch.data.datasets.forEach((ds,di)=>{if(!ch.isDatasetVisible(di))return;const m=ch.getDatasetMeta(di),t=m.type||ch.config.type;m.data.forEach(el=>{const p=el.getProps(['x','y','base','width','height'],true);if(p.x==null||p.y==null||isNaN(p.x)||isNaN(p.y))return;
+  if(t==='bar'){if(hz){bars.push({x:Math.min(p.x,p.base),y:p.y-p.height/2,w:Math.abs(p.x-p.base),h:p.height})}else bars.push({x:p.x-p.width/2,y:Math.min(p.y,p.base),w:p.width,h:Math.abs(p.base-p.y)})}else if(t==='line')pts.push({x:p.x-7,y:p.y-7,w:14,h:14})})});
+ x.save();x.font='700 15px '+ff;let tg=null;
+ if(o.target&&o.target.value!=null){const s2=hz?ch.scales.x:ch.scales.y;if(s2){tg=s2.getPixelForValue(o.target.value);x.save();x.setLineDash([8,6]);x.lineWidth=2;x.strokeStyle=C.red;x.beginPath();hz?(x.moveTo(tg,a.top),x.lineTo(tg,a.bottom)):(x.moveTo(a.left,tg),x.lineTo(a.right,tg));x.stroke();x.restore()}}
+ if(o.labels){
+  ch.data.datasets.forEach((ds,di)=>{if(!ch.isDatasetVisible(di))return;const m=ch.getDatasetMeta(di),t=m.type||ch.config.type;if(!/^(bar|doughnut|pie)$/.test(t)||o.labels==='line')return;m.data.forEach((el,i)=>{const v=ds.data[i];if(v==null||typeof v==='object')return;
+   if(t!=='bar'){const tot=ds.data.reduce((s,n)=>s+(+n||0),0),pc=tot?Math.round(v/tot*100):0;if(pc<5)return;const q=el.tooltipPosition();x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(pc+'%',q.x,q.y);return}
+   if(stk){const q=el.getCenterPoint();x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(cjsFmt(v,''),q.x,q.y);return}
+   const p=el.getProps(['x','y','base','width','height'],true),s=cjsFmt(v,u),tw=x.measureText(s).width,tall=hz?Math.abs(p.x-p.base)>tw+18:Math.abs(p.base-p.y)>H+14;
+   put(s,hz?[{x:p.x+6,y:p.y+H/2,al:'left'},...(tall?[{x:p.x-6,y:p.y+H/2,al:'right',col:'#fff'}]:[]),{x:p.x+tw+20,y:p.y+H/2,al:'left'}]:[{x:p.x,y:p.y-5},...(tall?[{x:p.x,y:p.y+H+6,col:'#fff'}]:[]),{x:p.x,y:p.y-H-11}],C.ink,pts)})});
+  ch.data.datasets.forEach((ds,di)=>{if(!ch.isDatasetVisible(di))return;const m=ch.getDatasetMeta(di),t=m.type||ch.config.type;if(t!=='line'||o.labels==='bar')return;const col=typeof ds.borderColor==='string'?ds.borderColor:C.ink;m.data.forEach((el,i)=>{const v=ds.data[i];if(v==null||typeof v==='object'||el.skip||isNaN(el.y))return;const own=q=>Math.abs(q.x+7-el.x)<1&&Math.abs(q.y+7-el.y)<1,lb=cjsFmt(v,u),key=Math.round(el.x)+','+Math.round(el.y)+','+lb;if(seen.has(key))return;seen.add(key);
+   put(lb,[{x:el.x,y:el.y-10},{x:el.x,y:el.y+H+10},{x:el.x+11,y:el.y+H/2,al:'left'},{x:el.x-11,y:el.y+H/2,al:'right'},{x:el.x,y:el.y-H-14}],col,bars.concat(pts.filter(q=>!own(q))))})});
+ }
+ if(tg!=null&&o.target.label){const s=o.target.label;put(s,hz?[{x:tg+6,y:a.top+H+2,al:'left'},{x:tg-6,y:a.top+H+2,al:'right'},{x:tg+6,y:a.bottom-4,al:'left'},{x:tg-6,y:a.bottom-4,al:'right'}]:[{x:a.right-4,y:tg-5,al:'right'},{x:a.left+6,y:tg-5,al:'left'},{x:a.right-4,y:tg+H+5,al:'right'},{x:a.left+6,y:tg+H+5,al:'left'},{x:(a.left+a.right)/2,y:tg-5}],C.redInk,bars.concat(pts))}
+ x.restore()}};
 function cjsBuild(f){if(f._ch||f.querySelector('.cjs-fb'))return;const sc=f.querySelector('script[type="application/json"]'),cv=f.querySelector('canvas');if(!sc||!cv)return;let cfg;try{cfg=JSON.parse(sc.textContent)}catch(e){f.insertAdjacentHTML('beforeend','<p class="cjs-fb note">차트 설정(JSON)에 오류가 있습니다</p>');return}
  if(!window.Chart){cjsFallback(f,cfg,'차트 도구를 불러오지 못해(인터넷 연결 없음) 표로 표시합니다');return}
  const cs=getComputedStyle(f),g=n=>cs.getPropertyValue(n).trim(),C={blue:g('--blue'),slate:g('--slate'),red:g('--red'),redInk:g('--red-ink'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),card:g('--line-card')},FF=cs.fontFamily,F={family:FF,size:15};
