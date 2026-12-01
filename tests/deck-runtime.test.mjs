@@ -53,3 +53,12 @@ test('ECharts는 불러오기 전에 대체 표로 굳지 않고, 숨은 쪽은 
   assert.ok(js.includes("typeof ecReplay==='function'&&ecReplay(w)"), '쪽이 나타날 때 다시 재생해야 합니다');
   assert.ok(/echarts@6\.1\.0\/dist\/echarts\.min\.js" integrity="sha384-[A-Za-z0-9+/=]+"/.test(skill), 'ECharts 불러오기 태그에 무결성 값이 있어야 합니다');
 });
+
+test('Chart.js 차트는 화면 배율과 상관없이 쪽 안 크기로 그리고, 연한 막대 안 값은 진한 글자로 쓴다', () => {
+  // 인자 없는 resize()는 Chart.js가 getBoundingClientRect(확대·축소된 크기)로 재므로 그냥 볼 때와 전체 화면이 달라진다.
+  const js = read('assets/deck.js'), css = read('assets/deck.css');
+  assert.ok(js.includes('ch.resize=(w,h)=>rz(w===undefined&&f.clientWidth?f.clientWidth:w'), 'resize를 쪽 안 크기(clientWidth)로 고정해야 합니다');
+  assert.ok(!/f\._ch\.resize\(\);if\(!RMc/.test(js.replace('if(f.clientWidth&&f.clientHeight)f._ch.resize();', '')), '고정하지 않은 resize()를 부르면 안 됩니다');
+  assert.ok(js.includes('function cjsDark('), '막대 색에 따라 안쪽 글자 색을 골라야 합니다');
+  assert.ok(css.includes('.split>*,.two-cols>*,.three-cols>*{min-width:0}'), '차트가 커져도 칸이 밀려나지 않아야 합니다');
+});
