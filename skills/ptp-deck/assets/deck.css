@@ -1,4 +1,4 @@
-:root{--k:1;--font:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
+:root{--k:1;--accent:#F5821E;--accent-ink:#B85A06;--font:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:#e8edf3;color:var(--ink);font-family:var(--font);font-size:max(9pt,calc(15pt*var(--k,1)));font-weight:400;line-height:1.5;word-break:keep-all}
 button,a{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer}
@@ -22,7 +22,7 @@ footer{margin-top:4mm;border-top:1px solid var(--line);padding-top:3mm}footer sp
 h2{margin:4.5mm 0 6mm;font-size:max(9pt,calc(27pt*var(--k,1)));line-height:1.23;font-weight:800;letter-spacing:-.7px}
 h3{margin:0 0 12px;font-size:max(9pt,calc(18pt*var(--k,1)));line-height:1.35;letter-spacing:-.25px;font-weight:800}
 p{margin:0 0 12px}p:last-child{margin-bottom:0}main{flex:1;min-height:0}b,strong{font-weight:700}
-.eyebrow{display:block;color:var(--blue);font-size:max(9pt,calc(13pt*var(--k,1)));font-weight:700;margin-bottom:9px}
+.eyebrow{display:block;color:var(--accent-ink);font-size:max(9pt,calc(13pt*var(--k,1)));font-weight:700;margin-bottom:9px}
 .status{display:inline-block;border:1.5px solid currentColor;padding:4px 10px;font-size:max(9pt,calc(13pt*var(--k,1)));font-weight:700;white-space:nowrap;line-height:1.4;border-radius:4px}
 .status.done{background:var(--blue);color:#fff;border-color:var(--blue)}
 .status.pending,.status.planned{background:#f6f8fb;color:var(--muted)}.status.pending{border-style:dashed}.status.planned{border-style:dotted}
@@ -105,12 +105,12 @@ tr.tint{background:#fff7f4}tr.total{background:#eaf2fa;font-weight:700}.row-note
 .cover h1{margin:0;font-size:max(9pt,calc(42pt*var(--k,1)));line-height:1.3;letter-spacing:-1.3px;font-weight:800}.cover h1 em{font-style:normal;color:var(--blue)}
 .cover-sub{margin-top:6mm;font-size:max(9pt,calc(24pt*var(--k,1)));line-height:1.45;font-weight:700}
 .cover-route{display:flex;gap:23px;margin-top:auto;padding:25px 0;border-top:2px solid var(--blue);border-bottom:1px solid var(--line);align-items:center;background:rgba(255,255,255,.85)}
-.cover-route div{flex:1}.cover-route b{display:block;margin-bottom:3px;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--blue)}.cover-route strong{display:block;font-size:max(9pt,calc(21pt*var(--k,1)))}.cover-route span{display:block;margin-top:7px;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--muted)}.cover-route i{font-size:max(9pt,calc(25pt*var(--k,1)));font-style:normal;color:var(--blue)}
+.cover-route div{flex:1}.cover-route b{display:block;margin-bottom:3px;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--accent-ink)}.cover-route strong{display:block;font-size:max(9pt,calc(21pt*var(--k,1)))}.cover-route span{display:block;margin-top:7px;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--muted)}.cover-route i{font-size:max(9pt,calc(25pt*var(--k,1)));font-style:normal;color:var(--blue)}
 .cover-bottom{display:flex;justify-content:space-between;margin-top:8mm;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--muted)}
 .thanks{border-top:0;padding:14mm 16mm 13mm}.thanks.has-art::before{opacity:.65}
 .thanks-top,.thanks-bottom{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:max(9pt,calc(14pt*var(--k,1)))}.thanks-top>span:first-child{font-weight:700;color:var(--blue)}
 .thanks-main{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:18mm}
-.thanks-rule{width:95px;height:6px;background:var(--blue);border-right:19px solid var(--red)}
+.thanks-rule{width:95px;height:6px;background:var(--blue);border-right:19px solid var(--accent)}
 .thanks-main h2{margin:19px 0 20px;font-size:max(9pt,calc(64pt*var(--k,1)));line-height:1.2;letter-spacing:-2px;color:var(--blue)}.thanks-main p{margin:0;font-size:max(9pt,calc(23pt*var(--k,1)));font-weight:700;color:var(--ink)}
 .thanks-bottom{border-top:1px solid var(--line);padding-top:7mm}
 body.present #deck{padding-top:14px}body.present .sheet-wrap{display:none}body.present .sheet-wrap.active{display:block}
@@ -256,6 +256,10 @@ body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:no
 @keyframes scWave{to{transform:translateX(-400px)}}@keyframes scGlow{from{transform:scale(1);opacity:.14}to{transform:scale(1.12);opacity:.3}}@keyframes scSpin{to{transform:rotate(360deg)}}
 .thanks .scene-bg *,body.editing .scene-bg *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.scene-bg *{animation:none!important}}@media print{.scene-bg *{animation:none!important}}
+/* 포인트 색(--accent): 테마마다 하나. 장식·짧은 라벨에만 쓴다(상태 표시의 빨강, 차트, 긴 글에는 쓰지 않음) */
+.section-number{box-shadow:inset 0 -4px 0 var(--accent)}
+.cover .cover-label::before{content:"";display:block;width:16mm;height:4px;margin-bottom:5mm;background:var(--accent)}
+thead th{box-shadow:inset 0 -4px 0 var(--accent)}.metric:not(.primary):not(.forecast)>span,.fact>span{color:var(--accent-ink);font-weight:700}
 /* 차트(Chart.js, 선택) */
 .cjs{position:relative;margin:0;width:100%;min-width:0;height:300px;overflow:hidden}.split>*,.two-cols>*,.three-cols>*{min-width:0}.cjs canvas{display:block}.cjs:has(.cjs-fb){height:auto!important}.cjs table.cjs-fb{font-size:max(9pt,calc(13pt*var(--k,1)))}.cjs p.cjs-fb{margin-top:8px}
 /* QR 코드·ECharts(선택) */
@@ -270,7 +274,7 @@ body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:no
 h2 em{font-style:normal;color:var(--blue)}
 [data-type=calm] h2{font-size:max(9pt,calc(24pt*var(--k,1)));font-weight:700;letter-spacing:-.3px}[data-type=calm] h2 em{color:inherit}[data-type=calm] .cover h1{font-size:max(9pt,calc(36pt*var(--k,1)));letter-spacing:-.6px}[data-type=calm] .cover.simple h1{font-size:max(9pt,calc(40pt*var(--k,1)))}[data-type=calm] .statement blockquote{font-size:max(9pt,calc(27pt*var(--k,1)))}[data-type=calm] .thanks-main h2{font-size:max(9pt,calc(52pt*var(--k,1)))}
 [data-type=bold] h2{font-size:max(9pt,calc(31pt*var(--k,1)));line-height:1.18;letter-spacing:-1.2px}[data-type=bold] .cover h1{font-size:max(9pt,calc(52pt*var(--k,1)));line-height:1.18;letter-spacing:-2px}[data-type=bold] .cover.simple h1{font-size:max(9pt,calc(58pt*var(--k,1)))}[data-type=bold] .cover-sub{font-size:max(9pt,calc(26pt*var(--k,1)))}
-[data-type=bold] .statement blockquote{font-size:max(9pt,calc(38pt*var(--k,1)));line-height:1.35;letter-spacing:-1.2px}[data-type=bold] .metric strong{font-size:max(9pt,calc(54pt*var(--k,1)));letter-spacing:-2px}[data-type=bold] .summary-key strong{font-size:max(9pt,calc(29pt*var(--k,1)));letter-spacing:-.6px}[data-type=bold] .divider h2{font-size:max(9pt,calc(48pt*var(--k,1)))}[data-type=bold] .div-num{font-size:max(9pt,calc(130pt*var(--k,1)))}[data-type=bold] .thanks-main h2{font-size:max(9pt,calc(76pt*var(--k,1)));letter-spacing:-3px}[data-type=bold] .kw{color:var(--blue);font-weight:800}
+[data-type=bold] .statement blockquote{font-size:max(9pt,calc(38pt*var(--k,1)));line-height:1.35;letter-spacing:-1.2px}[data-type=bold] .metric strong{font-size:max(9pt,calc(54pt*var(--k,1)));letter-spacing:-2px}[data-type=bold] .summary-key strong{font-size:max(9pt,calc(29pt*var(--k,1)));letter-spacing:-.6px}[data-type=bold] .divider h2{font-size:max(9pt,calc(48pt*var(--k,1)))}[data-type=bold] .div-num{font-size:max(9pt,calc(130pt*var(--k,1)))}[data-type=bold] .thanks-main h2{font-size:max(9pt,calc(76pt*var(--k,1)));letter-spacing:-3px}[data-type=bold] .kw{color:var(--accent-ink);font-weight:800}
 /* 연출 효과(선택): #deck data-fx="enter bars photo" · 배경 영상 · 상세 보기(쪽 안) · 유리 패널 */
 @keyframes slideIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}@keyframes barFillX{from{transform:scaleX(0)}to{transform:none}}@keyframes barFillY{from{transform:scaleY(0)}to{transform:none}}@keyframes photoReveal{from{filter:blur(3px);opacity:.35}to{filter:none;opacity:1}}
 body.present #deck[data-fx~=enter] .sheet-wrap.fx-in :is(h2,main>*,.cover h1,.cover-label,.cover-sub,.thanks-main>*,.div-body>*):not([data-step]):not([data-anim]){animation:slideIn .65s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--fi,0)*90ms)}

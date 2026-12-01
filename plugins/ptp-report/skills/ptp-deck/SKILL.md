@@ -85,17 +85,19 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 
 색과 글꼴은 아래 표의 값만 쓴다. 새 색·새 글꼴을 임의로 만들지 않는다. 빨강(`--red`, `--red-ink`)은 상태 표시용이라 어느 안에서도 바꾸지 않는다. 모든 주색은 흰 바탕 글자 대비 4.5:1 이상이다. 색은 **계열**(파랑·초록·보라·무채)로 묶어 고른다. 같은 계열끼리는 나란히 놓으면 거의 같아 보인다.
 
-**색** — `:root`(시안에서는 각 안의 `style`)에 다섯 값을 함께 넣는다.
+**포인트 색** — 주색 한 가지로만 칠하면 밋밋하다. 테마마다 표의 포인트 색 하나를 `--accent`(장식용)·`--accent-ink`(글자용, 흰 바탕 대비 4.5:1 이상)로 함께 넣는다. CSS가 정해진 자리에만 쓴다: 쪽 머리글 섹션 번호 밑줄, 표 머리행 밑줄, 지표·사실 카드의 작은 라벨, 표지 제목 위 짧은 띠, 감사 쪽 띠 끝, 표지 섹션 안내 번호, 작은 분류 라벨(`eyebrow`), 적극 타이포의 본문 핵심어(`kw`), 표지 장면의 해·중심점. 덱을 넘겨 볼 때 쪽마다 포인트 색이 한두 군데 보이는 정도가 알맞다. 포인트 색은 상태 표시(빨강), 차트, 긴 글, 큰 면적에는 쓰지 않는다. 사용자가 포인트 색을 지정하면 그 색을 쓰고 글자용은 대비 4.5:1이 되게 어둡게 만든다.
 
-| 이름 | 계열 | 쓰기 좋은 경우 | `--blue` | `--pale` | `--sky` | `--sky-soft` | `--line-card` |
-|---|---|---|---|---|---|---|---|
-| 포항TP 파랑 (기본) | 파랑 | 대부분의 보고·설명 | `#005BAC` | `#edf4fb` | `#eaf2fa` | `#edf5fe` | `#c9d9e9` |
-| CI 짙은 파랑 | 파랑 | 재단 공식 행사·대외 발표 | `#0D4D96` | `#ecf2f9` | `#e7eef7` | `#eef3fa` | `#c5d3e6` |
-| 청록 | 초록 | 산업·에너지·해양 주제 | `#00737A` | `#e8f4f4` | `#e3f1f1` | `#ebf6f6` | `#bfdcdc` |
-| 남색 | 파랑 | 정책·예산·심사처럼 차분해야 할 때 | `#243B6B` | `#eceff6` | `#e8ebf3` | `#eef0f7` | `#c7cee0` |
-| 숲 초록 | 초록 | 환경·농업·바이오·탄소중립 | `#2E7D4F` | `#f0f6f3` | `#edf4f0` | `#f2f7f4` | `#d5e5dc` |
-| 보라 | 보라 | 교육·문화·행사·창업 | `#5B3FA0` | `#f4f2f8` | `#f1eff7` | `#f5f3f9` | `#ded9ec` |
-| 차콜 | 무채 | 격식 있는 보고·심사, 사진이 많은 자료 | `#3B4452` | `#f1f2f3` | `#eeeff0` | `#f3f4f5` | `#d8dadc` |
+**색** — `:root`(시안에서는 각 안의 `style`)에 주색 다섯 값과 포인트 색 두 값을 함께 넣는다.
+
+| 이름 | 계열 | 쓰기 좋은 경우 | `--blue` | `--pale` | `--sky` | `--sky-soft` | `--line-card` | 포인트 `--accent` / `--accent-ink` |
+|---|---|---|---|---|---|---|---|---|
+| 포항TP 파랑 (기본) | 파랑 | 대부분의 보고·설명 | `#005BAC` | `#edf4fb` | `#eaf2fa` | `#edf5fe` | `#c9d9e9` | 주황 `#F5821E` / `#B85A06` |
+| CI 짙은 파랑 | 파랑 | 재단 공식 행사·대외 발표 | `#0D4D96` | `#ecf2f9` | `#e7eef7` | `#eef3fa` | `#c5d3e6` | 주황 `#F5821E` / `#B85A06` |
+| 청록 | 초록 | 산업·에너지·해양 주제 | `#00737A` | `#e8f4f4` | `#e3f1f1` | `#ebf6f6` | `#bfdcdc` | 주황 `#F5821E` / `#B85A06` |
+| 남색 | 파랑 | 정책·예산·심사처럼 차분해야 할 때 | `#243B6B` | `#eceff6` | `#e8ebf3` | `#eef0f7` | `#c7cee0` | 골드 `#D4A017` / `#8A6A00` |
+| 숲 초록 | 초록 | 환경·농업·바이오·탄소중립 | `#2E7D4F` | `#f0f6f3` | `#edf4f0` | `#f2f7f4` | `#d5e5dc` | 앰버 `#E8A33D` / `#94600A` |
+| 보라 | 보라 | 교육·문화·행사·창업 | `#5B3FA0` | `#f4f2f8` | `#f1eff7` | `#f5f3f9` | `#ded9ec` | 민트 `#1FB5A2` / `#0B7A6C` |
+| 차콜 | 무채 | 격식 있는 보고·심사, 사진이 많은 자료 | `#3B4452` | `#f1f2f3` | `#eeeff0` | `#f3f4f5` | `#d8dadc` | 하늘 `#3FA9F5` / `#0B6FB8` |
 
 **글꼴 조합** — 모두 무료 웹폰트(상업적 이용 가능, 대부분 SIL OFL)다. `--font`(본문)와 `--font-head`(제목 h1·h2)를 **둘 다** 넣는다. 끝에는 항상 `"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif`를 붙여 인터넷이 없을 때 맑은 고딕으로 보이게 한다(아래 표는 앞부분만 적음).
 
@@ -135,7 +137,7 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 | 열린 항목 | A안 | B안 | C안 |
 |---|---|---|---|
 | 비율 | A4 가로 | 16:9 | A4 가로 |
-| 색(계열이 모두 다르게) | 포항TP 파랑(파랑) | 청록 또는 숲 초록(초록) | 차콜(무채) 또는 보라(보라) |
+| 색(계열·포인트가 모두 다르게) | 포항TP 파랑 + 주황 | 숲 초록 + 앰버 (주제가 산업·해양이면 청록 + 주황, 이때 A안 포인트와 겹치지 않게 조정) | 차콜 + 하늘 또는 보라 + 민트 |
 | 타이포그래피 | 표준 · 프리텐다드 | 적극 · G마켓 산스 제목 + 프리텐다드 | 절제 · 명조 제목 + 프리텐다드 |
 | 밀도 | 표준(2) | 발표형(1) | 배포·보고서형(4) |
 | 표지(항상) | A1 기본형 | A3 띠형 | A2 간결형 |
@@ -144,7 +146,8 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 
 - 주제에 맞는 색을 A안에 둔다(환경·바이오 → 숲 초록, 교육·문화·행사 → 보라, 격식 있는 심사 → 차콜, 그 밖 → 포항TP 파랑). 나머지 두 안은 남은 계열에서 하나씩.
 - 재단 공식 행사면 파랑 계열 자리에 포항TP 파랑 대신 CI 짙은 파랑을 쓴다.
-- 사용자가 참조 자료나 색을 주었으면 세 안 모두 그 색으로 두고, 틀·서체·밀도만 다르게 한다.
+- 세 안의 포인트 색도 겹치지 않게 한다(예: 포항TP 파랑+주황 · 숲 초록+앰버 · 차콜+하늘). 청록을 쓰면 포인트가 주황이라 A안(주황)과 겹치므로 A안이 포항TP 파랑일 때는 초록 계열 자리에 숲 초록을 쓴다.
+- 사용자가 참조 자료나 색을 주었으면 세 안 모두 그 색으로 두고, 틀·서체·밀도만 다르게 한다(포인트 색은 참조에 있으면 그 색, 없으면 표에서 어울리는 것).
 - 시안을 다 만든 뒤 세 안을 나란히 찍은 화면에서 색이 비슷해 보이면 계열을 바꿔 다시 만든다.
 
 **파일 틀** — 툴바·편집·발표 기능은 넣지 않는다. 쪽은 본 자료와 같은 마크업·CSS로 만든다. 안마다 `section.variant`의 `style`에 그 안의 크기·색·글꼴 값을 넣는다. **`style` 속성 안에서는 글꼴 이름을 작은따옴표로** 쓴다(`--font:'Noto Sans KR','Malgun Gothic',sans-serif`). 큰따옴표를 쓰면 속성이 끊겨 그 안의 값이 모두 무시된다.
@@ -884,7 +887,7 @@ pathlib.Path('deck.html').write_text(html,encoding='utf-8')
 ### CSS (`assets/deck.css`와 같음 — 코드 실행이 안 될 때만 옮겨 적는다)
 
 ```css
-:root{--k:1;--font:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
+:root{--k:1;--accent:#F5821E;--accent-ink:#B85A06;--font:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:#e8edf3;color:var(--ink);font-family:var(--font);font-size:max(9pt,calc(15pt*var(--k,1)));font-weight:400;line-height:1.5;word-break:keep-all}
 button,a{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer}
@@ -908,7 +911,7 @@ footer{margin-top:4mm;border-top:1px solid var(--line);padding-top:3mm}footer sp
 h2{margin:4.5mm 0 6mm;font-size:max(9pt,calc(27pt*var(--k,1)));line-height:1.23;font-weight:800;letter-spacing:-.7px}
 h3{margin:0 0 12px;font-size:max(9pt,calc(18pt*var(--k,1)));line-height:1.35;letter-spacing:-.25px;font-weight:800}
 p{margin:0 0 12px}p:last-child{margin-bottom:0}main{flex:1;min-height:0}b,strong{font-weight:700}
-.eyebrow{display:block;color:var(--blue);font-size:max(9pt,calc(13pt*var(--k,1)));font-weight:700;margin-bottom:9px}
+.eyebrow{display:block;color:var(--accent-ink);font-size:max(9pt,calc(13pt*var(--k,1)));font-weight:700;margin-bottom:9px}
 .status{display:inline-block;border:1.5px solid currentColor;padding:4px 10px;font-size:max(9pt,calc(13pt*var(--k,1)));font-weight:700;white-space:nowrap;line-height:1.4;border-radius:4px}
 .status.done{background:var(--blue);color:#fff;border-color:var(--blue)}
 .status.pending,.status.planned{background:#f6f8fb;color:var(--muted)}.status.pending{border-style:dashed}.status.planned{border-style:dotted}
@@ -991,12 +994,12 @@ tr.tint{background:#fff7f4}tr.total{background:#eaf2fa;font-weight:700}.row-note
 .cover h1{margin:0;font-size:max(9pt,calc(42pt*var(--k,1)));line-height:1.3;letter-spacing:-1.3px;font-weight:800}.cover h1 em{font-style:normal;color:var(--blue)}
 .cover-sub{margin-top:6mm;font-size:max(9pt,calc(24pt*var(--k,1)));line-height:1.45;font-weight:700}
 .cover-route{display:flex;gap:23px;margin-top:auto;padding:25px 0;border-top:2px solid var(--blue);border-bottom:1px solid var(--line);align-items:center;background:rgba(255,255,255,.85)}
-.cover-route div{flex:1}.cover-route b{display:block;margin-bottom:3px;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--blue)}.cover-route strong{display:block;font-size:max(9pt,calc(21pt*var(--k,1)))}.cover-route span{display:block;margin-top:7px;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--muted)}.cover-route i{font-size:max(9pt,calc(25pt*var(--k,1)));font-style:normal;color:var(--blue)}
+.cover-route div{flex:1}.cover-route b{display:block;margin-bottom:3px;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--accent-ink)}.cover-route strong{display:block;font-size:max(9pt,calc(21pt*var(--k,1)))}.cover-route span{display:block;margin-top:7px;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--muted)}.cover-route i{font-size:max(9pt,calc(25pt*var(--k,1)));font-style:normal;color:var(--blue)}
 .cover-bottom{display:flex;justify-content:space-between;margin-top:8mm;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--muted)}
 .thanks{border-top:0;padding:14mm 16mm 13mm}.thanks.has-art::before{opacity:.65}
 .thanks-top,.thanks-bottom{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:max(9pt,calc(14pt*var(--k,1)))}.thanks-top>span:first-child{font-weight:700;color:var(--blue)}
 .thanks-main{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:18mm}
-.thanks-rule{width:95px;height:6px;background:var(--blue);border-right:19px solid var(--red)}
+.thanks-rule{width:95px;height:6px;background:var(--blue);border-right:19px solid var(--accent)}
 .thanks-main h2{margin:19px 0 20px;font-size:max(9pt,calc(64pt*var(--k,1)));line-height:1.2;letter-spacing:-2px;color:var(--blue)}.thanks-main p{margin:0;font-size:max(9pt,calc(23pt*var(--k,1)));font-weight:700;color:var(--ink)}
 .thanks-bottom{border-top:1px solid var(--line);padding-top:7mm}
 body.present #deck{padding-top:14px}body.present .sheet-wrap{display:none}body.present .sheet-wrap.active{display:block}
@@ -1142,6 +1145,10 @@ body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:no
 @keyframes scWave{to{transform:translateX(-400px)}}@keyframes scGlow{from{transform:scale(1);opacity:.14}to{transform:scale(1.12);opacity:.3}}@keyframes scSpin{to{transform:rotate(360deg)}}
 .thanks .scene-bg *,body.editing .scene-bg *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.scene-bg *{animation:none!important}}@media print{.scene-bg *{animation:none!important}}
+/* 포인트 색(--accent): 테마마다 하나. 장식·짧은 라벨에만 쓴다(상태 표시의 빨강, 차트, 긴 글에는 쓰지 않음) */
+.section-number{box-shadow:inset 0 -4px 0 var(--accent)}
+.cover .cover-label::before{content:"";display:block;width:16mm;height:4px;margin-bottom:5mm;background:var(--accent)}
+thead th{box-shadow:inset 0 -4px 0 var(--accent)}.metric:not(.primary):not(.forecast)>span,.fact>span{color:var(--accent-ink);font-weight:700}
 /* 차트(Chart.js, 선택) */
 .cjs{position:relative;margin:0;width:100%;min-width:0;height:300px;overflow:hidden}.split>*,.two-cols>*,.three-cols>*{min-width:0}.cjs canvas{display:block}.cjs:has(.cjs-fb){height:auto!important}.cjs table.cjs-fb{font-size:max(9pt,calc(13pt*var(--k,1)))}.cjs p.cjs-fb{margin-top:8px}
 /* QR 코드·ECharts(선택) */
@@ -1156,7 +1163,7 @@ body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:no
 h2 em{font-style:normal;color:var(--blue)}
 [data-type=calm] h2{font-size:max(9pt,calc(24pt*var(--k,1)));font-weight:700;letter-spacing:-.3px}[data-type=calm] h2 em{color:inherit}[data-type=calm] .cover h1{font-size:max(9pt,calc(36pt*var(--k,1)));letter-spacing:-.6px}[data-type=calm] .cover.simple h1{font-size:max(9pt,calc(40pt*var(--k,1)))}[data-type=calm] .statement blockquote{font-size:max(9pt,calc(27pt*var(--k,1)))}[data-type=calm] .thanks-main h2{font-size:max(9pt,calc(52pt*var(--k,1)))}
 [data-type=bold] h2{font-size:max(9pt,calc(31pt*var(--k,1)));line-height:1.18;letter-spacing:-1.2px}[data-type=bold] .cover h1{font-size:max(9pt,calc(52pt*var(--k,1)));line-height:1.18;letter-spacing:-2px}[data-type=bold] .cover.simple h1{font-size:max(9pt,calc(58pt*var(--k,1)))}[data-type=bold] .cover-sub{font-size:max(9pt,calc(26pt*var(--k,1)))}
-[data-type=bold] .statement blockquote{font-size:max(9pt,calc(38pt*var(--k,1)));line-height:1.35;letter-spacing:-1.2px}[data-type=bold] .metric strong{font-size:max(9pt,calc(54pt*var(--k,1)));letter-spacing:-2px}[data-type=bold] .summary-key strong{font-size:max(9pt,calc(29pt*var(--k,1)));letter-spacing:-.6px}[data-type=bold] .divider h2{font-size:max(9pt,calc(48pt*var(--k,1)))}[data-type=bold] .div-num{font-size:max(9pt,calc(130pt*var(--k,1)))}[data-type=bold] .thanks-main h2{font-size:max(9pt,calc(76pt*var(--k,1)));letter-spacing:-3px}[data-type=bold] .kw{color:var(--blue);font-weight:800}
+[data-type=bold] .statement blockquote{font-size:max(9pt,calc(38pt*var(--k,1)));line-height:1.35;letter-spacing:-1.2px}[data-type=bold] .metric strong{font-size:max(9pt,calc(54pt*var(--k,1)));letter-spacing:-2px}[data-type=bold] .summary-key strong{font-size:max(9pt,calc(29pt*var(--k,1)));letter-spacing:-.6px}[data-type=bold] .divider h2{font-size:max(9pt,calc(48pt*var(--k,1)))}[data-type=bold] .div-num{font-size:max(9pt,calc(130pt*var(--k,1)))}[data-type=bold] .thanks-main h2{font-size:max(9pt,calc(76pt*var(--k,1)));letter-spacing:-3px}[data-type=bold] .kw{color:var(--accent-ink);font-weight:800}
 /* 연출 효과(선택): #deck data-fx="enter bars photo" · 배경 영상 · 상세 보기(쪽 안) · 유리 패널 */
 @keyframes slideIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}@keyframes barFillX{from{transform:scaleX(0)}to{transform:none}}@keyframes barFillY{from{transform:scaleY(0)}to{transform:none}}@keyframes photoReveal{from{filter:blur(3px);opacity:.35}to{filter:none;opacity:1}}
 body.present #deck[data-fx~=enter] .sheet-wrap.fx-in :is(h2,main>*,.cover h1,.cover-label,.cover-sub,.thanks-main>*,.div-body>*):not([data-step]):not([data-anim]){animation:slideIn .65s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--fi,0)*90ms)}
@@ -1536,9 +1543,9 @@ if(document.readyState==='complete')cjsInit();else addEventListener('load',cjsIn
  움직이는 요소는 장면마다 하나뿐이고 느리다. 감사 쪽·편집 중·인쇄·움직임 줄이기 설정에서는 멈춘다. */
 function sceneSVG(t){const W=(y,a,c)=>{let d='M0 '+y;for(let x=0;x<=2000;x+=100)d+=' Q'+(x+50)+' '+(y+(x/100%2?a:-a))+' '+(x+100)+' '+y;return '<path class="'+c+'" d="'+d+'" fill="none"/>'};
  const head='<svg class="scene-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="scSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#fff"/><stop offset="1" style="stop-color:var(--sky)"/></linearGradient><linearGradient id="scSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--blue),#000 38%)"/></linearGradient><linearGradient id="scFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue);stop-opacity:.16"/><stop offset="1" style="stop-color:var(--blue);stop-opacity:0"/></linearGradient></defs>';
- if(t==='sea')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><circle cx="1240" cy="630" r="250" fill="#F5821E" opacity=".16"/><circle cx="1240" cy="630" r="150" fill="#F5821E"/><rect y="630" width="1600" height="270" fill="url(#scSea)"/><g stroke="#fff" stroke-linecap="round" opacity=".5"><path d="M1150 665h180M1180 695h120M1205 725h70" stroke-width="4"/></g><g stroke="#fff" stroke-width="2" opacity=".28">'+W(760,9,'sc-wave')+W(830,7,'sc-wave2')+'</g></svg>';
+ if(t==='sea')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><circle cx="1240" cy="630" r="250" style="fill:var(--accent)" opacity=".16"/><circle cx="1240" cy="630" r="150" style="fill:var(--accent)"/><rect y="630" width="1600" height="270" fill="url(#scSea)"/><g stroke="#fff" stroke-linecap="round" opacity=".5"><path d="M1150 665h180M1180 695h120M1205 725h70" stroke-width="4"/></g><g stroke="#fff" stroke-width="2" opacity=".28">'+W(760,9,'sc-wave')+W(830,7,'sc-wave2')+'</g></svg>';
  if(t==='rise')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><g stroke="var(--line-card)" stroke-width="1">'+[300,450,600,750].map(y=>'<path d="M760 '+y+'H1600"/>').join('')+'</g><path d="M760 820 C1000 800 1150 640 1300 470 S1500 220 1600 170 V900 H760Z" fill="url(#scFill)"/><path d="M760 820 C1000 800 1150 640 1300 470 S1500 220 1600 170" fill="none" stroke="var(--blue)" stroke-width="5" stroke-linecap="round"/><circle class="sc-pulse" cx="1520" cy="205" r="34" fill="var(--blue)" style="opacity:.2"/><circle cx="1520" cy="205" r="13" fill="var(--blue)"/></svg>';
- if(t==='geo')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><g fill="none" stroke="var(--blue)"><circle cx="1240" cy="450" r="330" stroke-opacity=".12" stroke-width="2"/><circle cx="1240" cy="450" r="230" stroke-opacity=".2" stroke-width="2"/><circle cx="1240" cy="450" r="130" stroke-opacity=".3" stroke-width="2"/><g class="sc-spin"><path d="M1240 120 A330 330 0 0 1 1570 450" stroke-width="6" stroke-linecap="round"/><circle cx="1570" cy="450" r="12" fill="var(--blue)" stroke="none"/></g></g><circle cx="1240" cy="450" r="16" fill="#F5821E"/></svg>';
+ if(t==='geo')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><g fill="none" stroke="var(--blue)"><circle cx="1240" cy="450" r="330" stroke-opacity=".12" stroke-width="2"/><circle cx="1240" cy="450" r="230" stroke-opacity=".2" stroke-width="2"/><circle cx="1240" cy="450" r="130" stroke-opacity=".3" stroke-width="2"/><g class="sc-spin"><path d="M1240 120 A330 330 0 0 1 1570 450" stroke-width="6" stroke-linecap="round"/><circle cx="1570" cy="450" r="12" fill="var(--blue)" stroke="none"/></g></g><circle cx="1240" cy="450" r="16" style="fill:var(--accent)"/></svg>';
  return ''}
 let sceneN=0;function sceneInit(){document.querySelectorAll('.cover[data-scene],.thanks[data-scene]').forEach(s=>{if(s.querySelector(':scope>.scene-bg'))return;const h=sceneSVG(s.dataset.scene).replace(/sc(Sky|Sea|Fill)/g,'$&'+(++sceneN));if(h)s.insertAdjacentHTML('afterbegin',h)})}
 sceneInit();

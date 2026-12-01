@@ -104,3 +104,13 @@ test('보관용 배경 효과(물결선·궤도·연결망) 코드가 남아 있
   assert.ok(css.includes('canvas.motif'), 'CSS');
   assert.ok(skill.includes('배경 그림(장면 또는 사용자 사진)과 어울리는 배경 효과일 때만'), '사용 조건');
 });
+
+test('테마마다 포인트 색(--accent·--accent-ink)이 있고 글자용은 대비 4.5:1 이상이다', () => {
+  const rows = [...skill.matchAll(/^\| ([^|]+?) \| (?:파랑|초록|보라|무채) \|.*\| [^|`]*`(#[0-9A-Fa-f]{6})` \/ `(#[0-9A-Fa-f]{6})` \|$/gm)];
+  assert.ok(rows.length >= 7, '색 표의 모든 테마에 포인트 색이 있어야 합니다');
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  for (const r of rows) assert.ok(1.05 / (lum(r[3]) + 0.05) >= 4.5, `${r[1]} 포인트 글자색 ${r[3]}`);
+  const css = read('assets/deck.css');
+  assert.ok(css.includes('--accent:#F5821E;--accent-ink:#B85A06'), '기본 포인트 색');
+  assert.ok(css.includes('border-right:19px solid var(--accent)') && css.includes('.section-number{box-shadow:inset 0 -4px 0 var(--accent)}'), '포인트 색을 쓰는 자리');
+});
