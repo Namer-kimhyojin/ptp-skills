@@ -317,6 +317,19 @@ function cjsBuild(f){if(f._ch||f.querySelector('.cjs-fb'))return;const sc=f.quer
 function cjsInit(){document.querySelectorAll('figure.cjs').forEach(f=>{try{cjsBuild(f)}catch(err){console.warn('차트를 그리지 못했습니다',err)}})}
 function cjsReplay(root){if(!root)return;[root,...root.querySelectorAll('figure.cjs')].filter(f=>f.matches&&f.matches('figure.cjs')).forEach(f=>{if(!f._ch)return;if(f.clientWidth&&f.clientHeight)f._ch.resize();if(!RMc.matches){f._ch.reset();f._ch.update()}})}
 if(document.readyState==='complete')cjsInit();else addEventListener('load',cjsInit);
+
+/* ===== 표지 장면(선택) =====
+ .cover(또는 .thanks)의 data-scene 값으로 배경 그림을 넣는다. 색은 그 쪽의 CSS 변수를 따른다.
+ sea: 하늘·수평선·떠오르는 해·물결(해안 도시·지역 소개·관광) · rise: 위로 오르는 곡선 하나(성과·성장) · geo: 큰 원과 천천히 도는 호 하나(기술·연구).
+ 움직이는 요소는 장면마다 하나뿐이고 느리다. 감사 쪽·편집 중·인쇄·움직임 줄이기 설정에서는 멈춘다. */
+function sceneSVG(t){const W=(y,a,c)=>{let d='M0 '+y;for(let x=0;x<=2000;x+=100)d+=' Q'+(x+50)+' '+(y+(x/100%2?a:-a))+' '+(x+100)+' '+y;return '<path class="'+c+'" d="'+d+'" fill="none"/>'};
+ const head='<svg class="scene-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="scSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#fff"/><stop offset="1" style="stop-color:var(--sky)"/></linearGradient><linearGradient id="scSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--blue),#000 38%)"/></linearGradient><linearGradient id="scFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue);stop-opacity:.16"/><stop offset="1" style="stop-color:var(--blue);stop-opacity:0"/></linearGradient></defs>';
+ if(t==='sea')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><circle cx="1240" cy="630" r="250" fill="#F5821E" opacity=".16"/><circle cx="1240" cy="630" r="150" fill="#F5821E"/><rect y="630" width="1600" height="270" fill="url(#scSea)"/><g stroke="#fff" stroke-linecap="round" opacity=".5"><path d="M1150 665h180M1180 695h120M1205 725h70" stroke-width="4"/></g><g stroke="#fff" stroke-width="2" opacity=".28">'+W(760,9,'sc-wave')+W(830,7,'sc-wave2')+'</g></svg>';
+ if(t==='rise')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><g stroke="var(--line-card)" stroke-width="1">'+[300,450,600,750].map(y=>'<path d="M760 '+y+'H1600"/>').join('')+'</g><path d="M760 820 C1000 800 1150 640 1300 470 S1500 220 1600 170 V900 H760Z" fill="url(#scFill)"/><path d="M760 820 C1000 800 1150 640 1300 470 S1500 220 1600 170" fill="none" stroke="var(--blue)" stroke-width="5" stroke-linecap="round"/><circle class="sc-pulse" cx="1520" cy="205" r="34" fill="var(--blue)" style="opacity:.2"/><circle cx="1520" cy="205" r="13" fill="var(--blue)"/></svg>';
+ if(t==='geo')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><g fill="none" stroke="var(--blue)"><circle cx="1240" cy="450" r="330" stroke-opacity=".12" stroke-width="2"/><circle cx="1240" cy="450" r="230" stroke-opacity=".2" stroke-width="2"/><circle cx="1240" cy="450" r="130" stroke-opacity=".3" stroke-width="2"/><g class="sc-spin"><path d="M1240 120 A330 330 0 0 1 1570 450" stroke-width="6" stroke-linecap="round"/><circle cx="1570" cy="450" r="12" fill="var(--blue)" stroke="none"/></g></g><circle cx="1240" cy="450" r="16" fill="#F5821E"/></svg>';
+ return ''}
+let sceneN=0;function sceneInit(){document.querySelectorAll('.cover[data-scene],.thanks[data-scene]').forEach(s=>{if(s.querySelector(':scope>.scene-bg'))return;const h=sceneSVG(s.dataset.scene).replace(/sc(Sky|Sea|Fill)/g,'$&'+(++sceneN));if(h)s.insertAdjacentHTML('afterbegin',h)})}
+sceneInit();
 /* ===== QR 코드(선택) =====
  figure.qr의 data-qr(주소·글)을 QR 코드(SVG)로 그린다. 도구는 qrcode-generator(MIT, assets/vendor/qrcode.js)로, 덱에 넣거나 CDN으로 불러온다.
  도구가 없으면 이미 그려 둔 그림(저장본)을 그대로 두고, 그것도 없으면 주소를 글자로 보여 준다. 인쇄에도 선명하다. */

@@ -247,6 +247,15 @@ body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:no
 :is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)) td{padding-top:13px;padding-bottom:13px}
 :is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)) td{padding-top:5px;padding-bottom:5px}
 :is(.cover,.thanks,.divider,.agenda-page),.sheet>header,.sheet>footer,.dens{--k:1}
+/* 표지 장면(선택): .cover[data-scene="sea|rise|geo"] — 상징 하나를 담은 배경 그림 + 느린 움직임 하나. 그림은 JS가 넣는다(sceneInit). 감사 쪽에 같은 장면을 쓰면 멈춘 채로 보인다 */
+.cover[data-scene],.thanks[data-scene]{background:#fff}.sheet>.scene-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
+.cover[data-scene] .cover-top span{color:var(--slate)}
+.cover[data-scene="sea"] .cover-bottom,.thanks[data-scene="sea"] .thanks-bottom{color:#fff;border-top-color:rgba(255,255,255,.35)}.cover[data-scene="sea"] .cover-bottom .who b{color:#fff}
+.scene-bg .sc-wave{animation:scWave 26s linear infinite}.scene-bg .sc-wave2{animation:scWave 38s linear infinite reverse}.scene-bg .sc-glow{transform-box:fill-box;transform-origin:center;animation:scGlow 7s ease-in-out infinite alternate}
+.scene-bg .sc-spin{transform-box:view-box;transform-origin:var(--sc-o,1240px 450px);animation:scSpin 90s linear infinite}.scene-bg .sc-pulse{transform-box:fill-box;transform-origin:center;animation:scGlow 4s ease-in-out infinite alternate}
+@keyframes scWave{to{transform:translateX(-400px)}}@keyframes scGlow{from{transform:scale(1);opacity:.14}to{transform:scale(1.12);opacity:.3}}@keyframes scSpin{to{transform:rotate(360deg)}}
+.thanks .scene-bg *,body.editing .scene-bg *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.scene-bg *{animation:none!important}}@media print{.scene-bg *{animation:none!important}}
 /* 차트(Chart.js, 선택) */
 .cjs{position:relative;margin:0;width:100%;min-width:0;height:300px;overflow:hidden}.split>*,.two-cols>*,.three-cols>*{min-width:0}.cjs canvas{display:block}.cjs:has(.cjs-fb){height:auto!important}.cjs table.cjs-fb{font-size:max(9pt,calc(13pt*var(--k,1)))}.cjs p.cjs-fb{margin-top:8px}
 /* QR 코드·ECharts(선택) */

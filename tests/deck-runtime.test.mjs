@@ -72,3 +72,17 @@ test('밀도 단계는 분량을 막지 않고 글자 크기를 함께 바꾼다
   assert.ok(js.includes('over=m.scrollHeight>m.clientHeight+1'), '배지는 실제로 넘칠 때만 경고해야 합니다');
   assert.ok(!skill.includes('발표형 덱에서 3단계는 안 된다'), '단계를 막는 규칙이 남아 있으면 안 됩니다');
 });
+
+test('표지 장면은 세 가지뿐이고, 장면마다 움직이는 요소는 하나다', () => {
+  const js = read('assets/deck.js'), css = read('assets/deck.css');
+  const i = js.indexOf('function sceneSVG('), body = js.slice(i, js.indexOf('function sceneInit(', i));
+  assert.ok(i > 0, 'sceneSVG가 있어야 합니다');
+  for (const t of ['sea', 'rise', 'geo']) {
+    const seg = body.slice(body.indexOf(`if(t==='${t}')`)).split("if(t==='")[1];
+    const moving = new Set((seg.match(/sc-(wave2?|glow|spin|pulse)/g) || []).map(m => m.replace('wave2', 'wave')));
+    assert.equal(moving.size, 1, `${t} 장면의 움직임은 한 가지여야 합니다(물결은 두 줄): ${[...moving]}`);
+  }
+  assert.ok(js.includes(".replace(/sc(Sky|Sea|Fill)/g,'$&'+(++sceneN))"), '쪽마다 그림 id가 달라야 숨은 쪽의 그라디언트를 잃지 않습니다');
+  assert.ok(css.includes('@media print{.scene-bg *{animation:none!important}}'), '인쇄에서는 멈춰야 합니다');
+  assert.ok(skill.includes('**기관명은 표지에 한 번만.**'), '표지 기관명 반복 규칙');
+});
