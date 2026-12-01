@@ -1463,7 +1463,7 @@ function cjsBuild(f){if(f._ch||f.querySelector('.cjs-fb'))return;const sc=f.quer
  else if(!round){o.scales=o.scales||{};for(const k of Object.keys(o.scales).concat(['x','y']).filter((v,i,a)=>a.indexOf(v)===i)){const s=o.scales[k]=o.scales[k]||{};s.grid=s.grid||{};s.grid.color??=C.line;s.border=s.border||{};s.border.color??=C.muted;s.ticks=s.ticks||{};s.ticks.color??=C.muted;s.ticks.font??=F;if(s.title&&s.title.display){s.title.color??=C.muted;s.title.font??=F}}}
  try{f._ch=new Chart(cv,{type,data:cfg.data,options:o,plugins:[cjsPlugin]})}catch(e){cjsFallback(f,cfg,'차트 설정을 그리지 못해 표로 표시합니다')}}
 function cjsInit(){document.querySelectorAll('figure.cjs').forEach(f=>{try{cjsBuild(f)}catch(err){console.warn('차트를 그리지 못했습니다',err)}})}
-function cjsReplay(root){if(RMc.matches||!root)return;[root,...root.querySelectorAll('figure.cjs')].filter(f=>f.matches&&f.matches('figure.cjs')).forEach(f=>{if(f._ch){f._ch.reset();f._ch.update()}})}
+function cjsReplay(root){if(!root)return;[root,...root.querySelectorAll('figure.cjs')].filter(f=>f.matches&&f.matches('figure.cjs')).forEach(f=>{if(!f._ch)return;f._ch.resize();if(!RMc.matches){f._ch.reset();f._ch.update()}})}
 if(document.readyState==='complete')cjsInit();else addEventListener('load',cjsInit);
 /* ===== QR 코드(선택) =====
  figure.qr의 data-qr(주소·글)을 QR 코드(SVG)로 그린다. 도구는 qrcode-generator(MIT, assets/vendor/qrcode.js)로, 덱에 넣거나 CDN으로 불러온다.
