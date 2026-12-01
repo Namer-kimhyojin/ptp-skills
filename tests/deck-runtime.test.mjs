@@ -35,3 +35,21 @@ test('발표 배율은 숨겨질 수 있는 쪽이 아니라 측정 상자(pageS
   assert.ok(!/wraps\[0\]\.firstElementChild\s*,\s*W\s*=/.test(js), 'fit이 첫 쪽 크기로 배율을 재면 안 됩니다');
   assert.ok(js.includes('if(!isFinite(sc)||sc<=0)return;'), '잘못된 배율을 적용하지 않아야 합니다');
 });
+
+test('QR 도구(assets/vendor/qrcode.js)가 있고 SKILL.md의 CDN 무결성 값과 같은 파일이다', async () => {
+  const { createHash } = await import('node:crypto');
+  const buf = readFileSync(new URL('assets/vendor/qrcode.js', dir));
+  const sri = 'sha384-' + createHash('sha384').update(buf).digest('base64');
+  assert.ok(skill.includes('qrcode-generator@2.0.4/dist/qrcode.js" integrity="' + sri + '"'), 'SKILL.md의 qrcode-generator 무결성 값이 파일과 달라요');
+  assert.ok(buf.toString('utf8').includes('MIT license'), 'MIT 라이선스 머리말을 지우지 않아야 합니다');
+  assert.ok(skill.includes("if 'class=\"qr\"' in html:"), '넣기 코드가 QR 도구를 덱에 넣어야 합니다');
+});
+
+test('ECharts는 불러오기 전에 대체 표로 굳지 않고, 숨은 쪽은 보일 때 그린다', () => {
+  const js = read('assets/deck.js');
+  assert.ok(js.includes("if(!window.echarts){if(document.readyState==='complete')ecFallback("), '도구를 불러오기 전(로드 전)에는 대체 표를 넣지 않아야 합니다');
+  assert.ok(js.includes('new ResizeObserver'), '크기가 생길 때 그리도록 ResizeObserver를 써야 합니다');
+  assert.ok(js.includes("renderer:'svg'"), '인쇄가 선명하도록 SVG로 그려야 합니다');
+  assert.ok(js.includes("typeof ecReplay==='function'&&ecReplay(w)"), '쪽이 나타날 때 다시 재생해야 합니다');
+  assert.ok(/echarts@6\.1\.0\/dist\/echarts\.min\.js" integrity="sha384-[A-Za-z0-9+/=]+"/.test(skill), 'ECharts 불러오기 태그에 무결성 값이 있어야 합니다');
+});
