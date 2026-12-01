@@ -21,7 +21,7 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 | 질문 | 보기(첫 보기는 모두 "시안으로 비교") |
 |---|---|
 | 비율 | A4 가로(인쇄·배포 겸용) / 16:9(화면 발표) / 4:3 |
-| 색 | 포항TP 파랑 / CI 짙은 파랑 / 청록 (남색은 직접 입력·시안에서) |
+| 색 | 포항TP 파랑 / 청록 / 차콜 (그 밖의 색은 직접 입력·시안에서) — 계열이 서로 다른 셋을 보기로 낸다 |
 | 타이포그래피 | 절제(서체 하나·작은 제목) / 표준 / 적극(굵은 제목 서체·큰 제목과 숫자) — 원하는 서체 이름은 직접 입력 |
 | 밀도 | 발표형(글 적게·크게) / 표준 / 상세(표·근거 많이) / 배포·보고서형(작게·촘촘하게) — "글씨 더 크게", "한 쪽에 더 많이"처럼 직접 입력 가능 |
 
@@ -83,16 +83,19 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 
 ## 디자인 보기
 
-색과 글꼴은 아래 표의 값만 쓴다. 새 색·새 글꼴을 임의로 만들지 않는다. 빨강(`--red`, `--red-ink`)은 상태 표시용이라 어느 안에서도 바꾸지 않는다.
+색과 글꼴은 아래 표의 값만 쓴다. 새 색·새 글꼴을 임의로 만들지 않는다. 빨강(`--red`, `--red-ink`)은 상태 표시용이라 어느 안에서도 바꾸지 않는다. 모든 주색은 흰 바탕 글자 대비 4.5:1 이상이다. 색은 **계열**(파랑·초록·보라·무채)로 묶어 고른다. 같은 계열끼리는 나란히 놓으면 거의 같아 보인다.
 
 **색** — `:root`(시안에서는 각 안의 `style`)에 다섯 값을 함께 넣는다.
 
-| 이름 | 쓰기 좋은 경우 | `--blue` | `--pale` | `--sky` | `--sky-soft` | `--line-card` |
-|---|---|---|---|---|---|---|
-| 포항TP 파랑 (기본) | 대부분의 보고·설명 | `#005BAC` | `#edf4fb` | `#eaf2fa` | `#edf5fe` | `#c9d9e9` |
-| CI 짙은 파랑 | 재단 공식 행사·대외 발표 | `#0D4D96` | `#ecf2f9` | `#e7eef7` | `#eef3fa` | `#c5d3e6` |
-| 청록 | 산업·환경·에너지·바이오 주제 | `#00737A` | `#e8f4f4` | `#e3f1f1` | `#ebf6f6` | `#bfdcdc` |
-| 남색 | 정책·예산·심사처럼 차분해야 할 때 | `#243B6B` | `#eceff6` | `#e8ebf3` | `#eef0f7` | `#c7cee0` |
+| 이름 | 계열 | 쓰기 좋은 경우 | `--blue` | `--pale` | `--sky` | `--sky-soft` | `--line-card` |
+|---|---|---|---|---|---|---|---|
+| 포항TP 파랑 (기본) | 파랑 | 대부분의 보고·설명 | `#005BAC` | `#edf4fb` | `#eaf2fa` | `#edf5fe` | `#c9d9e9` |
+| CI 짙은 파랑 | 파랑 | 재단 공식 행사·대외 발표 | `#0D4D96` | `#ecf2f9` | `#e7eef7` | `#eef3fa` | `#c5d3e6` |
+| 청록 | 초록 | 산업·에너지·해양 주제 | `#00737A` | `#e8f4f4` | `#e3f1f1` | `#ebf6f6` | `#bfdcdc` |
+| 남색 | 파랑 | 정책·예산·심사처럼 차분해야 할 때 | `#243B6B` | `#eceff6` | `#e8ebf3` | `#eef0f7` | `#c7cee0` |
+| 숲 초록 | 초록 | 환경·농업·바이오·탄소중립 | `#2E7D4F` | `#f0f6f3` | `#edf4f0` | `#f2f7f4` | `#d5e5dc` |
+| 보라 | 보라 | 교육·문화·행사·창업 | `#5B3FA0` | `#f4f2f8` | `#f1eff7` | `#f5f3f9` | `#ded9ec` |
+| 차콜 | 무채 | 격식 있는 보고·심사, 사진이 많은 자료 | `#3B4452` | `#f1f2f3` | `#eeeff0` | `#f3f4f5` | `#d8dadc` |
 
 **글꼴 조합** — 모두 무료 웹폰트(상업적 이용 가능, 대부분 SIL OFL)다. `--font`(본문)와 `--font-head`(제목 h1·h2)를 **둘 다** 넣는다. 끝에는 항상 `"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif`를 붙여 인터넷이 없을 때 맑은 고딕으로 보이게 한다(아래 표는 앞부분만 적음).
 
@@ -132,12 +135,17 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 | 열린 항목 | A안 | B안 | C안 |
 |---|---|---|---|
 | 비율 | A4 가로 | 16:9 | A4 가로 |
-| 색 | 포항TP 파랑 | 청록 | 남색(재단 공식 행사면 CI 짙은 파랑) |
+| 색(계열이 모두 다르게) | 포항TP 파랑(파랑) | 청록 또는 숲 초록(초록) | 차콜(무채) 또는 보라(보라) |
 | 타이포그래피 | 표준 · 프리텐다드 | 적극 · G마켓 산스 제목 + 프리텐다드 | 절제 · 명조 제목 + 프리텐다드 |
 | 밀도 | 표준(2) | 발표형(1) | 배포·보고서형(4) |
 | 표지(항상) | A1 기본형 | A3 띠형 | A2 간결형 |
 
-자료의 주제가 표의 색 설명과 더 맞으면(예: 에너지 사업에 청록) 그 색을 A안에 두고 나머지를 돌려 쓴다.
+**세 안은 서로 다르게 느껴져야 한다.** 사용자가 참조 자료(서식·이미지·로고 색)나 구체적인 색 요청을 주지 않았으면, 세 안의 색은 반드시 **서로 다른 계열**에서 하나씩 고른다(파랑 계열인 포항TP 파랑·CI 짙은 파랑·남색 가운데 둘을 함께 쓰지 않는다). 표지 형태·타이포그래피도 표대로 안마다 다르게 해서, 축소 화면으로 나란히 봐도 한눈에 구별되게 한다.
+
+- 주제에 맞는 색을 A안에 둔다(환경·바이오 → 숲 초록, 교육·문화·행사 → 보라, 격식 있는 심사 → 차콜, 그 밖 → 포항TP 파랑). 나머지 두 안은 남은 계열에서 하나씩.
+- 재단 공식 행사면 파랑 계열 자리에 포항TP 파랑 대신 CI 짙은 파랑을 쓴다.
+- 사용자가 참조 자료나 색을 주었으면 세 안 모두 그 색으로 두고, 틀·서체·밀도만 다르게 한다.
+- 시안을 다 만든 뒤 세 안을 나란히 찍은 화면에서 색이 비슷해 보이면 계열을 바꿔 다시 만든다.
 
 **파일 틀** — 툴바·편집·발표 기능은 넣지 않는다. 쪽은 본 자료와 같은 마크업·CSS로 만든다. 안마다 `section.variant`의 `style`에 그 안의 크기·색·글꼴 값을 넣는다. **`style` 속성 안에서는 글꼴 이름을 작은따옴표로** 쓴다(`--font:'Noto Sans KR','Malgun Gothic',sans-serif`). 큰따옴표를 쓰면 속성이 끊겨 그 안의 값이 모두 무시된다.
 
@@ -421,7 +429,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 - `sea`는 아래쪽이 바다라 `cover-bottom`이 흰 글자가 된다. 로고는 **흰색판**(`logo-ko-h-white` 등)을 쓴다. `rise`·`geo`는 기본 로고.
 - 감사 쪽에 같은 `data-scene`을 주면 같은 그림이 **멈춘 채로** 나온다(수미상관).
 - 움직임은 발표 화면·보기 화면에서만 돈다. 편집 중·인쇄·움직임 줄이기 설정에서는 멈춘 한 장면이다.
-- **단순하게 유지한다.** 장면은 표지와 감사 쪽에만 쓰고 내용 쪽에는 넣지 않는다. 표지에는 장면 하나만 쓰고, 움직이는 요소를 더하지 않는다. 입자·연결망·여러 개의 궤도, 빠르거나 깜박이는 움직임, 글자 위를 지나가는 움직임, 제목·로고 말고 다른 장식은 넣지 않는다. 사용자가 더 화려하게 원해도 이 스킬에서는 위 세 장면 안에서 고르고, 그 밖의 연출은 별도 작업으로 안내한다.
+- **단순하게 유지한다.** 장면은 표지와 감사 쪽에만 쓰고 내용 쪽에는 넣지 않는다. 표지에는 장면 하나만 쓰고, 배경과 상관없는 움직임이나 장식(제목·로고 말고)을 더하지 않는다. 빠르거나 깜박이는 움직임, 글자 위를 지나가는 움직임은 쓰지 않는다.
+- **배경 효과 모음(보관용)**: `assets/extras/cover-motifs.js`·`cover-motifs.css`에 물결선(`wave`)·궤도(`orbit`)·연결망(`net`) 캔버스 움직임을 보관해 두었다. 기본 덱에는 넣지 않는다. **배경 그림(장면 또는 사용자 사진)과 어울리는 배경 효과일 때만** 사용자가 원하면 쓴다. 예: 바다 사진 위 물결선, 연구소·가속기 사진 위 궤도, 산업단지 야경 위 연결망. 배경 없이 효과만 쓰지 않고, 쓰면 그 표지의 장면 움직임은 끈다(움직임은 한 종류). 쓰는 법은 파일 머리말에 있다.
 - 사용자가 배경 사진을 주면 장면 대신 `has-art`로 사진을 쓴다(둘을 함께 쓰지 않는다).
 
 **Y. 목차** (`sheet agenda-page`) — 내용 쪽이 6쪽 이상이거나 섹션이 3개 이상이면 표지 바로 뒤에 둔다. 5쪽 이하면 두지 않는다(필요하면 A1 표지의 섹션 안내로 흐름만 보여 준다). 목차 쪽을 두면 표지에는 섹션 안내를 넣지 않는다. 섹션 번호·이름은 각 쪽 머리글·표지 `cover-route`와 같게, 쪽 범위는 실제 쪽 번호와 맞춘다. 항목을 누르면 그 쪽으로 이동한다.
@@ -883,7 +892,7 @@ button,a{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer
 .toolbar .grp{display:flex;align-items:center;gap:2px}.toolbar .sep{width:1px;height:22px;margin:0 6px;background:var(--line)}
 .toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:#2b3a4f;white-space:nowrap}.toolbar button:hover{background:#eef3f9}.toolbar button.ic{width:36px;padding:0;font-weight:700}
 .toolbar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.toolbar .i-play path{fill:currentColor}.toolbar .counter{min-width:76px;font-weight:700;color:var(--blue);background:var(--pale)}
-.toolbar .primary{margin-left:8px;padding:0 18px;background:var(--blue);color:#fff;font-weight:700}.toolbar .primary:hover{background:#00498a}.toolbar .i-stop{display:none}body.present .toolbar .i-play{display:none}body.present .toolbar .i-stop{display:inline}
+.toolbar .primary{margin-left:8px;padding:0 18px;background:var(--blue);color:#fff;font-weight:700}.toolbar .primary:hover{filter:brightness(.88)}.toolbar .i-stop{display:none}body.present .toolbar .i-play{display:none}body.present .toolbar .i-stop{display:inline}
 .toolbar button.on{background:#e6effa;color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}body.editing .toolbar .tools,body.editing .toolbar .sep-t{display:none}
 #deck{padding:14px 16px 45px}.sheet-wrap{width:var(--sw);height:var(--sh);margin:0 auto 16px;position:relative;scroll-snap-align:start;scroll-margin-top:calc(var(--tbh,56px) + 14px)}html{scroll-snap-type:y mandatory}body.present,body.editing{scroll-snap-type:none}html:has(body.editing){scroll-snap-type:none}
 .sheet{position:absolute;top:0;left:0;width:var(--sw);height:var(--sh);padding:12mm 14mm 10mm;background:#fff;display:flex;flex-direction:column;transform-origin:top left;box-shadow:0 4px 20px #15233518;overflow:hidden;border-top:2mm solid var(--blue);isolation:isolate}
@@ -910,7 +919,7 @@ p{margin:0 0 12px}p:last-child{margin-bottom:0}main{flex:1;min-height:0}b,strong
 .intro{border-left:7px solid var(--blue);margin-bottom:22px}.intro h3{font-size:max(9pt,calc(21pt*var(--k,1)));margin-bottom:10px}
 .learning{border-left:6px solid var(--blue);margin-top:24px}.learning b{font-size:max(9pt,calc(18pt*var(--k,1)));color:var(--blue)}.learning p{margin-top:8px;font-size:max(9pt,calc(14.5pt*var(--k,1)))}
 .next{padding:14px 18px;margin-top:19px}.next b{font-size:max(9pt,calc(15pt*var(--k,1)));color:var(--blue)}.next p{font-size:max(9pt,calc(14pt*var(--k,1)));margin-top:5px}
-.note{margin-top:16px;padding:12px 16px;border-left:3px solid var(--blue);background:#f2f5f9;color:#334155;font-size:max(9pt,calc(13pt*var(--k,1)));line-height:1.5}
+.note{margin-top:16px;padding:12px 16px;border-left:3px solid var(--blue);background:var(--pale);color:#334155;font-size:max(9pt,calc(13pt*var(--k,1)));line-height:1.5}
 .banner{display:flex;align-items:center;gap:22px;padding:17px 22px;margin-bottom:17px;background:var(--sky);border-left:7px solid var(--blue);border-radius:5px}
 .banner>div{flex:1}.banner>div>span{display:block;margin-bottom:4px;font-size:max(9pt,calc(13pt*var(--k,1)));font-weight:700;color:var(--muted)}
 .banner strong{display:block;font-size:max(9pt,calc(22pt*var(--k,1)));line-height:1.25;color:var(--blue)}.banner p{font-size:max(9pt,calc(14pt*var(--k,1)));line-height:1.5}
@@ -923,7 +932,7 @@ p{margin:0 0 12px}p:last-child{margin-bottom:0}main{flex:1;min-height:0}b,strong
 .plain{border-top:3px solid var(--blue);padding-top:17px;background:rgba(255,255,255,.87)}.plain p{font-size:max(9pt,calc(14.5pt*var(--k,1)));line-height:1.75;margin-bottom:18px}
 .improve-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px}
 .improve{padding:15px 22px 18px;border:1.5px solid var(--line-card);border-left:5px solid var(--blue);border-radius:6px;background:rgba(255,255,255,.94)}
-.improve.future{border:2px dashed var(--slate);background:#f4f8fc}
+.improve.future{border:2px dashed var(--slate);background:var(--sky-soft)}
 .improve-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.improve-top>span:first-child{font-size:max(9pt,calc(22pt*var(--k,1)));font-weight:800;color:var(--blue);line-height:1.2}
 .improve h3{font-size:max(9pt,calc(19pt*var(--k,1)))}.improve p{font-size:max(9pt,calc(15pt*var(--k,1)));line-height:1.55}
 .metrics{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:20px;margin-bottom:22px}
@@ -976,7 +985,7 @@ tr.tint{background:#fff7f4}tr.total{background:#eaf2fa;font-weight:700}.row-note
 .action{position:relative;padding:8px 14px 0;border-top:5px solid var(--blue);border-radius:5px;background:rgba(255,255,255,.87)}
 .action-number{position:absolute;right:14px;top:10px;font-size:max(9pt,calc(26pt*var(--k,1)));font-weight:800;line-height:1.15;color:#8da5bd}
 .action h3{margin:12px 0 14px;font-size:max(9pt,calc(20pt*var(--k,1)))}.action p{margin-bottom:13px;font-size:max(9pt,calc(14pt*var(--k,1)));line-height:1.5}.action p b{display:block;font-size:max(9pt,calc(13.5pt*var(--k,1)));color:var(--blue)}.action-foot{padding-top:10px;border-top:1px solid var(--line);font-size:max(9pt,calc(13pt*var(--k,1)));line-height:1.5;color:var(--muted)}
-.cover{padding:14mm 16mm 12mm;border-top:none;background:linear-gradient(130deg,#fff 0%,#fff 72%,#f2f7fc 72%)}
+.cover{padding:14mm 16mm 12mm;border-top:none;background:linear-gradient(130deg,#fff 0%,#fff 72%,var(--sky-soft) 72%)}
 .cover-top{display:flex;justify-content:space-between;color:var(--blue);font-size:max(9pt,calc(16pt*var(--k,1)));font-weight:700}.cover-top span{color:var(--slate);font-size:max(9pt,calc(14pt*var(--k,1)))}
 .cover-label{margin:17mm 0 6mm;font-size:max(9pt,calc(17pt*var(--k,1)));font-weight:700;color:var(--slate)}
 .cover h1{margin:0;font-size:max(9pt,calc(42pt*var(--k,1)));line-height:1.3;letter-spacing:-1.3px;font-weight:800}.cover h1 em{font-style:normal;color:var(--blue)}
@@ -1625,7 +1634,7 @@ with sync_playwright() as p:
 ## 하지 않는 것
 
 - "디자인 보기"에 없는 색·글꼴, 그라디언트·이모지·장식 도형을 추가하지 않는다(표지 장면의 그림은 예외, 정해진 세 장면만).
-- 복잡한 연출을 넣지 않는다. 움직이는 배경은 표지(와 감사 쪽) 장면 하나뿐이고, 입자·연결망·여러 궤도처럼 요소가 많은 움직임은 쓰지 않는다. 같은 기관명·로고를 한 쪽에 두 번 넣지 않는다.
+- 배경과 상관없는 연출을 넣지 않는다. 움직이는 배경은 표지(와 감사 쪽)에 한 종류뿐이다. 요소가 많은 움직임(물결선·궤도·연결망)은 "배경 효과 모음"대로 배경 그림과 어울릴 때만 쓴다. 같은 기관명·로고를 한 쪽에 두 번 넣지 않는다.
 - 사진·로고를 인터넷에서 가져오지 않는다(인터넷에서 불러오는 것은 글꼴과 선택 기능인 Chart.js·ECharts뿐). 재단 로고는 `assets/`의 CI 파일, 그 밖의 사진·로고는 사용자가 준 파일만 쓴다.
 - 자료에 없는 내용으로 쪽을 채우지 않는다. 쪽이 비면 쪽 수를 줄인다.
 - 발표 스크립트·기획서 같은 별도 문서를 요청 없이 함께 만들지 않는다.

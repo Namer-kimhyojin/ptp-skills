@@ -1,0 +1,19 @@
+/* ptp-deck 보관용: 표지 배경 움직임 모티프 CSS (cover-motifs.js와 함께 쓴다) */
+/* ===== 움직이는 표지 (cover motion) ===== */
+.cover.motion{padding:0;border-top:none;background:#fff;overflow:hidden}
+.cover.motion>canvas.motif{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
+.cover.motion::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.96) 34%,rgba(255,255,255,.55) 52%,rgba(255,255,255,0) 70%)}
+.cm-body{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;padding:17mm 20mm 15mm}
+.cm-top{display:flex;gap:4mm;align-items:center;font-size:13pt;font-weight:700;color:var(--muted)}.cm-top i{width:1px;height:12pt;background:var(--line-card)}
+.cm-title{margin:auto 0 0;font-family:var(--font-head);font-size:70pt;font-weight:800;line-height:1.08;letter-spacing:-2.5px;color:#14202f}
+.cm-title span{display:block;overflow:hidden}.cm-title span>b{display:block;font-weight:inherit}.cm-title em{font-style:normal;color:var(--blue)}
+.cm-sub{margin:6mm 0 0;font-size:21pt;font-weight:600;color:#2b3a4f}
+.cm-rule{width:28mm;height:5px;margin:9mm 0 0;background:var(--blue);transform-origin:left}
+.cm-foot{display:flex;align-items:flex-end;justify-content:space-between;margin-top:auto}
+.cm-hero b{display:block;font-family:var(--font-head);font-size:40pt;font-weight:800;line-height:1;letter-spacing:-1px;color:var(--blue)}.cm-hero span{display:block;margin-top:2mm;font-size:12.5pt;color:var(--muted)}
+.cm-foot .logo{height:12mm}
+/* 여는 연출: 제목이 아래에서 올라오고 선이 그어짐 */
+@keyframes cmUp{from{transform:translateY(105%)}to{transform:none}}@keyframes cmFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes cmLine{from{transform:scaleX(0)}to{transform:none}}
+.cover.motion.play .cm-title span>b{animation:cmUp .9s cubic-bezier(.16,1,.3,1) both}.cover.motion.play .cm-title span+span>b{animation-delay:.12s}
+.cover.motion.play .cm-rule{animation:cmLine .8s cubic-bezier(.16,1,.3,1) .45s both}.cover.motion.play :is(.cm-sub,.cm-hero,.cm-top){animation:cmFade .8s ease-out .6s both}
+@media (prefers-reduced-motion:reduce){.cover.motion.play *{animation:none!important}}

@@ -86,3 +86,21 @@ test('표지 장면은 세 가지뿐이고, 장면마다 움직이는 요소는 
   assert.ok(css.includes('@media print{.scene-bg *{animation:none!important}}'), '인쇄에서는 멈춰야 합니다');
   assert.ok(skill.includes('**기관명은 표지에 한 번만.**'), '표지 기관명 반복 규칙');
 });
+
+test('색 보기는 계열로 묶여 있고, 시안 세 안은 서로 다른 계열을 쓴다', () => {
+  const rows = [...skill.matchAll(/^\| ([^|]+?) \| (파랑|초록|보라|무채) \| [^|]+ \| `(#[0-9A-Fa-f]{6})` \|/gm)];
+  const fams = new Set(rows.map(r => r[2]));
+  assert.ok(rows.length >= 7 && fams.size >= 4, '색 표에 계열(파랑·초록·보라·무채)이 있어야 합니다');
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  for (const r of rows) assert.ok(1.05 / (lum(r[3]) + 0.05) >= 4.5, `${r[1]}(${r[3]})는 흰 바탕 대비 4.5:1 이상이어야 합니다`);
+  assert.ok(skill.includes('**세 안은 서로 다르게 느껴져야 한다.**'), '시안 색 계열 규칙');
+  assert.ok(!read('assets/deck.css').includes('#f2f7fc'), '표지 배경에 파란 기운을 고정하면 안 됩니다(--sky-soft 사용)');
+});
+
+test('보관용 배경 효과(물결선·궤도·연결망) 코드가 남아 있고 사용 조건이 적혀 있다', () => {
+  const js = read('assets/extras/cover-motifs.js'), css = read('assets/extras/cover-motifs.css');
+  for (const t of ["type==='wave'", "type==='orbit'", "type==='net'"]) assert.ok(js.includes(t), t);
+  assert.ok(js.includes('IntersectionObserver') && js.includes('beforeprint'), '보일 때만 그리고 인쇄에서는 멈춰야 합니다');
+  assert.ok(css.includes('canvas.motif'), 'CSS');
+  assert.ok(skill.includes('배경 그림(장면 또는 사용자 사진)과 어울리는 배경 효과일 때만'), '사용 조건');
+});
