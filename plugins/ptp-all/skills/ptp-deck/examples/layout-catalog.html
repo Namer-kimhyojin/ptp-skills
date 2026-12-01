@@ -1,6 +1,6 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>레이아웃 유형 예시</title><style>:root{--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>레이아웃 유형 예시</title><style>:root{--font:Paperlogy,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:#e8edf3;color:var(--ink);font-family:Paperlogy,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;font-size:15pt;font-weight:400;line-height:1.5;word-break:keep-all}
+body{margin:0;background:#e8edf3;color:var(--ink);font-family:var(--font);font-size:15pt;font-weight:400;line-height:1.5;word-break:keep-all}
 button,a{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer}
 .toolbar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);font-size:12.5pt}
 .toolbar .grp{display:flex;align-items:center;gap:2px}.toolbar .sep{width:1px;height:22px;margin:0 6px;background:var(--line)}
@@ -153,7 +153,9 @@ body.editing .toolbar #pn{display:none}
 
 #laser{display:none;position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(circle,#ff2a1f 0 32%,#ff2a1f80 34% 58%,#ff2a1f00 72%);pointer-events:none;z-index:60}
 body.present{-webkit-user-select:none;user-select:none}body.present.laser #deck,body.present.laser #deck *{cursor:none!important}body.present.laser #laser{display:block}
-@media print{.edit-bar,.hint-toast,#outline,#laser,.ink,#keys,#penbar,#trail,#blank{display:none!important}body.present{background:#fff!important;overflow:visible}body.present #deck{display:block!important;height:auto!important}}
+h1,h2,.statement blockquote,.div-num{font-family:var(--font-head)}
+#fsnote{display:none;position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:70;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:9px 10px 9px 18px;background:#1b2a3f;color:#fff;border-radius:12px;box-shadow:0 10px 30px #0006;font-size:12.5pt}body.present #fsnote.on{display:flex}#fsnote button{flex:none;height:32px;padding:0 13px;border:0;border-radius:8px;background:#fff;color:#1b2a3f;font:inherit;font-weight:700;cursor:pointer}#fsnote button.x{background:transparent;color:#cbd5e1}
+@media print{.edit-bar,.hint-toast,#outline,#laser,.ink,#keys,#penbar,#trail,#blank,#fsnote{display:none!important}body.present{background:#fff!important;overflow:visible}body.present #deck{display:block!important;height:auto!important}}
 /* ===== 레이아웃 보강: 세로 배치 · P~X 유형 ===== */
 main.v-center{display:flex;flex-direction:column;justify-content:center}main.v-spread{display:flex;flex-direction:column;justify-content:space-between}
 .split{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:start}.split.even{grid-template-columns:1fr 1fr}.split.rev{grid-template-columns:1fr 1.5fr}
@@ -232,7 +234,9 @@ function fit(){const s0=wraps[0].firstElementChild,W=s0.offsetWidth,H=s0.offsetH
 function show(i){const prev=current;current=Math.max(0,Math.min(wraps.length-1,i));wraps.forEach((w,j)=>w.classList.toggle('active',j===current));if(presenting&&prev!==current)animIn(wraps[current],Math.abs(current-prev)>1?0:current-prev);if(!presenting){navLock=Date.now()+900;wraps[current].scrollIntoView({behavior:'smooth',block:'start'})}try{history.replaceState(null,'','#p'+(current+1))}catch(_){}fit()}
 $('prev').onclick=()=>show(current-1);$('next').onclick=()=>show(current+1);
 $('print').onclick=()=>window.print();addEventListener('resize',fit);addEventListener('beforeprint',()=>{endTyping();sel=null;placeBox()});
-let navLock=0;const obs=new IntersectionObserver(es=>{if(presenting||Date.now()<navLock)return;for(const e of es)if(e.isIntersecting){current=wraps.indexOf(e.target);$('count').textContent=(current+1)+' / '+wraps.length}},{threshold:.5});wraps.forEach(w=>obs.observe(w));
+/* 보기 화면의 현재 쪽 = 툴바 바로 아래에 가장 가까운 쪽(여러 쪽이 한 화면에 보여도 맨 위 쪽) */
+let navLock=0;function syncCur(){if(presenting||Date.now()<navLock)return;const tb=(document.querySelector('.toolbar')||{}).offsetHeight||0;let b=0,bd=1e9;wraps.forEach((w,i)=>{const d=Math.abs(w.getBoundingClientRect().top-tb);if(d<bd){bd=d;b=i}});current=b;$('count').textContent=(current+1)+' / '+wraps.length}
+const obs=new IntersectionObserver(syncCur,{threshold:[0,.5,1]});wraps.forEach(w=>obs.observe(w));addEventListener('scroll',()=>{clearTimeout(obs._t);obs._t=setTimeout(syncCur,120)},{passive:true});
 /* ===== 편집 모드: 글 수정 · 이동 · 크기(글자 비례) ===== */
 const scaleOf=s=>s.getBoundingClientRect().width/s.offsetWidth||1;
 const hasText=n=>[...n.childNodes].some(c=>c.nodeType===3&&c.textContent.trim());
@@ -250,7 +254,9 @@ function setEditing(on){if(on)setTool('none',true);if(on&&presenting)setPresent(
 $('edit').onclick=()=>setEditing(!editing);
 $('addtext').onclick=()=>{const s=wraps[current].firstElementChild,d=document.createElement('div');d.className='tbox';d.textContent='새 텍스트';s.appendChild(d);select(d);startTyping(d);getSelection().selectAllChildren(d)};
 $('fdown').onclick=()=>sel&&scaleFonts(sel,.9);$('fup').onclick=()=>sel&&scaleFonts(sel,1.1);$('undo').onclick=doUndo;
-function saveHtml(){endTyping();markDirty(false);sel=null;placeBox();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp').forEach(n=>n.remove());c.querySelector('body').className='';c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>\n'+c.outerHTML],{type:'text/html'}));a.download=(document.title||'deck')+'-편집본.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function cleanHtml(){endTyping();sel=null;placeBox();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#fsnote').forEach(n=>n.remove());c.querySelector('body').className='';c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
+function downloadHtml(name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cleanHtml()],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function saveHtml(){markDirty(false);downloadHtml((document.title||'deck')+'-편집본.html')}
 $('save').onclick=saveHtml;
 document.addEventListener('pointerdown',e=>{if(!editing)return;const h=e.target.closest&&e.target.closest('.edit-box i');if(h&&sel){e.preventDefault();const s=sel.closest('.sheet'),k=scaleOf(s),r=sel.getBoundingClientRect();if(getComputedStyle(sel.parentElement).display.includes('flex'))sel.style.flex='none';drag={t:'rs',h:h.dataset.h,x:e.clientX,y:e.clientY,k,w0:r.width/k,h0:r.height/k,tx:+sel.dataset.tx||0,ty:+sel.dataset.ty||0,fonts:[sel,...sel.querySelectorAll('*')].map(n=>[n,parseFloat(getComputedStyle(n).fontSize)]),sn:snap(sel)};return}
 const sheet=e.target.closest&&e.target.closest('.sheet');if(!sheet){if(!e.target.closest('.toolbar,.edit-bar')){endTyping();sel=null;placeBox()}return}
@@ -296,9 +302,17 @@ let barT;const bar=document.querySelector('.toolbar'),barShow=ms=>{bar.classList
 addEventListener('mousemove',e=>{if(!presenting)return;if(e.clientY<48)barShow(1500);else if(!bar.matches(':hover'))clearTimeout(barT),barT=setTimeout(()=>bar.classList.remove('show'),250)});
 /* 발표 시작·종료 */
 function lockEsc(){try{navigator.keyboard&&navigator.keyboard.lock&&navigator.keyboard.lock(['Escape']).catch(()=>{})}catch(_){}}
-function goFull(){try{const r=document.documentElement.requestFullscreen();r&&r.then(lockEsc).catch(()=>{})}catch(_){}}
+/* 전체 화면: 표준·webkit 모두 시도. 거부되거나 응답이 없으면(앱 미리보기 창·임베드·iPhone 등) 0.9초 뒤 안내를 띄운다 */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;let fsT=0,fsTry=0,autoP=false;
+const fsn=document.createElement('div');fsn.id='fsnote';fsn.setAttribute('role','status');document.body.appendChild(fsn);
+function inFrame(){try{return window.self!==window.top}catch(_){return true}}
+function goFull(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;let r;try{r=f&&f.call(d,{navigationUI:'hide'})}catch(_){}if(r&&r.then)r.then(lockEsc,()=>{});clearTimeout(fsT);fsT=setTimeout(()=>{if(presenting&&!fsEl())fsFail()},900)}
+function fsFail(){fsTry++;const fr=inFrame();refs=!fr&&fsTry<2;if(autoP){autoP=false;if(!fr){flash('화면을 한 번 클릭하면 전체 화면으로 바뀝니다',4000);return}}
+fsn.innerHTML=fr?'<span>이 창(미리보기·임베드)에서는 전체 화면이 막혀 있습니다</span><button type="button" data-a="new">새 창에서 열기</button><button type="button" class="x" data-a="x">닫기</button>':'<span>브라우저가 전체 화면을 막았습니다 · <b>F11</b>(맥 <b>Ctrl+Cmd+F</b>)로 켜 주세요</span><button type="button" class="x" data-a="x">닫기</button>';fsn.classList.add('on')}
+fsn.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fsn.classList.remove('on');if(b.dataset.a==='new')openNew()});
+function openNew(){const h='#p'+(current+1)+'-present',url=/^(https?|file):/.test(location.href)?location.href.split('#')[0]+h:URL.createObjectURL(new Blob([cleanHtml()],{type:'text/html'}))+h;let w=null;try{w=window.open(url,'_blank')}catch(_){}if(!w){downloadHtml((document.title||'deck')+'.html');flash('새 창이 막혀 파일을 내려받았습니다 · 내려받은 파일을 브라우저로 열어 발표하세요',5000)}}
 function setPresent(on){if(on&&editing)setEditing(false);if(on===presenting)return;presenting=on;BC.toggle('present',on);$('mode').querySelector('span').textContent=on?'발표 종료':'발표 시작';$('mode').title=on?'발표 종료 (Esc)':'발표 시작 (F)';bar.classList.remove('show');refs=false;
-if(!on){setTool('none',true);toc(false);ky.classList.remove('open');try{navigator.keyboard&&navigator.keyboard.unlock()}catch(_){}if(document.fullscreenElement)try{document.exitFullscreen()}catch(_){}}else if(!document.fullscreenElement)goFull();
+if(!on){setTool('none',true);toc(false);ky.classList.remove('open');try{navigator.keyboard&&navigator.keyboard.unlock()}catch(_){}clearTimeout(fsT);fsn.classList.remove('on');if(fsEl())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(_){}}else if(!fsEl())goFull();
 {const k=$('toast');k.innerHTML=hint0;k.classList.toggle('on',on);clearTimeout(ft);if(on)ft=setTimeout(()=>k.classList.remove('on'),4000)}show(current)}
 $('mode').onclick=()=>setPresent(!presenting);
 /* 화면 전환 효과(발표 중): #deck의 data-transition = fade(기본, 서서히 나타남) · slide(진행 방향으로 살짝 밀며 나타남) · none. 여러 쪽을 건너뛰면 fade. 움직임 줄이기 설정이면 즉시 전환 */
@@ -308,9 +322,9 @@ function animIn(w,d){const m=$('deck').dataset.transition||'fade';if(m==='none')
 let fr=0;const refit=()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(fit)};try{new ResizeObserver(refit).observe(v)}catch(_){}
 document.addEventListener('fullscreenchange',refit);window.visualViewport&&visualViewport.addEventListener('resize',refit);
 $('mode').addEventListener('click',()=>{[60,200,500,1000].forEach(ms=>setTimeout(fit,ms))})}
-document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement||!presenting)return;
+['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,()=>{if(fsEl()){fsn.classList.remove('on');return}if(!presenting)return;
 const busy=tool!=='none'||ol.classList.contains('open')||ky.classList.contains('open')||Date.now()-toolOff<600;
-if(busy){setTool('none',true);toc(false);ky.classList.remove('open');refs=true;flash('도구를 껐습니다 · 화면을 한 번 클릭하면 전체 화면으로 돌아갑니다',3500)}else setPresent(false)});
+if(busy){setTool('none',true);toc(false);ky.classList.remove('open');refs=true;flash('도구를 껐습니다 · 화면을 한 번 클릭하면 전체 화면으로 돌아갑니다',3500)}else setPresent(false)}));
 /* 도구 전환 */
 function setTool(t,quiet){if(editing||(t==='laser'&&!presenting))t='none';if(t===tool)return;if(tool!=='none')toolOff=Date.now();tool=t;cs=null;BC.toggle('laser',t==='laser');BC.toggle('pen',t==='pen');$('lz').classList.toggle('on',t==='laser');$('pn').classList.toggle('on',t==='pen');updPen();if(t==='pen')pbShow(2500);
 if(!quiet)flash(t==='laser'?'레이저 포인터 · 누른 채 움직이면 궤적 · 더블클릭·← →로 쪽 이동 · Esc 해제':t==='pen'?'펜 · 화면 아래로 마우스를 가져가면 펜 막대':'일반 모드 · 클릭·휠·드래그로 쪽 이동',t==='none'?1200:2000)}
@@ -408,4 +422,4 @@ const key=a=>a.split(' · ').map(g=>g.split(' ').map(x=>/^[가-힣]/.test(x)?x:'
 let html='<div class="kh-top"><h4>단축키</h4><span>Esc 또는 바깥 클릭으로 닫기</span></div><div class="cols">';for(const[s,rows]of R){html+='<section><div class="sub">'+s+'</div><dl>'+rows.map(([a,b])=>'<dt>'+key(a)+'</dt><dd>'+b+'</dd>').join('')+'</dl></section>'}ky.innerHTML=html+'</div>';document.body.appendChild(ky)}
 $('kh').onclick=()=>ky.classList.toggle('open');
 document.addEventListener('pointerdown',e=>{if(ky.classList.contains('open')&&!e.target.closest('#keys,#kh'))ky.classList.remove('open')},true);
-{const m=/^#p(\d+)$/.exec(location.hash);show(m?+m[1]-1:0)}</script></body></html>
+{const m=/^#p(\d+)(-present)?$/.exec(location.hash);show(m?+m[1]-1:0);if(m&&m[2]){autoP=true;setPresent(true)}}</script></body></html>

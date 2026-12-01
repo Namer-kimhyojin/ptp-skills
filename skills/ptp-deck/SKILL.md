@@ -1,11 +1,11 @@
 ---
 name: "ptp-deck"
-description: "자료(문서·수치·메모)로 포항테크노파크 발표자료를 단일 HTML로 만든다(A4 가로 기본, 16:9·4:3, 인쇄·PDF). 크기·분량·목적을 먼저 묻고 발표 유형별 흐름으로 구성하며 발표 보기·편집 모드를 넣는다. '발표자료 만들어줘', '현장방문·성과보고 자료' 요청에 사용."
+description: "자료(문서·수치·메모)로 포항테크노파크 발표자료를 단일 HTML로 만든다(인쇄·PDF). 비율·색·글꼴·밀도를 보기로 묻고 HTML 디자인 시안을 고르게 한 뒤 발표 유형별 흐름으로 완성한다. '발표자료 만들어줘', '현장방문·성과보고 자료' 요청에 사용."
 ---
 
 # 포항테크노파크 발표자료 제작
 
-사용자가 준 자료(보고서, 공문, 엑셀, 메모, 수치)를 읽고 **기획안 단계 없이 완성된 발표자료**를 만든다. 결과물은 쪽(기본 A4 가로) 여러 장으로 이루어진 **단일 HTML 파일 한 개**이고, 브라우저에서 넘겨 보며 발표하고, 브라우저 인쇄(Ctrl+P)로 PDF가 된다. 사업·부서·행사 종류와 무관하게 재단 안에서 범용으로 쓴다.
+사용자가 준 자료(보고서, 공문, 엑셀, 메모, 수치)를 읽고 **기획안 단계 없이, 디자인 시안 확인 한 번을 거쳐 완성된 발표자료**를 만든다. 결과물은 쪽(기본 A4 가로) 여러 장으로 이루어진 **단일 HTML 파일 한 개**이고, 브라우저에서 넘겨 보며 발표하고, 브라우저 인쇄(Ctrl+P)로 PDF가 된다. 사업·부서·행사 종류와 무관하게 재단 안에서 범용으로 쓴다.
 
 이 문서만으로 동작한다. CSS·JS·마크업이 모두 여기 들어 있어 별도 아티팩트, 디자인 시스템, 글꼴 파일, 네트워크 접속에 의존하지 않는다(글꼴은 있으면 쓰고 없으면 시스템 글꼴로 대체한다).
 
@@ -14,12 +14,22 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 
 ## 시작 전 확인 질문 (먼저 묻는다)
 
-발표자료를 만들어 달라는 요청을 받으면 자료를 읽기 전에 아래 네 가지를 **한 번에** 묻는다. 질문 도구(AskUserQuestion 등)가 있으면 그것으로, 없으면 번호 목록으로 쓴다. 사용자가 이미 말한 항목은 다시 묻지 않고, 답이 없거나 "알아서"라고 하면 기본값으로 진행하며 마지막 답변에 어떤 값으로 만들었는지 한 줄로 알린다. 질문은 이 한 번으로 끝내고 되묻지 않는다(무인 실행이면 묻지 않고 기본값으로 만든다). 최신 요청과 공식 제출 양식의 조건이 있으면 그것을 먼저 따른다.
+사용자에게 묻는 것은 **두 번까지**다. ① 디자인 보기 질문(자료를 읽기 전), ② 시안 선택(시안을 보여 준 뒤). 그 밖에는 되묻지 않는다. 질문 도구(AskUserQuestion 등)가 있으면 그것으로, 없으면 번호 목록과 보기로 쓴다. 최신 요청과 공식 제출 양식의 조건이 있으면 그것을 먼저 따른다.
 
-1. **크기(비율)** — A4 가로(기본, 인쇄·배포 겸용) / 16:9(화면 발표 위주일 때 권장) / 4:3.
-2. **서식·참조자료와 공개 범위** — 따라야 할 기관 서식·PPT·이미지·로고·색상이 있는지, 출처 표시 기준, 내부용인지 외부 공유본인지. 없으면 포항테크노파크 기본 스타일·내부용.
-3. **분량·발표시간·밀도** — 원하는 쪽수와 발표 시간(분), 자료의 쓰임(화면 발표형 / 표준 / 배포·읽는 자료형). 쪽수·시간이 없으면 자료 양으로 추정하고, 쓰임이 없으면 표준.
-4. **발표 목적과 기본 정보** — 발표 유형·목적(아래 "발표 유형별 흐름"의 9가지 중), 청중과 발표 후 청중이 해야 할 판단·행동, 발표자(성명·소속·직위), 발표일자·장소, 실적 기준일.
+**① 디자인 보기 질문.** 비율·색·글꼴·밀도 네 가지 중 **사용자가 지정하지 않은 것만** 한 번에 묻는다. 각 질문의 첫 보기는 "시안으로 비교해서 고를게요 (추천)"이고, 나머지는 아래 "디자인 보기"의 값이다.
+
+| 질문 | 보기(첫 보기는 모두 "시안으로 비교") |
+|---|---|
+| 비율 | A4 가로(인쇄·배포 겸용) / 16:9(화면 발표) / 4:3 |
+| 색 | 포항TP 파랑 / CI 짙은 파랑 / 청록 (남색은 직접 입력·시안에서) |
+| 글꼴 | 본고딕 / IBM Plex Sans KR / 명조 제목 + 고딕 본문 |
+| 밀도 | 발표형(글 적게·크게) / 표준 / 배포형(읽는 자료) |
+
+- 네 가지를 모두 이미 지정했거나, "바로 만들어", "알아서", "시안 없이"라고 하면 질문과 시안을 건너뛰고 바로 만든다(지정하지 않은 값은 A안 값). 무인 실행이면 묻지 않고 A안 값으로 만든다.
+- 기관 서식·PPT·참조 이미지·로고 색을 주면 색 질문은 하지 않고 그 색을 쓴다("서식·참조" 적용 방법).
+- 발표 목적·청중, 쪽수·발표 시간, 발표자·일자, 공개 범위는 이 질문에 넣지 않는다. 자료와 요청에서 추정하고, 추정값을 시안 안내에 적어 시안을 고를 때 함께 고치게 한다. 추정할 수 없는 항목은 쓰지 않는다(공개 범위는 내부용).
+
+**② 시안 선택.** 아래 "디자인 시안"대로 시안 파일을 만들어 보여 주고 고르게 한다. 고른 안으로 전체 자료를 만든다.
 
 답을 받은 뒤 적용 방법:
 
@@ -27,6 +37,7 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 - **서식·참조:** 색 참조가 있으면 `:root`의 `--blue`(주색)·`--red`(강조색)와 파생색(`--pale`, `--sky`, `--sky-soft`, `--line-card`)만 바꾼다(다른 새 색은 추가하지 않는다). 레이아웃 참조(PPT·이미지)는 쪽 유형 카탈로그에서 가장 가까운 유형을 고르는 근거로 쓰고, 참조 문서의 로고·그림은 사용자가 사용을 허락한 경우만 넣는다. 기관 서식이 PPT로만 제공되고 그대로 써야 하면 이 스킬 대신 pptx 스킬을 쓴다고 알린다.
 - **공개 범위:** 외부 공유본에는 목적에 필요한 정보만 담는다(내부 검토 수치, 개인정보, 협의 중 내용은 뺀다). 공개가 필요한 출처는 해당 쪽 `note` 또는 부록에 표시한다.
 - **분량·시간:** 쪽당 발표 1.5~2분으로 잡는다(표지·목차·간지·감사 제외). 시간이 주어지면 `시간 ÷ 2`쪽 안팎(예: 10분 → 5~6쪽 내용 + 표지·감사), 쪽수가 주어지면 `쪽수 × 2분`을 발표 시간으로 알린다. 둘 다 없으면 자료의 분량·주제 수로 8~14쪽을 추정하고 예상 발표 시간을 답변에 적는다. 세부 근거가 많으면 본문을 줄이고 부록으로 보낸다.
+- **색·글꼴:** "디자인 보기"의 표에 있는 값을 `:root`에 그대로 넣는다.
 - **밀도:** "콘텐츠 밀도"의 덱 기준표로 쪽별 단계를 정한다.
 - **목적·기본 정보:** 발표 유형으로 흐름을 고른다(아래). 발표자·소속은 표지 하단(`cover-bottom`)과 감사 쪽에, 발표일자는 표지 `cover-top`과 감사 쪽에 넣는다. 실적 기준일은 수치가 있는 쪽에 쓴다. 입력하지 않은 항목은 쓰지 않는다(날짜를 임의로 만들지 않는다).
 
@@ -34,15 +45,15 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 
 | 항목 | 기본값 | 사용자가 주면 |
 |---|---|---|
-| 크기 | A4 가로 | 16:9 또는 4:3 (질문 1) |
-| 서식·색·레이아웃 | 포항테크노파크 기본 | 질문 2 |
+| 크기 | A4 가로 | 디자인 보기 질문·시안 선택 |
+| 색·글꼴 | 포항TP 파랑 · 본고딕 | 디자인 보기 질문·시안 선택, 기관 서식이 있으면 그 색 |
 | 공개 범위 | 내부용 | 외부 공유본이면 정보 범위와 출처 표시 조정 |
-| 발표 유형·목적 | 자료에서 판단(현장방문 자료면 현장방문형, 실적표 중심이면 성과보고형) | 질문 4 |
+| 발표 유형·목적 | 자료에서 판단(현장방문 자료면 현장방문형, 실적표 중심이면 성과보고형) | 시안 선택 때 고친 값 |
 | 기관명 | 포항테크노파크 | 그대로 교체 |
 | 자료 제목·사업명 | 자료에서 뽑는다 | 우선 적용 |
 | 일자·장소·청중·기준일 | 자료에서 뽑고 없으면 쓰지 않는다 | 표지·감사 쪽·수치 쪽에 넣는다 |
 | 쪽수·발표시간 | 내용에 따라 8~14쪽(표지·감사 포함), 쪽당 1.5~2분 | 지정 쪽수·시간 우선 |
-| 밀도 | 표준(대부분 2단계) | 발표형·배포형 (질문 3) |
+| 밀도 | 표준(대부분 2단계) | 디자인 보기 질문·시안 선택 |
 | 표지·목차 | 내용 5쪽 이하: 간결형 표지(A2), 목차 없음 / 6쪽 이상: 기본형 표지(A1, 섹션 안내 없이) + 목차(Y) | 표지 형태 지정 가능 |
 | 마무리 | 목적에 맞는 마무리 쪽 + 감사 쪽 | 감사 쪽 생략 가능 |
 | 로고 | 재단 CI(`assets/`) — 표지·감사 쪽 | 다른 기관 자료면 쓰지 않음 |
@@ -53,19 +64,107 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 
 ## 작업 순서
 
-0. **확인 질문.** 위 "시작 전 확인 질문"을 한 번에 묻고 답을 받는다.
+0. **디자인 보기 질문.** 위 "시작 전 확인 질문" ①을 한 번에 묻고 답을 받는다.
 1. **발표 설계.** 발표 목적을 한 문장으로, 청중(역할·사전 지식·궁금해할 것·결정 권한)과 핵심 메시지(청중이 기억할 것과 발표 후 판단·행동), 범위(대상 사업·지역·기관, 집계 기간·기준일, 비교 대상)를 정한다. 여러 목적이 섞이면 발표 직후 청중이 해야 할 판단·행동을 기준으로 하나를 고른다. 보여 주고 싶은 것을 나열하지 말고 청중이 얻고 싶은 결과에서 출발한다. 설득이 필요한 발표(기획·제안·협력·모집)는 아래 "설득형 발표의 여섯 요소"를 쪽 구성표에 대응시킨다.
 2. **자료 읽기와 사실 정리.** 첨부 파일을 형식에 맞는 방법으로 끝까지 읽고 "자료 정리와 수치 기준"에 따라 핵심 사실과 지표를 뽑는다. 숫자는 원문에서 다시 확인한다.
 3. **흐름과 쪽 구성표.** "발표 유형별 흐름"에서 흐름을 고르고, 섹션 3~4개(01~04)로 묶는다. 표지 형태·목차 여부를 정하고, 쪽마다 "결론 문장(h2) + 쪽 유형 + 밀도 단계"를 먼저 쓴 뒤, 제목만 이어 읽어도 발표가 되는지 확인한다. 쪽당 주장은 하나.
-4. **HTML 작성.** 아래 "파일 구성"의 틀에 쪽을 채운다. 파일은 작업 폴더에 내용을 나타내는 영문 파일명(예 `site-visit-2026.html`)으로 저장한다. 긴 파일이므로 틀(head, 툴바, CSS, JS)을 먼저 쓰고 쪽을 나눠 추가해도 된다.
-5. **넘침 검사.** "검수"의 스크립트를 실행해 넘친 쪽을 고친다. 넘침이 없을 때까지 반복한다.
-6. **눈으로 확인과 원자료 대조.** 쪽별 화면 이미지를 실제 발표 순서로 보며 정렬·겹침·빈 쪽을 확인하고, 표시한 수치·날짜·명칭을 원자료와 다시 대조한다(검수 체크리스트).
-7. **전달.** 완성한 `.html` 파일을 사용자에게 전달한다. 파일 전달 도구가 있으면 그것으로 보내고, 없으면 저장 경로를 알려 준다. 사용자가 PDF를 요청하거나 실행 환경에서 만들 수 있으면 PDF도 같이 만들고, 여러 형식이면 서로 같은 최종 내용인지 대조한다. 답변은 다음 순서로 짧게 쓴다.
+4. **디자인 시안.** 지정하지 않은 항목이 있으면 "디자인 시안"대로 대표 쪽 3장씩 담은 시안 파일을 만들어 보여 주고, 사용자가 고르면 그 값으로 확정한다. 시안을 건너뛰는 경우는 "시작 전 확인 질문"을 본다.
+5. **HTML 작성.** 아래 "파일 구성"의 틀에 쪽을 채운다. 파일은 작업 폴더에 내용을 나타내는 영문 파일명(예 `site-visit-2026.html`)으로 저장한다. 긴 파일이므로 틀(head, 툴바, CSS, JS)을 먼저 쓰고 쪽을 나눠 추가해도 된다.
+6. **넘침 검사.** "검수"의 스크립트를 실행해 넘친 쪽을 고친다. 넘침이 없을 때까지 반복한다.
+7. **눈으로 확인과 원자료 대조.** 쪽별 화면 이미지를 실제 발표 순서로 보며 정렬·겹침·빈 쪽을 확인하고, 표시한 수치·날짜·명칭을 원자료와 다시 대조한다(검수 체크리스트).
+8. **전달.** 완성한 `.html` 파일을 사용자에게 전달한다. 파일 전달 도구가 있으면 그것으로 보내고, 없으면 저장 경로를 알려 준다. 사용자가 PDF를 요청하거나 실행 환경에서 만들 수 있으면 PDF도 같이 만들고, 여러 형식이면 서로 같은 최종 내용인지 대조한다. 답변은 다음 순서로 짧게 쓴다.
    - 무엇을 어떤 유형·흐름으로 몇 쪽(예상 발표 시간)으로 만들었는지 한두 문장
    - 기본값으로 정한 항목
    - 확인이 필요한 항목(자료에 없어 뺀 것, 자료 간 차이가 있는 수치와 택한 기준)
    - 주요 수치의 출처 메모(수치 → 자료명·쪽/시트·기준일). 파일로 만들지 않고 답변에만 쓴다.
    - 사용법 한 줄(브라우저로 열고 ‘편집’으로 글 수정·이동·크기 조절 후 ‘저장’, ‘발표 시작’, 인쇄는 Ctrl+P → 선택한 크기·여백 없음·배경 그래픽 켜기)
+
+## 디자인 보기
+
+색과 글꼴은 아래 표의 값만 쓴다. 새 색·새 글꼴을 임의로 만들지 않는다. 빨강(`--red`, `--red-ink`)은 상태 표시용이라 어느 안에서도 바꾸지 않는다.
+
+**색** — `:root`(시안에서는 각 안의 `style`)에 다섯 값을 함께 넣는다.
+
+| 이름 | 쓰기 좋은 경우 | `--blue` | `--pale` | `--sky` | `--sky-soft` | `--line-card` |
+|---|---|---|---|---|---|---|
+| 포항TP 파랑 (기본) | 대부분의 보고·설명 | `#005BAC` | `#edf4fb` | `#eaf2fa` | `#edf5fe` | `#c9d9e9` |
+| CI 짙은 파랑 | 재단 공식 행사·대외 발표 | `#0D4D96` | `#ecf2f9` | `#e7eef7` | `#eef3fa` | `#c5d3e6` |
+| 청록 | 산업·환경·에너지·바이오 주제 | `#00737A` | `#e8f4f4` | `#e3f1f1` | `#ebf6f6` | `#bfdcdc` |
+| 남색 | 정책·예산·심사처럼 차분해야 할 때 | `#243B6B` | `#eceff6` | `#e8ebf3` | `#eef0f7` | `#c7cee0` |
+
+**글꼴** — `--font`(본문)와 `--font-head`(제목 h1·h2)를 **둘 다** 넣는다. `<head>`에는 고른 글꼴의 링크만 넣는다(시안 파일은 세 링크 모두).
+
+| 이름 | 느낌 | `--font` / `--font-head` | 링크(`family=` 부분) |
+|---|---|---|---|
+| 본고딕 (기본) | 무난함·가독성 | 둘 다 `"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif` | `Noto+Sans+KR:wght@400;700;800` |
+| IBM Plex Sans KR | 단정함·기술 | 둘 다 `"IBM Plex Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif` | `IBM+Plex+Sans+KR:wght@400;600;700` |
+| 명조 제목 + 고딕 본문 | 격식·공식 문서 | `--font`: 본고딕 값 / `--font-head`: `"Noto Serif KR","Batang","바탕",serif` | `Noto+Sans+KR:wght@400;700;800&family=Noto+Serif+KR:wght@700;900` |
+
+- 링크 형식: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=…&display=swap">`(앞에 "글꼴"의 preconnect 두 줄). 오프라인이면 맑은 고딕(명조 제목은 바탕)으로 보인다.
+- 사용자가 Paperlogy 파일을 주면 "글꼴"대로 내장하고 `--font`·`--font-head` 맨 앞에 `Paperlogy,`를 붙인다. 이때 IBM Plex 보기 대신 Paperlogy를 보기로 쓴다.
+
+## 디자인 시안
+
+지정하지 않은 항목이 하나라도 있으면, 전체 자료를 만들기 전에 **시안 파일 하나**(`<영문이름>-시안.html`)를 만들어 보여 주고 고르게 한다.
+
+**만드는 것**
+- 시안은 **3개(A·B·C)**. 안마다 **대표 쪽 3장**: 표지 + 첫 핵심 쪽(R·F·B 중 실제 첫 내용 쪽) + 수치 쪽(표·그래프가 있는 쪽, 없으면 둘째 내용 쪽).
+- 실제 자료로 만든다. 세 안의 제목·수치·문장은 같고 디자인만 다르다. 밀도가 열린 항목이면 핵심 쪽의 글 양만 그 단계에 맞춘다.
+- 사용자가 정한 항목은 세 안이 같고, 열린 항목만 아래처럼 바꾼다. 네 가지를 모두 정했으면 표지 형태만 다른 2안(A·B)으로 만든다.
+
+| 열린 항목 | A안 | B안 | C안 |
+|---|---|---|---|
+| 비율 | A4 가로 | 16:9 | A4 가로 |
+| 색 | 포항TP 파랑 | 청록 | 남색(재단 공식 행사면 CI 짙은 파랑) |
+| 글꼴 | 본고딕 | IBM Plex Sans KR | 명조 제목 + 고딕 본문 |
+| 밀도 | 표준 | 발표형 | 배포형 |
+| 표지(항상) | A1 기본형 | A3 띠형 | A2 간결형 |
+
+자료의 주제가 표의 색 설명과 더 맞으면(예: 에너지 사업에 청록) 그 색을 A안에 두고 나머지를 돌려 쓴다.
+
+**파일 틀** — 툴바·편집·발표 기능은 넣지 않는다. 쪽은 본 자료와 같은 마크업·CSS로 만든다. 안마다 `section.variant`의 `style`에 그 안의 크기·색·글꼴 값을 넣는다. **`style` 속성 안에서는 글꼴 이름을 작은따옴표로** 쓴다(`--font:'Noto Sans KR','Malgun Gothic',sans-serif`). 큰따옴표를 쓰면 속성이 끊겨 그 안의 값이 모두 무시된다.
+
+```html
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>자료 제목 — 디자인 시안</title>
+…preconnect 두 줄 + 글꼴 링크 세 개(본고딕·IBM Plex·명조)…
+<style>…"CSS" 전체… + …아래 "시안 CSS"…</style></head>
+<body class="compare">
+<header class="cmp-top"><h1>자료 제목 — 디자인 시안</h1><p>같은 내용을 세 가지 디자인으로 만들었습니다. 쪽을 누르면 크게 보입니다(Esc로 닫기).</p></header>
+<section class="variant" style="--sw:297mm;--sh:210mm;--blue:#005BAC;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe;--line-card:#c9d9e9;--font:…;--font-head:…">
+<div class="variant-head"><b>A안</b><span>A4 가로 · 포항TP 파랑 · 본고딕 · 표준 · 표지 기본형</span></div>
+<div class="variant-sheets">…sheet-wrap 3개(표지·핵심 쪽·수치 쪽)…</div></section>
+…B안·C안 section…
+<script>…아래 "시안 JS"…</script></body></html>
+```
+
+시안 CSS:
+
+```css
+html:has(body.compare){scroll-snap-type:none}body.compare{padding:20px 24px 40px;background:#eef2f6}
+.cmp-top{max-width:1500px;margin:0 auto 18px}.cmp-top h1{margin:0 0 6px;font-size:20pt;font-family:inherit}.cmp-top p{margin:0;font-size:12.5pt;color:var(--muted)}
+.variant{max-width:1500px;margin:0 auto 24px;padding:16px 18px 18px;background:#fff;border:1px solid var(--line);border-radius:12px;font-family:var(--font)}
+.variant-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;margin-bottom:12px}.variant-head b{font-size:17pt;color:var(--blue)}.variant-head span{font-size:12pt;color:var(--muted)}
+.variant-sheets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+.variant .sheet-wrap{width:100%;height:auto;margin:0;cursor:zoom-in;scroll-snap-align:none}.variant .sheet{box-shadow:0 2px 10px #15233522}
+.variant .sheet-wrap.big{position:fixed;inset:0;z-index:50;width:auto;height:auto!important;background:rgba(15,23,42,.84);cursor:zoom-out}
+@media(max-width:900px){.variant-sheets{grid-template-columns:1fr}}
+```
+
+시안 JS:
+
+```js
+function fitAll(){document.querySelectorAll('.variant .sheet-wrap').forEach(w=>{const s=w.firstElementChild,W=s.offsetWidth,H=s.offsetHeight;if(w.classList.contains('big')){const k=Math.min((innerWidth-60)/W,(innerHeight-60)/H);s.style.transform='translate('+(innerWidth-W*k)/2+'px,'+(innerHeight-H*k)/2+'px) scale('+k+')'}else{const k=w.clientWidth/W;s.style.transform='scale('+k+')';w.style.height=H*k+'px'}})}
+function closeBig(){const o=document.querySelector('.sheet-wrap.big');if(o){o.classList.remove('big');fitAll();return true}return false}
+document.addEventListener('click',e=>{if(closeBig())return;const w=e.target.closest('.variant .sheet-wrap');if(w){w.classList.add('big');fitAll()}});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener('resize',fitAll);document.fonts&&document.fonts.ready.then(fitAll);fitAll();
+```
+
+**검사와 보여 주기**
+- "검수"의 넘침 검사를 시안 파일에도 돌린다(`overflow`가 `[]`). 브라우저 자동화가 되면 시안 파일 전체를 한 장 화면 이미지로 찍어 직접 확인한다.
+- 시안 파일을 전달한다(파일 전달 도구가 있으면 HTML과 화면 이미지를 함께 보내고, 없으면 경로). 안내는 짧게: 세 안의 차이 한 줄씩, 추정한 기본 정보(발표 유형·청중, 예상 쪽수와 발표 시간, 발표자·일자, 공개 범위).
+- 질문 도구로 고르게 한다. 질문 1 "어느 시안으로 만들까요?" — 보기 `A안 …`·`B안 …`·`C안 …`(설명에 비율·색·글꼴·밀도), 직접 입력으로 "A안에 B안 색"처럼 섞기. 질문 2 "추정한 구성이 맞나요?" — 보기 "맞아요"·"고칠게요"(직접 입력).
+- 섞은 조합은 항목별로 해당 안의 값을 가져온다. 시안에 없던 값(예: 4:3)을 말하면 그 값으로 만든다.
+- 고른 뒤에는 다시 묻지 않고 전체 자료를 만든다. 최종 답변의 "기본값으로 정한 항목"에 고른 안과 값(비율·색·글꼴·밀도·표지)을 적는다.
 
 ## 자료 정리와 수치 기준
 
@@ -99,7 +198,7 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 
 ## 발표 유형별 흐름
 
-질문 4의 답이나 자료로 유형을 고른다. 모든 유형의 틀은 `표지 → (목차) → 본문 흐름 → 마무리 → 감사 → (부록)`이다. 아래는 예시 흐름이며, 청중이 먼저 답을 듣고 싶어 하는 질문을 기준으로 순서를 바꾸고 필요한 단계만 쓴다. 괄호는 주로 쓰는 쪽 유형(아래 카탈로그)이다.
+자료와 요청(시안 선택 때 고친 값 포함)으로 유형을 고른다. 모든 유형의 틀은 `표지 → (목차) → 본문 흐름 → 마무리 → 감사 → (부록)`이다. 아래는 예시 흐름이며, 청중이 먼저 답을 듣고 싶어 하는 질문을 기준으로 순서를 바꾸고 필요한 단계만 쓴다. 괄호는 주로 쓰는 쪽 유형(아래 카탈로그)이다.
 
 | 유형 | 권장 흐름 |
 |---|---|
@@ -226,7 +325,7 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 
 ## 콘텐츠 밀도 (3단계)
 
-쪽마다 담는 양을 세 단계로 나눈다. 덱 전체의 쓰임(질문 3)으로 기본 단계를 정하고, 쪽마다 `<section class="sheet" data-density="2">`처럼 단계를 적는다(표지·목차·간지·감사 쪽은 적지 않고 측정에서 빠진다). 표시하지 않은 쪽은 2단계로 본다.
+쪽마다 담는 양을 세 단계로 나눈다. 덱 전체의 쓰임(디자인 보기·시안에서 고른 밀도)으로 기본 단계를 정하고, 쪽마다 `<section class="sheet" data-density="2">`처럼 단계를 적는다(표지·목차·간지·감사 쪽은 적지 않고 측정에서 빠진다). 표시하지 않은 쪽은 2단계로 본다.
 
 | 단계 | 이름 | 본문 글자(공백·제목 제외) | 본문 블록 | 표 행(합계 포함) | 어울리는 쪽 |
 |---|---|---|---|---|---|
@@ -493,7 +592,7 @@ def logo(name): return 'data:image/png;base64,'+base64.b64encode((SKILL_DIR/'ass
 
 ## 글꼴
 
-기본 폰트 목록은 `Paperlogy, "Noto Sans KR", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", Arial, sans-serif`다. 별도 준비 없이도 어느 PC에서나 보이도록 이 순서로 대체된다.
+글꼴은 `:root`의 `--font`(본문)·`--font-head`(제목)로 정한다. 기본값은 `Paperlogy, "Noto Sans KR", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", Arial, sans-serif`이고, 별도 준비 없이도 어느 PC에서나 보이도록 이 순서로 대체된다. 다른 글꼴은 "디자인 보기"의 값만 쓴다.
 
 - **기본(필수):** `<head>`에 다음을 넣는다. 온라인이면 Noto Sans KR이 적용되고, 오프라인이면 Windows의 맑은 고딕(Mac은 Apple SD Gothic Neo)으로 표시된다.
   ```html
@@ -521,7 +620,7 @@ src='data:image/jpeg;base64,'+b64   # <img src="..."> 또는 style="--art:url(..
 
 - **보기 화면(발표 전)**: 쪽 하나가 화면 높이에 맞게 축소되어 툴바 아래에 한 장씩 온전히 보이고, 휠·키보드로 넘기면 쪽 단위로 딱 맞춰 이동한다(스크롤 스냅). 편집 모드에서는 자유 스크롤이다.
 - **상단 툴바**: 한 줄로 묶어 왼쪽부터 쪽 이동(‹ 쪽 번호 › · 목차), 도구(포인터·펜), 작업(편집·인쇄·PDF·단축키 ?), 맨 오른쪽 파란 ‘발표 시작’ 버튼(발표 중에는 빨간 ‘발표 종료’). 쪽 번호를 누르면 목차가 열리고, 버튼마다 마우스를 올리면 단축키가 보인다. 발표 중에는 편집·인쇄가 숨고 포인터가 나타나며, 편집 중에는 도구가 숨는다.
-- **발표 보기**(`F` 또는 ‘발표 시작’): 브라우저 전체 화면으로 전환하고, 쪽을 화면에 맞는 최대 크기로 확대해 한 쪽씩 보여 준다(검은 배경). 창·전체 화면·앱 미리보기 창 크기가 바뀌면 자동으로 다시 맞춘다. 쪽 비율을 유지하므로 A4 가로를 16:9 화면에 띄우면 좌우에 검은 여백이 남는다(여백 없이 꽉 채우려면 크기를 16:9로 만든다). 상단 막대는 숨겨져 있다가 마우스를 화면 맨 위로 올리거나 `M`을 누를 때만 나타나고, 빨간 ‘발표 종료’ 버튼이 종료 버튼이다. 시작할 때 아래쪽에 짧은 안내 띠가 뜨고, `?`로 전체 단축키 창을 연다. 주소 끝 `#p3`으로 특정 쪽을 바로 연다. 전체 화면 권한이 막힌 환경(임베딩 미리보기 등)에서는 창 안에서 최대 크기로 보인다.
+- **발표 보기**(`F` 또는 ‘발표 시작’): 브라우저 전체 화면으로 전환하고, 쪽을 화면에 맞는 최대 크기로 확대해 한 쪽씩 보여 준다(검은 배경). 창·전체 화면·앱 미리보기 창 크기가 바뀌면 자동으로 다시 맞춘다. 쪽 비율을 유지하므로 A4 가로를 16:9 화면에 띄우면 좌우에 검은 여백이 남는다(여백 없이 꽉 채우려면 크기를 16:9로 만든다). 상단 막대는 숨겨져 있다가 마우스를 화면 맨 위로 올리거나 `M`을 누를 때만 나타나고, 빨간 ‘발표 종료’ 버튼이 종료 버튼이다. 시작할 때 아래쪽에 짧은 안내 띠가 뜨고, `?`로 전체 단축키 창을 연다. 주소 끝 `#p3`으로 특정 쪽을 바로 연다. 전체 화면이 거부되거나 0.9초 안에 응답이 없으면(앱 미리보기 창·메일·메신저 미리보기처럼 다른 화면 안에 끼워 연 경우, iPhone 등) 창 안에서 최대 크기로 보이고 위쪽에 안내가 뜬다. 끼워 연 화면이면 ‘새 창에서 열기’ 버튼(새 창이 막히면 파일을 내려받게 함), 일반 브라우저면 F11(맥 Ctrl+Cmd+F) 안내다. 새 창은 주소 끝 `#p3-present`로 그 쪽부터 발표 상태로 열리고, 한 번 클릭하면 전체 화면이 된다. 보기 화면에서 여러 쪽이 한 화면에 보여도 ‘발표 시작’은 맨 위 쪽부터 시작한다.
 - **화면 전환 효과**: 발표 중 쪽이 바뀔 때 0.3초 동안 서서히 나타난다(기본 `fade`). `<div id="deck" data-transition="fade">`의 값을 `slide`(진행 방향으로 살짝 밀며 나타남, 여러 쪽을 건너뛰면 서서히)나 `none`(효과 없음)으로 바꿀 수 있다. 사용자가 원하면 그 값으로 만든다. 운영체제의 '움직임 줄이기' 설정이 켜져 있으면 효과 없이 바로 바뀐다. 보기 화면·편집·인쇄에는 적용되지 않는다.
 - **쪽 넘김 규칙**: 키보드는 언제나 같다. ←/→·PageUp/Down, 발표 중 Space·↑·↓, 숫자+Enter(쪽 번호), Home/End, `[`·`]`(섹션), `G`(목차 창에서 쪽·섹션 선택). 마우스는 켜 둔 도구에 따라 다르다. 도구 없음이면 클릭(왼쪽 1/3 이전, 나머지 다음, 한 번에 한 쪽)·휠(마우스 휠 한 칸에 한 쪽, 터치패드는 한 번 쓸기에 한 쪽)·드래그(왼쪽·위로 다음, 오른쪽·아래로 이전, 60px 이상)로 넘기고, 레이저 포인터는 더블클릭으로만 넘기고(왼쪽 1/3 이전, 나머지 다음) 누른 채 움직이면 붉은 궤적이 잠깐 남았다 사라지며, 펜은 마우스가 필기 전용이라 넘기지 않는다(키보드 또는 펜 막대의 ◀ ▶).
 - **도구는 한 번에 하나**: `L` 레이저 포인터(발표 중), `P` 펜(보기·발표). 다른 도구를 켜면 앞의 도구는 꺼진다. 펜을 켜면 화면 아래에 슬림한 펜 막대(색 빨강 R·파랑 U·형광 Y | 획 취소 Z·우클릭, 이 쪽 지움 X, 전체 지움 Shift+X | ◀ 쪽 ▶ | 펜 끄기(필기 유지, Esc) · 지우고 끄기(모든 쪽 필기 삭제 후 끄기, Shift+P))가 뜬다. 막대는 자동으로 숨는다(켤 때·펜 단축키를 쓸 때·마우스를 화면 아래쪽에 가져갈 때 나타나고, 그리는 동안과 2초 뒤에는 숨음). 단축키는 각 버튼에 마우스를 올리면 보인다. 필기는 쪽별로 남고 인쇄·PDF에는 나오지 않는다. 편집 모드에서는 도구가 꺼진다.
@@ -554,9 +653,9 @@ src='data:image/jpeg;base64,'+b64   # <img src="..."> 또는 style="--art:url(..
 ### CSS (그대로 `<style>`에 넣는다)
 
 ```css
-:root{--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
+:root{--font:Paperlogy,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:#e8edf3;color:var(--ink);font-family:Paperlogy,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;font-size:15pt;font-weight:400;line-height:1.5;word-break:keep-all}
+body{margin:0;background:#e8edf3;color:var(--ink);font-family:var(--font);font-size:15pt;font-weight:400;line-height:1.5;word-break:keep-all}
 button,a{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer}
 .toolbar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);font-size:12.5pt}
 .toolbar .grp{display:flex;align-items:center;gap:2px}.toolbar .sep{width:1px;height:22px;margin:0 6px;background:var(--line)}
@@ -709,7 +808,9 @@ body.editing .toolbar #pn{display:none}
 
 #laser{display:none;position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(circle,#ff2a1f 0 32%,#ff2a1f80 34% 58%,#ff2a1f00 72%);pointer-events:none;z-index:60}
 body.present{-webkit-user-select:none;user-select:none}body.present.laser #deck,body.present.laser #deck *{cursor:none!important}body.present.laser #laser{display:block}
-@media print{.edit-bar,.hint-toast,#outline,#laser,.ink,#keys,#penbar,#trail,#blank{display:none!important}body.present{background:#fff!important;overflow:visible}body.present #deck{display:block!important;height:auto!important}}
+h1,h2,.statement blockquote,.div-num{font-family:var(--font-head)}
+#fsnote{display:none;position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:70;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:9px 10px 9px 18px;background:#1b2a3f;color:#fff;border-radius:12px;box-shadow:0 10px 30px #0006;font-size:12.5pt}body.present #fsnote.on{display:flex}#fsnote button{flex:none;height:32px;padding:0 13px;border:0;border-radius:8px;background:#fff;color:#1b2a3f;font:inherit;font-weight:700;cursor:pointer}#fsnote button.x{background:transparent;color:#cbd5e1}
+@media print{.edit-bar,.hint-toast,#outline,#laser,.ink,#keys,#penbar,#trail,#blank,#fsnote{display:none!important}body.present{background:#fff!important;overflow:visible}body.present #deck{display:block!important;height:auto!important}}
 /* ===== 레이아웃 보강: 세로 배치 · P~X 유형 ===== */
 main.v-center{display:flex;flex-direction:column;justify-content:center}main.v-spread{display:flex;flex-direction:column;justify-content:space-between}
 .split{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:start}.split.even{grid-template-columns:1fr 1fr}.split.rev{grid-template-columns:1fr 1.5fr}
@@ -790,7 +891,9 @@ function fit(){const s0=wraps[0].firstElementChild,W=s0.offsetWidth,H=s0.offsetH
 function show(i){const prev=current;current=Math.max(0,Math.min(wraps.length-1,i));wraps.forEach((w,j)=>w.classList.toggle('active',j===current));if(presenting&&prev!==current)animIn(wraps[current],Math.abs(current-prev)>1?0:current-prev);if(!presenting){navLock=Date.now()+900;wraps[current].scrollIntoView({behavior:'smooth',block:'start'})}try{history.replaceState(null,'','#p'+(current+1))}catch(_){}fit()}
 $('prev').onclick=()=>show(current-1);$('next').onclick=()=>show(current+1);
 $('print').onclick=()=>window.print();addEventListener('resize',fit);addEventListener('beforeprint',()=>{endTyping();sel=null;placeBox()});
-let navLock=0;const obs=new IntersectionObserver(es=>{if(presenting||Date.now()<navLock)return;for(const e of es)if(e.isIntersecting){current=wraps.indexOf(e.target);$('count').textContent=(current+1)+' / '+wraps.length}},{threshold:.5});wraps.forEach(w=>obs.observe(w));
+/* 보기 화면의 현재 쪽 = 툴바 바로 아래에 가장 가까운 쪽(여러 쪽이 한 화면에 보여도 맨 위 쪽) */
+let navLock=0;function syncCur(){if(presenting||Date.now()<navLock)return;const tb=(document.querySelector('.toolbar')||{}).offsetHeight||0;let b=0,bd=1e9;wraps.forEach((w,i)=>{const d=Math.abs(w.getBoundingClientRect().top-tb);if(d<bd){bd=d;b=i}});current=b;$('count').textContent=(current+1)+' / '+wraps.length}
+const obs=new IntersectionObserver(syncCur,{threshold:[0,.5,1]});wraps.forEach(w=>obs.observe(w));addEventListener('scroll',()=>{clearTimeout(obs._t);obs._t=setTimeout(syncCur,120)},{passive:true});
 /* ===== 편집 모드: 글 수정 · 이동 · 크기(글자 비례) ===== */
 const scaleOf=s=>s.getBoundingClientRect().width/s.offsetWidth||1;
 const hasText=n=>[...n.childNodes].some(c=>c.nodeType===3&&c.textContent.trim());
@@ -808,7 +911,9 @@ function setEditing(on){if(on)setTool('none',true);if(on&&presenting)setPresent(
 $('edit').onclick=()=>setEditing(!editing);
 $('addtext').onclick=()=>{const s=wraps[current].firstElementChild,d=document.createElement('div');d.className='tbox';d.textContent='새 텍스트';s.appendChild(d);select(d);startTyping(d);getSelection().selectAllChildren(d)};
 $('fdown').onclick=()=>sel&&scaleFonts(sel,.9);$('fup').onclick=()=>sel&&scaleFonts(sel,1.1);$('undo').onclick=doUndo;
-function saveHtml(){endTyping();markDirty(false);sel=null;placeBox();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp').forEach(n=>n.remove());c.querySelector('body').className='';c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>\n'+c.outerHTML],{type:'text/html'}));a.download=(document.title||'deck')+'-편집본.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function cleanHtml(){endTyping();sel=null;placeBox();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#fsnote').forEach(n=>n.remove());c.querySelector('body').className='';c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
+function downloadHtml(name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cleanHtml()],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function saveHtml(){markDirty(false);downloadHtml((document.title||'deck')+'-편집본.html')}
 $('save').onclick=saveHtml;
 document.addEventListener('pointerdown',e=>{if(!editing)return;const h=e.target.closest&&e.target.closest('.edit-box i');if(h&&sel){e.preventDefault();const s=sel.closest('.sheet'),k=scaleOf(s),r=sel.getBoundingClientRect();if(getComputedStyle(sel.parentElement).display.includes('flex'))sel.style.flex='none';drag={t:'rs',h:h.dataset.h,x:e.clientX,y:e.clientY,k,w0:r.width/k,h0:r.height/k,tx:+sel.dataset.tx||0,ty:+sel.dataset.ty||0,fonts:[sel,...sel.querySelectorAll('*')].map(n=>[n,parseFloat(getComputedStyle(n).fontSize)]),sn:snap(sel)};return}
 const sheet=e.target.closest&&e.target.closest('.sheet');if(!sheet){if(!e.target.closest('.toolbar,.edit-bar')){endTyping();sel=null;placeBox()}return}
@@ -854,9 +959,17 @@ let barT;const bar=document.querySelector('.toolbar'),barShow=ms=>{bar.classList
 addEventListener('mousemove',e=>{if(!presenting)return;if(e.clientY<48)barShow(1500);else if(!bar.matches(':hover'))clearTimeout(barT),barT=setTimeout(()=>bar.classList.remove('show'),250)});
 /* 발표 시작·종료 */
 function lockEsc(){try{navigator.keyboard&&navigator.keyboard.lock&&navigator.keyboard.lock(['Escape']).catch(()=>{})}catch(_){}}
-function goFull(){try{const r=document.documentElement.requestFullscreen();r&&r.then(lockEsc).catch(()=>{})}catch(_){}}
+/* 전체 화면: 표준·webkit 모두 시도. 거부되거나 응답이 없으면(앱 미리보기 창·임베드·iPhone 등) 0.9초 뒤 안내를 띄운다 */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;let fsT=0,fsTry=0,autoP=false;
+const fsn=document.createElement('div');fsn.id='fsnote';fsn.setAttribute('role','status');document.body.appendChild(fsn);
+function inFrame(){try{return window.self!==window.top}catch(_){return true}}
+function goFull(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;let r;try{r=f&&f.call(d,{navigationUI:'hide'})}catch(_){}if(r&&r.then)r.then(lockEsc,()=>{});clearTimeout(fsT);fsT=setTimeout(()=>{if(presenting&&!fsEl())fsFail()},900)}
+function fsFail(){fsTry++;const fr=inFrame();refs=!fr&&fsTry<2;if(autoP){autoP=false;if(!fr){flash('화면을 한 번 클릭하면 전체 화면으로 바뀝니다',4000);return}}
+fsn.innerHTML=fr?'<span>이 창(미리보기·임베드)에서는 전체 화면이 막혀 있습니다</span><button type="button" data-a="new">새 창에서 열기</button><button type="button" class="x" data-a="x">닫기</button>':'<span>브라우저가 전체 화면을 막았습니다 · <b>F11</b>(맥 <b>Ctrl+Cmd+F</b>)로 켜 주세요</span><button type="button" class="x" data-a="x">닫기</button>';fsn.classList.add('on')}
+fsn.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fsn.classList.remove('on');if(b.dataset.a==='new')openNew()});
+function openNew(){const h='#p'+(current+1)+'-present',url=/^(https?|file):/.test(location.href)?location.href.split('#')[0]+h:URL.createObjectURL(new Blob([cleanHtml()],{type:'text/html'}))+h;let w=null;try{w=window.open(url,'_blank')}catch(_){}if(!w){downloadHtml((document.title||'deck')+'.html');flash('새 창이 막혀 파일을 내려받았습니다 · 내려받은 파일을 브라우저로 열어 발표하세요',5000)}}
 function setPresent(on){if(on&&editing)setEditing(false);if(on===presenting)return;presenting=on;BC.toggle('present',on);$('mode').querySelector('span').textContent=on?'발표 종료':'발표 시작';$('mode').title=on?'발표 종료 (Esc)':'발표 시작 (F)';bar.classList.remove('show');refs=false;
-if(!on){setTool('none',true);toc(false);ky.classList.remove('open');try{navigator.keyboard&&navigator.keyboard.unlock()}catch(_){}if(document.fullscreenElement)try{document.exitFullscreen()}catch(_){}}else if(!document.fullscreenElement)goFull();
+if(!on){setTool('none',true);toc(false);ky.classList.remove('open');try{navigator.keyboard&&navigator.keyboard.unlock()}catch(_){}clearTimeout(fsT);fsn.classList.remove('on');if(fsEl())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(_){}}else if(!fsEl())goFull();
 {const k=$('toast');k.innerHTML=hint0;k.classList.toggle('on',on);clearTimeout(ft);if(on)ft=setTimeout(()=>k.classList.remove('on'),4000)}show(current)}
 $('mode').onclick=()=>setPresent(!presenting);
 /* 화면 전환 효과(발표 중): #deck의 data-transition = fade(기본, 서서히 나타남) · slide(진행 방향으로 살짝 밀며 나타남) · none. 여러 쪽을 건너뛰면 fade. 움직임 줄이기 설정이면 즉시 전환 */
@@ -866,9 +979,9 @@ function animIn(w,d){const m=$('deck').dataset.transition||'fade';if(m==='none')
 let fr=0;const refit=()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(fit)};try{new ResizeObserver(refit).observe(v)}catch(_){}
 document.addEventListener('fullscreenchange',refit);window.visualViewport&&visualViewport.addEventListener('resize',refit);
 $('mode').addEventListener('click',()=>{[60,200,500,1000].forEach(ms=>setTimeout(fit,ms))})}
-document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement||!presenting)return;
+['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,()=>{if(fsEl()){fsn.classList.remove('on');return}if(!presenting)return;
 const busy=tool!=='none'||ol.classList.contains('open')||ky.classList.contains('open')||Date.now()-toolOff<600;
-if(busy){setTool('none',true);toc(false);ky.classList.remove('open');refs=true;flash('도구를 껐습니다 · 화면을 한 번 클릭하면 전체 화면으로 돌아갑니다',3500)}else setPresent(false)});
+if(busy){setTool('none',true);toc(false);ky.classList.remove('open');refs=true;flash('도구를 껐습니다 · 화면을 한 번 클릭하면 전체 화면으로 돌아갑니다',3500)}else setPresent(false)}));
 /* 도구 전환 */
 function setTool(t,quiet){if(editing||(t==='laser'&&!presenting))t='none';if(t===tool)return;if(tool!=='none')toolOff=Date.now();tool=t;cs=null;BC.toggle('laser',t==='laser');BC.toggle('pen',t==='pen');$('lz').classList.toggle('on',t==='laser');$('pn').classList.toggle('on',t==='pen');updPen();if(t==='pen')pbShow(2500);
 if(!quiet)flash(t==='laser'?'레이저 포인터 · 누른 채 움직이면 궤적 · 더블클릭·← →로 쪽 이동 · Esc 해제':t==='pen'?'펜 · 화면 아래로 마우스를 가져가면 펜 막대':'일반 모드 · 클릭·휠·드래그로 쪽 이동',t==='none'?1200:2000)}
@@ -966,7 +1079,7 @@ const key=a=>a.split(' · ').map(g=>g.split(' ').map(x=>/^[가-힣]/.test(x)?x:'
 let html='<div class="kh-top"><h4>단축키</h4><span>Esc 또는 바깥 클릭으로 닫기</span></div><div class="cols">';for(const[s,rows]of R){html+='<section><div class="sub">'+s+'</div><dl>'+rows.map(([a,b])=>'<dt>'+key(a)+'</dt><dd>'+b+'</dd>').join('')+'</dl></section>'}ky.innerHTML=html+'</div>';document.body.appendChild(ky)}
 $('kh').onclick=()=>ky.classList.toggle('open');
 document.addEventListener('pointerdown',e=>{if(ky.classList.contains('open')&&!e.target.closest('#keys,#kh'))ky.classList.remove('open')},true);
-{const m=/^#p(\d+)$/.exec(location.hash);show(m?+m[1]-1:0)}
+{const m=/^#p(\d+)(-present)?$/.exec(location.hash);show(m?+m[1]-1:0);if(m&&m[2]){autoP=true;setPresent(true)}}
 ```
 
 ## 검수 (건너뛰지 않는다)
@@ -1014,7 +1127,7 @@ with sync_playwright() as p:
 
 ## 하지 않는 것
 
-- 새 색·새 글꼴·그라디언트·이모지·장식 도형을 추가하지 않는다.
+- "디자인 보기"에 없는 색·글꼴, 그라디언트·이모지·장식 도형을 추가하지 않는다.
 - 사진·로고를 인터넷에서 가져오지 않는다. 재단 로고는 `assets/`의 CI 파일, 그 밖의 사진·로고는 사용자가 준 파일만 쓴다.
 - 자료에 없는 내용으로 쪽을 채우지 않는다. 쪽이 비면 쪽 수를 줄인다.
 - 발표 스크립트·기획서 같은 별도 문서를 요청 없이 함께 만들지 않는다.
