@@ -387,6 +387,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 
 **A. 표지** (틀 없이) — 세 가지 형태 중 하나. 발표자·소속, 문서 구분(`cover-tag`: 내부 검토 / 외부 공유), 일자는 입력된 것만 넣고 없는 칸은 지운다.
 
+- **기관명은 표지에 한 번만.** 로고를 넣으면 기관명 글자(`cover-top` 오른쪽, `who`의 소속 등)를 따로 쓰지 않는다. `cover-top`에는 자료 종류와 일자만, `who`에는 발표자가 입력된 경우만 쓴다.
+- 표지가 덱의 첫인상이다. 밋밋하면 아래 "표지 장면"으로 상징 하나를 담은 배경을 넣는다(사진이 있으면 `has-art`).
+
 - **A1 기본형** `sheet cover` — 보고·설명 자료. 목차 쪽(Y)이 없을 때만 섹션 안내(`cover-route`)를 넣고, 목차 쪽이 있으면 넣지 않는다(목차와 중복)
 - **A2 간결형** `sheet cover simple` — 섹션 안내 없이 제목을 크게. 짧은 자료(내용 5쪽 이하)·대외 인사·행사
 - **A3 띠형** `sheet cover stripe` — 왼쪽 파란 면에 기관·일자·발표자, 오른쪽에 제목. 행사·대외 발표·제안 발표. 목차 쪽이 없으면 오른쪽 아래에 섹션 안내를 넣어도 된다
@@ -401,6 +404,25 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 <!-- A3 띠형 -->
 <div class="sheet-wrap"><section class="sheet cover stripe" id="p1" aria-label="1쪽: 표지"><div class="cover-side"><img class="logo cs-logo" src="data:image/png;base64,…(logo-koen-v-white)" alt="(재)포항테크노파크"><span class="cs-date">2026. 11. 04.</span><span class="cover-tag">외부 공유</span><div class="cs-who"><b>발표자 성명</b>직위 · 소속 부서</div></div><div class="cover-main"><div class="cover-label">관련 기관·행사명</div><h1>사업명 앞부분<br><em>강조할 뒷부분</em></h1><div class="cover-sub">부제 한 줄</div></div></section></div>
 ```
+
+**표지 장면** (선택) — 배경 그림이 없어 표지가 밋밋할 때, 주제를 상징하는 단순한 배경 하나와 느린 움직임 하나를 넣는다. 표지(`cover`)에 `data-scene`만 주면 JS가 그림을 넣는다(마크업 추가 없음). 색은 그 덱의 주색을 따른다.
+
+| `data-scene` | 그림 | 움직이는 것(하나) | 어울리는 주제 |
+|---|---|---|---|
+| `sea` | 하늘·수평선·떠오르는 해·바다 | 물결선 두 줄이 천천히 흐름 | 지역·도시 소개, 해양·항만·관광, 새 출발 |
+| `rise` | 위로 오르는 곡선 하나와 끝점 | 끝점이 숨 쉬듯 커졌다 작아짐 | 성과·실적·성장 보고 |
+| `geo` | 겹친 원 세 개와 중심점 | 바깥 호 하나가 아주 천천히 돎 | 기술·연구·혁신 |
+
+```html
+<div class="sheet-wrap"><section class="sheet cover simple" data-scene="sea" id="p1" aria-label="1쪽: 표지"><div class="cover-top"><span>자료 종류</span><span>2026. 11. 04.</span></div><div class="cover-label">관련 기관·행사명</div><h1>제목 앞부분<br><em>강조할 뒷부분</em></h1><div class="cover-sub">부제 한 줄</div><div class="cover-bottom"><span class="who"><b>발표자 성명 직위</b></span><img class="logo" src="data:image/png;base64,…(logo-ko-h-white)" alt="(재)포항테크노파크"></div></section></div>
+```
+
+- 간결형 표지(A2)와 함께 쓴다. 제목은 왼쪽, 그림은 오른쪽이라 글자를 가리지 않는다.
+- `sea`는 아래쪽이 바다라 `cover-bottom`이 흰 글자가 된다. 로고는 **흰색판**(`logo-ko-h-white` 등)을 쓴다. `rise`·`geo`는 기본 로고.
+- 감사 쪽에 같은 `data-scene`을 주면 같은 그림이 **멈춘 채로** 나온다(수미상관).
+- 움직임은 발표 화면·보기 화면에서만 돈다. 편집 중·인쇄·움직임 줄이기 설정에서는 멈춘 한 장면이다.
+- **단순하게 유지한다.** 장면은 표지와 감사 쪽에만 쓰고 내용 쪽에는 넣지 않는다. 표지에는 장면 하나만 쓰고, 움직이는 요소를 더하지 않는다. 입자·연결망·여러 개의 궤도, 빠르거나 깜박이는 움직임, 글자 위를 지나가는 움직임, 제목·로고 말고 다른 장식은 넣지 않는다. 사용자가 더 화려하게 원해도 이 스킬에서는 위 세 장면 안에서 고르고, 그 밖의 연출은 별도 작업으로 안내한다.
+- 사용자가 배경 사진을 주면 장면 대신 `has-art`로 사진을 쓴다(둘을 함께 쓰지 않는다).
 
 **Y. 목차** (`sheet agenda-page`) — 내용 쪽이 6쪽 이상이거나 섹션이 3개 이상이면 표지 바로 뒤에 둔다. 5쪽 이하면 두지 않는다(필요하면 A1 표지의 섹션 안내로 흐름만 보여 준다). 목차 쪽을 두면 표지에는 섹션 안내를 넣지 않는다. 섹션 번호·이름은 각 쪽 머리글·표지 `cover-route`와 같게, 쪽 범위는 실제 쪽 번호와 맞춘다. 항목을 누르면 그 쪽으로 이동한다.
 
@@ -1102,6 +1124,15 @@ body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:no
 :is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)) td{padding-top:13px;padding-bottom:13px}
 :is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)) td{padding-top:5px;padding-bottom:5px}
 :is(.cover,.thanks,.divider,.agenda-page),.sheet>header,.sheet>footer,.dens{--k:1}
+/* 표지 장면(선택): .cover[data-scene="sea|rise|geo"] — 상징 하나를 담은 배경 그림 + 느린 움직임 하나. 그림은 JS가 넣는다(sceneInit). 감사 쪽에 같은 장면을 쓰면 멈춘 채로 보인다 */
+.cover[data-scene],.thanks[data-scene]{background:#fff}.sheet>.scene-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
+.cover[data-scene] .cover-top span{color:var(--slate)}
+.cover[data-scene="sea"] .cover-bottom,.thanks[data-scene="sea"] .thanks-bottom{color:#fff;border-top-color:rgba(255,255,255,.35)}.cover[data-scene="sea"] .cover-bottom .who b{color:#fff}
+.scene-bg .sc-wave{animation:scWave 26s linear infinite}.scene-bg .sc-wave2{animation:scWave 38s linear infinite reverse}.scene-bg .sc-glow{transform-box:fill-box;transform-origin:center;animation:scGlow 7s ease-in-out infinite alternate}
+.scene-bg .sc-spin{transform-box:view-box;transform-origin:var(--sc-o,1240px 450px);animation:scSpin 90s linear infinite}.scene-bg .sc-pulse{transform-box:fill-box;transform-origin:center;animation:scGlow 4s ease-in-out infinite alternate}
+@keyframes scWave{to{transform:translateX(-400px)}}@keyframes scGlow{from{transform:scale(1);opacity:.14}to{transform:scale(1.12);opacity:.3}}@keyframes scSpin{to{transform:rotate(360deg)}}
+.thanks .scene-bg *,body.editing .scene-bg *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.scene-bg *{animation:none!important}}@media print{.scene-bg *{animation:none!important}}
 /* 차트(Chart.js, 선택) */
 .cjs{position:relative;margin:0;width:100%;min-width:0;height:300px;overflow:hidden}.split>*,.two-cols>*,.three-cols>*{min-width:0}.cjs canvas{display:block}.cjs:has(.cjs-fb){height:auto!important}.cjs table.cjs-fb{font-size:max(9pt,calc(13pt*var(--k,1)))}.cjs p.cjs-fb{margin-top:8px}
 /* QR 코드·ECharts(선택) */
@@ -1489,6 +1520,19 @@ function cjsBuild(f){if(f._ch||f.querySelector('.cjs-fb'))return;const sc=f.quer
 function cjsInit(){document.querySelectorAll('figure.cjs').forEach(f=>{try{cjsBuild(f)}catch(err){console.warn('차트를 그리지 못했습니다',err)}})}
 function cjsReplay(root){if(!root)return;[root,...root.querySelectorAll('figure.cjs')].filter(f=>f.matches&&f.matches('figure.cjs')).forEach(f=>{if(!f._ch)return;if(f.clientWidth&&f.clientHeight)f._ch.resize();if(!RMc.matches){f._ch.reset();f._ch.update()}})}
 if(document.readyState==='complete')cjsInit();else addEventListener('load',cjsInit);
+
+/* ===== 표지 장면(선택) =====
+ .cover(또는 .thanks)의 data-scene 값으로 배경 그림을 넣는다. 색은 그 쪽의 CSS 변수를 따른다.
+ sea: 하늘·수평선·떠오르는 해·물결(해안 도시·지역 소개·관광) · rise: 위로 오르는 곡선 하나(성과·성장) · geo: 큰 원과 천천히 도는 호 하나(기술·연구).
+ 움직이는 요소는 장면마다 하나뿐이고 느리다. 감사 쪽·편집 중·인쇄·움직임 줄이기 설정에서는 멈춘다. */
+function sceneSVG(t){const W=(y,a,c)=>{let d='M0 '+y;for(let x=0;x<=2000;x+=100)d+=' Q'+(x+50)+' '+(y+(x/100%2?a:-a))+' '+(x+100)+' '+y;return '<path class="'+c+'" d="'+d+'" fill="none"/>'};
+ const head='<svg class="scene-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="scSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#fff"/><stop offset="1" style="stop-color:var(--sky)"/></linearGradient><linearGradient id="scSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--blue),#000 38%)"/></linearGradient><linearGradient id="scFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue);stop-opacity:.16"/><stop offset="1" style="stop-color:var(--blue);stop-opacity:0"/></linearGradient></defs>';
+ if(t==='sea')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><circle cx="1240" cy="630" r="250" fill="#F5821E" opacity=".16"/><circle cx="1240" cy="630" r="150" fill="#F5821E"/><rect y="630" width="1600" height="270" fill="url(#scSea)"/><g stroke="#fff" stroke-linecap="round" opacity=".5"><path d="M1150 665h180M1180 695h120M1205 725h70" stroke-width="4"/></g><g stroke="#fff" stroke-width="2" opacity=".28">'+W(760,9,'sc-wave')+W(830,7,'sc-wave2')+'</g></svg>';
+ if(t==='rise')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><g stroke="var(--line-card)" stroke-width="1">'+[300,450,600,750].map(y=>'<path d="M760 '+y+'H1600"/>').join('')+'</g><path d="M760 820 C1000 800 1150 640 1300 470 S1500 220 1600 170 V900 H760Z" fill="url(#scFill)"/><path d="M760 820 C1000 800 1150 640 1300 470 S1500 220 1600 170" fill="none" stroke="var(--blue)" stroke-width="5" stroke-linecap="round"/><circle class="sc-pulse" cx="1520" cy="205" r="34" fill="var(--blue)" style="opacity:.2"/><circle cx="1520" cy="205" r="13" fill="var(--blue)"/></svg>';
+ if(t==='geo')return head+'<rect width="1600" height="900" fill="url(#scSky)"/><g fill="none" stroke="var(--blue)"><circle cx="1240" cy="450" r="330" stroke-opacity=".12" stroke-width="2"/><circle cx="1240" cy="450" r="230" stroke-opacity=".2" stroke-width="2"/><circle cx="1240" cy="450" r="130" stroke-opacity=".3" stroke-width="2"/><g class="sc-spin"><path d="M1240 120 A330 330 0 0 1 1570 450" stroke-width="6" stroke-linecap="round"/><circle cx="1570" cy="450" r="12" fill="var(--blue)" stroke="none"/></g></g><circle cx="1240" cy="450" r="16" fill="#F5821E"/></svg>';
+ return ''}
+let sceneN=0;function sceneInit(){document.querySelectorAll('.cover[data-scene],.thanks[data-scene]').forEach(s=>{if(s.querySelector(':scope>.scene-bg'))return;const h=sceneSVG(s.dataset.scene).replace(/sc(Sky|Sea|Fill)/g,'$&'+(++sceneN));if(h)s.insertAdjacentHTML('afterbegin',h)})}
+sceneInit();
 /* ===== QR 코드(선택) =====
  figure.qr의 data-qr(주소·글)을 QR 코드(SVG)로 그린다. 도구는 qrcode-generator(MIT, assets/vendor/qrcode.js)로, 덱에 넣거나 CDN으로 불러온다.
  도구가 없으면 이미 그려 둔 그림(저장본)을 그대로 두고, 그것도 없으면 주소를 글자로 보여 준다. 인쇄에도 선명하다. */
@@ -1580,7 +1624,8 @@ with sync_playwright() as p:
 
 ## 하지 않는 것
 
-- "디자인 보기"에 없는 색·글꼴, 그라디언트·이모지·장식 도형을 추가하지 않는다.
+- "디자인 보기"에 없는 색·글꼴, 그라디언트·이모지·장식 도형을 추가하지 않는다(표지 장면의 그림은 예외, 정해진 세 장면만).
+- 복잡한 연출을 넣지 않는다. 움직이는 배경은 표지(와 감사 쪽) 장면 하나뿐이고, 입자·연결망·여러 궤도처럼 요소가 많은 움직임은 쓰지 않는다. 같은 기관명·로고를 한 쪽에 두 번 넣지 않는다.
 - 사진·로고를 인터넷에서 가져오지 않는다(인터넷에서 불러오는 것은 글꼴과 선택 기능인 Chart.js·ECharts뿐). 재단 로고는 `assets/`의 CI 파일, 그 밖의 사진·로고는 사용자가 준 파일만 쓴다.
 - 자료에 없는 내용으로 쪽을 채우지 않는다. 쪽이 비면 쪽 수를 줄인다.
 - 발표 스크립트·기획서 같은 별도 문서를 요청 없이 함께 만들지 않는다.
