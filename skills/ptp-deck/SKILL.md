@@ -7,7 +7,7 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 
 사용자가 준 자료(보고서, 공문, 엑셀, 메모, 수치)를 읽고 **기획안 단계 없이, 디자인 시안 확인 한 번을 거쳐 완성된 발표자료**를 만든다. 결과물은 쪽(기본 A4 가로) 여러 장으로 이루어진 **단일 HTML 파일 한 개**이고, 브라우저에서 넘겨 보며 발표하고, 브라우저 인쇄(Ctrl+P)로 PDF가 된다. 사업·부서·행사 종류와 무관하게 재단 안에서 범용으로 쓴다.
 
-이 문서만으로 동작한다. CSS·JS·마크업이 모두 여기 들어 있어 별도 아티팩트, 디자인 시스템, 글꼴 파일, 네트워크 접속에 의존하지 않는다(글꼴은 있으면 쓰고 없으면 시스템 글꼴로 대체한다).
+이 문서만으로 동작한다. CSS·JS·마크업이 모두 여기 들어 있어 별도 아티팩트, 디자인 시스템, 글꼴 파일, 네트워크 접속에 의존하지 않는다(글꼴은 있으면 쓰고 없으면 시스템 글꼴로 대체한다). 예외는 선택 기능인 "차트(Chart.js)" 하나다. 쓰면 인터넷에서 차트 도구를 불러오고, 연결이 없으면 같은 데이터를 표로 보여 준다.
 
 - 쪽 틀은 같고 내용만 바뀐다. 이 문서의 CSS·JS·마크업 조각을 그대로 쓰고, 새 스타일을 임의로 만들지 않는다.
 - 슬라이드 기획 문서(MD)만 필요하면 이 스킬이 아니라 슬라이드 기획 스킬을 쓴다. PowerPoint(.pptx)를 명시적으로 요청받으면 pptx 스킬을 쓴다.
@@ -159,10 +159,12 @@ document.addEventListener('click',e=>{if(closeBig())return;const w=e.target.clos
 addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener('resize',fitAll);document.fonts&&document.fonts.ready.then(fitAll);fitAll();
 ```
 
+수치 쪽에 Chart.js 차트를 쓰면 시안 파일에도 "차트"의 불러오기 태그와, JS 중 `/* ===== 차트(Chart.js, 선택)` 주석부터 `cjsInit` 실행 줄까지를 함께 넣는다.
+
 **검사와 보여 주기**
 - "검수"의 넘침 검사를 시안 파일에도 돌린다(`overflow`가 `[]`). 브라우저 자동화가 되면 시안 파일 전체를 한 장 화면 이미지로 찍어 직접 확인한다.
 - 시안 파일을 전달한다(파일 전달 도구가 있으면 HTML과 화면 이미지를 함께 보내고, 없으면 경로). 안내는 짧게: 세 안의 차이 한 줄씩, 추정한 기본 정보(발표 유형·청중, 예상 쪽수와 발표 시간, 발표자·일자, 공개 범위).
-- 질문 도구로 고르게 한다. 질문 1 "어느 시안으로 만들까요?" — 보기 `A안 …`·`B안 …`·`C안 …`(설명에 비율·색·글꼴·밀도), 직접 입력으로 "A안에 B안 색"처럼 섞기. 질문 2 "추정한 구성이 맞나요?" — 보기 "맞아요"·"고칠게요"(직접 입력).
+- 질문 도구로 고르게 한다. 질문 1 "어느 시안으로 만들까요?" — 보기 `A안 …`·`B안 …`·`C안 …`(설명에 비율·색·글꼴·밀도), 직접 입력으로 "A안에 B안 색"처럼 섞기. 질문 2 "추정한 구성이 맞나요?" — 보기 "맞아요"·"고칠게요"(직접 입력). 질문 3 "발표 효과를 넣을까요?"(여러 개 선택) — 보기 "넣지 않음"·"순차 등장"·"숫자 올라가기"·"호버 강조". 타이머 쪽·참여형 계산기·Chart.js 차트는 사용자가 요청하거나 자료에 맞을 때만 쓴다("발표 효과", "차트" 참고).
 - 섞은 조합은 항목별로 해당 안의 값을 가져온다. 시안에 없던 값(예: 4:3)을 말하면 그 값으로 만든다.
 - 고른 뒤에는 다시 묻지 않고 전체 자료를 만든다. 최종 답변의 "기본값으로 정한 항목"에 고른 안과 값(비율·색·글꼴·밀도·표지)을 적는다.
 
@@ -562,6 +564,75 @@ pts=[(round((i+.5)*1000/n),round(290-(v-lo)/(hi-lo)*250)) for i,v in enumerate(v
 
 유형을 섞어 쓰되 같은 유형을 연속 세 쪽 이상 반복하지 않는다. 자료의 성격에 맞는 유형이 없으면 가장 가까운 유형의 구성 요소(`intro`, `band`, `note`, 표, 카드)를 조합한다. 새 클래스를 만들면 CSS 블록 끝에 추가하되 색은 기존 변수만 쓴다.
 
+## 발표 효과 (선택)
+
+화면에서 발표할 때만 움직이는 기능이다. **기본은 넣지 않는다.** 시안 선택 질문 3에서 고르거나 사용자가 요청할 때만 넣는다. 화면 크기 맞춤(어느 모니터·프로젝터에서도 비율을 유지하며 꽉 차게)은 기본 기능이라 따로 넣을 것이 없다. 인쇄·PDF와 편집 모드에서는 효과 없이 최종 모습으로 보인다. 운영체제의 '움직임 줄이기'가 켜져 있으면 움직임 없이 바로 보인다.
+
+| 효과 | 넣는 법 | 발표 중 동작 | 쓰는 곳·한도 |
+|---|---|---|---|
+| 순차 등장 | 요소에 `data-step="1"`·`"2"`… (같은 번호는 함께) | →·Space·클릭마다 번호 순으로 나타남. 다 나오면 다음 쪽, ←는 한 단계씩 되돌림 | 근거 카드·단계·결론처럼 말하며 하나씩 보여 줄 때. 쪽당 4단계 이하, 표 안의 행에는 쓰지 않음 |
+| 숫자 올라가기 | 숫자 요소에 `data-count` (예 `<strong data-count>261<small>명</small></strong>`) | 그 쪽(또는 그 단계)이 나타날 때 0부터 올라감. 끝나면 원래 글자 그대로 | 핵심 숫자(지표 카드·막대 값). 쪽당 3개 이하, 표 안의 숫자에는 쓰지 않음 |
+| 호버 강조 | 카드 묶음에 `hover-focus` 클래스 (예 `<div class="options hover-focus">`) | 마우스를 올린 카드만 선명, 나머지는 흐림 | 대안 비교(S)·2×2 카드(C)·3단 카드. 질의응답 때 짚어 가며 설명할 때 |
+| 타이머 쪽 | 아래 "타이머 쪽" 마크업 | 시작·멈춤, ±1분, 입력(10분 · 30초 · 11:05). 발표 중 Space 시작·멈춤, ↑↓ 1분. 끝나면 빨간 숫자와 짧은 알림음 | 워크숍·교육의 쉬는 시간, 발표 시간 관리. 알림음을 끄려면 `data-sound="off"` |
+| 참여형 계산기 | 아래 "참여형 계산기" 마크업 | 막대를 움직이면 결과 숫자와 칸이 바로 바뀜 | 청중이 직접 값을 바꿔 보는 설명. **자료에 있는 산식만** 쓰고 산식을 옆에 적는다 |
+
+**타이머 쪽** (`sheet timer-page`, 틀 없이)
+
+```html
+<div class="sheet-wrap"><section class="sheet timer-page" id="pN" aria-label="N쪽: 쉬는 시간"><div class="timer" data-min="10"><span class="timer-label">쉬는 시간</span><div class="timer-digits">10:00</div><p class="timer-sub">다음 순서 · 질의응답</p><div class="timer-ctl"><button type="button" class="go" data-t="go">시작</button><button type="button" data-t="minus">−1분</button><button type="button" data-t="plus">+1분</button><button type="button" data-t="reset">처음으로</button><input class="timer-in" placeholder="10분 · 30초 · 11:05" aria-label="시간 입력 후 Enter"></div></div></section></div>
+```
+
+**참여형 계산기** — `data-formula`는 숫자·`v`(막대 값)·`+ - * / ( )`만 쓸 수 있다. `data-cells`는 칸 수(최대 400, 칸 하나 = 결과 1), `--cols`는 한 줄 칸 수, `data-round`는 결과의 소수 자리.
+
+```html
+<div class="split"><div class="sim" data-formula="v*250/24" data-cells="100" data-round="0" style="--cols:20"><label>하루에 줄이는 회의 시간 <output data-v>1</output>시간</label><input type="range" min="0" max="4" step="0.5" value="1" aria-label="하루에 줄이는 회의 시간"><div class="sim-result"><strong data-r>10</strong><span>일 / 1년</span></div><div class="sim-grid" aria-hidden="true"></div></div><div class="side"><h3>계산식</h3><p>줄인 시간 × 근무일 250일 ÷ 24시간</p></div></div>
+```
+
+**넣지 않는 효과**: 물결·녹아내림 같은 화면 효과, 쪽 넘김 효과음, 3D 회전은 넣지 않는다. 공공기관 보고·심사 자리에서 내용보다 눈에 띄고, 발표 PC·회의실 음향에 따라 결과가 달라진다. 사용자가 꼭 원하면 이 스킬 밖의 별도 작업으로 안내한다.
+
+## 차트 (Chart.js, 선택)
+
+기본 차트는 위 쪽 유형(P 추세, Q 세로 막대, H 막대 카드, U 퍼널)으로 그린다. 인터넷 없이도 보이고 인쇄가 가장 안정적이다. 그것으로 표현하기 어려운 형태(누적·혼합·2축·도넛·레이더·산점도·일정 막대 등)이거나 사용자가 차트를 다양하게 원하면 **Chart.js 차트**를 쓴다. 차트 종류는 Chart.js 공식 예제(chartjs.org/docs/latest/samples)를 따른다.
+
+**불러오기** — 차트가 하나라도 있으면 `<head>` 끝에 넣는다(버전·무결성 값 그대로).
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js" integrity="sha384-wFIO1nJgUOP2XDesMi2Xqyej8+jLnzOfBrJbdvz7Pp+UI88xOiL08fKFupi2KqR0" crossorigin="anonymous" defer></script>
+```
+
+**넣는 법** — `figure.cjs` 안에 `canvas`와 설정 JSON을 둔다. 높이는 `style="height:…px"`로 정한다(본문 전체 차지 440px 안팎, `split` 왼쪽 320px 안팎).
+
+```html
+<figure class="cjs" style="height:440px"><canvas role="img" aria-label="분기별 상담 건수"></canvas><script type="application/json">{"type":"bar","data":{"labels":["1분기","2분기","3분기","4분기"],"datasets":[{"label":"상담 건수","data":[38,52,71,84]}]},"ptp":{"unit":"건","labels":true,"target":{"value":60,"label":"분기 목표 60건"}}}</script></figure>
+```
+
+- JSON은 Chart.js 설정 그대로(`type`·`data`·`options`)이고, 색은 쓰지 않는다. 색·글꼴·눈금·범례는 그 쪽의 CSS 변수(`--blue`·`--slate`·`--font`)에서 자동으로 맞춘다(시안의 색을 바꿔도 따라감). 여러 데이터셋은 주색 → 회청색 → 연한 주색 순.
+- `ptp` 칸(이 스킬 전용): `unit` 단위 · `labels` 값 표시(막대 끝, 누적 막대는 칸 안, 선은 점 위, 도넛은 %) · `target` `{value,label}` 목표선(빨강 점선) · `horizontal` 가로 막대 · `focus` 강조할 항목 번호(나머지는 연한 색).
+- 예상·전망 데이터셋에는 `"ptp":"forecast"`를 붙인다(빨강 점선). 빨강은 예상·목표선에만 쓴다.
+- 발표 중 그 쪽(또는 그 단계)이 나타날 때 차트가 다시 그려지며 나타나고, 보기 화면에서는 마우스를 올리면 값이 보인다. 편집 모드에서는 차트 상자를 옮기고 크기를 바꿀 수 있다. 데이터를 고칠 때는 JSON을 고친다.
+- 인터넷 연결이 없거나 설정이 잘못되면 차트 자리에 같은 데이터의 표와 안내 한 줄이 나온다. 인터넷이 없는 곳에서 발표할 자료면 Chart.js 대신 기본 차트 유형을 쓴다.
+
+| 보여 줄 것 | `type`·설정 | 공식 예제 |
+|---|---|---|
+| 항목 비교 | `bar` | Bar › Vertical |
+| 긴 항목명·순위 | `bar` + `ptp.horizontal` (+ `ptp.focus`) | Bar › Horizontal |
+| 구성 합계 비교 | `bar` + `options.scales.x.stacked`·`y.stacked` | Bar › Stacked |
+| 집단별 누적 | `bar` + 데이터셋 `stack` 이름 | Bar › Stacked Groups |
+| 기간·일정 | `bar` + 데이터 `[시작, 끝]` + `ptp.horizontal` | Bar › Floating |
+| 시간 추세 | `line` (+ 예상 구간 `ptp:"forecast"`) | Line › Line |
+| 제도·단가처럼 계단식 변화 | `line` + 데이터셋 `stepped:true` | Line › Stepped |
+| 누적 규모 추세 | `line` + 데이터셋 `fill:true` + `y.stacked` | Area › Line Stacked |
+| 단위가 다른 두 지표 | 데이터셋 `yAxisID` + `options.scales`에 두 축 | Line › Multi Axis |
+| 실적과 달성률 | `bar` + 선 데이터셋 `"type":"line"` (2축) | Other › Combo Bar/Line |
+| 구성비(5개 이하) | `doughnut`(`options.cutout`) · `pie` | Other › Doughnut · Pie |
+| 역량·평가 항목 비교 | `radar`(5~8축, `scales.r.min`·`max`) | Other › Radar |
+| 두 수치의 관계 | `scatter`(데이터 `{x,y}`) | Other › Scatter |
+| 세 수치의 관계 | `bubble`(데이터 `{x,y,r}`) | Other › Bubble |
+
+- 쓰지 않는 것: 극좌표(polar area, 읽기 어려움), 3D·그라데이션 채우기, 5조각 넘는 파이·도넛, 데이터셋 5개 넘는 차트. 막대 차트의 값축은 0부터 시작한다(Chart.js 기본).
+- 차트 쪽에도 결론 문장(h2), 기준일·단위(`note`)를 둔다. 수치는 자료의 값만 쓴다.
+- 차트가 든 덱은 검수 스크립트가 인터넷에서 차트 도구를 받은 뒤 찍도록 `wait_until='networkidle'`로 연다(아래 "검수"에 반영됨).
+
 ## 로고 (CI)
 
 스킬 폴더의 `assets/`에 재단 CI(활용 가이드라인 2022. 05. 27. 교정판)의 로고를 배경이 투명한 PNG로 담았다.
@@ -877,6 +948,20 @@ mark{padding:0 3px;background:var(--sky);color:inherit;border-radius:2px}
 body:has(.agenda-page) .cover-route{display:none}.cover:not(.simple):not(.stripe):not(:has(.cover-route:not([hidden]))) .cover-bottom,body:has(.agenda-page) .cover:not(.simple):not(.stripe) .cover-bottom{margin-top:auto;padding-top:6mm;border-top:2px solid var(--blue)}
 .cover:not(.simple):not(.stripe):not(:has(.cover-route:not([hidden]))) .cover-label,body:has(.agenda-page) .cover:not(.simple):not(.stripe) .cover-label{margin-top:auto}
 .cs-logo{height:30mm;margin-bottom:10mm}.cs-plate{align-self:stretch;margin-bottom:10mm;padding:7mm 6mm;background:#fff;border-radius:6px}.cs-plate .logo{height:26mm;margin:0 auto}
+/* 발표 효과(선택): 순차 등장 · 숫자 올라가기 · 호버 강조 · 타이머 쪽 · 참여형 계산기 */
+body.present [data-step]{transition:opacity .4s ease-out,transform .4s ease-out}body.present [data-step]:not(.is-on){opacity:0;transform:translateY(14px)}
+body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:not(.editing) .hover-focus:has(>*:hover)>*:not(:hover){opacity:.38}body:not(.editing) .hover-focus>*:hover{transform:translateY(-3px)}
+.timer-page{border-top:0;justify-content:center;align-items:center;text-align:center}.timer{display:flex;flex-direction:column;align-items:center}
+.timer-label{font-size:22pt;font-weight:700;color:var(--slate)}.timer-digits{margin:10px 0 4px;font-size:150pt;font-weight:800;line-height:1;letter-spacing:-4px;color:var(--blue);font-variant-numeric:tabular-nums}.timer-digits span{display:inline-block}.timer-digits .tk{animation:tk .45s ease-out}
+@keyframes tk{from{filter:blur(6px);opacity:.3}to{filter:none;opacity:1}}.timer.done .timer-digits{color:var(--red-ink)}.timer-sub{margin-top:14px;font-size:17pt;color:var(--muted)}
+.timer-ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}.timer-ctl button,.timer-in{height:42px;padding:0 16px;border:1.5px solid var(--line-card);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:14pt;cursor:pointer}.timer-ctl button.go{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}.timer-in{width:210px;cursor:text}
+.sim{padding:20px 24px;border:1.5px solid var(--line-card);border-radius:8px;background:rgba(255,255,255,.94)}.sim label{display:block;font-size:16pt;font-weight:700}.sim label output{color:var(--blue)}.sim input[type=range]{width:100%;margin:12px 0 14px;accent-color:var(--blue)}
+.sim-result{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}.sim-result strong{font-size:44pt;font-weight:800;line-height:1;color:var(--blue)}.sim-result span{font-size:15pt;color:var(--muted)}
+.sim-grid{display:grid;grid-template-columns:repeat(var(--cols,25),1fr);gap:3px}.sim-grid i{display:block;aspect-ratio:1;border-radius:2px;background:var(--line)}.sim-grid i.on{background:var(--blue)}
+@media (prefers-reduced-motion:reduce){body.present [data-step]{transition:none;transform:none!important}.timer-digits .tk{animation:none}}
+@media print{[data-step]{opacity:1!important;transform:none!important}.timer-ctl,.timer-in{display:none!important}.hover-focus>*{opacity:1!important;transform:none!important}}
+/* 차트(Chart.js, 선택) */
+.cjs{position:relative;margin:0;width:100%;height:300px}.cjs canvas{display:block}.cjs:has(.cjs-fb){height:auto!important}.cjs table.cjs-fb{font-size:13pt}.cjs p.cjs-fb{margin-top:8px}
 /* 화면 전환 효과 */
 body.present .sheet-wrap.tp-next{animation:tpNext .34s cubic-bezier(.2,.7,.2,1) both}body.present .sheet-wrap.tp-prev{animation:tpPrev .34s cubic-bezier(.2,.7,.2,1) both}body.present .sheet-wrap.tp-fade{animation:tpFade .3s ease-out both}
 @keyframes tpNext{from{opacity:0;transform:translateX(3%)}to{opacity:1;transform:none}}@keyframes tpPrev{from{opacity:0;transform:translateX(-3%)}to{opacity:1;transform:none}}@keyframes tpFade{from{opacity:0}to{opacity:1}}
@@ -888,7 +973,7 @@ body.present .sheet-wrap.tp-next{animation:tpNext .34s cubic-bezier(.2,.7,.2,1) 
 ```js
 const wraps=[...document.querySelectorAll('.sheet-wrap')],$=id=>document.getElementById(id);let current=0,presenting=false,editing=false,typing=null,sel=null,drag=null,box=null;const undoStack=[];let dirty=false;const markDirty=v=>{dirty=v;const s=document.getElementById('save');if(s){s.classList.toggle('dirty',v);s.title=v?'저장하지 않은 변경 있음 · 편집본 저장 (Ctrl+S)':'편집본 저장 (Ctrl+S)'}};undoStack.push=function(...a){markDirty(true);return Array.prototype.push.apply(this,a)};
 function fit(){const s0=wraps[0].firstElementChild,W=s0.offsetWidth,H=s0.offsetHeight,tb=document.querySelector('.toolbar'),tbh=tb?tb.offsetHeight:0,vp=document.getElementById('vp'),VW=vp&&vp.clientWidth||innerWidth,VH=vp&&vp.clientHeight||innerHeight,sc=presenting?Math.min(VW/W,VH/H):Math.min(1,Math.max(300,innerWidth-32)/W,Math.max(240,innerHeight-tbh-30)/H);document.documentElement.style.setProperty('--tbh',tbh+'px');for(const w of wraps){w.style.width=(W*sc)+'px';w.style.height=(H*sc)+'px';w.firstElementChild.style.transform='scale('+sc+')'}$('count').textContent=(current+1)+' / '+wraps.length;{const q=document.getElementById('pbcount');if(q)q.textContent=(current+1)+' / '+wraps.length}placeBox();redraw()}
-function show(i){const prev=current;current=Math.max(0,Math.min(wraps.length-1,i));wraps.forEach((w,j)=>w.classList.toggle('active',j===current));if(presenting&&prev!==current)animIn(wraps[current],Math.abs(current-prev)>1?0:current-prev);if(!presenting){navLock=Date.now()+900;wraps[current].scrollIntoView({behavior:'smooth',block:'start'})}try{history.replaceState(null,'','#p'+(current+1))}catch(_){}fit()}
+function show(i,raw){const dd=i-current;if(presenting&&!raw&&(dd===1||dd===-1)&&stepGo(dd))return;const prev=current;current=Math.max(0,Math.min(wraps.length-1,i));wraps.forEach((w,j)=>w.classList.toggle('active',j===current));if(presenting&&prev!==current){animIn(wraps[current],Math.abs(current-prev)>1?0:current-prev);stepEnter(current,dd===-1&&!raw)}if(!presenting){navLock=Date.now()+900;wraps[current].scrollIntoView({behavior:'smooth',block:'start'})}try{history.replaceState(null,'','#p'+(current+1))}catch(_){}fit()}
 $('prev').onclick=()=>show(current-1);$('next').onclick=()=>show(current+1);
 $('print').onclick=()=>window.print();addEventListener('resize',fit);addEventListener('beforeprint',()=>{endTyping();sel=null;placeBox()});
 /* 보기 화면의 현재 쪽 = 툴바 바로 아래에 가장 가까운 쪽(여러 쪽이 한 화면에 보여도 맨 위 쪽) */
@@ -897,7 +982,7 @@ const obs=new IntersectionObserver(syncCur,{threshold:[0,.5,1]});wraps.forEach(w
 /* ===== 편집 모드: 글 수정 · 이동 · 크기(글자 비례) ===== */
 const scaleOf=s=>s.getBoundingClientRect().width/s.offsetWidth||1;
 const hasText=n=>[...n.childNodes].some(c=>c.nodeType===3&&c.textContent.trim());
-function pick(t,sheet){let el=t.nodeType===1?t:t.parentElement;while(el&&el!==sheet){if(el.tagName==='IMG'||el.classList.contains('tbox')||hasText(el)){while(el.parentElement&&el.parentElement!==sheet&&getComputedStyle(el).display==='inline')el=el.parentElement;return el}el=el.parentElement}return null}
+function pick(t,sheet){let el=t.nodeType===1?t:t.parentElement;while(el&&el!==sheet){if(el.tagName==='IMG'||el.classList.contains('tbox')||el.matches('figure.cjs')||hasText(el)){while(el.parentElement&&el.parentElement!==sheet&&getComputedStyle(el).display==='inline')el=el.parentElement;return el}el=el.parentElement}return null}
 function mkBox(){box=document.createElement('div');box.className='edit-box';for(const h of['nw','ne','sw','se','w','e']){const i=document.createElement('i');i.dataset.h=h;box.appendChild(i)}}
 function placeBox(){if(!box)mkBox();if(!sel||!editing||!sel.isConnected){box.remove();return}const s=sel.closest('.sheet'),sr=s.getBoundingClientRect(),r=sel.getBoundingClientRect(),k=sr.width/s.offsetWidth;if(box.parentElement!==s)s.appendChild(box);box.style.left=((r.left-sr.left)/k-s.clientLeft)+'px';box.style.top=((r.top-sr.top)/k-s.clientTop)+'px';box.style.width=(r.width/k)+'px';box.style.height=(r.height/k)+'px'}
 const setT=(el,x,y)=>{el.dataset.tx=x;el.dataset.ty=y;el.style.transform='translate('+x+'px,'+y+'px)'};
@@ -911,7 +996,7 @@ function setEditing(on){if(on)setTool('none',true);if(on&&presenting)setPresent(
 $('edit').onclick=()=>setEditing(!editing);
 $('addtext').onclick=()=>{const s=wraps[current].firstElementChild,d=document.createElement('div');d.className='tbox';d.textContent='새 텍스트';s.appendChild(d);select(d);startTyping(d);getSelection().selectAllChildren(d)};
 $('fdown').onclick=()=>sel&&scaleFonts(sel,.9);$('fup').onclick=()=>sel&&scaleFonts(sel,1.1);$('undo').onclick=doUndo;
-function cleanHtml(){endTyping();sel=null;placeBox();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#fsnote').forEach(n=>n.remove());c.querySelector('body').className='';c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
+function cleanHtml(){endTyping();sel=null;placeBox();countReset();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.is-on,.timer.done').forEach(n=>n.classList.remove('is-on','done'));c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#fsnote,.cjs-fb').forEach(n=>n.remove());c.querySelector('body').className='';c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
 function downloadHtml(name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cleanHtml()],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 function saveHtml(){markDirty(false);downloadHtml((document.title||'deck')+'-편집본.html')}
 $('save').onclick=saveHtml;
@@ -950,7 +1035,7 @@ $('help').onclick=()=>$('editbar').classList.toggle('help-on');
  쪽 넘김 — 키보드는 언제나 같다(← → PageUp/Down, 발표 중 Space·↑·↓, 숫자+Enter, Home/End, [ ], G 목차).
    마우스는 도구에 따라: 도구 없음 = 클릭(왼쪽 1/3 이전)·휠·드래그 / 포인터 = 더블클릭만(누른 채 움직이면 잔상 궤적) / 펜 = 필기 전용(펜 막대 ◀ ▶ 사용).
  Esc — 도움말·목차 닫기 → 도구 끄기 → 발표 종료, 한 번에 한 단계. 전체 화면에서는 Esc 키 잠금으로 브라우저가 먼저 가로채지 않게 한다. */
-const BC=document.body.classList,inUI=t=>t.closest&&t.closest('.toolbar,#outline,#keys,#penbar,.edit-bar,#blank');
+const BC=document.body.classList,inUI=t=>t.closest&&t.closest('.toolbar,#outline,#keys,#penbar,.edit-bar,#blank,.timer,.sim');
 let tool='none',toolOff=0,refs=false;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.toolbar button');if(b)b.blur()});
 const hint0=$('toast').innerHTML;let nb='',nt,ft;
@@ -970,7 +1055,7 @@ fsn.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 function openNew(){const h='#p'+(current+1)+'-present',url=/^(https?|file):/.test(location.href)?location.href.split('#')[0]+h:URL.createObjectURL(new Blob([cleanHtml()],{type:'text/html'}))+h;let w=null;try{w=window.open(url,'_blank')}catch(_){}if(!w){downloadHtml((document.title||'deck')+'.html');flash('새 창이 막혀 파일을 내려받았습니다 · 내려받은 파일을 브라우저로 열어 발표하세요',5000)}}
 function setPresent(on){if(on&&editing)setEditing(false);if(on===presenting)return;presenting=on;BC.toggle('present',on);$('mode').querySelector('span').textContent=on?'발표 종료':'발표 시작';$('mode').title=on?'발표 종료 (Esc)':'발표 시작 (F)';bar.classList.remove('show');refs=false;
 if(!on){setTool('none',true);toc(false);ky.classList.remove('open');try{navigator.keyboard&&navigator.keyboard.unlock()}catch(_){}clearTimeout(fsT);fsn.classList.remove('on');if(fsEl())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(_){}}else if(!fsEl())goFull();
-{const k=$('toast');k.innerHTML=hint0;k.classList.toggle('on',on);clearTimeout(ft);if(on)ft=setTimeout(()=>k.classList.remove('on'),4000)}show(current)}
+{const k=$('toast');k.innerHTML=hint0;k.classList.toggle('on',on);clearTimeout(ft);if(on)ft=setTimeout(()=>k.classList.remove('on'),4000)}if(on)stepEnter(current,false);else countReset();show(current)}
 $('mode').onclick=()=>setPresent(!presenting);
 /* 화면 전환 효과(발표 중): #deck의 data-transition = fade(기본, 서서히 나타남) · slide(진행 방향으로 살짝 밀며 나타남) · none. 여러 쪽을 건너뛰면 fade. 움직임 줄이기 설정이면 즉시 전환 */
 function animIn(w,d){const m=$('deck').dataset.transition||'fade';if(m==='none')return;const c=m==='fade'||!d?'tp-fade':d>0?'tp-next':'tp-prev';w.classList.remove('tp-next','tp-prev','tp-fade');void w.offsetWidth;w.classList.add(c);clearTimeout(w._at);w._at=setTimeout(()=>w.classList.remove(c),500)}
@@ -1005,7 +1090,7 @@ if(!g){g=document.createElement('button');g.type='button';g.className='dens';g.a
 g.textContent='밀도 '+lv+' '+nm+' · '+ch+'/'+c+'자';g.classList.toggle('warn',over);g.title=(over?'단계 기준 초과 · ':'')+'글자 '+ch+'/'+c+' · 블록 '+b+'/'+bl+' · 표 행 '+r+'/'+rw+' (클릭: 단계 바꾸기)'})}
 document.addEventListener('pointerup',()=>{if(editing)setTimeout(densUpdate,0)});document.addEventListener('keyup',()=>{if(editing)densUpdate()});
 /* 목차 쪽 항목: 누르면 그 쪽으로 */
-$('deck').addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.agenda a');if(!a||editing)return;e.preventDefault();e.stopPropagation();const m=/#p(\d+)/.exec(a.getAttribute('href')||'');if(m)show(+m[1]-1)},true);addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});$('pn').onclick=()=>toggleTool('pen');
+$('deck').addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.agenda a');if(!a||editing)return;e.preventDefault();e.stopPropagation();const m=/#p(\d+)/.exec(a.getAttribute('href')||'');if(m)show(+m[1]-1,true)},true);addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});$('pn').onclick=()=>toggleTool('pen');
 const lz=document.createElement('div');lz.id='laser';document.body.appendChild(lz);addEventListener('mousemove',e=>{lz.style.left=e.clientX+'px';lz.style.top=e.clientY+'px'});
 /* 레이저 잔상: 포인터 모드에서 누른 채 움직이면 붉은 궤적이 0.7초 남았다 사라진다(쪽은 넘어가지 않음). 포인터 모드의 쪽 넘김은 더블클릭(왼쪽 1/3 이전)과 키보드 */
 const tr=document.createElement('canvas');tr.id='trail';document.body.appendChild(tr);const tx=tr.getContext('2d');let trail=[],trOn=false,trRaf=0,trS=0;
@@ -1037,7 +1122,7 @@ for(const f of info){const key=f.sec+'|'+f.name;if(key!==last){ol.appendChild(mk
 document.body.appendChild(ol);
 function toc(on){if(on===undefined)on=!ol.classList.contains('open');ol.classList.toggle('open',on);if(on){ol.querySelectorAll('a').forEach(a=>a.classList.toggle('cur',+a.dataset.i===current));const c=ol.querySelector('a.cur');c&&c.scrollIntoView({block:'center'})}}
 $('toc').onclick=()=>toc();$('count').onclick=()=>toc();
-ol.addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t){show(+t.dataset.i);toc(false)}});
+ol.addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t){show(+t.dataset.i,true);toc(false)}});
 document.addEventListener('pointerdown',e=>{if(ol.classList.contains('open')&&!e.target.closest('#outline,#toc,#count'))toc(false)},true);
 const secKey=i=>info[i].sec+'|'+info[i].name,secStart=i=>{while(i>0&&secKey(i-1)===secKey(i))i--;return i};
 function secMove(d){let s=secStart(current);if(d<0){show(current>s?s:(s>0?secStart(s-1):0));return}let j=current;while(j<wraps.length-1&&secKey(j+1)===secKey(current))j++;show(Math.min(j+1,wraps.length-1))}
@@ -1045,7 +1130,7 @@ function secMove(d){let s=secStart(current);if(d<0){show(current>s?s:(s>0?secSta
 let sw=null,swDone=0;
 document.addEventListener('pointerdown',e=>{if(!presenting||editing||e.button!==0||inUI(e.target))return;if(refs){refs=false;goFull();swDone=Date.now();return}if(tool!=='none')return;sw={x:e.clientX,y:e.clientY}},true);
 document.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,ax=Math.abs(dx),ay=Math.abs(dy);sw=null;if(Math.max(ax,ay)<60)return;swDone=Date.now();const d=(ax>=ay?dx:dy)<0?1:-1,before=current;show(current+d);if(current!==before)flash((d>0?'다음 ':'이전 ')+(current+1)+' / '+wraps.length)},true);
-$('deck').addEventListener('click',e=>{if(!presenting||editing||tool!=='none'||Date.now()-swDone<400)return;if(e.clientY<48){barShow(3000);return}if(!clickNav)return;show(current+(e.clientX<innerWidth/3?-1:1))});
+$('deck').addEventListener('click',e=>{if(!presenting||editing||tool!=='none'||Date.now()-swDone<400||inUI(e.target))return;if(e.clientY<48){barShow(3000);return}if(!clickNav)return;show(current+(e.clientX<innerWidth/3?-1:1))});
 /* 휠(보기·발표 공통): 마우스 휠은 한 칸에 한 쪽, 터치패드는 한 번 쓸기(관성 포함)에 한 쪽. 터치패드는 0.25초 멈춘 뒤에야 다음 쓸기를 받는다 */
 let wLock=false,wEnd,wPrev=0,wNav=0;function wheelNav(e){const now=Date.now(),gap=now-wPrev,dy=e.deltaMode?e.deltaY*40:e.deltaY;wPrev=now;if(Math.abs(dy)<4)return;const d=dy>0?1:-1;
 if(Math.abs(dy)>=50&&gap>=60&&!wLock){if(now-wNav<150)return;wNav=now;show(current+d);return}clearTimeout(wEnd);wEnd=setTimeout(()=>wLock=false,250);if(wLock)return;wLock=true;wNav=now;show(current+d)}
@@ -1055,6 +1140,7 @@ addEventListener('contextmenu',e=>{if(tool!=='pen'||inUI(e.target))return;e.prev
 /* 키보드 (한 곳) */
 addEventListener('keydown',e=>{const k=e.key,c=k.toLowerCase(),stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
 if(blankOn){if(!e.ctrlKey&&!e.metaKey&&!e.altKey){stop();blank(false)}return}
+if(e.target.closest&&e.target.closest('.timer-in,.sim input'))return;if(presenting&&!editing&&timerKey(e,stop))return;
 if(k==='F5'&&!e.ctrlKey){stop();if(!presenting)setPresent(true);return}
 if(k==='Escape'){if(editing)return;stop();if(ky.classList.contains('open')){ky.classList.remove('open');return}if(ol.classList.contains('open')){toc(false);return}if(nb){nb='';flash('쪽 번호 입력 취소',900);return}if(tool!=='none'){setTool('none');return}if(presenting)setPresent(false);return}
 if(e.ctrlKey||e.metaKey||e.altKey||(editing&&(typing||sel)))return;
@@ -1067,18 +1153,89 @@ if(c==='p'){if(e.shiftKey&&tool==='pen'){penClear(true);setTool('none');flash('�
 if(tool==='pen'&&'ruyzx'.includes(c))pbShow(1500);if(tool==='pen'){if(PEN[c]){pc=c;updPen();flash({r:'빨간 펜',u:'파란 펜',y:'형광펜'}[c],1000);return}if(c==='z'){penUndo();return}if(c==='x'){penClear(e.shiftKey);return}}
 if(!presenting)return;if(c==='b'||k==='.'){blank('#000');return}if(c==='w'||k===','){blank('#fff');return}if(c==='k'){setClickNav(!clickNav,true);return}if(c==='l'){toggleTool('laser');return}if(c==='m'){barShow(3000);return}
 if(/^\d$/.test(k)){nb=(nb.length>=3?'':nb)+k;flash('→ '+nb+'쪽  (Enter 이동 · Esc 취소)',2500);clearTimeout(nt);nt=setTimeout(()=>nb='',2500);return}
-if(k==='Enter'&&nb){stop();const n=Math.max(1,Math.min(wraps.length,+nb));nb='';show(n-1);flash(n+' / '+wraps.length+'쪽')}},true);
+if(k==='Enter'&&nb){stop();const n=Math.max(1,Math.min(wraps.length,+nb));nb='';show(n-1,true);flash(n+' / '+wraps.length+'쪽')}},true);
 /* 단축키 도움말(?) */
 const ky=document.createElement('div');ky.id='keys';ky.setAttribute('role','dialog');ky.setAttribute('aria-label','단축키');
 {const R=[['쪽 이동 · 키보드',[['← →','이전 · 다음'],['PgUp PgDn','이전 · 다음'],['Space ↓ ↑','발표 중 다음 · 이전'],['숫자 Enter','쪽 번호로'],['Home End','처음 · 끝'],['[ ]','이전 · 다음 섹션'],['G','목차']]],
 ['쪽 이동 · 마우스(발표)',[['클릭','다음 (왼쪽 1/3 이전)'],['K','클릭 넘김 켜기 · 끄기'],['휠 · 드래그','다음 · 이전'],['포인터 중','더블클릭으로만 (누른 채 그리면 궤적)'],['펜 중','넘기지 않음']]],
 ['모드 · 도구',[['F · F5','발표 시작 · 종료'],['B · .','검은 화면 (아무 키로 복귀)'],['W · ,','흰 화면'],['E','편집 모드'],['L','레이저 포인터'],['P','펜 켜기 · 끄기'],['M','상단 메뉴'],['Esc','한 단계씩 해제'],['?','도움말']]],
+['발표 효과',[['→ Space','다음 등장 단계 (끝나면 다음 쪽)'],['←','이전 단계'],['타이머 쪽 Space','시작 · 멈춤'],['타이머 쪽 ↑ ↓','1분 늘리기 · 줄이기']]],
 ['펜',[['R U Y','빨강 · 파랑 · 형광'],['Z','획 취소 (우클릭)'],['X','이 쪽 지움'],['Shift X','모든 쪽 지움'],['Shift P','지우고 끄기']]],
 ['편집 모드',[['클릭 · 드래그','선택 · 이동'],['더블클릭 Enter','글 수정'],['Ctrl C · V','복사 · 붙여넣기'],['Ctrl D','복제'],['Delete','삭제'],['Ctrl Z','되돌리기'],['Ctrl S','편집본 저장']]]];
 const key=a=>a.split(' · ').map(g=>g.split(' ').map(x=>/^[가-힣]/.test(x)?x:'<kbd>'+x+'</kbd>').join(' ')).join(' · ');
 let html='<div class="kh-top"><h4>단축키</h4><span>Esc 또는 바깥 클릭으로 닫기</span></div><div class="cols">';for(const[s,rows]of R){html+='<section><div class="sub">'+s+'</div><dl>'+rows.map(([a,b])=>'<dt>'+key(a)+'</dt><dd>'+b+'</dd>').join('')+'</dl></section>'}ky.innerHTML=html+'</div>';document.body.appendChild(ky)}
 $('kh').onclick=()=>ky.classList.toggle('open');
 document.addEventListener('pointerdown',e=>{if(ky.classList.contains('open')&&!e.target.closest('#keys,#kh'))ky.classList.remove('open')},true);
+/* ===== 발표 효과(선택) =====
+ 순차 등장: data-step="1"·"2"… 붙인 요소가 발표 중 → · Space · 클릭마다 번호 순으로 나타난다(같은 번호는 함께). 다 나오면 다음 쪽, ←는 한 단계씩 되돌림. 보기·편집·인쇄에서는 모두 보인다.
+ 숫자 올라가기: data-count 붙인 요소의 첫 숫자가 그 쪽(또는 그 단계)이 나타날 때 0부터 올라간다. 끝나면 원래 글자 그대로.
+ 타이머 쪽: .timer(data-min=분). 버튼·입력칸, 발표 중 Space 시작·멈춤, ↑↓ 1분. 참여형 계산기: .sim(data-formula에 v를 쓴 산식, data-cells 격자 칸 수). */
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function countUp(el){const tn=[...el.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.textContent));if(!tn)return;if(el._fin===undefined)el._fin=tn.textContent;const fin=el._fin,m=fin.match(/\d[\d,]*(\.\d+)?/);if(!m||RM.matches){tn.textContent=fin;return}
+const num=parseFloat(m[0].replace(/,/g,'')),dec=(m[1]||'').length?m[1].length-1:0,comma=m[0].includes(','),t0=performance.now();cancelAnimationFrame(el._raf);
+const tick=t=>{const p=Math.min(1,(t-t0)/900),v=num*(1-Math.pow(1-p,3));let s=v.toFixed(dec);if(comma)s=Number(s).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});tn.textContent=p<1?fin.replace(m[0],s):fin;if(p<1)el._raf=requestAnimationFrame(tick)};el._raf=requestAnimationFrame(tick)}
+function countReset(){document.querySelectorAll('[data-count]').forEach(el=>{cancelAnimationFrame(el._raf);if(el._fin!==undefined){const tn=[...el.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.textContent));if(tn)tn.textContent=el._fin}})}
+const hidden=el=>{const s=el.closest('[data-step]');return s&&!s.classList.contains('is-on')};
+function stepVals(w){return[...new Set([...w.querySelectorAll('[data-step]')].map(e=>+e.dataset.step||0))].sort((a,b)=>a-b)}
+function stepEnter(i,back){const w=wraps[i];typeof cjsReplay==='function'&&cjsReplay(w);w.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('is-on',!!back));w.querySelectorAll('[data-count]').forEach(e=>{if(!hidden(e))countUp(e)})}
+function stepGo(d){const w=wraps[current],vals=stepVals(w);if(!vals.length)return false;const of=v=>[...w.querySelectorAll('[data-step]')].filter(e=>(+e.dataset.step||0)===v);
+if(d>0){const v=vals.find(v=>of(v).some(e=>!e.classList.contains('is-on')));if(v===undefined)return false;of(v).forEach(e=>{e.classList.add('is-on');typeof cjsReplay==='function'&&cjsReplay(e);[e,...e.querySelectorAll('[data-count]')].forEach(c=>c.matches('[data-count]')&&countUp(c))});return true}
+const v=[...vals].reverse().find(v=>of(v).some(e=>e.classList.contains('is-on')));if(v===undefined)return false;of(v).forEach(e=>e.classList.remove('is-on'));return true}
+/* 타이머 쪽 */
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.25);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.26)})}catch(_){}}
+document.querySelectorAll('.timer').forEach(tm=>{const dg=tm.querySelector('.timer-digits'),go=tm.querySelector('[data-t=go]'),inp=tm.querySelector('.timer-in');let base=(+tm.dataset.min||10)*60000,left=base,end=0,run=false,to=0;
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return(h?h+':'+p(m):p(m))+':'+p(x)};
+const paint=ms=>{const t=fmt(ms),old=dg.dataset.t||'';if(old===t)return;dg.dataset.t=t;dg.textContent='';[...t].forEach((c,i)=>{const s=document.createElement('span');s.textContent=c;if(old&&c!==old[i])s.className='tk';dg.appendChild(s)})};
+const tick=()=>{left=end-Date.now();paint(left);if(left<=0){run=false;left=0;tm.classList.add('done');go&&(go.textContent='시작');if(tm.dataset.sound!=='off')beep();return}to=setTimeout(tick,200)};
+const start=()=>{if(left<=0)left=base;tm.classList.remove('done');end=Date.now()+left;run=true;go&&(go.textContent='멈춤');tick()};
+const stop=()=>{clearTimeout(to);if(run)left=end-Date.now();run=false;go&&(go.textContent='시작')};
+const set=ms=>{stop();base=left=Math.max(0,ms);tm.classList.remove('done');dg.dataset.t='';paint(left)};
+const add=ms=>{if(run){end=Math.max(Date.now(),end+ms);left=end-Date.now()}else left=Math.max(0,left+ms);paint(left)};
+tm._api={toggle:()=>run?stop():start(),add};
+tm.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;e.stopPropagation();({go:tm._api.toggle,minus:()=>add(-60000),plus:()=>add(60000),reset:()=>set(base)})[b.dataset.t]()});
+inp&&inp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const v=inp.value.trim().replace(/\s+/g,'');let m;
+if((m=/^(\d{1,2})(?::|시)(\d{1,2})?분?$/.exec(v))){const d=new Date(),h=+m[1];d.setHours(h,+(m[2]||0),0,0);if(d<Date.now()&&h<12)d.setHours(h+12);if(d<Date.now())d.setDate(d.getDate()+1);set(d-Date.now());start()}
+else if((m=/^(?:(\d+)분)?(?:(\d+)초)?$/.exec(v))&&(m[1]||m[2])){set(((+m[1]||0)*60+(+m[2]||0))*1000)}else if(/^\d+(\.\d+)?$/.test(v))set(parseFloat(v)*60000);inp.blur()});
+paint(left)});
+function timerKey(e,stop){const tm=wraps[current].querySelector('.timer');if(!tm||!tm._api)return false;if(e.key===' '){stop();tm._api.toggle();return true}if(e.key==='ArrowUp'||e.key==='ArrowDown'){stop();tm._api.add(e.key==='ArrowUp'?60000:-60000);return true}return false}
+/* 참여형 계산기 */
+document.querySelectorAll('.sim').forEach(sm=>{const inp=sm.querySelector('input[type=range]');if(!inp)return;const out=sm.querySelector('[data-v]'),res=sm.querySelector('[data-r]'),grid=sm.querySelector('.sim-grid'),f=sm.dataset.formula||'v',fn=/^[\d\sv+\-*/().]+$/.test(f)?new Function('v','return ('+f+')'):v=>v,n=Math.min(+sm.dataset.cells||0,400),dec=+sm.dataset.round||0;
+if(grid){grid.textContent='';for(let i=0;i<n;i++)grid.appendChild(document.createElement('i'))}
+const upd=()=>{const v=+inp.value,x=fn(v);if(out)out.textContent=v;if(res)res.textContent=(+x.toFixed(dec)).toLocaleString('en-US');if(grid){const k=Math.round(x);[...grid.children].forEach((c,i)=>c.classList.toggle('on',i<k))}};inp.addEventListener('input',upd);upd()});
+/* ===== 차트(Chart.js, 선택) =====
+ figure.cjs 안의 <script type="application/json">에 Chart.js 설정({type,data,options,ptp})을 쓴다. 색·글꼴은 그 쪽의 CSS 변수(--blue·--slate·--red·--font)에서 가져온다.
+ ptp: unit(단위) · labels(값 표시) · target({value,label} 목표선) · horizontal(가로 막대) · focus(강조할 항목 번호). 데이터셋 ptp:"forecast"는 빨강 점선(예상).
+ Chart.js를 불러오지 못하면(인터넷 없음) 같은 데이터를 표로 보여 준다. 발표 중 그 쪽(또는 그 단계)이 나타날 때 차트 애니메이션을 다시 재생한다. */
+const RMc=matchMedia('(prefers-reduced-motion: reduce)'),cjsEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function cjsA(c,a){c=String(c).trim();if(c[0]!=='#')return c;if(c.length===4)c='#'+[...c.slice(1)].map(x=>x+x).join('');const n=parseInt(c.slice(1,7),16);return'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'}
+function cjsFmt(v,u){if(Array.isArray(v))return v.map(x=>cjsFmt(x,'')).join('–')+(u||'');if(v&&typeof v==='object')return'('+[v.x,v.y,v.r].filter(x=>x!=null).join(', ')+')';return(typeof v==='number'?v.toLocaleString('ko-KR'):(v==null?'':v))+(v==null?'':(u||''))}
+function cjsFallback(f,cfg,why){if(f.querySelector('.cjs-fb'))return;const d=cfg.data||{},L=d.labels||[],D=d.datasets||[],u=(cfg.ptp||{}).unit||'',n=Math.max(L.length,...D.map(s=>(s.data||[]).length));let h='<table class="cjs-fb"><thead><tr><th>구분</th>'+D.map(s=>'<th>'+cjsEsc(s.label)+'</th>').join('')+'</tr></thead><tbody>';
+for(let i=0;i<n;i++)h+='<tr><td>'+cjsEsc(L[i]!=null?L[i]:i+1)+'</td>'+D.map(s=>'<td>'+cjsEsc(cjsFmt((s.data||[])[i],u))+'</td>').join('')+'</tr>';f.insertAdjacentHTML('beforeend',h+'</tbody></table><p class="cjs-fb note">'+cjsEsc(why)+'</p>');const c=f.querySelector('canvas');if(c)c.style.display='none'}
+const cjsPlugin={id:'ptp',afterDatasetsDraw(ch){const o=ch.options.plugins.ptp||{},C=o.colors||{},x=ch.ctx,u=o.unit||'',ff=o.font||'sans-serif',a=ch.chartArea,hz=ch.options.indexAxis==='y';
+ if(o.target&&o.target.value!=null){const sc=hz?ch.scales.x:ch.scales.y;if(sc){const p=sc.getPixelForValue(o.target.value);x.save();x.setLineDash([8,6]);x.lineWidth=2;x.strokeStyle=C.red;x.beginPath();hz?(x.moveTo(p,a.top),x.lineTo(p,a.bottom)):(x.moveTo(a.left,p),x.lineTo(a.right,p));x.stroke();x.setLineDash([]);if(o.target.label){x.font='700 15px '+ff;x.textBaseline='bottom';x.textAlign='left';const tw=x.measureText(o.target.label).width,lx=hz?p+6:a.right-tw-4,ly=hz?a.top+18:p-5;x.fillStyle='rgba(255,255,255,.9)';x.fillRect(lx-4,ly-19,tw+8,22);x.fillStyle=C.redInk;x.fillText(o.target.label,lx,ly)}x.restore()}}
+ if(!o.labels)return;const stk=!!((ch.options.scales||{}).x||{}).stacked||!!((ch.options.scales||{}).y||{}).stacked;x.save();x.font='700 15px '+ff;
+ ch.data.datasets.forEach((ds,di)=>{if(!ch.isDatasetVisible(di))return;const m=ch.getDatasetMeta(di),t=m.type||ch.config.type;m.data.forEach((el,i)=>{const v=ds.data[i];if(v==null||typeof v==='object')return;
+  if(t==='doughnut'||t==='pie'){const tot=ds.data.reduce((s,n)=>s+(+n||0),0),pc=tot?Math.round(v/tot*100):0;if(pc<5)return;const q=el.tooltipPosition();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(pc+'%',q.x,q.y);return}
+  if(t==='bar'){if(stk){const q=el.getCenterPoint();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(cjsFmt(v,''),q.x,q.y);return}x.fillStyle=C.ink;x.textAlign=hz?'left':'center';x.textBaseline=hz?'middle':'bottom';hz?x.fillText(cjsFmt(v,u),el.x+6,el.y):x.fillText(cjsFmt(v,u),el.x,el.y-5);return}
+  if(t==='line'){x.fillStyle=ds.borderColor||C.ink;x.textAlign='center';x.textBaseline='bottom';x.fillText(cjsFmt(v,u),el.x,el.y-10)}})});x.restore()}};
+function cjsBuild(f){if(f._ch||f.querySelector('.cjs-fb'))return;const sc=f.querySelector('script[type="application/json"]'),cv=f.querySelector('canvas');if(!sc||!cv)return;let cfg;try{cfg=JSON.parse(sc.textContent)}catch(e){f.insertAdjacentHTML('beforeend','<p class="cjs-fb note">차트 설정(JSON)에 오류가 있습니다</p>');return}
+ if(!window.Chart){cjsFallback(f,cfg,'차트 도구를 불러오지 못해(인터넷 연결 없음) 표로 표시합니다');return}
+ const cs=getComputedStyle(f),g=n=>cs.getPropertyValue(n).trim(),C={blue:g('--blue'),slate:g('--slate'),red:g('--red'),redInk:g('--red-ink'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),card:g('--line-card')},FF=cs.fontFamily,F={family:FF,size:15};
+ const P=cfg.ptp||{},type=cfg.type||'bar',round=/^(doughnut|pie|polarArea)$/.test(type),pal=[C.blue,C.slate,cjsA(C.blue,.55),cjsA(C.slate,.5),cjsA(C.blue,.3),cjsA(C.slate,.28)];cfg.data=cfg.data||{};
+ (cfg.data.datasets||[]).forEach((ds,i)=>{const t=ds.type||type,fc=ds.ptp==='forecast',c=fc?C.red:pal[i%pal.length];
+  if(round){ds.backgroundColor??=(ds.data||[]).map((_,k)=>pal[k%pal.length]);ds.borderColor??='#fff';ds.borderWidth??=2;return}
+  if(/^(line|radar|scatter|bubble)$/.test(t)){ds.borderColor??=c;ds.backgroundColor??=cjsA(c,t==='bubble'?.4:(ds.fill?.16:1));ds.pointBackgroundColor??=t==='line'||t==='radar'?'#fff':c;ds.pointBorderColor??=c;ds.borderWidth??=t==='line'?3.5:2;if(t==='line'){ds.pointRadius??=5;ds.tension??=0}if(fc)ds.borderDash??=[10,7];return}
+  ds.backgroundColor??=fc?cjsA(C.red,.12):(P.focus!=null?(ds.data||[]).map((_,k)=>k===P.focus?c:C.card):c);if(fc){ds.borderColor??=C.red;ds.borderWidth??=2;ds.borderDash??=[6,4]}ds.borderRadius??=4;ds.maxBarThickness??=72});
+ const o=cfg.options=cfg.options||{},pl=o.plugins=o.plugins||{};o.responsive=true;o.maintainAspectRatio=false;o.devicePixelRatio=Math.max(2,window.devicePixelRatio||1);if(RMc.matches)o.animation=false;if(P.horizontal)o.indexAxis='y';
+ pl.ptp={...P,colors:C,font:FF};const lg=pl.legend=pl.legend||{};lg.position??='bottom';lg.display??=((cfg.data.datasets||[]).length>1||round);lg.labels={boxWidth:14,boxHeight:14,padding:16,color:C.ink,font:F,...(lg.labels||{})};
+ const tt=pl.tooltip=pl.tooltip||{};tt.titleFont??=F;tt.bodyFont??=F;tt.callbacks=tt.callbacks||{};if(P.unit&&!tt.callbacks.label)tt.callbacks.label=c=>(c.dataset.label?c.dataset.label+': ':'')+cjsFmt(c.raw,P.unit);
+ if(pl.title&&pl.title.display)pl.title.font??={family:FF,size:17,weight:'700'};
+ if(type==='radar'){const s=(o.scales=o.scales||{}).r=(o.scales||{}).r||{};s.grid??={color:C.line};s.angleLines??={color:C.line};s.pointLabels??={color:C.ink,font:F};s.ticks??={color:C.muted,backdropColor:'transparent',font:{family:FF,size:12}};s.beginAtZero??=true}
+ else if(!round){o.scales=o.scales||{};for(const k of Object.keys(o.scales).concat(['x','y']).filter((v,i,a)=>a.indexOf(v)===i)){const s=o.scales[k]=o.scales[k]||{};s.grid=s.grid||{};s.grid.color??=C.line;s.border=s.border||{};s.border.color??=C.muted;s.ticks=s.ticks||{};s.ticks.color??=C.muted;s.ticks.font??=F;if(s.title&&s.title.display){s.title.color??=C.muted;s.title.font??=F}}}
+ try{f._ch=new Chart(cv,{type,data:cfg.data,options:o,plugins:[cjsPlugin]})}catch(e){cjsFallback(f,cfg,'차트 설정을 그리지 못해 표로 표시합니다')}}
+function cjsInit(){document.querySelectorAll('figure.cjs').forEach(cjsBuild)}
+function cjsReplay(root){if(RMc.matches||!root)return;root.querySelectorAll('figure.cjs').forEach(f=>{if(f._ch){f._ch.reset();f._ch.update()}})}
+if(document.readyState==='complete')cjsInit();else addEventListener('load',cjsInit);
 {const m=/^#p(\d+)(-present)?$/.exec(location.hash);show(m?+m[1]-1:0);if(m&&m[2]){autoP=true;setPresent(true)}}
 ```
 
@@ -1091,7 +1248,7 @@ from playwright.sync_api import sync_playwright
 import pathlib
 src=pathlib.Path('deck.html').resolve()
 with sync_playwright() as p:
-    b=p.chromium.launch(); pg=b.new_page(viewport={'width':1200,'height':900}); pg.goto(src.as_uri()); pg.wait_for_timeout(800)
+    b=p.chromium.launch(); pg=b.new_page(viewport={'width':1200,'height':900}); pg.goto(src.as_uri(),wait_until='networkidle'); pg.wait_for_timeout(1500)
     over=pg.evaluate('''()=>[...document.querySelectorAll('.sheet')].map((s,i)=>{const m=s.querySelector('main');return {page:i+1,sheetOver:s.scrollHeight>s.clientHeight+1,mainOver:m?m.scrollHeight>m.clientHeight+1:false}}).filter(r=>r.sheetOver||r.mainOver)''')
     print('overflow:',over)
     fill=pg.evaluate('''()=>[...document.querySelectorAll('.sheet')].map((s,i)=>{const m=s.querySelector('main');if(!m||!m.children.length||s.matches('.cover,.thanks,.divider,.agenda-page')||m.matches('.v-center,.v-spread')||m.querySelector('.statement'))return null;const r=m.getBoundingClientRect(),cs=[...m.children].map(c=>c.getBoundingClientRect()).filter(c=>c.height>0);if(!cs.length)return null;const f=(Math.max(...cs.map(c=>c.bottom))-Math.min(...cs.map(c=>c.top)))/r.height;return {page:i+1,fill:Math.round(f*100)}}).filter(r=>r&&(r.fill<60||r.fill>95))''')
@@ -1122,13 +1279,14 @@ with sync_playwright() as p:
 - [ ] 쪽별 밀도가 단계 기준 안이고, 덱의 쓰임(발표형·표준·배포형)과 맞다
 - [ ] 쪽 번호 `NN / 총쪽수`, 섹션 번호 순서, 표지 `cover-route`·목차 쪽의 섹션 이름과 쪽 범위가 맞고, 마무리가 발표 목적과 맞는다
 - [ ] 강조가 쪽당 두세 곳 이내이고 빨강을 강조에 쓰지 않았다. 나란한 카드의 글 분량이 비슷하다
+- [ ] 발표 효과·Chart.js 차트는 사용자가 고르거나 요청한 것만 들어갔고, 차트 값·계산기 산식이 자료와 맞다
 - [ ] 자료에 없는 기관명·수치·날짜가 들어가지 않았다
 - [ ] 최종 공유 파일을 열어 한글·글꼴·이미지·쪽·발표 기능을 확인했다
 
 ## 하지 않는 것
 
 - "디자인 보기"에 없는 색·글꼴, 그라디언트·이모지·장식 도형을 추가하지 않는다.
-- 사진·로고를 인터넷에서 가져오지 않는다. 재단 로고는 `assets/`의 CI 파일, 그 밖의 사진·로고는 사용자가 준 파일만 쓴다.
+- 사진·로고를 인터넷에서 가져오지 않는다(인터넷에서 불러오는 것은 글꼴과 선택 기능인 Chart.js뿐). 재단 로고는 `assets/`의 CI 파일, 그 밖의 사진·로고는 사용자가 준 파일만 쓴다.
 - 자료에 없는 내용으로 쪽을 채우지 않는다. 쪽이 비면 쪽 수를 줄인다.
 - 발표 스크립트·기획서 같은 별도 문서를 요청 없이 함께 만들지 않는다.
 - 확인되지 않은 항목을 그럴듯한 값이나 자리표시(○○명, 추후 기입)로 채우지 않는다.
