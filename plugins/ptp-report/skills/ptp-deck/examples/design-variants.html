@@ -263,6 +263,8 @@ dialog.drawer{position:fixed;inset:0 0 0 auto;width:min(620px,92vw);height:100vh
 body.present #deck{touch-action:none}
 @media (prefers-reduced-motion:reduce){body.present #deck .sheet-wrap.fx-in *{animation:none!important}dialog.drawer[open]{animation:none}}
 @media print{.bg-video,.more,dialog.drawer{display:none!important}.glass{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+.nojs{position:sticky;top:0;z-index:20;padding:10px 16px;border-bottom:1px solid #f0d68a;background:#fff3cd;color:#5c4400;font-size:12.5pt;line-height:1.5;text-align:center}.js .nojs{display:none}
+@media print{.nojs{display:none!important}}
 /* 화면 전환 효과 */
 body.present .sheet-wrap.tp-next{animation:tpNext .34s cubic-bezier(.2,.7,.2,1) both}body.present .sheet-wrap.tp-prev{animation:tpPrev .34s cubic-bezier(.2,.7,.2,1) both}body.present .sheet-wrap.tp-fade{animation:tpFade .3s ease-out both}
 @keyframes tpNext{from{opacity:0;transform:translateX(3%)}to{opacity:1;transform:none}}@keyframes tpPrev{from{opacity:0;transform:translateX(-3%)}to{opacity:1;transform:none}}@keyframes tpFade{from{opacity:0}to{opacity:1}}

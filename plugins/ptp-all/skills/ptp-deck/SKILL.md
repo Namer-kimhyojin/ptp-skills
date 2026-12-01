@@ -78,6 +78,7 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
    - 기본값으로 정한 항목
    - 확인이 필요한 항목(자료에 없어 뺀 것, 자료 간 차이가 있는 수치와 택한 기준)
    - 주요 수치의 출처 메모(수치 → 자료명·쪽/시트·기준일). 파일로 만들지 않고 답변에만 쓴다.
+   - 여는 곳 한 줄: Claude 앱의 미리보기 창·메일 미리보기에서는 그림만 보이고 버튼이 동작하지 않는다. 파일을 Chrome·Edge로 연다(더블클릭 또는 브라우저 창에 끌어다 놓기).
    - 사용법 한 줄(브라우저로 열고 ‘편집’으로 글 수정·이동·크기 조절 후 ‘저장’, ‘발표 시작’, 인쇄는 Ctrl+P → 선택한 크기·여백 없음·배경 그래픽 켜기)
 
 ## 디자인 보기
@@ -143,7 +144,8 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 ```html
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>자료 제목 — 디자인 시안</title>
 …프리텐다드 링크 + 세 안에 쓴 Google 글꼴 링크(명조 등)…
-<style>…"CSS" 전체… + …아래 "시안 CSS"…</style></head>
+<style>/*DECK_CSS*/
+…아래 "시안 CSS"…</style></head>
 <body class="compare">
 <header class="cmp-top"><h1>자료 제목 — 디자인 시안</h1><p>같은 내용을 세 가지 디자인으로 만들었습니다. 쪽을 누르면 크게 보입니다(Esc로 닫기).</p></header>
 <section class="variant" data-type="…" style="--sw:297mm;--sh:210mm;--blue:#005BAC;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe;--line-card:#c9d9e9;--font:…;--font-head:…">
@@ -578,7 +580,7 @@ pts=[(round((i+.5)*1000/n),round(290-(v-lo)/(hi-lo)*250)) for i,v in enumerate(v
 - `split` — 왼쪽 시각 요소(표·그래프) 6 : 오른쪽 설명 4. `split even`은 5:5, `split rev`는 4:6. 오른쪽 설명은 `side` 상자로.
 - `main` 세로 배치 — 내용이 적어 아래가 비면 `<main class="v-center">`(가운데) 또는 `<main class="v-spread">`(위아래로 고르게 벌림)을 준다.
 
-유형을 섞어 쓰되 같은 유형을 연속 세 쪽 이상 반복하지 않는다. 자료의 성격에 맞는 유형이 없으면 가장 가까운 유형의 구성 요소(`intro`, `band`, `note`, 표, 카드)를 조합한다. 새 클래스를 만들면 CSS 블록 끝에 추가하되 색은 기존 변수만 쓴다.
+유형을 섞어 쓰되 같은 유형을 연속 세 쪽 이상 반복하지 않는다. 자료의 성격에 맞는 유형이 없으면 가장 가까운 유형의 구성 요소(`intro`, `band`, `note`, 표, 카드)를 조합한다. 새 클래스가 필요하면 `assets/deck.css`는 고치지 말고 `<style>` 안 `/*DECK_CSS*/` 뒤에 덧붙이되 색은 기존 변수만 쓴다.
 
 ## 발표 효과 (선택)
 
@@ -753,19 +755,34 @@ src='data:image/jpeg;base64,'+b64   # <img src="..."> 또는 style="--art:url(..
 
 ## 파일 구성
 
-`<head>`에 `meta charset="utf-8"`, `meta viewport`, `<title>`(자료 제목), 글꼴(위 "글꼴"), `<style>`(아래 CSS)를 넣고 `<body>`는 다음 순서로 쓴다.
+**CSS·JS는 옮겨 적지 않고 파일에서 넣는다.** 아래 "CSS"·"JS" 블록과 같은 내용이 스킬 폴더의 `assets/deck.css`·`assets/deck.js`에 있다. 둘을 합치면 9만 자가 넘어 손으로 옮기면 빠뜨리거나 예전 내용이 섞이기 쉽고, 그러면 발표 시작·도구가 동작하지 않는다. 코드 실행이 되는 환경에서는 쪽 마크업만 쓰고 자리표시(`/*DECK_CSS*/`·`/*DECK_JS*/`)를 파일 내용으로 바꾼다.
+
+```python
+import pathlib
+SKILL_DIR=pathlib.Path('…/ptp-deck')                      # 이 스킬 폴더
+html=pathlib.Path('deck.html').read_text(encoding='utf-8')
+css=(SKILL_DIR/'assets'/'deck.css').read_text(encoding='utf-8'); js=(SKILL_DIR/'assets'/'deck.js').read_text(encoding='utf-8')
+assert '/*DECK_CSS*/' in html and '/*DECK_JS*/' in html
+html=html.replace('/*DECK_CSS*/',css,1).replace('/*DECK_JS*/',js,1)
+pathlib.Path('deck.html').write_text(html,encoding='utf-8')
+```
+
+코드 실행이 안 되는 환경(대화창만 있는 앱)에서만 아래 블록을 한 글자도 빼지 않고 그대로 옮긴다. 이때는 답변에 "도구가 동작하지 않으면 다시 만들어 달라"고 한 줄 덧붙인다.
+
+`<head>`에 `meta charset="utf-8"`, `meta viewport`, `<title>`(자료 제목), 글꼴(위 "글꼴"), `<style>/*DECK_CSS*/</style>`(덱 단위로 더하는 CSS가 있으면 그 뒤에)를 넣고 `<body>`는 다음 순서로 쓴다. 맨 앞의 `nojs` 안내는 스크립트가 돌면 숨는다(앱 미리보기처럼 스크립트가 꺼진 화면에서만 보인다).
 
 ```html
+<div class="nojs" id="nojs" role="note">이 화면에서는 발표·편집 버튼이 동작하지 않습니다(스크립트가 꺼진 미리보기). 파일을 Chrome·Edge 같은 브라우저로 열어 주세요 — 파일을 더블클릭하거나 브라우저 창에 끌어다 놓으면 됩니다.</div>
 <nav class="toolbar" aria-label="자료 탐색"><div class="grp"><button id="prev" class="ic" title="이전 쪽 (←)" aria-label="이전 쪽"><svg viewBox="0 0 16 16"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button><button id="count" class="counter" title="목차 열기 (G)">1 / N</button><button id="next" class="ic" title="다음 쪽 (→)" aria-label="다음 쪽"><svg viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button><button id="toc" title="목차 · 쪽 이동 (G)"><svg viewBox="0 0 16 16"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg><span>목차</span></button></div><i class="sep sep-t"></i><div class="grp tools"><button id="lz" class="laser" title="레이저 포인터 (L)"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><circle cx="8" cy="8" r="5.5"/></svg><span>포인터</span></button><button id="ck" class="laser on" title="클릭으로 쪽 넘기기 켜기·끄기 (K)"><svg viewBox="0 0 16 16"><rect x="4.5" y="2" width="7" height="12" rx="3.5"/><path d="M8 2v4"/></svg><span>클릭 넘김</span></button><button id="pn" class="pen-btn" title="펜 (P)"><svg viewBox="0 0 16 16"><path d="M10.5 2.8l2.7 2.7-7.7 7.7H2.8v-2.7zM9 4.3l2.7 2.7"/></svg><span>펜</span></button></div><i class="sep"></i><div class="grp"><button id="edit" title="편집 모드 (E)"><svg viewBox="0 0 16 16"><path d="M2.5 13.5h11M4 10.5l7-7 2 2-7 7H4z"/></svg><span>편집</span></button><button id="print" class="print" title="인쇄 · PDF 저장 (Ctrl+P)"><svg viewBox="0 0 16 16"><path d="M4.5 6V2.5h7V6M4.5 11.5h-2v-5h11v5h-2M4.5 9.5h7v4h-7z"/></svg><span>인쇄·PDF</span></button><button id="kh" class="ic" title="단축키 도움말 (?)">?</button></div><button id="mode" class="primary" title="발표 시작 (F)"><svg class="i-play" viewBox="0 0 16 16"><path d="M5 3.2l7.5 4.8L5 12.8z"/></svg><svg class="i-stop" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg><span>발표 시작</span></button></nav>
 <div id="deck" data-transition="fade">…쪽(sheet-wrap)들…</div>
 <nav class="edit-bar" id="editbar" aria-label="편집 도구"><button id="addtext" class="txt" title="텍스트 상자 추가"><svg viewBox="0 0 16 16"><path d="M8 3v10M3.5 6V4h9v2M8 13H6M8 13h2"/></svg>텍스트</button><i class="sep"></i><div class="grp"><button id="bold" title="굵게"><b>B</b></button><button id="ital" title="기울임"><i>I</i></button><button id="und" title="밑줄"><u>U</u></button><input type="color" id="color" value="#005BAC" title="글자색" aria-label="글자색"></div><i class="sep"></i><div class="grp"><button id="aL" title="왼쪽 정렬"><svg viewBox="0 0 16 16"><path d="M2 3h12M2 6.5h8M2 10h12M2 13.5h8"/></svg></button><button id="aC" title="가운데 정렬"><svg viewBox="0 0 16 16"><path d="M2 3h12M4 6.5h8M2 10h12M4 13.5h8"/></svg></button><button id="aR" title="오른쪽 정렬"><svg viewBox="0 0 16 16"><path d="M2 3h12M6 6.5h8M2 10h12M6 13.5h8"/></svg></button></div><i class="sep"></i><div class="grp"><button id="fdown" title="글자 작게">A−</button><button id="fup" title="글자 크게">A＋</button></div><i class="sep"></i><div class="grp"><button id="up" title="상위 개체 선택"><svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button><button id="dup" title="복제 (Ctrl+D)"><svg viewBox="0 0 16 16"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button><button id="del" class="danger" title="삭제 (Delete)"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.8 7v3.5M9.200 7v3.5"/></svg></button></div><i class="sep"></i><button id="undo" title="되돌리기 (Ctrl+Z)"><svg viewBox="0 0 16 16"><path d="M3.5 6.5h6a3.5 3.5 0 0 1 0 7H6M3.5 6.5L6 4M3.5 6.5L6 9"/></svg></button><button id="help" title="단축키 안내">?</button><button id="save" class="primary" title="편집본 저장 (Ctrl+S)">저장</button><div class="help" id="helpbox">클릭 선택 · 드래그 이동 · 모서리 크기(글자 비례) · 더블클릭 또는 Enter 글 수정 · Ctrl+C / Ctrl+V 복사·붙여넣기 · Ctrl+D 복제 · Delete 삭제 · Ctrl+Z 되돌리기 · 방향키 미세이동(Shift 10px) · Ctrl+S 저장 · Esc 해제</div></nav>
 <div class="hint-toast" id="toast">← → 이동 &nbsp;·&nbsp; <kbd>G</kbd> 목차 &nbsp;·&nbsp; <kbd>L</kbd> 포인터 &nbsp;·&nbsp; <kbd>P</kbd> 펜 &nbsp;·&nbsp; <kbd>?</kbd> 전체 단축키 &nbsp;·&nbsp; <kbd>Esc</kbd> 종료</div>
-<script>…아래 JS…</script>
+<script>/*DECK_JS*/</script>
 ```
 
 쪽 크기는 `--sw`×`--sh`(기본 A4 가로 297×210mm)로 고정이고 화면 폭에 맞춰 JS가 축소한다. 인쇄 설정은 선택한 크기(기본 A4 가로), 여백 없음, 배경 그래픽 켜기다. 모든 자원이 파일 안에 들어 있으므로(글꼴 링크 제외) 그대로 메일·공유폴더로 배포할 수 있다.
 
-### CSS (그대로 `<style>`에 넣는다)
+### CSS (`assets/deck.css`와 같음 — 코드 실행이 안 될 때만 옮겨 적는다)
 
 ```css
 :root{--font:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
@@ -1029,16 +1046,18 @@ dialog.drawer{position:fixed;inset:0 0 0 auto;width:min(620px,92vw);height:100vh
 body.present #deck{touch-action:none}
 @media (prefers-reduced-motion:reduce){body.present #deck .sheet-wrap.fx-in *{animation:none!important}dialog.drawer[open]{animation:none}}
 @media print{.bg-video,.more,dialog.drawer{display:none!important}.glass{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+.nojs{position:sticky;top:0;z-index:20;padding:10px 16px;border-bottom:1px solid #f0d68a;background:#fff3cd;color:#5c4400;font-size:12.5pt;line-height:1.5;text-align:center}.js .nojs{display:none}
+@media print{.nojs{display:none!important}}
 /* 화면 전환 효과 */
 body.present .sheet-wrap.tp-next{animation:tpNext .34s cubic-bezier(.2,.7,.2,1) both}body.present .sheet-wrap.tp-prev{animation:tpPrev .34s cubic-bezier(.2,.7,.2,1) both}body.present .sheet-wrap.tp-fade{animation:tpFade .3s ease-out both}
 @keyframes tpNext{from{opacity:0;transform:translateX(3%)}to{opacity:1;transform:none}}@keyframes tpPrev{from{opacity:0;transform:translateX(-3%)}to{opacity:1;transform:none}}@keyframes tpFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){body.present .sheet-wrap.tp-next,body.present .sheet-wrap.tp-prev,body.present .sheet-wrap.tp-fade{animation:none}}
 ```
 
-### JS (그대로 `<script>`에 넣는다)
+### JS (`assets/deck.js`와 같음 — 코드 실행이 안 될 때만 옮겨 적는다)
 
 ```js
-const wraps=[...document.querySelectorAll('.sheet-wrap')],$=id=>document.getElementById(id);let current=0,presenting=false,editing=false,typing=null,sel=null,drag=null,box=null;const undoStack=[];let dirty=false;const markDirty=v=>{dirty=v;const s=document.getElementById('save');if(s){s.classList.toggle('dirty',v);s.title=v?'저장하지 않은 변경 있음 · 편집본 저장 (Ctrl+S)':'편집본 저장 (Ctrl+S)'}};undoStack.push=function(...a){markDirty(true);return Array.prototype.push.apply(this,a)};
+document.documentElement.classList.add('js');const wraps=[...document.querySelectorAll('.sheet-wrap')],$=id=>document.getElementById(id);let current=0,presenting=false,editing=false,typing=null,sel=null,drag=null,box=null;const undoStack=[];let dirty=false;const markDirty=v=>{dirty=v;const s=document.getElementById('save');if(s){s.classList.toggle('dirty',v);s.title=v?'저장하지 않은 변경 있음 · 편집본 저장 (Ctrl+S)':'편집본 저장 (Ctrl+S)'}};undoStack.push=function(...a){markDirty(true);return Array.prototype.push.apply(this,a)};
 function fit(){const s0=wraps[0].firstElementChild,W=s0.offsetWidth,H=s0.offsetHeight,tb=document.querySelector('.toolbar'),tbh=tb?tb.offsetHeight:0,vp=document.getElementById('vp'),VW=vp&&vp.clientWidth||innerWidth,VH=vp&&vp.clientHeight||innerHeight,sc=presenting?Math.min(VW/W,VH/H):Math.min(1,Math.max(300,innerWidth-32)/W,Math.max(240,innerHeight-tbh-30)/H);document.documentElement.style.setProperty('--tbh',tbh+'px');for(const w of wraps){w.style.width=(W*sc)+'px';w.style.height=(H*sc)+'px';w.firstElementChild.style.transform='scale('+sc+')'}$('count').textContent=(current+1)+' / '+wraps.length;{const q=document.getElementById('pbcount');if(q)q.textContent=(current+1)+' / '+wraps.length}placeBox();redraw()}
 function show(i,raw){const dd=i-current;if(presenting&&!raw&&(dd===1||dd===-1)&&stepGo(dd))return;const prev=current;current=Math.max(0,Math.min(wraps.length-1,i));wraps.forEach((w,j)=>w.classList.toggle('active',j===current));if(presenting&&prev!==current){animIn(wraps[current],Math.abs(current-prev)>1?0:current-prev);stepEnter(current,dd===-1&&!raw)}if(!presenting){navLock=Date.now()+900;wraps[current].scrollIntoView({behavior:'smooth',block:'start'})}try{history.replaceState(null,'','#p'+(current+1))}catch(_){}fit()}
 $('prev').onclick=()=>show(current-1);$('next').onclick=()=>show(current+1);
@@ -1063,7 +1082,7 @@ function setEditing(on){if(on)setTool('none',true);if(on&&presenting)setPresent(
 $('edit').onclick=()=>setEditing(!editing);
 $('addtext').onclick=()=>{const s=wraps[current].firstElementChild,d=document.createElement('div');d.className='tbox';d.textContent='새 텍스트';s.appendChild(d);select(d);startTyping(d);getSelection().selectAllChildren(d)};
 $('fdown').onclick=()=>sel&&scaleFonts(sel,.9);$('fup').onclick=()=>sel&&scaleFonts(sel,1.1);$('undo').onclick=doUndo;
-function cleanHtml(){endTyping();sel=null;placeBox();countReset();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.is-on,.timer.done,.fx-in').forEach(n=>n.classList.remove('is-on','done','fx-in'));c.querySelectorAll('[style*="--fi"]').forEach(n=>{n.style.removeProperty('--fi');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('dialog[open]').forEach(n=>n.removeAttribute('open'));c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#fsnote,.cjs-fb').forEach(n=>n.remove());c.querySelector('body').className='';c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
+function cleanHtml(){endTyping();sel=null;placeBox();countReset();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.is-on,.timer.done,.fx-in').forEach(n=>n.classList.remove('is-on','done','fx-in'));c.querySelectorAll('[style*="--fi"]').forEach(n=>{n.style.removeProperty('--fi');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('dialog[open]').forEach(n=>n.removeAttribute('open'));c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#fsnote,.cjs-fb').forEach(n=>n.remove());c.querySelector('body').className='';c.classList.remove('js');c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
 function downloadHtml(name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cleanHtml()],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 function saveHtml(){markDirty(false);downloadHtml((document.title||'deck')+'-편집본.html')}
 $('save').onclick=saveHtml;
@@ -1251,7 +1270,7 @@ if(d>0){const v=vals.find(v=>of(v).some(e=>!e.classList.contains('is-on')));if(v
 const v=[...vals].reverse().find(v=>of(v).some(e=>e.classList.contains('is-on')));if(v===undefined)return false;of(v).forEach(e=>e.classList.remove('is-on'));return true}
 /* 타이머 쪽 */
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.25);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.26)})}catch(_){}}
-document.querySelectorAll('.timer').forEach(tm=>{const dg=tm.querySelector('.timer-digits'),go=tm.querySelector('[data-t=go]'),inp=tm.querySelector('.timer-in');let base=(+tm.dataset.min||10)*60000,left=base,end=0,run=false,to=0;
+try{document.querySelectorAll('.timer').forEach(tm=>{const dg=tm.querySelector('.timer-digits'),go=tm.querySelector('[data-t=go]'),inp=tm.querySelector('.timer-in');let base=(+tm.dataset.min||10)*60000,left=base,end=0,run=false,to=0;
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return(h?h+':'+p(m):p(m))+':'+p(x)};
 const paint=ms=>{const t=fmt(ms),old=dg.dataset.t||'';if(old===t)return;dg.dataset.t=t;dg.textContent='';[...t].forEach((c,i)=>{const s=document.createElement('span');s.textContent=c;if(old&&c!==old[i])s.className='tk';dg.appendChild(s)})};
 const tick=()=>{left=end-Date.now();paint(left);if(left<=0){run=false;left=0;tm.classList.add('done');go&&(go.textContent='시작');if(tm.dataset.sound!=='off')beep();return}to=setTimeout(tick,200)};
@@ -1264,16 +1283,16 @@ tm.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)retur
 inp&&inp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const v=inp.value.trim().replace(/\s+/g,'');let m;
 if((m=/^(\d{1,2})(?::|시)(\d{1,2})?분?$/.exec(v))){const d=new Date(),h=+m[1];d.setHours(h,+(m[2]||0),0,0);if(d<Date.now()&&h<12)d.setHours(h+12);if(d<Date.now())d.setDate(d.getDate()+1);set(d-Date.now());start()}
 else if((m=/^(?:(\d+)분)?(?:(\d+)초)?$/.exec(v))&&(m[1]||m[2])){set(((+m[1]||0)*60+(+m[2]||0))*1000)}else if(/^\d+(\.\d+)?$/.test(v))set(parseFloat(v)*60000);inp.blur()});
-paint(left)});
+paint(left)})}catch(err){console.warn('타이머 쪽을 준비하지 못했습니다',err)}
 function timerKey(e,stop){const tm=wraps[current].querySelector('.timer');if(!tm||!tm._api)return false;if(e.key===' '){stop();tm._api.toggle();return true}if(e.key==='ArrowUp'||e.key==='ArrowDown'){stop();tm._api.add(e.key==='ArrowUp'?60000:-60000);return true}return false}
 /* 참여형 계산기 */
-document.querySelectorAll('.sim').forEach(sm=>{const inp=sm.querySelector('input[type=range]');if(!inp)return;const out=sm.querySelector('[data-v]'),res=sm.querySelector('[data-r]'),grid=sm.querySelector('.sim-grid'),f=sm.dataset.formula||'v',fn=/^[\d\sv+\-*/().]+$/.test(f)?new Function('v','return ('+f+')'):v=>v,n=Math.min(+sm.dataset.cells||0,400),dec=+sm.dataset.round||0;
+try{document.querySelectorAll('.sim').forEach(sm=>{const inp=sm.querySelector('input[type=range]');if(!inp)return;const out=sm.querySelector('[data-v]'),res=sm.querySelector('[data-r]'),grid=sm.querySelector('.sim-grid'),f=sm.dataset.formula||'v',fn=/^[\d\sv+\-*/().]+$/.test(f)?new Function('v','return ('+f+')'):v=>v,n=Math.min(+sm.dataset.cells||0,400),dec=+sm.dataset.round||0;
 if(grid){grid.textContent='';for(let i=0;i<n;i++)grid.appendChild(document.createElement('i'))}
-const upd=()=>{const v=+inp.value,x=fn(v);if(out)out.textContent=v;if(res)res.textContent=(+x.toFixed(dec)).toLocaleString('en-US');if(grid){const k=Math.round(x);[...grid.children].forEach((c,i)=>c.classList.toggle('on',i<k))}};inp.addEventListener('input',upd);upd()});
+const upd=()=>{const v=+inp.value,x=fn(v);if(out)out.textContent=v;if(res)res.textContent=(+x.toFixed(dec)).toLocaleString('en-US');if(grid){const k=Math.round(x);[...grid.children].forEach((c,i)=>c.classList.toggle('on',i<k))}};inp.addEventListener('input',upd);upd()})}catch(err){console.warn('계산기를 준비하지 못했습니다',err)}
 /* ===== 연출 효과(선택): 쪽 진입 연출(data-fx) · 배경 영상 · 상세 패널 ===== */
 function fxEnter(w){const d=$('deck').dataset.fx||'';if(!d||!presenting)return;let n=0;w.querySelectorAll('h2,main>*,.cover h1,.cover-label,.cover-sub,.thanks-main>*,.div-body>*').forEach(e=>e.style.setProperty('--fi',n++));w.classList.remove('fx-in');void w.offsetWidth;w.classList.add('fx-in')}
-{const vids=[...document.querySelectorAll('video.bg-video')],RMv=matchMedia('(prefers-reduced-motion: reduce)'),vis=v=>{const r=v.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth},sync=()=>vids.forEach(v=>{if(!document.hidden&&!RMv.matches&&vis(v))v.play().catch(()=>{});else v.pause()});
-vids.forEach(v=>{v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');try{new IntersectionObserver(sync,{threshold:[0,.25]}).observe(v)}catch(_){}});if(vids.length){document.addEventListener('visibilitychange',sync);addEventListener('resize',sync);setInterval(sync,1500);sync()}}
+try{const vids=[...document.querySelectorAll('video.bg-video')],RMv=matchMedia('(prefers-reduced-motion: reduce)'),vis=v=>{const r=v.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth},sync=()=>vids.forEach(v=>{if(!document.hidden&&!RMv.matches&&vis(v))v.play().catch(()=>{});else v.pause()});
+vids.forEach(v=>{v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');try{new IntersectionObserver(sync,{threshold:[0,.25]}).observe(v)}catch(_){}});if(vids.length){document.addEventListener('visibilitychange',sync);addEventListener('resize',sync);setInterval(sync,1500);sync()}}catch(err){console.warn('배경 영상을 준비하지 못했습니다',err)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-drawer]');if(b&&!editing){const d=document.getElementById(b.dataset.drawer);if(d&&d.showModal){e.preventDefault();e.stopPropagation();d.showModal()}return}const x=e.target.closest&&e.target.closest('.drawer-x');if(x){x.closest('dialog').close();return}if(e.target.matches&&e.target.matches('dialog.drawer[open]'))e.target.close()},true);
 /* ===== 차트(Chart.js, 선택) =====
  figure.cjs 안의 <script type="application/json">에 Chart.js 설정({type,data,options,ptp})을 쓴다. 색·글꼴은 그 쪽의 CSS 변수(--blue·--slate·--red·--font)에서 가져온다.
@@ -1306,7 +1325,7 @@ function cjsBuild(f){if(f._ch||f.querySelector('.cjs-fb'))return;const sc=f.quer
  if(type==='radar'){const s=(o.scales=o.scales||{}).r=(o.scales||{}).r||{};s.grid??={color:C.line};s.angleLines??={color:C.line};s.pointLabels??={color:C.ink,font:F};s.ticks??={color:C.muted,backdropColor:'transparent',font:{family:FF,size:12}};s.beginAtZero??=true}
  else if(!round){o.scales=o.scales||{};for(const k of Object.keys(o.scales).concat(['x','y']).filter((v,i,a)=>a.indexOf(v)===i)){const s=o.scales[k]=o.scales[k]||{};s.grid=s.grid||{};s.grid.color??=C.line;s.border=s.border||{};s.border.color??=C.muted;s.ticks=s.ticks||{};s.ticks.color??=C.muted;s.ticks.font??=F;if(s.title&&s.title.display){s.title.color??=C.muted;s.title.font??=F}}}
  try{f._ch=new Chart(cv,{type,data:cfg.data,options:o,plugins:[cjsPlugin]})}catch(e){cjsFallback(f,cfg,'차트 설정을 그리지 못해 표로 표시합니다')}}
-function cjsInit(){document.querySelectorAll('figure.cjs').forEach(cjsBuild)}
+function cjsInit(){document.querySelectorAll('figure.cjs').forEach(f=>{try{cjsBuild(f)}catch(err){console.warn('차트를 그리지 못했습니다',err)}})}
 function cjsReplay(root){if(RMc.matches||!root)return;root.querySelectorAll('figure.cjs').forEach(f=>{if(f._ch){f._ch.reset();f._ch.update()}})}
 if(document.readyState==='complete')cjsInit();else addEventListener('load',cjsInit);
 {const m=/^#p(\d+)(-present)?$/.exec(location.hash);show(m?+m[1]-1:0);if(m&&m[2]){autoP=true;setPresent(true)}}
