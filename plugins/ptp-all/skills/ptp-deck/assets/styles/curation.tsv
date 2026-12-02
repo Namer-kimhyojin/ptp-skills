@@ -1,0 +1,87 @@
+# slug	한 줄 설명	성격	글꼴	표지	카드	강조블록	표	추가값(b=데이터색 a=포인트 c=표지바탕 e=표지 강조글자 t=파스텔 카드색)
+1win	검정 표지에 초록 하나, 또렷한 산세리프	강렬	gm	dark	fill	solid	gray	b=#007d33
+airbnb	흰 바탕에 산호색, 둥근 카드	친근	suit	edge	line	tint	rule	a=#ff385c c=#e00b41
+airtable	흰 편집 지면에 진한 색 카드	편집	suit	paper	fill	dark	rule	b=#1b61c9 t=#fcab79,#a8d8c4,#f7e7a1
+aljazeera	신문 같은 촘촘한 제목, 주황 포인트	편집	noto	edge	line	dark	rule
+apple	넓은 여백과 파랑 하나	미니멀	pre	paper	fill	solid	rule
+binance	검정 표지에 선명한 노랑	강렬	plex	dark	line	bright	gray
+bmw	밝은 바탕에 파랑, 남색 띠 표지	격식	suit	dark	line	solid	gray	c=#1a2129 e=#ffffff a=#1c69d4
+bmw-m	검정 표지에 삼색 줄, 굵은 제목	강렬	gm	dark	line	dark	gray	b=#1c69d4 a=#e22718
+bugatti	검정과 흰색만, 넓은 자간	미니멀	pre	dark	line	dark	rule	e=#ffffff
+cal	회색 단색의 정돈된 화면	미니멀	suit	paper	fill	dark	rule
+claude	미색 종이에 테라코타, 명조 제목	편집	serif	paper	fill	tint	rule
+clay	미색 바탕에 선명한 단색 카드	친근	suit	paper	fill	dark	rule	t=#ff6b5a,#b8e986,#ffd24d
+clickhouse	검정 표지에 형광 노랑, 기술 문서풍	기술	plex	dark	line	bright	gray
+cohere	흰 지면에 짙은 녹흑색 띠	편집	pre	band	line	dark	rule	b=#17433a c=#17332c
+coinbase	선명한 파랑 하나, 깔끔한 카드	격식	suit	split	line	solid	rule
+composio	검정 표지에 전기 파랑	기술	plex	dark	line	solid	gray
+cursor	미색 지면에 주황 하나	기술	pre	paper	line	dark	rule
+dell-1996	검은 틀과 색 리본, 90년대 카탈로그	복고	black	dark	line	solid	solid	b=#0a4d9c
+discord	남색 표지에 보라 파랑, 큰 둥근 카드	친근	gm	dark	fill	solid	gray
+dji	흰 제품 화면, 파랑 알약 버튼	기술	pre	split	fill	solid	rule
+elevenlabs	미색 지면에 옅은 파스텔 번짐	편집	pre	paper	fill	tint	rule	t=#f3e8ff,#dff3ee,#fdeadd
+expo	흰 바탕, 하늘색 번짐, 검정 버튼	기술	pre	paper	line	dark	rule	a=#0d74ce c=#eaf4fd
+ferrari	검정 표지에 빨강 포인트	강렬	pre	dark	line	dark	rule	a=#da291c e=#ff4a3d
+figma	흑백 틀에 파스텔 색면	친근	pre	paper	fill	dark	rule	t=#e4ccff,#c7f8fb,#e2f4a5
+framer	검정 표지에 파랑, 큰 제목	강렬	pre	dark	fill	solid	gray	b=#0071e0
+hashicorp	검정 표지, 제품별 색 포인트	기술	plex	dark	line	dark	rule	a=#7b42bc
+hp	흰 바탕에 전기 파랑, 사선 띠	격식	pre	split	line	solid	gray
+ibm	직각 모서리와 가는 선, 얇은 큰 제목	격식	plex	split	line	solid	gray
+intercom	미색 지면에 주황 하나	친근	pre	paper	line	dark	rule	a=#ff5600
+jobright	민트 초록과 검정 알약	친근	suit	band	fill	bright	rule	c=#00f0a0
+kraken	흰 바탕에 보라	격식	plex	split	fill	solid	rule	b=#5741d8 a=#149e61
+lamborghini	검정 표지에 금색, 강한 제목	강렬	gm	dark	line	dark	gray	a=#ffc000 b=#202020
+linear.app	검정 표지에 연보라, 정밀한 선	미니멀	pre	dark	line	solid	rule
+lovable	양피지 바탕에 먹색	편집	pre	paper	line	dark	rule	b=#1c1c1c a=#3b82f6 c=#f7f4ed
+mastercard	미색 지면에 주황, 큰 둥근 면	격식	suit	paper	fill	dark	rule	b=#141413 a=#cf4500 c=#f3f0ee
+mercury	남보라 표지, 절제된 금융 화면	격식	suit	dark	fill	tint	rule	c=#1e1e2a
+meta	흰 바탕과 파랑, 알약 모서리	친근	suit	band	fill	solid	rule
+minimax	흰 바탕에 검정 버튼, 선명한 색 카드	친근	pre	paper	fill	dark	rule	a=#ff5530 t=#ffe1d6,#e4e6ff,#ffe6f3
+mintlify	흰 문서 화면에 초록	기술	pre	paper	line	dark	rule	a=#0fa87a
+miro	밝은 노랑과 흰 캔버스	친근	suit	band	fill	bright	rule	c=#ffd02f a=#ffd02f t=#ffe8d9,#d9f4ee,#e3e6ff
+mistral.ai	노을빛 주황과 미색	강렬	serif	band	fill	dark	rule	b=#1f1f1f c=#ffa110 a=#fa520f
+mobbin	흰 화면에 먹색, 알약 모서리	미니멀	pre	paper	fill	dark	rule
+mongodb	짙은 청록 표지에 잎 초록	기술	suit	dark	line	tint	rule	b=#00684a c=#001e2b
+mydealz	촘촘한 카드와 초록	친근	pre	band	line	solid	gray	b=#23802d c=#23802d
+nerdwallet	초록 띠 표지, 민트 면, 가로선 표	편집	suit	band	line	tint	rule
+nike	흑백과 아주 굵은 제목	강렬	gm	dark	fill	dark	rule	a=#111111 e=#ffffff
+nintendo-2001	연보라 금속 판과 호박색 막대	복고	black	band	fill	solid	solid	b=#4a5a9c a=#f5a400 c=#8f9bd0
+notion	남색 표지, 둥근 파스텔 카드	친근	pre	dark	fill	tint	gray	c=#0a1530 e=#d6b6f6 t=#ffe8d4,#d9f3e1,#dcecfa
+nvidia	검정 표지에 초록, 직각	기술	pre	dark	line	solid	gray	b=#4a7300 a=#76b900
+ollama	흑백 터미널풍	미니멀	suit	paper	line	dark	rule
+opencode.ai	미색 바탕, 고정폭 글꼴	기술	mono	paper	line	dark	rule
+oracle	따뜻한 회색 단계와 먹색	격식	serif	paper	line	dark	rule
+oura	미색 종이와 가는 명조 제목	편집	serif	paper	fill	tint	rule
+pinterest	흰 바탕에 빨강, 큰 둥근 카드	친근	suit	edge	fill	dark	rule
+playstation	파랑 표지, 조용한 얇은 제목	강렬	pre	band	line	solid	rule	b=#0065bd c=#0065bd
+posthog	미색 바탕에 주황 노랑, 손맛	친근	plex	paper	line	bright	gray	a=#f7a501
+raycast	검정 표지, 가는 테두리 카드	기술	pre	dark	line	dark	rule	a=#ff6363 e=#ff8a8a
+renault	흑백에 햇빛 노랑, 직각	강렬	pre	dark	line	bright	gray
+replicate	미색 바탕에 뜨거운 주황, 큰 제목	강렬	paper	paper	fill	dark	rule
+resend	검정 표지에 큰 명조 제목	편집	serif	dark	line	dark	rule
+revolut	검정 표지에 코발트 보라, 큰 둥근 카드	강렬	suit	dark	fill	solid	rule	a=#494fdf e=#9ea2f5
+runwayml	영화 같은 검정 표지, 흰 지면	편집	pre	dark	line	dark	rule	b=#1a1a1a a=#767d88
+sanity	검정 표지에 산호 빨강, 편집 지면	편집	plex	dark	line	dark	rule	b=#212121 a=#f36458 e=#ff8d83
+sap	흰 바탕과 평평한 파랑 띠	격식	noto	band	line	solid	gray
+sentry	짙은 보라 표지에 라임	기술	suit	dark	line	dark	rule	b=#4e2a9a a=#c2ef4e c=#1f1633
+shopify	검정 표지에 네온 초록, 아주 얇은 제목	강렬	pre	dark	line	dark	rule	b=#0b5d45 a=#36f4a4 c=#02090a
+slack	가지색 표지와 크림 라벤더	친근	suit	dark	fill	tint	rule	a=#ecb22e
+spacex	흑백 우주 표지, 넓은 자간	미니멀	pre	dark	line	dark	rule	e=#ffffff
+spotify	검정 표지에 선명한 초록	강렬	suit	dark	fill	solid	gray	b=#0f7a37 a=#1ed760 c=#121212
+starbucks	네 단계 초록과 따뜻한 크림	친근	suit	band	fill	tint	rule	b=#006241 a=#cba258 c=#1e3932
+stripe	남보라 제목, 얇고 우아한 글씨	격식	pre	band	line	solid	rule	b=#533afd c=#533afd
+supabase	흰 바탕과 검정에 에메랄드 하나	기술	suit	dark	line	tint	rule	b=#187c53 c=#121212
+superhuman	짙은 남보라 표지, 고급스러운 여백	격식	pre	dark	fill	dark	rule	a=#8a6fe8 e=#cbb7fb
+tesla	극단적 여백과 파랑 하나	미니멀	pre	paper	fill	solid	rule	b=#3e6ae1 c=#f4f4f4
+theverge	검정 표지에 민트와 보라, 아주 굵은 제목	강렬	black	dark	line	solid	rule	b=#5200ff a=#3cffd0 c=#131313
+together.ai	검정 띠 표지, 주황·자홍·연보라	기술	pre	dark	fill	dark	rule	a=#fc4c02 t=#ffe3d6,#fbdcf3,#e0e2fb
+uber	흑백의 굵고 촘촘한 글씨	강렬	gm	dark	fill	dark	rule	e=#ffffff
+vercel	흑백 정밀, 가는 선	미니멀	pre	paper	line	dark	rule
+vodafone	빨강 장 띠와 아주 큰 제목	강렬	gm	band	line	dark	rule	c=#e60000
+voltagent	검정 표지에 에메랄드, 터미널풍	기술	mono	dark	line	solid	rule	b=#0a7c54 a=#00d992
+warp	짙은 갈흑 표지, 따뜻한 터미널	기술	plex	dark	line	dark	rule	b=#3a342f a=#b8a06a c=#2b2622
+webflow	먹색 글씨에 다섯 제품 색	친근	pre	paper	line	dark	rule	b=#146ef5 t=#e5edff,#efe5ff,#ffe9d9
+wired	신문 지면, 명조 제목, 파란 링크	편집	serif	paper	line	dark	rule	a=#057dbc
+wise	연두색 표지와 짙은 초록	친근	gm	band	fill	bright	rule	b=#163300 c=#9fe870 a=#9fe870
+x.ai	흑백 미래풍, 얇은 제목	미니멀	pre	dark	line	dark	rule
+zapier	따뜻한 주황과 미색 지면	친근	suit	paper	line	dark	rule	a=#ff4f00

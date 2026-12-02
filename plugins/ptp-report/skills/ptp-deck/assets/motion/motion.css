@@ -1,0 +1,60 @@
+/* ptp-deck 모션 층(선택): assets/deck.css 뒤에 온다. #deck의 data-motion(카메라 방식)이 있을 때만 쓴다. 발표 중에만 움직이고 보기·편집·인쇄에는 영향을 주지 않는다 */
+:root{--mo-t:760ms;--mo-ease:cubic-bezier(.22,.8,.2,1);--mx:1;--my:0;--mo-bg:#0b0f16}
+html[data-mo-level=calm]{--mo-t:620ms}html[data-mo-level=bold]{--mo-t:900ms}
+body.present.mo{background:var(--mo-bg);overflow:hidden}
+body.present.mo #deck{overflow:hidden}
+html.mo-run body.present .sheet-wrap.active{view-transition-name:mo-sheet}
+html.mo-run.mo-portal body.present .sheet-wrap.active.mo-from{view-transition-name:mo-back}
+.mo-fit{width:fit-content!important}
+/* 이어지는 선(모든 쪽에 하나): 표지 띠 → 머리글 진행선 → 간지 기둥 → 마무리 띠로 모양을 바꾸며 이어진다 */
+.sheet>.mo-thread{position:absolute;z-index:6;display:block;background:var(--accent);pointer-events:none}
+body.present.mo .cover .cover-label::before,body.present.mo .thanks-rule{visibility:hidden}
+body.present.mo .section-number{box-shadow:none}
+.mo-w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.06em 0;margin:-.06em 0}.mo-w>span{display:inline-block}
+/* 줌(카메라가 개체로 다가감) */
+body.present.mo .sheet-wrap.active{transform-origin:0 0}
+body.present.mo .sheet-wrap.mo-cam{transition:transform var(--mo-t) var(--mo-ease)}
+body.present.mo .sheet-wrap.mo-zoomed .mo-dim{opacity:.22;transition:opacity .45s}
+/* 전체 지도(O) */
+body.present.mo.mo-map #deck{display:grid;grid-template-columns:repeat(var(--mc,4),max-content);gap:18px;justify-content:center;align-content:center;height:100vh;overflow:auto;padding:24px}
+body.present.mo.mo-map .sheet-wrap{display:block;cursor:pointer;outline:3px solid transparent;outline-offset:3px;transform:none!important}
+body.present.mo.mo-map .sheet-wrap.active{outline-color:var(--accent)}body.present.mo.mo-map .sheet-wrap:hover{outline-color:#fff}
+body.present.mo.mo-map .sheet-wrap *{pointer-events:none}body.present.mo.mo-map [data-step]{opacity:1!important;transform:none!important}
+/* ===== 장면 전환 ===== */
+::view-transition{background:var(--mo-bg)}
+::view-transition-old(root),::view-transition-new(root){animation:none}::view-transition-old(root){display:none}
+::view-transition-group(*){animation-duration:var(--mo-t);animation-timing-function:var(--mo-ease)}
+::view-transition-image-pair(mo-sheet){isolation:auto}
+::view-transition-old(mo-sheet),::view-transition-new(mo-sheet){mix-blend-mode:normal;animation-duration:var(--mo-t);animation-timing-function:var(--mo-ease);animation-fill-mode:both;width:100%;height:100%}
+/* 이어지는 개체: 크기와 자리가 이어지고 글자는 짧게 바뀐다 */
+::view-transition-old(.mo-k),::view-transition-new(.mo-k){width:100%;height:100%;object-fit:contain;object-position:left center;animation-duration:calc(var(--mo-t)*.38);mix-blend-mode:normal}
+::view-transition-old(.mo-same),::view-transition-new(.mo-same){animation:none;mix-blend-mode:normal}::view-transition-old(.mo-same){display:none}
+::view-transition-old(.mo-box),::view-transition-new(.mo-box){object-fit:fill}
+/* track: 하나의 긴 지면 위를 카메라가 옆(같은 섹션)·아래(다음 섹션)로 이동 */
+@keyframes moTrackOut{to{transform:translate(calc(var(--mx)*-100%),calc(var(--my)*-100%))}}
+@keyframes moTrackIn{from{transform:translate(calc(var(--mx)*100%),calc(var(--my)*100%))}}
+html[data-mo=track]::view-transition-old(mo-sheet){animation-name:moTrackOut}html[data-mo=track]::view-transition-new(mo-sheet){animation-name:moTrackIn}
+/* dolly: 카메라가 앞으로 파고들거나 뒤로 물러남 */
+@keyframes moInOut{0%{transform:none;opacity:1}18%{opacity:1}62%{opacity:0}100%{transform:scale(1.45);opacity:0}}
+@keyframes moInIn{0%{transform:scale(.8);opacity:0}22%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes moBackOut{0%{transform:none;opacity:1}100%{transform:scale(.72);opacity:0}}
+@keyframes moBackIn{0%{transform:scale(1.45);opacity:0}45%{opacity:1}100%{transform:none;opacity:1}}
+html[data-mo=dolly]::view-transition-old(mo-sheet){animation-name:moInOut;z-index:2}html[data-mo=dolly]::view-transition-new(mo-sheet){animation-name:moInIn}
+html[data-mo=dolly-back]::view-transition-old(mo-sheet){animation-name:moBackOut}html[data-mo=dolly-back]::view-transition-new(mo-sheet){animation-name:moBackIn;z-index:2}
+/* orbit: 카메라가 입체로 돌아 옆면의 다음 쪽을 봄 */
+@keyframes moOrbOut{0%{transform:perspective(2200px) translateX(0) rotateY(0)}100%{transform:perspective(2200px) translateX(calc(var(--mx)*-92%)) rotateY(calc(var(--mx)*-58deg));filter:brightness(.55)}}
+@keyframes moOrbIn{0%{transform:perspective(2200px) translateX(calc(var(--mx)*92%)) rotateY(calc(var(--mx)*58deg));filter:brightness(.55)}100%{transform:perspective(2200px) translateX(0) rotateY(0)}}
+html[data-mo=orbit]::view-transition-old(mo-sheet){animation-name:moOrbOut;transform-origin:calc(50% + var(--mx)*50%) 50%}html[data-mo=orbit]::view-transition-new(mo-sheet){animation-name:moOrbIn;transform-origin:calc(50% - var(--mx)*50%) 50%}
+/* canvas: 뒤로 물러나 → 지면을 가로질러 → 다시 다가감 */
+@keyframes moCanOut{0%{transform:none}32%{transform:scale(.56)}100%{transform:translate(calc(var(--mx)*-116%),calc(var(--my)*-116%)) scale(.56)}}
+@keyframes moCanIn{0%{transform:translate(calc(var(--mx)*66%),calc(var(--my)*66%)) scale(.56);opacity:0}14%{opacity:1}32%{transform:translate(calc(var(--mx)*62%),calc(var(--my)*62%)) scale(.56)}68%{transform:scale(.56)}100%{transform:none}}
+html[data-mo=canvas]{--mo-t:1150ms}html[data-mo=canvas][data-mo-level=calm]{--mo-t:980ms}html[data-mo=canvas]::view-transition-old(mo-sheet){animation-name:moCanOut;animation-timing-function:cubic-bezier(.6,0,.2,1)}html[data-mo=canvas]::view-transition-new(mo-sheet){animation-name:moCanIn;animation-timing-function:cubic-bezier(.6,0,.2,1)}
+/* portal: 누른 개체(목차 항목·카드)가 그대로 커져 다음 쪽이 됨 */
+@keyframes moBackZoom{to{transform:scale(1.35);opacity:0}}
+html[data-mo=portal]::view-transition-old(mo-sheet){animation:moFadeOut calc(var(--mo-t)*.5) both;object-fit:fill}html[data-mo=portal]::view-transition-new(mo-sheet){animation:moFadeIn calc(var(--mo-t)*.6) both;object-fit:fill}
+html[data-mo=portal]::view-transition-old(mo-back){animation:moBackZoom var(--mo-t) var(--mo-ease) both;transform-origin:var(--px,50%) var(--py,50%)}
+@keyframes moFadeOut{to{opacity:0}}@keyframes moFadeIn{from{opacity:0}}
+/* map: 지도 열고 닫기 */
+html[data-mo=map]::view-transition-old(root){display:block;animation:moFadeOut .35s both}html[data-mo=map]::view-transition-new(root){animation:moFadeIn .5s both}
+html[data-mo=map]::view-transition-old(mo-sheet){animation:none;display:none}html[data-mo=map]::view-transition-new(mo-sheet){animation:none}
+@media print{.mo-thread{display:none!important}.sheet-wrap{transform:none!important}.mo-dim{opacity:1!important}}
