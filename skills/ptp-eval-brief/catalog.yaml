@@ -1,0 +1,22 @@
+title: 평가위원회 안내자료
+summary: 과업지시서·개최계획을 주면 용역 선정평가위원회 안내자료(발표 기획안·A4 브리핑·PPTX)를 만들고 제척·기피 확인이 필요한 조합을 점검
+category: 기획·발표·보고
+version: 1.0.0
+owner: 포항테크노파크
+outputs: [html, pptx, text]
+tags: [평가위원회, 선정평가, 용역, 제안서 평가, 협상에 의한 계약, 브리핑, 제척, 기피, 회피, 발표자료, 안내자료]
+examples:
+  - "이 과업지시서와 개최계획으로 평가위원회 안내자료 만들어줘"
+  - "위원 명단과 접수기업 임원 명단을 대조해서 제척·기피 확인할 것 찾아줘"
+  - "기존 안내자료에 빠진 안내 항목이 있는지 점검해줘"
+process:
+  - { title: 사실 확정, desc: "과업지시서·개최계획에서 일정·배점·규정 원문" }
+  - { title: 테마·항목 선택, desc: "색·글꼴과 안내 항목을 한 번에 확인" }
+  - { title: 기획안 작성, desc: "발표 스크립트 중심 슬라이드 기획안(MD)" }
+  - { title: 브리핑·PPTX, desc: "A4 1~2쪽 HTML 브리핑과 발표용 PPTX" }
+  - { title: 이해관계 점검, desc: "위원·접수기업 대조, 판단은 간사·위원회" }
+  - { title: 대조·전달, desc: "세 자료의 내용 일치와 넘침 확인" }
+compat:
+  claude:  { level: full,    note: "기획안·HTML·PPTX 생성까지 (코드 실행이 켜진 환경, PPTX는 Node.js 필요)" }
+  chatgpt: { level: full,    note: "Codex 화면에서 기획안·HTML·PPTX까지 (Node.js 필요). 대화·프로젝트에서는 기획안·HTML 초안까지" }
+  gemini:  { level: partial, note: 기획안과 HTML 초안까지. PPTX 생성과 글꼴 설치는 빠질 수 있음 }
