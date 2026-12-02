@@ -16,14 +16,14 @@
 `examples/charts-demo.html`은 Chart.js 차트 12종 예시다(인터넷 연결 필요, 없으면 표로 표시).
 `examples/echarts-qr-demo.html`은 ECharts 차트(생키·게이지·트리맵·히트맵·깔때기·관계도)와 QR 코드 예시다(차트는 인터넷 연결 필요, QR 코드는 인터넷 없이도 그려짐).
 `examples/motion-demo.html`은 대본에서 연출을 자동으로 붙인 모션 예시다(12쪽, 수치는 가상). 대본은 `examples/motion-demo-script.md`.
-`examples/style-gallery.html`은 getdesign.md 스타일 86종을 한눈에 보는 갤러리다(검색·성격별 보기, 수치는 가상, 글꼴은 인터넷 연결 필요).
+`examples/style-gallery.html`은 getdesign.md 스타일 85종을 한눈에 보는 갤러리다(검색·성격별 보기, 수치는 가상, 글꼴은 인터넷 연결 필요).
 `examples/layout-catalog.html`은 표지 3종(기본형·간결형·띠형), 목차 쪽, 추가 쪽 유형(P~Z), 밀도 단계 표시 예시다(수치는 가상).
 
 ## 구성
 - SKILL.md: 스킬 본문(CSS·JS·쪽 유형·밀도 기준·검수 절차)
 - assets/: 재단 CI 로고(가로형 한글·한영·영문 약식, 세로형 한영 공식, 심볼, 각 흰색판). 압축을 풀 때 SKILL.md와 같은 폴더 구조를 유지해야 로고가 들어간다. assets/vendor/qrcode.js는 QR 코드 도구(qrcode-generator, MIT)
 - assets/extras/: 표지 배경 효과 모음(물결선·궤도·연결망, 보관용 — 배경 그림과 어울릴 때만 사용)
-- assets/styles/: getdesign.md 스타일 86종(themes.json), 공통 CSS(style-layer.css), 변환 기준표(curation.tsv), 원본 라이선스(MIT)
+- assets/styles/: getdesign.md 스타일 85종(themes.json), 공통 CSS(style-layer.css), 변환 기준표(curation.tsv), 원본 라이선스(MIT)
 - assets/motion/: 모션 엔진(motion.js·motion.css)
 - scripts/deck_motion.py: 모션 넣기·빼기 도구
 - scripts/deck_direct.py: 대본을 읽어 쪽·개체에 연출을 자동으로 붙이는 도구

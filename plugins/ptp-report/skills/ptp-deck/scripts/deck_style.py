@@ -9,7 +9,7 @@
   python deck_style.py css                       시안용 공통 CSS(스타일 층)
   python deck_style.py gallery <저장.html>       전체 스타일 갤러리 만들기
   python deck_style.py convert <DESIGN.md> [이름]  받은 DESIGN.md를 변환해 themes.json에 추가
-  python deck_style.py rebuild <폴더>            (관리용) DESIGN.md 폴더 전체를 다시 변환
+  python deck_style.py rebuild <폴더>            (관리용) DESIGN.md 폴더에서 curation.tsv에 있는 것만 다시 변환
 """
 import base64, colorsys, json, pathlib, re, sys
 
@@ -36,7 +36,7 @@ FONT_NAME = {'pre': '프리텐다드', 'suit': 'SUIT', 'plex': 'IBM Plex Sans KR
              'serif': '명조 제목', 'mono': '나눔고딕코딩 제목', 'black': '검은고딕 제목'}
 
 # 한글로 부르는 이름
-KO = {p.split(' ', 1)[0]: p.split(' ', 1)[1] for p in '''1win 원윈;airbnb 에어비앤비;airtable 에어테이블;aljazeera 알자지라;apple 애플;binance 바이낸스;bmw 비엠더블유;bmw-m 비엠더블유엠;bugatti 부가티;cal 칼 캘닷컴;claude 클로드;clay 클레이;clickhouse 클릭하우스;cohere 코히어;coinbase 코인베이스;composio 컴포지오;cursor 커서;dell-1996 델;discord 디스코드;dji 디제이아이;elevenlabs 일레븐랩스;expo 엑스포;ferrari 페라리;figma 피그마;framer 프레이머;hashicorp 하시코프;hp 에이치피 휴렛팩커드;ibm 아이비엠;intercom 인터콤;jobright 잡라이트;kraken 크라켄;lamborghini 람보르기니;linear.app 리니어;lovable 러버블;mastercard 마스터카드;mercury 머큐리;meta 메타;minimax 미니맥스;mintlify 민트리파이;miro 미로;mistral.ai 미스트랄;mobbin 모빈;mongodb 몽고디비;mydealz 마이딜즈;nerdwallet 너드월렛;nike 나이키;nintendo-2001 닌텐도;notion 노션;nvidia 엔비디아;ollama 올라마;opencode.ai 오픈코드;oracle 오라클;oura 오우라;pinterest 핀터레스트;playstation 플레이스테이션;posthog 포스트호그;raycast 레이캐스트;renault 르노;replicate 레플리케이트;resend 리센드;revolut 레볼루트;runwayml 런웨이;sanity 새니티;sap 에스에이피;sentry 센트리;shopify 쇼피파이;slack 슬랙;spacex 스페이스엑스;spotify 스포티파이;starbucks 스타벅스;stripe 스트라이프;supabase 수파베이스;superhuman 슈퍼휴먼;tesla 테슬라;theverge 더버지;together.ai 투게더;uber 우버;vercel 버셀;vodafone 보다폰;voltagent 볼트에이전트;warp 워프;webflow 웹플로우;wired 와이어드;wise 와이즈;x.ai 엑스에이아이;zapier 재피어'''.split(';')}
+KO = {p.split(' ', 1)[0]: p.split(' ', 1)[1] for p in '''airbnb 에어비앤비;airtable 에어테이블;aljazeera 알자지라;apple 애플;binance 바이낸스;bmw 비엠더블유;bmw-m 비엠더블유엠;bugatti 부가티;cal 칼 캘닷컴;claude 클로드;clay 클레이;clickhouse 클릭하우스;cohere 코히어;coinbase 코인베이스;composio 컴포지오;cursor 커서;dell-1996 델;discord 디스코드;dji 디제이아이;elevenlabs 일레븐랩스;expo 엑스포;ferrari 페라리;figma 피그마;framer 프레이머;hashicorp 하시코프;hp 에이치피 휴렛팩커드;ibm 아이비엠;intercom 인터콤;jobright 잡라이트;kraken 크라켄;lamborghini 람보르기니;linear.app 리니어;lovable 러버블;mastercard 마스터카드;mercury 머큐리;meta 메타;minimax 미니맥스;mintlify 민트리파이;miro 미로;mistral.ai 미스트랄;mobbin 모빈;mongodb 몽고디비;mydealz 마이딜즈;nerdwallet 너드월렛;nike 나이키;nintendo-2001 닌텐도;notion 노션;nvidia 엔비디아;ollama 올라마;opencode.ai 오픈코드;oracle 오라클;oura 오우라;pinterest 핀터레스트;playstation 플레이스테이션;posthog 포스트호그;raycast 레이캐스트;renault 르노;replicate 레플리케이트;resend 리센드;revolut 레볼루트;runwayml 런웨이;sanity 새니티;sap 에스에이피;sentry 센트리;shopify 쇼피파이;slack 슬랙;spacex 스페이스엑스;spotify 스포티파이;starbucks 스타벅스;stripe 스트라이프;supabase 수파베이스;superhuman 슈퍼휴먼;tesla 테슬라;theverge 더버지;together.ai 투게더;uber 우버;vercel 버셀;vodafone 보다폰;voltagent 볼트에이전트;warp 워프;webflow 웹플로우;wired 와이어드;wise 와이즈;x.ai 엑스에이아이;zapier 재피어'''.split(';')}
 
 # ---------- 색 계산 ----------
 def rgb(h):
@@ -293,7 +293,7 @@ def main(a):
         t = convert(f.read_text(encoding='utf-8'), slug, curation().get(slug)); d = load()
         d['themes'] = sorted([x for x in d['themes'] if x['slug'] != slug] + [t], key=lambda x: x['slug']); save(d); print('추가:', slug)
     elif c == 'rebuild':
-        cu = curation(); ts = [convert(p.read_text(encoding='utf-8'), p.stem, cu.get(p.stem)) for p in sorted(pathlib.Path(a[1]).glob('*.md'))]
-        save({'source': a[2] if len(a) > 2 else '', 'themes': sorted(ts, key=lambda x: x['slug'])}); print(len(ts), '종 변환 · 설명 없음:', [t['slug'] for t in ts if t['slug'] not in cu])
+        cu = curation(); fs = sorted(pathlib.Path(a[1]).glob('*.md')); ts = [convert(p.read_text(encoding='utf-8'), p.stem, cu[p.stem]) for p in fs if p.stem in cu]
+        save({'source': a[2] if len(a) > 2 else '', 'themes': sorted(ts, key=lambda x: x['slug'])}); print(len(ts), '종 변환 · curation.tsv에 없어 넣지 않음:', [p.stem for p in fs if p.stem not in cu])
     else: print(__doc__)
 if __name__ == '__main__': main(sys.argv[1:])

@@ -1,6 +1,6 @@
 ---
 name: "ptp-deck"
-description: "자료(문서·수치·메모)로 포항테크노파크 발표자료를 단일 HTML로 만든다(인쇄·PDF). 비율·색·타이포그래피·밀도를 보기로 묻고 HTML 디자인 시안을 고르게 한 뒤 발표 유형별 흐름으로 완성한다. getdesign.md 스타일 86종과 카메라 모션을 입힌다. '발표자료 만들어줘', '현장방문·성과보고 자료', '노션 스타일 발표자료' 요청에 사용."
+description: "자료(문서·수치·메모)로 포항테크노파크 발표자료를 단일 HTML로 만든다(인쇄·PDF). 비율·색·타이포그래피·밀도를 보기로 묻고 HTML 디자인 시안을 고르게 한 뒤 발표 유형별 흐름으로 완성한다. getdesign.md 스타일 85종과 카메라 모션을 입힌다. '발표자료 만들어줘', '현장방문·성과보고 자료', '노션 스타일 발표자료' 요청에 사용."
 ---
 
 # 포항테크노파크 발표자료 제작
@@ -21,7 +21,7 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 | 질문 | 보기(첫 보기는 모두 "시안으로 비교") |
 |---|---|
 | 비율 | A4 가로(인쇄·배포 겸용) / 16:9(화면 발표) / 4:3 |
-| 색·스타일 | 포항TP 파랑 / getdesign 스타일(86종) / 청록·차콜 등 다른 색 — 스타일 이름("노션 스타일")은 직접 입력 |
+| 색·스타일 | 포항TP 파랑 / getdesign 스타일(85종) / 청록·차콜 등 다른 색 — 스타일 이름("노션 스타일")은 직접 입력 |
 | 타이포그래피 | 절제(서체 하나·작은 제목) / 표준 / 적극(굵은 제목 서체·큰 제목과 숫자) — 원하는 서체 이름은 직접 입력 |
 | 밀도 | 발표형(글 적게·크게) / 표준 / 상세(표·근거 많이) / 배포·보고서형(작게·촘촘하게) — "글씨 더 크게", "한 쪽에 더 많이"처럼 직접 입력 가능 |
 
@@ -48,7 +48,7 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 | 항목 | 기본값 | 사용자가 주면 |
 |---|---|---|
 | 크기 | A4 가로 | 디자인 보기 질문·시안 선택 |
-| 색·글꼴·스타일 | 포항TP 파랑 · 프리텐다드 | 디자인 보기 질문·시안 선택, 스타일 모음(86종), 기관 서식이 있으면 그 색 |
+| 색·글꼴·스타일 | 포항TP 파랑 · 프리텐다드 | 디자인 보기 질문·시안 선택, 스타일 모음(85종), 기관 서식이 있으면 그 색 |
 | 공개 범위 | 내부용 | 외부 공유본이면 정보 범위와 출처 표시 조정 |
 | 발표 유형·목적 | 자료에서 판단(현장방문 자료면 현장방문형, 실적표 중심이면 성과보고형) | 시안 선택 때 고친 값 |
 | 기관명 | 포항테크노파크 | 그대로 교체 |
@@ -126,9 +126,9 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 - 적극은 제목이 커지므로 제목을 한 줄(약 24자) 안으로 쓴다. 넘침 검사에서 걸리면 문장을 줄이고, 글자 크기는 줄이지 않는다.
 - 명조 제목은 절제·표준과 함께 쓴다(적극의 큰 명조는 무거워 보인다).
 
-## 스타일 모음 (getdesign.md 86종)
+## 스타일 모음 (getdesign.md 85종)
 
-포항TP 기본 디자인 대신 고를 수 있는 스타일이다. 공개 DESIGN.md 모음(getdesign.md, 공식 패키지 `getdesign` 0.6.26, MIT)의 무료 템플릿 **86종 전부**를 발표자료용으로 바꿔 `assets/styles/`에 담았다. 쪽 유형·발표·편집·인쇄 기능은 그대로이고 색·글꼴·모서리·카드·표·표지 모양만 바뀐다.
+포항TP 기본 디자인 대신 고를 수 있는 스타일이다. 공개 DESIGN.md 모음(getdesign.md, 공식 패키지 `getdesign` 0.6.26, MIT)의 무료 템플릿 86종 가운데 공공기관 자료에 맞지 않는 도박 서비스 1종을 뺀 **85종**을 발표자료용으로 바꿔 `assets/styles/`에 담았다. 쪽 유형·발표·편집·인쇄 기능은 그대로이고 색·글꼴·모서리·카드·표·표지 모양만 바뀐다.
 
 | 성격 | 어울리는 자료 | 스타일 이름 |
 |---|---|---|
@@ -137,13 +137,12 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 | 기술 | 기술·데이터·AI 과제 | clickhouse · composio · cursor · dji · expo · hashicorp · mintlify · mongodb · nvidia · opencode.ai · raycast · sentry · supabase · together.ai · voltagent · warp |
 | 편집 | 배포·읽는 보고서 | airtable · aljazeera · claude · cohere · elevenlabs · lovable · nerdwallet · oura · resend · runwayml · sanity · wired |
 | 친근 | 교육·행사·사업 소개 | airbnb · clay · discord · figma · intercom · jobright · meta · minimax · miro · mydealz · notion · pinterest · posthog · slack · starbucks · webflow · wise · zapier |
-| 강렬 | 홍보·모집·대형 화면 | 1win · binance · bmw-m · ferrari · framer · lamborghini · mistral.ai · nike · playstation · renault · replicate · revolut · shopify · spotify · theverge · uber · vodafone |
+| 강렬 | 홍보·모집·대형 화면 | binance · bmw-m · ferrari · framer · lamborghini · mistral.ai · nike · playstation · renault · replicate · revolut · shopify · spotify · theverge · uber · vodafone |
 | 복고 | 가벼운 행사 | dell-1996 · nintendo-2001 |
 
 **고르기**
 - 이름(영문·한글 발음 모두)이나 느낌("따뜻한 종이 느낌")을 말하면 `python scripts/deck_style.py list <검색어>`로 찾는다. 검색어 없이 쓰면 전체 목록과 한 줄 설명이 나온다. 눈으로 고르려면 `examples/style-gallery.html`(검색·성격별 보기)을 전달한다.
 - 사용자가 고르지 않았으면 주제에 맞는 **표지 모양과 성격이 서로 다른 셋**을 시안으로 낸다. 추천이 없을 때는 격식 있는 보고 `ibm`, 읽는 보고서 `nerdwallet`, 교육·행사 `notion`.
-- 공공기관 자료에 맞지 않는 업종의 이름(`1win` 같은 도박 서비스)은 사용자가 이름을 말할 때만 쓰고 추천하지 않는다.
 
 **입히기** — 쪽 HTML에 CSS·JS를 넣은 다음(파일 구성의 넣기 코드 실행 뒤) 실행한다. 완성된 덱도 같은 명령으로 스타일을 바꾸거나 걷어낸다.
 

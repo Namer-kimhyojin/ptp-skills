@@ -1,5 +1,4 @@
 # slug	한 줄 설명	성격	글꼴	표지	카드	강조블록	표	추가값(b=데이터색 a=포인트 c=표지바탕 e=표지 강조글자 t=파스텔 카드색)
-1win	검정 표지에 초록 하나, 또렷한 산세리프	강렬	gm	dark	fill	solid	gray	b=#007d33
 airbnb	흰 바탕에 산호색, 둥근 카드	친근	suit	edge	line	tint	rule	a=#ff385c c=#e00b41
 airtable	흰 편집 지면에 진한 색 카드	편집	suit	paper	fill	dark	rule	b=#1b61c9 t=#fcab79,#a8d8c4,#f7e7a1
 aljazeera	신문 같은 촘촘한 제목, 주황 포인트	편집	noto	edge	line	dark	rule
