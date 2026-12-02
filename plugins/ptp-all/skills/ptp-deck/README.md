@@ -15,7 +15,7 @@
 글꼴은 무료 웹폰트(프리텐다드 기본, SUIT·G마켓 산스·페이퍼로지·본고딕·명조·IBM Plex)를 쓰고, 인터넷이 없으면 맑은 고딕으로 보인다.
 `examples/charts-demo.html`은 Chart.js 차트 12종 예시다(인터넷 연결 필요, 없으면 표로 표시).
 `examples/echarts-qr-demo.html`은 ECharts 차트(생키·게이지·트리맵·히트맵·깔때기·관계도)와 QR 코드 예시다(차트는 인터넷 연결 필요, QR 코드는 인터넷 없이도 그려짐).
-`examples/motion-demo.html`은 모션 예시다(카메라 이동·줌·이어지는 개체·전체 지도, 12쪽, 수치는 가상).
+`examples/motion-demo.html`은 대본에서 연출을 자동으로 붙인 모션 예시다(12쪽, 수치는 가상). 대본은 `examples/motion-demo-script.md`.
 `examples/style-gallery.html`은 getdesign.md 스타일 86종을 한눈에 보는 갤러리다(검색·성격별 보기, 수치는 가상, 글꼴은 인터넷 연결 필요).
 `examples/layout-catalog.html`은 표지 3종(기본형·간결형·띠형), 목차 쪽, 추가 쪽 유형(P~Z), 밀도 단계 표시 예시다(수치는 가상).
 
@@ -26,6 +26,7 @@
 - assets/styles/: getdesign.md 스타일 86종(themes.json), 공통 CSS(style-layer.css), 변환 기준표(curation.tsv), 원본 라이선스(MIT)
 - assets/motion/: 모션 엔진(motion.js·motion.css)
 - scripts/deck_motion.py: 모션 넣기·빼기 도구
+- scripts/deck_direct.py: 대본을 읽어 쪽·개체에 연출을 자동으로 붙이는 도구
 - scripts/deck_style.py: 스타일 찾기·입히기·변환 도구(Python 표준 기능만 사용)
 - examples/: 샘플 덱(5쪽, 간결형 표지)과 쪽 유형 예시(15쪽, 표지 3종·목차·P~Z), 디자인 시안 예시(3안), 발표 효과 예시, Chart.js 차트 예시, ECharts·QR 코드 예시
 

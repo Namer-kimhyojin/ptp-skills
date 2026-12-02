@@ -21,6 +21,9 @@ body.present.mo.mo-map .sheet-wrap{display:block;cursor:pointer;outline:3px soli
 body.present.mo.mo-map .sheet-wrap.active{outline-color:var(--accent)}body.present.mo.mo-map .sheet-wrap:hover{outline-color:#fff}
 body.present.mo.mo-map .sheet-wrap *{pointer-events:none}body.present.mo.mo-map [data-step]{opacity:1!important;transform:none!important}
 /* ===== 장면 전환 ===== */
+/* 포인터·궤적은 전환 그림 위에 두고 움직임 없이 지금 위치를 그대로 보인다 */
+html.mo-run body.laser #laser{view-transition-name:mo-laser}html.mo-run body.laser #trail{view-transition-name:mo-trail}
+::view-transition-group(mo-laser),::view-transition-group(mo-trail){animation:none;z-index:99}::view-transition-old(mo-laser),::view-transition-old(mo-trail){display:none}::view-transition-new(mo-laser),::view-transition-new(mo-trail){animation:none;mix-blend-mode:normal}
 ::view-transition{background:var(--mo-bg)}
 ::view-transition-old(root),::view-transition-new(root){animation:none}::view-transition-old(root){display:none}
 ::view-transition-group(*){animation-duration:var(--mo-t);animation-timing-function:var(--mo-ease)}

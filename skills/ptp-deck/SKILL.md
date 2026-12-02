@@ -69,7 +69,7 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 0. **디자인 보기 질문.** 위 "시작 전 확인 질문" ①을 한 번에 묻고 답을 받는다.
 1. **발표 설계.** 발표 목적을 한 문장으로, 청중(역할·사전 지식·궁금해할 것·결정 권한)과 핵심 메시지(청중이 기억할 것과 발표 후 판단·행동), 범위(대상 사업·지역·기관, 집계 기간·기준일, 비교 대상)를 정한다. 여러 목적이 섞이면 발표 직후 청중이 해야 할 판단·행동을 기준으로 하나를 고른다. 보여 주고 싶은 것을 나열하지 말고 청중이 얻고 싶은 결과에서 출발한다. 설득이 필요한 발표(기획·제안·협력·모집)는 아래 "설득형 발표의 여섯 요소"를 쪽 구성표에 대응시킨다.
 2. **자료 읽기와 사실 정리.** 첨부 파일을 형식에 맞는 방법으로 끝까지 읽고 "자료 정리와 수치 기준"에 따라 핵심 사실과 지표를 뽑는다. 숫자는 원문에서 다시 확인한다.
-3. **흐름과 쪽 구성표.** "발표 유형별 흐름"에서 흐름을 고르고, 섹션 3~4개(01~04)로 묶는다. 표지 형태·목차 여부를 정하고, 쪽마다 "결론 문장(h2) + 쪽 유형 + 밀도 단계"를 먼저 쓴 뒤, 제목만 이어 읽어도 발표가 되는지 확인한다. 쪽당 주장은 하나.
+3. **흐름과 쪽 구성표.** (모션·대본을 쓰면 "대본과 연출"대로 할 말부터 쓴다.) "발표 유형별 흐름"에서 흐름을 고르고, 섹션 3~4개(01~04)로 묶는다. 표지 형태·목차 여부를 정하고, 쪽마다 "결론 문장(h2) + 쪽 유형 + 밀도 단계"를 먼저 쓴 뒤, 제목만 이어 읽어도 발표가 되는지 확인한다. 쪽당 주장은 하나.
 4. **디자인 시안.** 지정하지 않은 항목이 있으면 "디자인 시안"대로 대표 쪽 3장씩 담은 시안 파일을 만들어 보여 주고, 사용자가 고르면 그 값으로 확정한다. 시안을 건너뛰는 경우는 "시작 전 확인 질문"을 본다.
 5. **HTML 작성.** 아래 "파일 구성"의 틀에 쪽을 채운다. 파일은 작업 폴더에 내용을 나타내는 영문 파일명(예 `site-visit-2026.html`)으로 저장한다. 긴 파일이므로 틀(head, 툴바, CSS, JS)을 먼저 쓰고 쪽을 나눠 추가해도 된다.
 6. **넘침 검사.** "검수"의 스크립트를 실행해 넘친 쪽을 고친다. 넘침이 없을 때까지 반복한다.
@@ -766,16 +766,63 @@ python scripts/deck_motion.py apply deck.html none
 |---|---|---|
 | `data-key="이름"` | 앞뒤로 이어진 두 쪽에 같은 이름을 주면 그 개체가 이어져 움직인다(한 쪽에 같은 이름은 하나) | 쪽당 3개 |
 | `data-zoom="1"` | 그 클릭에 카메라가 그 개체로 다가가고 나머지는 흐려진다. 다음 클릭에 다음 줌 또는 전체로. `data-step`과 같은 번호로 함께 쓸 수 있다 | 쪽당 3개, 덱에 3~4쪽 |
+| `data-spot="1"` | 그 클릭에 카메라는 그대로 두고 그 개체만 밝힌다 | 쪽당 3개 |
 | `data-portal` | 다음 쪽으로 갈 때 이 개체가 커져 다음 쪽이 된다 | 덱에 1~2곳 |
 | 쪽의 `data-transition` | `track`·`dolly`·`orbit`·`canvas`·`none` 중 그 쪽만 다른 카메라 | 덱에 1~2쪽 |
 
-발표 중 **Ctrl+클릭**은 누른 개체로 줌(다시 누르거나 Esc로 복귀), **O**는 전체 지도(쪽을 누르면 이동), **N**은 모션 켜기·끄기다.
+발표 중 **Ctrl+클릭**은 누른 개체로 줌(다시 누르거나 Esc로 복귀), **O**는 전체 지도(쪽을 누르면 이동), **V**는 대본 창, **N**은 모션 켜기·끄기다. 대본이 있으면 이 속성들은 손으로 붙이지 않고 "대본과 연출"로 붙인다.
 
 **함께 쓰지 않는 것** — `data-fx`(자동 연출)는 모션이 대신하므로 넣지 않는다. `data-anim`은 그대로 되지만 쪽당 하나로 줄인다.
 
 **안전장치** — 운영체제의 '움직임 줄이기'가 켜졌거나 브라우저가 지원하지 않으면(Chrome·Edge 111 이상 권장) 기존 전환으로 나온다. 느린 PC에서 세 번 연속 끊기면 스스로 기본 전환으로 바꾸고 알린다. 발표 PC에서 한 번 넘겨 보라고 안내한다.
 
 **검수** — 모션을 넣은 뒤 ① "검수"의 넘침 검사 ② 발표 화면으로 처음부터 끝까지, 뒤로도 넘겨 오류가 없는지 ③ 줌 순서가 말하는 순서와 맞는지 ④ PDF가 모션 없는 모습과 같은지 본다. 예시는 `examples/motion-demo.html`.
+
+## 대본과 연출 (대본 → 연출 기획 → 자동 부여)
+
+모션을 쓰는 발표자료는 **대본을 먼저 쓰고, 대본에서 연출을 뽑는다.** 효과를 먼저 고르고 말을 맞추지 않는다. 사용자가 "대본", "스크립트", "연출", "모션"을 요청하면 이 절차로 만든다(모션만 요청해도 같다). 사용자가 대본을 주면 그 문장을 고치지 않고 쓴다.
+
+**순서**
+1. **쪽마다 할 말을 먼저 쓴다.** 쪽 구성표(작업 순서 3)에서 쪽마다 `역할 · 청중이 알게 될 것 · 말 3~5문장`을 정한다. 첫 문장은 화면을 읽지 않고 이 쪽의 뜻을 말하고, 마지막 문장은 다음 쪽으로 이어 준다. 자료에 없는 사실을 말에 넣지 않는다. 분당 260자(공백 제외)로 시간을 맞춘다.
+2. **말을 받쳐 주는 화면을 만든다.** 문장에서 부를 개체(카드·숫자·표·블록)가 화면에 하나씩 있게 쪽 유형을 고른다. 이름이 애매한 개체에는 `data-o="이름"`을 붙인다.
+3. **대본 파일을 쓴다** — `<덱이름>-대본.md`. `python scripts/deck_direct.py objects <덱.html>`로 부를 수 있는 이름을 확인하고 문장 끝에 `[개체 | 의도]`를 붙인다. 의도를 비우면 문장의 말(첫째·특히·반면·정리하면 등)과 숫자로 판단한다.
+4. **연출 계획을 본다** — `deck_direct.py plan`. 연출표에서 ① 강조가 핵심 문장에만 있는지 ② 같은 무게의 항목이 같은 효과인지 ③ "확인할 것"이 비었는지 보고 대본을 고친다.
+5. **붙인다** — `deck_direct.py apply <덱.html> <대본.md>`. 쪽·개체에 효과를 붙이고 모션을 넣고 `<덱이름>-연출표.md`를 만든다. 다시 실행하면 이 도구가 붙인 것만 새로 붙인다. 편집 모드에서 사람이 고친 효과가 있는 쪽은 통째로 그대로 둔다.
+6. **검수** — 넘침 검사 뒤 발표 화면에서 처음부터 끝까지, 뒤로도 넘긴다. 누른 횟수가 연출표의 클릭 합계 + (쪽수 − 1)과 같은지 본다.
+
+```
+# 자료 제목
+분위기: 공식 보고          (심사 · 공식 보고 · 설명 · 교육 · 설득 · 제안 · 홍보 · 행사)
+시간: 10분
+카메라: track              (생략하면 track)
+
+## 6쪽 수료 인원
+올해 목표는 240명이었습니다. [목표]
+지금까지 261명이 수료해 목표를 넘었습니다. [완료 · 집계 | 숫자]
+특히 재직자가 161명으로 가장 많았습니다. [완료 재직자 | 강조]
+정리하면 목표를 넘어섰습니다. [전체]
+```
+
+| 의도 | 이런 말 | 붙는 연출 |
+|---|---|---|
+| 차례 | 첫째·먼저·다음으로, 나란한 항목을 이어 말할 때 | 말할 때 하나씩 등장 |
+| 강조 | 특히·핵심·무엇보다 | 카메라가 다가감(한도를 넘거나 넓은 블록이면 조명) |
+| 숫자 | 화면의 숫자를 말할 때 | 등장하며 숫자가 올라감 |
+| 비교 | 반면·대비·보다 | 등장하고 그것만 밝힘 |
+| 흐름 | 거쳐·이어져·단계 | 순서대로 그것만 밝힘(퍼널·단계처럼 이어진 그림은 감추지 않음) |
+| 전체 | 정리하면·종합하면 | 물러나 쪽 전체를 봄 |
+| 전환 | 이야기의 방향이 바뀔 때(직접 적음) | 그 쪽만 다른 카메라(핵심 메시지 `dolly`, 간지 `canvas`) |
+| 연결 | 앞서·방금 본(개체와 함께, 이어질 두 쪽에 모두) | 앞뒤 쪽의 개체가 이어져 움직임 |
+| 들어가기 | 자세히 들어갈 때(직접 적음) | 그 개체가 커져 다음 쪽이 됨 |
+| 없음 | 말만 할 때 | 효과 없음 |
+
+**한도(분위기별, 도구가 지킨다)** — 쪽당 클릭 4~6번, 쪽당 줌 1~3번, 줌을 쓰는 쪽 25~50%, 다른 카메라 1~2쪽. 넘으면 줌은 조명으로, 클릭은 앞 클릭과 함께로 낮추고 연출표에 이유를 남긴다. 표지·목차·간지·감사 쪽은 자동 등장만 쓴다. 표의 줄은 감추지 않고 조명·줌만 쓴다.
+
+**대본 창** — 발표 중 **V**를 누르면 발표자용 새 창에 지금 할 말·다음 쪽·지난 시간이 나오고 클릭에 맞춰 넘어간다. 새 창이 전체 화면을 풀 수 있으니 발표 시작 전에 열어 두 번째 화면에 놓으라고 안내한다.
+
+**공개 범위** — 대본은 덱 파일 안에 들어간다. 외부 공유본이면 `--no-notes`로 붙이고, 대본·연출표 파일은 보내지 않는다. 대본을 걷어내려면 `deck_direct.py clear`.
+
+**전달** — 덱·대본·연출표를 함께 주고, 답변에 예상 시간과 계획 시간의 차이, 강조로 정한 문장, "확인할 것"을 적는다. 예시는 `examples/motion-demo.html`과 `examples/motion-demo-script.md`.
 
 ## 차트 (Chart.js, 선택)
 
@@ -1477,12 +1524,12 @@ g.textContent='밀도 '+lv+' '+nm+' · 글자 '+pc+'% · '+ch+'자'+(over?' · �
 document.addEventListener('pointerup',()=>{if(editing)setTimeout(densUpdate,0)});document.addEventListener('keyup',()=>{if(editing)densUpdate()});
 /* 목차 쪽 항목: 누르면 그 쪽으로 */
 $('deck').addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.agenda a,.div-list a');if(!a||editing)return;e.preventDefault();e.stopPropagation();const m=/#p(\d+)/.exec(a.getAttribute('href')||'');if(m)show(+m[1]-1,true)},true);addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});$('pn').onclick=()=>toggleTool('pen');
-const lz=document.createElement('div');lz.id='laser';document.body.appendChild(lz);addEventListener('mousemove',e=>{lz.style.left=e.clientX+'px';lz.style.top=e.clientY+'px'});
+const lz=document.createElement('div');lz.id='laser';document.body.appendChild(lz);/* 마우스·터치·펜을 모두 따라간다. 로고·링크를 누른 채 끌어도 브라우저의 끌어 놓기가 포인터를 멈추지 않게 막는다 */['pointermove','pointerdown','mousemove'].forEach(t=>addEventListener(t,e=>{lz.style.left=e.clientX+'px';lz.style.top=e.clientY+'px'},{capture:true,passive:true}));addEventListener('dragstart',e=>{if(presenting)e.preventDefault()},true);
 /* 레이저 잔상: 포인터 모드에서 누른 채 움직이면 붉은 궤적이 0.7초 남았다 사라진다(쪽은 넘어가지 않음). 포인터 모드의 쪽 넘김은 더블클릭(왼쪽 1/3 이전)과 키보드 */
 const tr=document.createElement('canvas');tr.id='trail';document.body.appendChild(tr);const tx=tr.getContext('2d');let trail=[],trOn=false,trRaf=0,trS=0;
-function trDraw(){const d=devicePixelRatio||1,W=innerWidth,H=innerHeight;if(tr.width!==Math.round(W*d)||tr.height!==Math.round(H*d)){tr.width=Math.round(W*d);tr.height=Math.round(H*d)}tx.setTransform(d,0,0,d,0,0);tx.clearRect(0,0,W,H);const now=performance.now();trail=trail.filter(p=>now-p.t<700);tx.lineCap=tx.lineJoin='round';for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i];if(a.s!==b.s)continue;const k=1-(now-b.t)/700;tx.strokeStyle='rgba(255,42,31,'+(.85*k).toFixed(3)+')';tx.lineWidth=2+5*k;tx.beginPath();tx.moveTo(a.x,a.y);tx.lineTo(b.x,b.y);tx.stroke()}trRaf=trail.length?requestAnimationFrame(trDraw):0}
+function trDraw(){const d=devicePixelRatio||1,W=innerWidth,H=innerHeight;if(tr.width!==Math.round(W*d)||tr.height!==Math.round(H*d)){tr.width=Math.round(W*d);tr.height=Math.round(H*d);tr.style.width=W+'px';tr.style.height=H+'px'}tx.setTransform(d,0,0,d,0,0);tx.clearRect(0,0,W,H);const now=performance.now();trail=trail.filter(p=>now-p.t<700);tx.lineCap=tx.lineJoin='round';for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i];if(a.s!==b.s)continue;const k=1-(now-b.t)/700;tx.strokeStyle='rgba(255,42,31,'+(.85*k).toFixed(3)+')';tx.lineWidth=2+5*k;tx.beginPath();tx.moveTo(a.x,a.y);tx.lineTo(b.x,b.y);tx.stroke()}trRaf=trail.length?requestAnimationFrame(trDraw):0}
 document.addEventListener('pointerdown',e=>{if(tool!=='laser'||e.button!==0||inUI(e.target))return;trOn=true;trS++;trail.push({x:e.clientX,y:e.clientY,t:performance.now(),s:trS})},true);
-addEventListener('pointermove',e=>{if(!trOn)return;trail.push({x:e.clientX,y:e.clientY,t:performance.now(),s:trS});if(!trRaf)trRaf=requestAnimationFrame(trDraw)});addEventListener('pointerup',()=>{trOn=false});
+addEventListener('pointermove',e=>{if(!trOn)return;trail.push({x:e.clientX,y:e.clientY,t:performance.now(),s:trS});if(!trRaf)trRaf=requestAnimationFrame(trDraw)});['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{trOn=false}));
 $('deck').addEventListener('dblclick',e=>{if(!presenting||editing||tool!=='laser')return;show(current+(e.clientX<innerWidth/3?-1:1))});
 /* 펜: 쪽별 캔버스에 쪽 좌표 비율로 저장(창 크기가 바뀌어도 위치 유지, 인쇄 제외) */
 const strokes={},PEN={r:['#e11d1d',.0042],u:['#1a56db',.0042],y:['rgba(255,214,0,.42)',.022]};let pc='r',cs=null,csI=0;
@@ -1815,5 +1862,5 @@ with sync_playwright() as p:
 - 배경과 상관없는 연출을 넣지 않는다(사용자가 고른 "모션"은 예외). 움직이는 배경은 표지(와 감사 쪽)에 한 종류뿐이다. 요소가 많은 움직임(물결선·궤도·연결망)은 "배경 효과 모음"대로 배경 그림과 어울릴 때만 쓴다. 같은 기관명·로고를 한 쪽에 두 번 넣지 않는다.
 - 사진·로고를 인터넷에서 가져오지 않는다(인터넷에서 불러오는 것은 글꼴과 선택 기능인 Chart.js·ECharts뿐). 재단 로고는 `assets/`의 CI 파일, 그 밖의 사진·로고는 사용자가 준 파일만 쓴다.
 - 자료에 없는 내용으로 쪽을 채우지 않는다. 쪽이 비면 쪽 수를 줄인다.
-- 발표 스크립트·기획서 같은 별도 문서를 요청 없이 함께 만들지 않는다.
+- 발표 스크립트·기획서 같은 별도 문서를 요청 없이 함께 만들지 않는다(모션·대본·연출을 요청하면 "대본과 연출"의 대본과 연출표는 만든다).
 - 확인되지 않은 항목을 그럴듯한 값이나 자리표시(○○명, 추후 기입)로 채우지 않는다.
