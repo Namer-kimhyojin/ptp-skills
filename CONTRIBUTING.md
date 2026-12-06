@@ -23,6 +23,7 @@ skills/
 | 발표자료 제작 | `ptp-deck` |
 | 공고레이더 | `ptp-radar` |
 | 평가위원회 안내자료 | `ptp-eval-brief` |
+| 계약 업무 안내 | `ptp-contract-guide` |
 
 ## 방법 1. 웹에서 폴더 올리기
 
