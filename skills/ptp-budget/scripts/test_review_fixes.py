@@ -265,5 +265,25 @@ class PrReview2Test(Base):
         self.assertEqual(inspect(self.x)["ledger_rows"][0]["전표제출"], "2026-03-12")
 
 
+class PrReview3Test(Base):
+    """PR #44 3차 리뷰 지적 재현."""
+
+    def test_submitted_expense_with_blank_category_is_counted_and_flagged(self):
+        r = {"연번": 1, "세세목": None, "금액": 84000, "지급처": "가나식당", "전표제출": "2026-03-02", "_formulas": {}}
+        res = analyze(Layout.from_dict(inspect(self.x)["layout"]), [r], date(2026, 10, 1), None)
+        self.assertEqual(res["total"]["미분류"], 84000)
+        self.assertEqual(res["total"]["집행"], 84000)
+        self.assertIn(("세세목 미분류", 1), [(c["유형"], c["연번"]) for c in res["checks"]])
+
+    def test_invalid_calendar_date_is_reported_not_crash(self):
+        f = self.tmp / "증빙" / "receipt.pdf"
+        f.parent.mkdir()
+        f.write_bytes(b"r")
+        self.rows([{"세세목": MEAL, "금액": 84000, "지급처": "가나식당", "전표제출": "2026-02-30",
+                    "비고": Formula('HYPERLINK("증빙/receipt.pdf","receipt.pdf")')}])
+        res = analyze_cli.run(self.x, date(2026, 12, 7), None)
+        self.assertIn(("날짜 오류", 1), [(c["유형"], c["연번"]) for c in res["checks"]])
+
+
 if __name__ == "__main__":
     unittest.main()

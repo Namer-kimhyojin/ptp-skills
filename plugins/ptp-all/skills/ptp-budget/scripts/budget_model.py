@@ -121,22 +121,30 @@ def link_of(row: dict) -> str | None:
     return row.get("_hyperlink")  # 하이퍼링크 메뉴(Ctrl+K)로 건 링크
 
 
+def _to_date(s: str) -> date | None:
+    """YYYY-MM-DD 또는 YYYYMMDD. 달력에 없는 날(예: 2026-02-30)은 None."""
+    m = re.fullmatch(r"(\d{4})-?(\d{2})-?(\d{2})", str(s))
+    try:
+        return date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+    except ValueError:
+        return None
+
+
 def trade_date_of(row: dict, fallback: bool = True) -> date | None:
     """거래일: 내용의 [거래 YYYY-MM-DD] → 비고 링크 파일명 → (fallback이면) 결재일 → 전표제출."""
     m = _TAG.search(str(row.get("내용") or ""))
-    if m:
-        return date.fromisoformat(m.group(1))
+    if m and _to_date(m.group(1)):
+        return _to_date(m.group(1))
     lk = link_of(row)
     m = _LINK_DATE.search(lk or "")
-    if m:
-        s = m.group(1)
-        return date(int(s[:4]), int(s[4:6]), int(s[6:]))
+    if m and _to_date(m.group(1)):
+        return _to_date(m.group(1))
     if not fallback:
         return None
     for k in ("결재일", "전표제출"):
         v = row.get(k)
-        if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
-            return date.fromisoformat(v)
+        if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) and _to_date(v):
+            return _to_date(v)
     return None
 
 
@@ -212,7 +220,15 @@ def _is_num(v) -> bool:
 
 
 def _iso(v) -> bool:
-    return isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) is not None
+    return isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) is not None and _to_date(v) is not None
+
+
+_DATA_KEYS = ("세세목", "금액", "내용", "전표제출", "결재일", "지급처", "비고")
+
+
+def _has_data(r: dict) -> bool:
+    """빈 양식 행(수식 열만 있는 행)이 아닌 실제 집행 행."""
+    return any(r.get(k) not in (None, "") for k in _DATA_KEYS) or bool(r.get("_hyperlink"))
 
 
 def analyze(layout: Layout, rows: list[dict], asof: date, move_limit: float | None,
@@ -223,13 +239,14 @@ def analyze(layout: Layout, rows: list[dict], asof: date, move_limit: float | No
     by_method: dict[str, int] = {}
     for r in rows:
         amt = r.get("금액")
-        if not r.get("세세목") or not _is_num(amt) or not _is_submitted(r.get("전표제출")):
-            continue
+        if not _is_num(amt) or not _is_submitted(r.get("전표제출")):
+            continue  # 세세목이 빈 집행도 넣는다(총괄에서 미분류로 잡힘)
         if _iso(r["전표제출"]) and str(r["전표제출"]) > asof.isoformat():
             continue  # 기준일 뒤에 제출한 전표는 그 시점 집행이 아님
-        spent[r["세세목"]] = spent.get(r["세세목"], 0) + int(amt)
+        key = r.get("세세목") or ""
+        spent[key] = spent.get(key, 0) + int(amt)
         sub = str(r["전표제출"])
-        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", sub):
+        if _iso(sub):
             monthly[sub[:7]] = monthly.get(sub[:7], 0) + int(amt)
         if r.get("지급방법"):
             by_method[r["지급방법"]] = by_method.get(r["지급방법"], 0) + int(amt)
@@ -326,7 +343,7 @@ def _checks(layout: Layout, rows: list[dict], lines: list[dict], evidence: dict,
         out.append({"유형": kind, "연번": no, "내용": text, "고칠 방법": FIXES[kind]})
 
     missing = set(evidence.get("missing", [])) | set(evidence.get("broken", []))
-    used = [r for r in rows if r.get("세세목")]
+    used = [r for r in rows if _has_data(r)]
     for i, r in enumerate(used):
         no = r.get("연번")
         amt = r.get("금액")
@@ -342,7 +359,9 @@ def _checks(layout: Layout, rows: list[dict], lines: list[dict], evidence: dict,
             add("증빙 링크 없음", no, desc)
         elif no in missing:
             add("증빙 누락", no, f"{desc} → {link_of(r)}")
-        if r["세세목"] not in {c.세세목 for c in layout.categories}:
+        if not r.get("세세목"):
+            add("세세목 미분류", no, f"{desc} (세세목 빈 칸)")
+        elif r["세세목"] not in {c.세세목 for c in layout.categories}:
             add("세세목 미분류", no, f"'{r['세세목']}'")
         d = trade_date_of(r, fallback=False)
         item = {"지급처": r.get("지급처"), "합계": r.get("금액"), "거래일": d.isoformat() if d else ""}
