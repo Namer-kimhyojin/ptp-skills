@@ -6,10 +6,12 @@
   python append_rows.py set-change 사업비.xlsx changes.json          예산변경(안) 열 기록
 
 items.json 항목(파일 1개 = 1행):
-  {"file","거래일","지급처","공급가","부가세","합계","적요","지급방법","세세목","근거","확신","force"}
+  {"file","거래일","지급처","공급가","부가세","합계","적요","지급방법","세세목","재원","근거","확신","force"}
+  - 재원: 양식에 재원구분 열이 있을 때(예: 국비·시비). 빠지면 확인 필요
   - 지급방법: 세금계산서·계좌이체·카드·지로 / 확신: 높음·낮음 / force: 중복 의심을 그대로 등록
   - file 이 상대 경로면 items.json 이 있는 폴더 기준
-새 행: 금액=합계, 전표제출=결재일=등록일(기본 오늘), 내용='적요 [거래 날짜] (공급가 n / 부가세 m)',
+새 행: 금액=합계, 전표제출=결재일=등록일(기본 오늘), 거래일(사용일자) 열=거래일, 재원구분 열=재원,
+      내용='적요 [거래 날짜] (공급가 n / 부가세 m)' (거래일 열이 있으면 [거래 날짜]는 생략),
       비고=증빙 파일 링크. 쓰기 전 백업/ 폴더에 원본을 남긴다. 엑셀이 열려 있으면 종료코드 2.
 changes.json: {"세세목": 변경 예산액, ...}
 """
@@ -68,6 +70,8 @@ def check(xlsx: Path, items: list[dict]) -> list[dict]:
     out = []
     for i, it in enumerate(items):
         probs = _problems(it)
+        if "재원구분" in layout.ledger_cols and not it.get("재원"):
+            probs.append("재원(국비·시비 등)")
         if not layout.category(it.get("세세목") or ""):
             state = "세세목 없음"
         elif i in dups:
@@ -81,8 +85,10 @@ def check(xlsx: Path, items: list[dict]) -> list[dict]:
     return out
 
 
-def _content(it: dict) -> str:
-    s = f"{it.get('적요') or ''} [거래 {it['거래일']}]".strip()
+def _content(it: dict, tag: bool = True) -> str:
+    """tag: 거래일 열이 없는 양식이면 내용에 [거래 날짜]를 남겨 나중에 거래일을 알 수 있게 한다."""
+    s = f"{it.get('적요') or ''}" + (f" [거래 {it['거래일']}]" if tag else "")
+    s = s.strip()
     if isinstance(it.get("공급가"), int) and isinstance(it.get("부가세"), int):
         s += f" (공급가 {it['공급가']} / 부가세 {it['부가세']})"
     return s
@@ -108,8 +114,10 @@ def apply(xlsx: Path, items: list[dict], on: date, now: datetime) -> dict:
     try:
         e = Editor(xlsx)
         rows = e.append_table_rows(layout.ledger_table, [
-            {cols[k]: v for k, v in {"세세목": it["세세목"], "금액": it["합계"], "내용": _content(it), "전표제출": on,
-                                     "결재일": on, "지급방법": it.get("지급방법"), "지급처": it.get("지급처")}.items()
+            {cols[k]: v for k, v in {"세세목": it["세세목"], "금액": it["합계"], "내용": _content(it, "거래일" not in cols),
+                                     "거래일": date.fromisoformat(it["거래일"]), "전표제출": on, "결재일": on,
+                                     "지급방법": it.get("지급방법"), "지급처": it.get("지급처"),
+                                     "재원구분": it.get("재원")}.items()
              if k in cols}  # 양식에 있는 열만 채운다
             for it in items])
         t = Book(xlsx).tables()[layout.ledger_table]

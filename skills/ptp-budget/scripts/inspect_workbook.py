@@ -22,7 +22,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from budget_model import LEDGER_KEYS, BudgetLine, Layout, build_categories  # noqa: E402
+from budget_model import LEDGER_ALIASES, LEDGER_KEYS, BudgetLine, Layout, build_categories  # noqa: E402
 from xlsx_io import Book, col_to_idx, idx_to_col, serial_to_date, split_ref  # noqa: E402
 
 for _s in (sys.stdout, sys.stderr):
@@ -32,7 +32,7 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 PERIOD = re.compile(r"사업기간\s*:\s*(\d{4})\.\s*(\d+)\.\s*(\d+)\.?\s*~\s*(\d{4})\.\s*(\d+)\.\s*(\d+)")
-DATE_KEYS = ("전표제출", "결재일")
+DATE_KEYS = ("거래일", "전표제출", "결재일")
 
 
 def _int(v) -> int:
@@ -131,7 +131,11 @@ def inspect(path: Path, mapping: dict | None = None) -> dict:
         a1 = scells.get("A1")
         title = str(a1.value).strip() if a1 and a1.value else path.stem
 
-    ledger_cols = {k: name(k) for k in LEDGER_KEYS if name(k) in led_t.columns}
+    ledger_cols = {}
+    for k in LEDGER_KEYS:
+        found = [n for n in (name(k),) + (() if k in mapping else LEDGER_ALIASES.get(k, ())) if n in led_t.columns]
+        if found:
+            ledger_cols[k] = found[0]
     layout = Layout(title, period, categories, lines, led_t.name, status_sheet, cols, ledger_cols)
 
     ledger_rows = []

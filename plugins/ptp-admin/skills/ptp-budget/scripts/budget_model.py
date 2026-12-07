@@ -6,7 +6,9 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 from pathlib import PurePosixPath
 
-LEDGER_KEYS = ["연번", "비목", "세목", "세세목", "금액", "내용", "전표제출", "결재일", "지급방법", "지급처", "비고"]
+LEDGER_KEYS = ["연번", "비목", "세목", "세세목", "금액", "내용", "거래일", "전표제출", "결재일", "지급방법", "지급처",
+               "재원구분", "비고"]  # 거래일·재원구분은 양식에 있을 때만 쓴다
+LEDGER_ALIASES = {"거래일": ("사용일자", "거래일자")}  # 대응표 없이도 알아보는 다른 이름
 PAY_METHODS = ["세금계산서", "계좌이체", "카드", "지로"]
 
 
@@ -131,7 +133,9 @@ def _to_date(s: str) -> date | None:
 
 
 def trade_date_of(row: dict, fallback: bool = True) -> date | None:
-    """거래일: 내용의 [거래 YYYY-MM-DD] → 비고 링크 파일명 → (fallback이면) 결재일 → 전표제출."""
+    """거래일: 거래일(사용일자) 열 → 내용의 [거래 YYYY-MM-DD] → 비고 링크 파일명 → (fallback이면) 결재일 → 전표제출."""
+    if isinstance(row.get("거래일"), str) and _to_date(row["거래일"]):
+        return _to_date(row["거래일"])
     m = _TAG.search(str(row.get("내용") or ""))
     if m and _to_date(m.group(1)):
         return _to_date(m.group(1))
@@ -226,7 +230,7 @@ def _iso(v) -> bool:
     return isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) is not None and _to_date(v) is not None
 
 
-_DATA_KEYS = ("세세목", "금액", "내용", "전표제출", "결재일", "지급처", "비고")
+_DATA_KEYS = ("세세목", "금액", "내용", "거래일", "전표제출", "결재일", "지급처", "비고")
 
 
 def _has_data(r: dict) -> bool:
