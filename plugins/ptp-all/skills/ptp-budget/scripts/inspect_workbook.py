@@ -144,7 +144,7 @@ def inspect(path: Path, mapping: dict | None = None) -> dict:
         for k, v in ledger_cols.items():
             val = row.get(v)
             if k in DATE_KEYS and isinstance(val, (int, float)) and 1 <= val <= 80000:
-                val = serial_to_date(val).isoformat()  # 그 밖의 숫자(예: 20260312)는 그대로 두고 점검에서 알린다
+                val = serial_to_date(val, book.date1904).isoformat()  # 그 밖의 숫자(예: 20260312)는 그대로 두고 점검에서 알린다
             out[k] = val
         if out.get("연번") is None and ("연번" in out["_formulas"] or "연번" not in ledger_cols):  # 연번 열이 없으면 표 안 순번
             out["연번"] = row["_row"] - led_t.header_row

@@ -23,6 +23,7 @@ NS = {
 }
 R_ID = "{%s}id" % NS["r"]
 EPOCH = date(1899, 12, 30)
+EPOCH_1904 = date(1904, 1, 1)  # 날짜 체계 1904(workbookPr date1904="1")
 
 
 # ---------- 작은 도우미 ----------
@@ -89,12 +90,24 @@ def _shift(seg: str, drow: int, dcol: int) -> str:
     return _REF.sub(rep, seg)
 
 
-def date_to_serial(d: date) -> int:
-    return (d - EPOCH).days
+def date_to_serial(d: date, date1904: bool = False) -> int:
+    return (d - (EPOCH_1904 if date1904 else EPOCH)).days
 
 
-def serial_to_date(v: float) -> date:
-    return EPOCH + timedelta(days=int(v))
+def serial_to_date(v: float, date1904: bool = False) -> date:
+    return (EPOCH_1904 if date1904 else EPOCH) + timedelta(days=int(v))
+
+
+_ANY_CELL = re.compile(r'<c r="([A-Z]+)\d+"[^>]*?(?:/>|>.*?</c>)', re.S)
+
+
+def _merge_beside(new: str, old: str | None, lo: int, hi: int) -> str:
+    """새 행에서는 표 열(lo~hi) 칸만, 원래 행에서는 표 밖 칸만 남겨 합친다."""
+    def pick(xml, inside):
+        return [m for m in _ANY_CELL.finditer(xml or "") if (lo <= col_to_idx(m.group(1)) <= hi) == inside]
+    cells = sorted(pick(new, True) + pick(old, False), key=lambda m: col_to_idx(m.group(1)))
+    head = re.sub(r'\sspans="[^"]*"', "", re.match(r"<row\b[^>]*?(?=/?>)", new).group(0))
+    return head + ">" + "".join(m.group(0) for m in cells) + "</row>"
 
 
 def _num(text: str):
@@ -139,6 +152,8 @@ class Book:
         for s in self._wb.find("m:sheets", NS):
             self._sheet_parts[s.get("name")] = rels[s.get(R_ID)]
         self._strings = self._load_strings()
+        pr = self._wb.find("m:workbookPr", NS)
+        self.date1904 = pr is not None and pr.get("date1904") in ("1", "true")
         self._cells_cache: dict[str, dict[str, Cell]] = {}
         self._styles = None
 
@@ -407,7 +422,7 @@ class Editor:
             if not book.is_date_style(style):
                 style = self._ensure_date_style(style)
                 book._styles = None
-            value = date_to_serial(value)
+            value = date_to_serial(value, book.date1904)
         s = f' s="{style}"' if style is not None else ""
         if value is None:
             return f'<c r="{ref}"{s}/>'
@@ -539,7 +554,7 @@ class Editor:
                         new = new[: cm.start()] + cx + new[cm.end():] if cm else self._put_in_row(new, ref, Formula(f), book)
                     else:
                         new = self._put_in_row(new, ref, None, book)
-                xml = self._replace_row(xml, r, new)
+                xml = self._replace_row(xml, r, _merge_beside(new, self._row_xml(xml, r), c_lo, c_hi))
                 targets.append(r)
             new_last = t.last_row + extra
             self._extend_ranges(t, new_last)

@@ -1,4 +1,5 @@
 """전체 리뷰에서 나온 결함 재현 테스트."""
+import re
 import shutil
 import tempfile
 import unittest
@@ -208,6 +209,60 @@ class PrReviewTest(Base):
         self.rows([{"세세목": MEAL, "금액": 1000 + i} for i in range(43)])
         with self.assertRaises(LayoutError):
             self.rows([{"세세목": MEAL, "금액": 5}])
+
+
+class PrReview2Test(Base):
+    """PR #44 2차 리뷰 지적 재현."""
+
+    def test_unclassified_spending_counts_in_total(self):
+        r = {"연번": 1, "세세목": "오타분류", "금액": 84000, "전표제출": "2026-03-02", "_formulas": {}}
+        res = analyze(Layout.from_dict(inspect(self.x)["layout"]), [r], date(2026, 10, 1), None)
+        self.assertEqual(res["total"]["집행"], 84000)
+        self.assertEqual(res["total"]["미분류"], 84000)
+        self.assertEqual(res["total"]["잔액"], res["total"]["예산"] - 84000)
+
+    def test_broken_link_is_reported_even_if_repair_found(self):
+        good = self.expected(1, date(2026, 3, 12), "가나식당", 84000)
+        (self.tmp / good).parent.mkdir(parents=True)
+        (self.tmp / good).write_bytes(b"r")
+        old = "증빙/옛폴더/" + Path(good).name
+        self.rows([{"세세목": MEAL, "금액": 84000, "지급처": "가나식당", "내용": "식대 [거래 2026-03-12]",
+                    "전표제출": date(2026, 3, 13), "비고": Formula(f'HYPERLINK("{old}","x")')}])
+        res = analyze_cli.run(self.x, date(2026, 12, 7), None)
+        self.assertIn(("증빙 누락", 1), [(c["유형"], c["연번"]) for c in res["checks"]])
+
+    def test_sync_does_not_move_file_shared_by_two_rows(self):
+        jan = self.expected(1, date(2026, 1, 25), "코레일", 33000)
+        (self.tmp / jan).parent.mkdir(parents=True)
+        (self.tmp / jan).write_bytes(b"jan")
+        lk = Formula(f'HYPERLINK("{jan}","x")')
+        self.rows([{"세세목": MEAL, "금액": 33000, "지급처": "코레일", "내용": "1월 [거래 2026-01-25]", "비고": lk},
+                   {"세세목": MEAL, "금액": 33000, "지급처": "코레일", "내용": "2월 [거래 2026-02-25]", "비고": lk}])
+        plan = plan_sync(self.x)
+        self.assertEqual(plan["moves"], [])
+        self.assertEqual(plan["conflicts"], [{"from": jan, "연번": [1, 2]}])
+        apply_sync(self.x, plan, NOW)
+        self.assertTrue((self.tmp / jan).exists())
+
+    def test_extending_table_keeps_cells_beside_it(self):
+        e = Editor(self.x)
+        e.set_cells("집행내역", {"N46": "메모", "N45": "옆 메모"})
+        e.save(self.x)
+        self.rows([{"세세목": MEAL, "금액": 1000 + i} for i in range(45)])
+        c = Book(self.x).cells("집행내역")
+        self.assertEqual(c["N46"].value, "메모")
+        self.assertEqual(c["E46"].value, 1044)
+        self.assertNotIn("N47", c)  # 옆 칸 값은 새 행에 복사하지 않는다
+
+    def test_1904_date_system_is_honoured(self):
+        y = self.tmp / "y.xlsx"
+        wb = Book(self.x).part_bytes("xl/workbook.xml").decode()
+        old = re.search(r"<workbookPr\b[^>]*?/?>", wb).group(0)
+        rewrite_xlsx(self.x, y, [("xl/workbook.xml", old, old.replace("<workbookPr", '<workbookPr date1904="1"', 1))])
+        shutil.move(y, self.x)
+        self.rows([{"세세목": MEAL, "금액": 1000, "전표제출": date(2026, 3, 12)}])
+        self.assertEqual(Book(self.x).cells("집행내역")["G2"].value, 46093 - 1462)
+        self.assertEqual(inspect(self.x)["ledger_rows"][0]["전표제출"], "2026-03-12")
 
 
 if __name__ == "__main__":

@@ -57,6 +57,8 @@ def sheets(res: dict) -> dict[str, list[list]]:
     for g in res["by_비목"]:
         s1.append([g["비목"], "", "", g["예산"], g["집행"], g["잔액"], g["집행률"]])
     t = res["total"]
+    if t.get("미분류"):
+        s1.append(["(세세목 미분류)", "", "", 0, t["미분류"], -t["미분류"], None])
     s1.append(["합계", "", "", t["예산"], t["집행"], t["잔액"], t["집행률"], t["집행예정"], "", t["예상집행률"]])
     if res["warnings"]:
         s1.append([])
@@ -204,7 +206,7 @@ def render_html(res: dict) -> str:
     t = res["total"]
     e = H.escape
     period = f"{res['period'][0]} ~ {res['period'][1]}" if res["period"] else "사업기간 미기재"
-    tiles = [("예산", f"{_money(t['예산'])}원", ""), ("집행", f"{_money(t['집행'])}원", f"집행률 {pct(t['집행률'])}"),
+    tiles = [("예산", f"{_money(t['예산'])}원", ""), ("집행", f"{_money(t['집행'])}원", f"집행률 {pct(t['집행률'])}" + (f" · 미분류 {_money(t['미분류'])}원 포함" if t.get("미분류") else "")),
              ("잔액", f"{_money(t['잔액'])}원", ""),
              ("집행예정 포함", pct(t["예상집행률"]), f"집행예정 {_money(t['집행예정'])}원")]
     if res["elapsed"] is not None:

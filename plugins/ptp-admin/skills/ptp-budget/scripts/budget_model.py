@@ -188,6 +188,7 @@ FIXES = {
     "전표제출 없음": "전표를 제출했으면 전표제출 날짜를 적는다(날짜가 있어야 집행액에 잡힘)",
     "증빙 링크 없음": "증빙 파일을 주고 등록하거나 '증빙 정리'로 짝을 맞춘다",
     "증빙 누락": "링크된 파일이 없다. 증빙을 다시 넣고 '증빙 정리'를 실행한다",
+    "링크 중복": "여러 행이 같은 증빙 파일을 가리킨다. 맞는 행에만 두고 다른 행은 제 증빙으로 바꾼다",
     "미등록 증빙": "어느 집행 건의 증빙인지 알려 주면 연결하고, 아니면 _미등록에 둔다",
     "중복 의심": "같은 지출을 두 번 넣었는지 확인하고 하나를 지운다",
     "세세목 미분류": "비고 시트 비목표에 있는 세세목으로 고친다",
@@ -268,6 +269,12 @@ def analyze(layout: Layout, rows: list[dict], asof: date, move_limit: float | No
         return list(out.values())
 
     total = {k: sum(x[k] for x in lines) for k in ("예산", "집행", "집행예정")}
+    names = {l.세세목 for l in layout.lines}
+    total["미분류"] = sum(v for k, v in spent.items() if k not in names)  # 비목표에 없는 세세목 집행
+    total["집행"] += total["미분류"]
+    if total["미분류"]:
+        warnings.append({"level": "높음", "세세목": "(미분류)",
+                         "msg": f"세세목 미분류 집행 {total['미분류']:,}원 (총괄 집행에는 포함)"})
     total["잔액"] = total["예산"] - total["집행"]
     total["집행률"] = _rate(total["집행"], total["예산"])
     total["예상집행률"] = _rate(total["집행"] + total["집행예정"], total["예산"])
@@ -318,7 +325,7 @@ def _checks(layout: Layout, rows: list[dict], lines: list[dict], evidence: dict,
     def add(kind, no, text):
         out.append({"유형": kind, "연번": no, "내용": text, "고칠 방법": FIXES[kind]})
 
-    missing = set(evidence.get("missing", []))
+    missing = set(evidence.get("missing", [])) | set(evidence.get("broken", []))
     used = [r for r in rows if r.get("세세목")]
     for i, r in enumerate(used):
         no = r.get("연번")
@@ -344,6 +351,8 @@ def _checks(layout: Layout, rows: list[dict], lines: list[dict], evidence: dict,
             add("중복 의심", no, f"{desc} — {dup[0]}")
     for f in evidence.get("orphans", []):
         add("미등록 증빙", None, f)
+    for c in evidence.get("conflicts", []):
+        add("링크 중복", None, f"{'·'.join(f'#{n}' for n in c['연번'])} → {c['from']}")
     for x in lines:
         if x["집행"] > x["예산"]:
             add("예산 초과", None, f"{x['세세목']} {x['집행'] - x['예산']:,}원 초과")

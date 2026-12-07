@@ -124,10 +124,17 @@ def plan_sync(xlsx: Path) -> dict:
     files = _all_files(base)
     rows = [row for row in r["ledger_rows"] if row.get("세세목")]
     # 1차: 지금 링크가 살아 있는 파일은 그 행의 것 → 다른 행 후보에서 뺀다
-    used: set[str] = {link_of(row) for row in rows if link_of(row) and (base / link_of(row)).is_file()}
-    plan = {"moves": [], "missing": [], "orphans": [], "relinks": []}
+    alive = [link_of(row) for row in rows if link_of(row) and (base / link_of(row)).is_file()]
+    used: set[str] = set(alive)
+    shared = {f for f in used if alive.count(f) > 1}  # 여러 행이 같은 파일 → 어느 행 것인지 사람이 정한다
+    plan = {"moves": [], "missing": [], "orphans": [], "relinks": [], "broken": [],
+            "conflicts": [{"from": f, "연번": [row["연번"] for row in rows if link_of(row) == f]} for f in sorted(shared)]}
     for row in rows:
         cur = link_of(row)
+        if cur in shared:
+            continue
+        if cur and not (base / cur).is_file():
+            plan["broken"].append(row["연번"])  # 고칠 후보가 있어도 적용 전까지는 깨진 링크
         found = cur if cur and (base / cur).is_file() else None
         if not found:  # 깨진 링크·링크 없음: 같은 연번 또는 같은 지급처·금액 파일을 찾는다
             ext = PurePosixPath(cur).suffix if cur else ""
@@ -253,6 +260,8 @@ def _print_plan(plan: dict) -> None:
         print(f"[증빙 누락] #{no}")
     for f in plan.get("orphans", []) + plan.get("unmatched", []):
         print(f"[미등록으로] {f}")
+    for c in plan.get("conflicts", []):
+        print(f"[확인 필요] {c['from']}: {'·'.join(f'#{n}' for n in c['연번'])}가 같은 파일을 가리킴 (옮기지 않음)")
     for p in plan.get("problems", []):
         print(f"[확인 필요] {p['from']} (#{p['연번']}): {p['이유']}")
 
