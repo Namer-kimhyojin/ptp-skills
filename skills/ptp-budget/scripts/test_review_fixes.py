@@ -1,0 +1,158 @@
+"""전체 리뷰에서 나온 결함 재현 테스트."""
+import shutil
+import tempfile
+import unittest
+from datetime import date, datetime
+from pathlib import Path
+from urllib.parse import quote
+
+from append_rows import apply
+from budget_model import Layout, analyze, evidence_relpath, link_of
+from inspect_workbook import inspect
+from organize_evidence import apply_sync, plan_adopt, plan_sync
+from test_inspect import rewrite_xlsx
+from xlsx_io import Book, Editor, Formula
+
+T = Path(__file__).resolve().parents[1] / "assets" / "template.xlsx"
+NOW = datetime(2026, 12, 7, 10, 0)
+MEAL = "회의 식대 및 다과"
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.x = self.tmp / "사업비.xlsx"
+        shutil.copy(T, self.x)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def rows(self, rows):
+        e = Editor(self.x)
+        e.append_table_rows("집행내역", rows)
+        e.save(self.x)
+
+    def expected(self, no, d, payee, amt):
+        L = Layout.from_dict(inspect(self.x)["layout"])
+        return str(evidence_relpath(L.category(MEAL), no, d, payee, amt, ".pdf"))
+
+
+class SyncTest(Base):
+    def test_sync_does_not_give_linked_file_to_another_row(self):
+        rel2 = self.expected(2, date(2026, 2, 25), "가나통신", 33000)
+        (self.tmp / rel2).parent.mkdir(parents=True)
+        (self.tmp / rel2).write_bytes(b"feb")
+        self.rows([
+            {"세세목": MEAL, "금액": 33000, "지급처": "가나통신", "내용": "1월 [거래 2026-01-25]"},
+            {"세세목": MEAL, "금액": 33000, "지급처": "가나통신", "내용": "2월 [거래 2026-02-25]",
+             "비고": Formula(f'HYPERLINK("{rel2}","x")')},
+        ])
+        plan = plan_sync(self.x)
+        self.assertEqual(plan["moves"], [])
+        self.assertEqual(plan["missing"], [1])
+
+    def test_sync_copies_file_outside_evidence_folder(self):
+        scan = self.tmp / "스캔" / "영수증.pdf"
+        scan.parent.mkdir()
+        scan.write_bytes(b"r")
+        self.rows([{"세세목": MEAL, "금액": 84000, "지급처": "가나식당", "내용": "식대 [거래 2026-03-12]",
+                    "비고": Formula(f'HYPERLINK("{scan}","영수증.pdf")')}])
+        plan = plan_sync(self.x)
+        self.assertEqual(len(plan["moves"]), 1)
+        apply_sync(self.x, plan, NOW)
+        self.assertTrue(scan.exists())  # 증빙 폴더 밖 원본은 그대로
+        self.assertTrue((self.tmp / self.expected(1, date(2026, 3, 12), "가나식당", 84000)).exists())
+
+    def test_sheet_hyperlink_is_recognised_and_replaced(self):
+        old = "증빙/옛폴더/영수증.pdf"
+        (self.tmp / old).parent.mkdir(parents=True)
+        (self.tmp / old).write_bytes(b"r")
+        self.rows([{"세세목": MEAL, "금액": 84000, "지급처": "가나식당", "내용": "식대 [거래 2026-03-12]"}])
+        y = self.tmp / "y.xlsx"
+        rel_t = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink"
+        rewrite_xlsx(self.x, y, [
+            ("xl/worksheets/sheet2.xml", "<pageMargins", '<hyperlinks><hyperlink ref="K2" r:id="rId9"/></hyperlinks><pageMargins'),
+            ("xl/worksheets/_rels/sheet2.xml.rels", "</Relationships>",
+             f'<Relationship Id="rId9" Type="{rel_t}" Target="{quote(old)}" TargetMode="External"/></Relationships>')])
+        shutil.move(y, self.x)
+        row = inspect(self.x)["ledger_rows"][0]
+        self.assertEqual(link_of(row), old)
+        plan = plan_sync(self.x)
+        self.assertEqual(plan["missing"], [])
+        self.assertEqual(plan["orphans"], [])
+        apply_sync(self.x, plan, NOW)
+        xml = Book(self.x).part_bytes("xl/worksheets/sheet2.xml").decode()
+        self.assertNotIn('<hyperlink ref="K2"', xml)
+        self.assertIn("HYPERLINK(", inspect(self.x)["ledger_rows"][0]["_formulas"]["비고"])
+
+    def test_adopt_resolves_paths_beside_mapping_and_reports_missing(self):
+        self.rows([{"세세목": MEAL, "금액": 84000, "지급처": "가나식당", "내용": "식대 [거래 2026-03-12]"}])
+        d = self.tmp / "옛증빙"
+        d.mkdir()
+        (d / "a.pdf").write_bytes(b"a")
+        plan = plan_adopt(self.x, {"a.pdf": 1, "없는파일.pdf": 1}, base_dir=d)
+        self.assertEqual([Path(c["from"]) for c in plan["copies"]], [d / "a.pdf"])
+        self.assertEqual([p["from"] for p in plan["problems"]], ["없는파일.pdf"])
+
+
+class AnalyzeRobustTest(Base):
+    def layout(self):
+        return Layout.from_dict(inspect(self.x)["layout"])
+
+    def test_asof_excludes_later_submissions(self):
+        r = {"연번": 1, "세세목": "관내출장", "금액": 84000, "전표제출": "2026-11-01", "_formulas": {}}
+        res = analyze(self.layout(), [r], date(2026, 3, 1), None)
+        self.assertEqual(res["total"]["집행"], 0)
+
+    def test_text_amount_is_reported_not_crash(self):
+        r = {"연번": 1, "세세목": "관내출장", "금액": "12,000", "전표제출": "2026-03-02", "_formulas": {}}
+        res = analyze(self.layout(), [r], date(2026, 10, 1), None)
+        self.assertIn(("금액 오류", 1), [(c["유형"], c["연번"]) for c in res["checks"]])
+
+    def test_number_in_date_column_does_not_break_inspect(self):
+        self.rows([{"세세목": "관내출장", "금액": 1000, "전표제출": 20260312}])
+        r = inspect(self.x)
+        self.assertEqual(r["ledger_rows"][0]["전표제출"], 20260312)
+        res = analyze(Layout.from_dict(r["layout"]), r["ledger_rows"], date(2026, 10, 1), None)
+        self.assertIn(("날짜 오류", 1), [(c["유형"], c["연번"]) for c in res["checks"]])
+
+
+class ApplyColumnsTest(Base):
+    def item(self):
+        f = self.tmp / "a.pdf"
+        f.write_bytes(b"a")
+        return {"file": str(f), "거래일": "2026-03-12", "지급처": "가나식당", "합계": 84000, "적요": "식대",
+                "지급방법": "카드", "세세목": MEAL, "근거": "식대", "확신": "높음"}
+
+    def test_apply_without_optional_columns(self):
+        y = self.tmp / "y.xlsx"
+        rewrite_xlsx(self.x, y, [("*", "결재일", "확인일"), ("*", "지급방법", "방법")])
+        shutil.move(y, self.x)
+        r = apply(self.x, [self.item()], on=date(2026, 12, 7), now=NOW)
+        self.assertEqual(r["count"], 1)
+
+    def test_vat_mismatch_is_flagged_but_not_blocking(self):
+        it = dict(self.item(), 공급가=70000, 부가세=7000)  # 봉사료 등으로 합계와 다름
+        r = apply(self.x, [it], on=date(2026, 12, 7), now=NOW)
+        self.assertEqual(r["count"], 1)
+
+    def test_apply_without_link_column_stops_clearly(self):
+        y = self.tmp / "y.xlsx"
+        rewrite_xlsx(self.x, y, [("*", "비고", "메모")])
+        shutil.move(y, self.x)
+        with self.assertRaisesRegex(ValueError, "비고"):
+            apply(self.x, [self.item()], on=date(2026, 12, 7), now=NOW)
+
+
+class TemplateTest(unittest.TestCase):
+    def test_every_line_has_rate_and_change_formulas(self):
+        c = Book(T).cells("집행현황")
+        for line in inspect(T)["layout"]["lines"]:
+            for col in "IKLNO":
+                ref = f"{col}{line['row']}"
+                self.assertTrue(ref in c and c[ref].formula, ref)
+        self.assertIn("IFERROR", c["O24"].formula)
+
+
+if __name__ == "__main__":
+    unittest.main()

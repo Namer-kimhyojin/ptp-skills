@@ -24,6 +24,7 @@ skills/
 | 공고레이더 | `ptp-radar` |
 | 평가위원회 안내자료 | `ptp-eval-brief` |
 | 계약 업무 안내 | `ptp-contract-guide` |
+| 사업비 관리·정산 | `ptp-budget` |
 
 ## 방법 1. 웹에서 폴더 올리기
 
