@@ -397,6 +397,7 @@ class Editor:
             ids = [int(x) for x in re.findall(r'<numFmt numFmtId="(\d+)"', st)]
             fmt_id = max(ids + [175]) + 1
             nf = f'<numFmt numFmtId="{fmt_id}" formatCode="yyyy\\-mm\\-dd"/>'
+            st = re.sub(r"<numFmts\b[^>]*/>", '<numFmts count="0"></numFmts>', st, count=1)  # 빈 목록도 넣을 수 있게
             if "<numFmts" in st:
                 st = re.sub(r'<numFmts count="(\d+)">', lambda m: f'<numFmts count="{int(m.group(1)) + 1}">', st, count=1)
                 st = st.replace("</numFmts>", nf + "</numFmts>", 1)
@@ -522,8 +523,10 @@ class Editor:
         t = book.tables()[table]
         existing = book.table_rows(table)
         formula_cols = {c for row in existing for c in row["_formulas"]}
-        data_cols = [c for c in t.columns if c not in formula_cols]
-        used = [i for i, row in enumerate(existing) if any(row[c] not in (None, "") for c in data_cols)]
+        write_cols = {c for data in rows for c in data} & set(t.columns)
+        # 새 값을 쓸 칸에 값이나 수식(다른 시트 참조 등)이 있으면 차 있는 행. 연번·비목 같은 자동 수식 열만 보는 것은 아님
+        used = [i for i, row in enumerate(existing)
+                if any(row[c] not in (None, "") or c in row["_formulas"] for c in write_cols)]
         free = [row["_row"] for row in existing[(used[-1] + 1 if used else 0):]]
         targets = free[: len(rows)]
         extra = len(rows) - len(targets)

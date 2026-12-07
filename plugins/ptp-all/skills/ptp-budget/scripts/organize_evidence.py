@@ -42,6 +42,17 @@ def _base(xlsx: Path) -> Path:
     return Path(xlsx).resolve().parent
 
 
+def _norm(base: Path, link: str | None) -> str | None:
+    """링크 표기(./증빙/a.pdf, 절대 경로 등)를 _all_files 와 같은 '증빙/a.pdf' 꼴로. 폴더 밖이면 절대 경로."""
+    if not link:
+        return None
+    p = (base / link).resolve()
+    try:
+        return p.relative_to(base).as_posix()
+    except ValueError:
+        return p.as_posix()
+
+
 def _free(base: Path, rel: PurePosixPath) -> PurePosixPath:
     """같은 이름이 있으면 _2, _3 … 을 붙인 상대 경로."""
     cand, k = rel, 2
@@ -125,13 +136,14 @@ def plan_sync(xlsx: Path) -> dict:
     filled = [row for row in r["ledger_rows"] if _has_data(row)]
     rows = [row for row in filled if row.get("세세목")]  # 세세목이 있어야 새 이름을 정할 수 있다
     # 1차: 지금 링크가 살아 있는 파일은 그 행의 것(세세목 빈 행 포함) → 다른 행 후보·미등록에서 뺀다
-    alive = [link_of(row) for row in filled if link_of(row) and (base / link_of(row)).is_file()]
+    links = {id(row): _norm(base, link_of(row)) for row in filled}
+    alive = [links[id(row)] for row in filled if links[id(row)] and (base / links[id(row)]).is_file()]
     used: set[str] = set(alive)
     shared = {f for f in used if alive.count(f) > 1}  # 여러 행이 같은 파일 → 어느 행 것인지 사람이 정한다
     plan = {"moves": [], "missing": [], "orphans": [], "relinks": [], "broken": [],
-            "conflicts": [{"from": f, "연번": [row.get("연번") for row in filled if link_of(row) == f]} for f in sorted(shared)]}
+            "conflicts": [{"from": f, "연번": [row.get("연번") for row in filled if links[id(row)] == f]} for f in sorted(shared)]}
     for row in rows:
-        cur = link_of(row)
+        cur = links[id(row)]
         if cur in shared:
             continue
         if cur and not (base / cur).is_file():

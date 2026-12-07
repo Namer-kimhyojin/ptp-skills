@@ -317,5 +317,52 @@ class PrReview4Test(Base):
         self.assertEqual(r["count"], 1)
 
 
+class PrReview5Test(Base):
+    """PR #44 5차 리뷰 지적 재현."""
+
+    def _undated_row_linking(self, target: str):
+        f = self.tmp / "증빙" / "receipt.pdf"
+        f.parent.mkdir(exist_ok=True)
+        f.write_bytes(b"r")
+        self.rows([{"세세목": MEAL, "금액": 84000, "지급처": "가나식당",
+                    "비고": Formula(f'HYPERLINK("{target}","receipt.pdf")')}])
+        return f
+
+    def test_dot_slash_link_is_not_orphan(self):
+        f = self._undated_row_linking("./증빙/receipt.pdf")
+        plan = plan_sync(self.x)
+        self.assertEqual(plan["orphans"], [])
+        apply_sync(self.x, plan, NOW)
+        self.assertTrue(f.exists())
+
+    def test_absolute_link_inside_folder_is_not_orphan(self):
+        f = self._undated_row_linking(str(self.tmp / "증빙" / "receipt.pdf").replace("\\", "/"))
+        self.assertEqual(plan_sync(self.x)["orphans"], [])
+        self.assertTrue(f.exists())
+
+    def test_date_format_added_when_numfmts_is_self_closing(self):
+        st = Book(self.x).part_bytes("xl/styles.xml").decode()
+        block = re.search(r"<numFmts.*?</numFmts>", st, re.S).group(0)
+        y = self.tmp / "y.xlsx"
+        rewrite_xlsx(self.x, y, [("xl/styles.xml", block, '<numFmts count="0"/>')])
+        shutil.move(y, self.x)
+        e = Editor(self.x)
+        e.set_cells("집행내역", {"Z2": date(2026, 3, 12)})
+        e.save(self.x)
+        b = Book(self.x)
+        self.assertIn('formatCode="yyyy\-mm\-dd"', b.part_bytes("xl/styles.xml").decode())
+        self.assertTrue(b.is_date_style(b.cells("집행내역")["Z2"].style))
+
+    def test_append_skips_row_filled_by_formulas(self):
+        e = Editor(self.x)
+        e.set_cells("집행내역", {"D2": Formula('입력!B2'), "E2": Formula("입력!C2")})
+        e.save(self.x)
+        e = Editor(self.x)
+        got = e.append_table_rows("집행내역", [{"세세목": MEAL, "금액": 5}])
+        e.save(self.x)
+        self.assertEqual(got, [3])
+        self.assertEqual(Book(self.x).cells("집행내역")["D2"].formula, "입력!B2")
+
+
 if __name__ == "__main__":
     unittest.main()
