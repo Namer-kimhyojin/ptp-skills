@@ -109,7 +109,7 @@ def apply(xlsx: Path, items: list[dict], on: date, now: datetime) -> dict:
         e = Editor(xlsx)
         rows = e.append_table_rows(layout.ledger_table, [
             {cols[k]: v for k, v in {"세세목": it["세세목"], "금액": it["합계"], "내용": _content(it), "전표제출": on,
-                                     "결재일": on, "지급방법": it["지급방법"], "지급처": it["지급처"]}.items()
+                                     "결재일": on, "지급방법": it.get("지급방법"), "지급처": it.get("지급처")}.items()
              if k in cols}  # 양식에 있는 열만 채운다
             for it in items])
         t = Book(xlsx).tables()[layout.ledger_table]
@@ -118,7 +118,7 @@ def apply(xlsx: Path, items: list[dict], on: date, now: datetime) -> dict:
         for it, row in zip(items, rows):
             no = row - hdr
             rel = evidence_relpath(layout.category(it["세세목"]), no, date.fromisoformat(it["거래일"]),
-                                   it["지급처"], it["합계"], Path(it["file"]).suffix)
+                                   it.get("지급처") or "", it["합계"], Path(it["file"]).suffix)
             real = register(xlsx, Path(it["file"]), rel, now, no)
             links[f"{t.col_letters[cols['비고']]}{row}"] = link_formula(real)
         e.set_cells(t.sheet, links)

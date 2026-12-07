@@ -158,7 +158,7 @@ def find_duplicates(existing: list[dict], new: list[dict]) -> dict[int, str]:
     """new 인덱스 → '중복 의심(…)'. 기준: 지급처(회사 표기 제외)+금액+거래일.
     기존 행의 거래일을 모르면 지급처+금액만 비교해 '일자 미상'으로 표시한다."""
     out: dict[int, str] = {}
-    known, undated = {}, {}
+    known, undated, dated_any = {}, {}, {}
     for row in existing:
         amt = _amount(row.get("금액"))
         if amt is None or not row.get("지급처"):
@@ -166,6 +166,7 @@ def find_duplicates(existing: list[dict], new: list[dict]) -> dict[int, str]:
         d = trade_date_of(row, fallback=False)
         if d:
             known.setdefault((slug(row["지급처"]), amt, d), row.get("연번"))
+            dated_any.setdefault((slug(row["지급처"]), amt), row.get("연번"))
         else:
             undated.setdefault((slug(row["지급처"]), amt), row.get("연번"))
     seen: dict[tuple, int] = {}
@@ -182,6 +183,8 @@ def find_duplicates(existing: list[dict], new: list[dict]) -> dict[int, str]:
             out[i] = f"중복 의심(기존 #{known[k]})"
         elif k[:2] in undated:
             out[i] = f"중복 의심(일자 미상, 기존 #{undated[k[:2]]})"
+        elif not d and k[:2] in dated_any:  # 이번 건의 거래일을 모르면 지급처+금액만 비교
+            out[i] = f"중복 의심(일자 미상, 기존 #{dated_any[k[:2]]})"
         elif k in seen:
             out[i] = f"중복 의심(이번 #{seen[k] + 1})"
         seen.setdefault(k, i)

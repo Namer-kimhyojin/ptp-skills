@@ -26,7 +26,7 @@ from datetime import datetime
 from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from budget_model import (EVIDENCE_ROOT, LOG_NAME, UNREGISTERED, Layout, evidence_relpath,  # noqa: E402
+from budget_model import (EVIDENCE_ROOT, _has_data, LOG_NAME, UNREGISTERED, Layout, evidence_relpath,  # noqa: E402
                           link_of, slug, trade_date_of)
 from inspect_workbook import inspect  # noqa: E402
 from xlsx_io import Book, Editor, Formula, LockedError, backup, is_locked  # noqa: E402
@@ -122,13 +122,14 @@ def plan_sync(xlsx: Path) -> dict:
     r = inspect(xlsx)
     layout = Layout.from_dict(r["layout"])
     files = _all_files(base)
-    rows = [row for row in r["ledger_rows"] if row.get("세세목")]
-    # 1차: 지금 링크가 살아 있는 파일은 그 행의 것 → 다른 행 후보에서 뺀다
-    alive = [link_of(row) for row in rows if link_of(row) and (base / link_of(row)).is_file()]
+    filled = [row for row in r["ledger_rows"] if _has_data(row)]
+    rows = [row for row in filled if row.get("세세목")]  # 세세목이 있어야 새 이름을 정할 수 있다
+    # 1차: 지금 링크가 살아 있는 파일은 그 행의 것(세세목 빈 행 포함) → 다른 행 후보·미등록에서 뺀다
+    alive = [link_of(row) for row in filled if link_of(row) and (base / link_of(row)).is_file()]
     used: set[str] = set(alive)
     shared = {f for f in used if alive.count(f) > 1}  # 여러 행이 같은 파일 → 어느 행 것인지 사람이 정한다
     plan = {"moves": [], "missing": [], "orphans": [], "relinks": [], "broken": [],
-            "conflicts": [{"from": f, "연번": [row["연번"] for row in rows if link_of(row) == f]} for f in sorted(shared)]}
+            "conflicts": [{"from": f, "연번": [row.get("연번") for row in filled if link_of(row) == f]} for f in sorted(shared)]}
     for row in rows:
         cur = link_of(row)
         if cur in shared:

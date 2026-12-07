@@ -285,5 +285,37 @@ class PrReview3Test(Base):
         self.assertIn(("날짜 오류", 1), [(c["유형"], c["연번"]) for c in res["checks"]])
 
 
+class PrReview4Test(Base):
+    """PR #44 4차 리뷰 지적 재현."""
+
+    def test_sync_keeps_file_linked_from_row_with_blank_category(self):
+        f = self.tmp / "증빙" / "receipt.pdf"
+        f.parent.mkdir()
+        f.write_bytes(b"r")
+        self.rows([{"금액": 84000, "지급처": "가나식당", "전표제출": "2026-03-02",
+                    "비고": Formula('HYPERLINK("증빙/receipt.pdf","receipt.pdf")')}])
+        plan = plan_sync(self.x)
+        self.assertEqual(plan["orphans"], [])
+        apply_sync(self.x, plan, NOW)
+        self.assertTrue(f.exists())
+
+    def test_undated_duplicate_found_in_either_order(self):
+        dated = {"연번": 1, "세세목": MEAL, "금액": 33000, "지급처": "코레일", "내용": "[거래 2026-01-25]",
+                 "전표제출": "2026-01-26", "_formulas": {}}
+        undated = {"연번": 2, "세세목": MEAL, "금액": 33000, "지급처": "코레일", "전표제출": "2026-01-26", "_formulas": {}}
+        L = Layout.from_dict(inspect(self.x)["layout"])
+        for rows in ([dated, undated], [undated, dated]):
+            res = analyze(L, rows, date(2026, 10, 1), None)
+            self.assertIn("중복 의심", [c["유형"] for c in res["checks"]], [r["연번"] for r in rows])
+
+    def test_apply_without_payment_method_or_payee(self):
+        f = self.tmp / "a.pdf"
+        f.write_bytes(b"a")
+        it = {"file": str(f), "거래일": "2026-03-12", "합계": 84000, "적요": "식대",
+              "세세목": MEAL, "근거": "식대", "확신": "높음"}
+        r = apply(self.x, [it], on=date(2026, 12, 7), now=NOW)
+        self.assertEqual(r["count"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
