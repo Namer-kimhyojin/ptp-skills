@@ -1,15 +1,28 @@
 #!/usr/bin/env python3
 """처음 시작: 사업계획서에서 뽑은 setup.json → 새 사업비 현황 엑셀.
 
-  python init_workbook.py check  setup.json              # 확인표(쓰지 않음)
-  python init_workbook.py create setup.json 사업비.xlsx   # 승인 후 만들기
+  python init_workbook.py check    setup.json                    # 확인표(쓰지 않음)
+  python init_workbook.py create   setup.json 사업비.xlsx         # 승인 후 만들기
+  python init_workbook.py create   setup.json 사업비.xlsx --replace [--rename r.json]
+                                   # 다시 만들기: 백업 후 집행내역·집행예정을 옮김
+  python init_workbook.py diff     setup.json 사업비.xlsx [--rename r.json] [--out changes.json]
+                                   # 새 계획 ↔ 현재 파일 → 예산변경(안)
+  python init_workbook.py accounts 옛사업비.xlsx > 계정표.json    # 세세목 → 재단계정
 
 setup.json
   {"사업명": "OO 지원 사업", "사업기간": ["2026-03-01", "2026-12-31"], "연도": 2026,
    "재원": {"국비": 60000000, "시비": 40000000},
    "비목표": [{"비목": "직접비", "세목": "운영", "세세목": "행사 대행", "재단계정": "위탁용역비",
-              "예산": 50000000, "근거": "계획서 p.12 예산표"}]}
-- 예산·재원은 원 단위 정수. 연도·재단계정·근거·재원은 없어도 된다(연도 = 사업 시작 연도)
+              "예산": 50000000, "재원": {"국비": 30000000, "시비": 20000000}, "근거": "계획서 p.12 예산표"}],
+   "검산": {"합계": 100000000, "직접비": 65000000, "간접비/경비": 5000000},
+   "요약표": [{"비목": "직접비", "세목": "운영", "예산": 60000000}],
+   "계정표": {"회의비": "회의행사비"}, "출처": "사업계획서.pdf"}
+- 필수: 사업명·사업기간·비목표(비목·세목·세세목·예산). 금액은 원 단위 정수
+- 줄 재원: 계획서가 줄마다 재원을 나누면 적는다 → 줄 합 = 예산, 재원별 줄 합 = 재원표
+- 검산: 계획서에 적힌 합계·비목 소계('비목/세목' 도 됨) → 줄 합계와 대조
+  값을 {"계": n, "국비": a, "시비": b} 로 주면 계획서 표의 재원 나눔(a+b=n)도 검산
+- 요약표: 계획서 앞쪽 요약 사업비 구성 → 비목 금액이 다르면 문제, 세목 나눔만 다르면 알림
+- 계정표: 빈 재단계정을 채움(띄어쓰기·문장부호만 다른 이름도 같은 것으로)
 - 비목표 순서 = 집행현황 줄 순서 = 증빙 폴더 번호. 같은 비목은 붙여 적는다
 
 만드는 것(assets/template.xlsx 기반)
@@ -17,19 +30,24 @@ setup.json
 - 비고: 관항목 표(비목표), 재원 표
 - 집행내역: 빈 표 + 거래일 열(항상), 재원구분 열(재원 2가지 이상)
 - 지출분석: 연도
+- 예산근거: 줄마다 예산·줄 재원·재단계정·근거, 출처 파일
 """
 from __future__ import annotations
 
 import argparse
 import json
 import re
+import shutil
 import sys
 from collections import Counter
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from xlsx_io import Editor, _esc, col_to_idx, idx_to_col, split_ref  # noqa: E402
+from budget_model import LEDGER_KEYS, _has_data  # noqa: E402
+from inspect_workbook import DATE_KEYS, inspect  # noqa: E402
+from organize_evidence import link_formula  # noqa: E402
+from xlsx_io import Editor, Formula, LockedError, _esc, backup, col_to_idx, idx_to_col, is_locked, split_ref  # noqa: E402
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -38,7 +56,9 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "template.xlsx"
-STATUS, LEDGER, CODES, SPEND = "집행현황", "집행내역", "비고", "지출분석"
+STATUS, LEDGER, CODES, SPEND, BASIS = "집행현황", "집행내역", "비고", "지출분석", "예산근거"
+AUTO_COLS = ("연번", "비목", "세목")  # 새 표 수식이 채우는 열
+LOCKED_MSG = "엑셀에서 파일을 닫은 뒤 다시 실행하세요"
 FIRST = 8          # 집행현황 첫 세세목 줄
 MAX_FUNDS = 4      # 비고 시트 재원 표 자리(F4:F7)
 
@@ -65,9 +85,10 @@ def check_setup(s: dict) -> dict:
         problems.append('사업기간 없음 또는 형식 오류 (예: ["2026-03-01", "2026-12-31"])')
     elif start > end:
         problems.append("사업기간 시작일이 종료일보다 늦음")
-    lines = s.get("비목표") or []
+    lines = [dict(x) for x in s.get("비목표") or []]
     if not lines:
         problems.append("비목표 없음")
+    auto_accounts = _fill_accounts(lines, s.get("계정표"))
     by_cat: dict[str, int] = {}
     for i, x in enumerate(lines, 1):
         name = x.get("세세목") or f"{i}번 줄"
@@ -97,8 +118,111 @@ def check_setup(s: dict) -> dict:
     fund_total = sum(v for v in funds.values() if _is_won(v))
     if funds and not bad and fund_total != total:
         problems.append(f"재원 합계 {fund_total:,}원 ≠ 예산 합계 {total:,}원")
+    problems += _check_line_funds(lines, funds)
+    problems += _check_totals(s.get("검산") or {}, lines, by_cat, total)
+    p2, notes = _check_summary(s.get("요약표") or [], lines, by_cat)
     return {"lines": lines, "by_비목": by_cat, "total": total, "funds": funds,
-            "fund_total": fund_total, "problems": problems}
+            "fund_total": fund_total, "problems": problems + p2, "notes": notes,
+            "auto_accounts": auto_accounts, "line_funds": any(x.get("재원") for x in lines)}
+
+
+def _norm(name) -> str:
+    return re.sub(r"[\s·‧.,/()\-]", "", str(name or ""))
+
+
+def _fill_accounts(lines: list[dict], table) -> list[tuple[str, str]]:
+    """재단계정이 빈 줄을 계정표({세세목: 계정})로 채운다. 띄어쓰기·문장부호만 다른 이름도 같은 것으로 본다."""
+    if not table:
+        return []
+    if isinstance(table, str):
+        table = json.loads(Path(table).read_text(encoding="utf-8"))
+    by_norm = {_norm(k): v for k, v in table.items()}
+    out = []
+    for x in lines:
+        acc = by_norm.get(_norm(x.get("세세목")))
+        if not x.get("재단계정") and acc:
+            x["재단계정"] = acc
+            out.append((x["세세목"], acc))
+    return out
+
+
+def _check_line_funds(lines: list[dict], funds: dict) -> list[str]:
+    """줄마다 재원 나눔({"국비": n, "시비": m})이 있으면: 줄 합 = 예산, 재원별 줄 합 = 재원표."""
+    if not any(x.get("재원") for x in lines):
+        return []
+    out = []
+    if not all(x.get("재원") for x in lines):
+        out.append("줄별 재원이 일부 줄에만 있음 → 모든 줄에 적거나 모두 뺀다")
+    for i, x in enumerate(lines, 1):
+        lf = x.get("재원") or {}
+        name = x.get("세세목") or f"{i}번 줄"
+        for k, v in lf.items():
+            if funds and k not in funds:
+                out.append(f"재원표에 없는 재원 '{k}' ({name})")
+            if not (isinstance(v, int) and not isinstance(v, bool) and v >= 0):
+                out.append(f"{i}번 줄 '{name}': 재원 '{k}' 금액이 원 단위 정수가 아님 ({v!r})")
+        sm = sum(v for v in lf.values() if isinstance(v, int))
+        if lf and _is_won(x.get("예산")) and sm != x["예산"]:
+            out.append(f"{i}번 줄 '{name}': 재원 합 {sm:,}원 ≠ 예산 {x['예산']:,}원")
+    for k, v in funds.items():
+        col = sum(x.get("재원", {}).get(k, 0) for x in lines if isinstance(x.get("재원", {}).get(k, 0), int))
+        if _is_won(v) and col != v:
+            out.append(f"재원 '{k}' 줄 합계 {col:,}원 ≠ 재원표 {v:,}원")
+    return out
+
+
+def _check_totals(plan: dict, lines: list[dict], by_cat: dict, total: int) -> list[str]:
+    """검산: 계획서에 적힌 합계·비목 소계·'비목/세목' 소계와 줄 합계 비교."""
+    out = []
+    for k, v in plan.items():
+        if isinstance(v, dict):  # {"계": n, "도비": a, "시비": b} — 계획서 표 안의 재원 나눔도 맞는지
+            parts = sum(x for f, x in v.items() if f != "계" and isinstance(x, int))
+            if "계" in v and parts and parts != v["계"]:
+                out.append(f"검산 '{k}': 재원 합 {parts:,}원 ≠ 계 {v['계']:,}원")
+            v = v.get("계", parts)
+        if k == "합계":
+            got = total
+        elif "/" in k:
+            b, m = k.split("/", 1)
+            hit = [x["예산"] for x in lines if x.get("비목") == b and x.get("세목") == m and _is_won(x.get("예산"))]
+            got = sum(hit) if hit else None
+        else:
+            got = by_cat.get(k)
+        if got is None:
+            out.append(f"검산 '{k}': 비목표에 없음")
+        elif got != v:
+            out.append(f"검산 '{k}': 계획서 {v:,}원 ≠ 줄 합계 {got:,}원")
+    return out
+
+
+def _check_summary(summary: list[dict], lines: list[dict], by_cat: dict) -> tuple[list[str], list[str]]:
+    """요약표(계획서 앞쪽 요약 사업비 구성)와 비목표 대조. 비목 금액 차이 = 문제, 세목 나눔만 다름 = 알림."""
+    if not summary:
+        return [], []
+    problems, notes = [], []
+    s_cat: dict[str, int] = {}
+    s_sub: dict[str, dict[str, int]] = {}
+    for r in summary:
+        s_cat[r["비목"]] = s_cat.get(r["비목"], 0) + r["예산"]
+        s_sub.setdefault(r["비목"], {})[r["세목"]] = s_sub.get(r["비목"], {}).get(r["세목"], 0) + r["예산"]
+    l_sub: dict[str, dict[str, int]] = {}
+    for x in lines:
+        if _is_won(x.get("예산")):
+            d = l_sub.setdefault(x.get("비목"), {})
+            d[x.get("세목")] = d.get(x.get("세목"), 0) + x["예산"]
+    for b in list(dict.fromkeys(list(s_cat) + list(by_cat))):
+        sv, lv = s_cat.get(b, 0), by_cat.get(b, 0)
+        if sv != lv:
+            problems.append(f"요약표 '{b}' {sv:,}원 ≠ 비목표 {lv:,}원")
+            continue
+        if list(s_sub[b]) != list(l_sub.get(b, {})):
+            notes.append(f"요약표 '{b}' 세목 구분이 다름: 요약표 {'·'.join(s_sub[b])} / 비목표 {'·'.join(l_sub.get(b, {}))}"
+                         " → 어느 쪽으로 할지 사용자 확인")
+        else:
+            for m, v in s_sub[b].items():
+                if l_sub[b][m] != v:
+                    problems.append(f"요약표 '{b}/{m}' {v:,}원 ≠ 비목표 {l_sub[b][m]:,}원")
+    return problems, notes
 
 
 # ---------- 쓰기 도우미 ----------
@@ -351,21 +475,171 @@ def _write_ledger(ed: Editor, chk: dict, codes_last: int) -> None:
     ed._put(t.part, tx.replace("</tableColumns>", cols + "</tableColumns>"))
 
 
-def create(setup: dict, out: Path) -> dict:
-    out = Path(out)
-    if out.exists():
-        raise FileExistsError(f"{out} 이(가) 이미 있습니다. 다른 이름을 주거나 기존 파일을 옮긴 뒤 다시 실행하세요")
-    chk = check_setup(setup)
-    if chk["problems"]:
-        raise ValueError("setup.json 확인 필요:\n- " + "\n- ".join(chk["problems"]))
+def _write_basis(ed: Editor, setup: dict, chk: dict) -> None:
+    """예산근거 시트: 줄마다 예산·재원 나눔·재단계정·근거, 맨 위에 출처 파일."""
+    fund_keys = list(chk["funds"]) if chk["line_funds"] else []
+    rows = [["출처", setup.get("출처") or ""], [],
+            ["순번", "비목", "세목", "세세목", "예산", *fund_keys, "재단계정", "근거"]]
+    for i, x in enumerate(chk["lines"], 1):
+        lf = x.get("재원") or {}
+        rows.append([i, x["비목"], x["세목"], x["세세목"], x["예산"], *[lf.get(k, 0) for k in fund_keys],
+                     x.get("재단계정") or "", x.get("근거") or ""])
+    rows.append(["합계", "", "", "", chk["total"],
+                 *[sum((x.get("재원") or {}).get(k, 0) for x in chk["lines"]) for k in fund_keys]])
+    ed.put_value_sheet(BASIS, rows)
+
+
+def _build(setup: dict, chk: dict) -> tuple[Editor, int]:
     ed = Editor(TEMPLATE)
     year = _write_status(ed, setup, chk)
     codes_last = _write_codes(ed, chk)
     _write_ledger(ed, chk, codes_last)
     ed.set_cells(SPEND, {"D1": year})
-    out.parent.mkdir(parents=True, exist_ok=True)
-    ed.save(out)
-    return {"path": str(out), "lines": len(chk["lines"]), "total": chk["total"], "year": year}
+    _write_basis(ed, setup, chk)
+    return ed, year
+
+
+def _carry_rows(old: dict, rename: dict) -> list[dict]:
+    """기존 집행내역 행 → 새 표에 쓸 값(표준 열 이름). 연번·비목·세목은 새 표 수식이 채운다."""
+    rows = []
+    for r in old["ledger_rows"]:
+        if not _has_data(r):
+            continue
+        d = {}
+        for k in LEDGER_KEYS:
+            if k in AUTO_COLS:
+                continue
+            v = Formula(r["_formulas"][k]) if k in r["_formulas"] else r.get(k)
+            if k == "세세목" and isinstance(v, str):
+                v = rename.get(v, v)
+            if k in DATE_KEYS and isinstance(v, str) and _date(v):
+                v = _date(v)
+            if k == "비고" and v in (None, "") and r.get("_hyperlink"):
+                v = link_formula(r["_hyperlink"])
+            if v not in (None, ""):
+                d[k] = v
+        rows.append(d)
+    return rows
+
+
+def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = None,
+           now: datetime | None = None) -> dict:
+    """새 현황 파일. replace=True 면 기존 파일을 백업/ 에 남기고 다시 만든 뒤 집행내역·집행예정을 옮긴다
+    (rename = {"옛 세세목": "새 세세목"})."""
+    out = Path(out)
+    rename = rename or {}
+    old = None
+    if out.exists():
+        if not replace:
+            raise FileExistsError(f"{out} 이(가) 이미 있습니다. 다시 만들려면 --replace(기존 집행내역을 옮김)를 주세요")
+        if is_locked(out):
+            raise LockedError(LOCKED_MSG)
+        old = inspect(out)
+    chk = check_setup(setup)
+    if chk["problems"]:
+        raise ValueError("setup.json 확인 필요:\n- " + "\n- ".join(chk["problems"]))
+    ed, year = _build(setup, chk)
+    res = {"path": str(out), "lines": len(chk["lines"]), "total": chk["total"], "year": year,
+           "backup": None, "map_backup": None, "carried": 0, "unmatched": [], "dropped_changes": False}
+    if old is None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        ed.save(out)
+        return res
+
+    now = now or datetime.now()
+    bak = backup(out, now)
+    res["backup"] = str(bak)
+    mp = out.with_name(out.stem + ".map.json")  # 옛 양식의 머리글 대응표: 새 파일은 표준 이름이라 맞지 않는다
+    map_bak = None
+    try:
+        if mp.is_file():
+            map_bak = bak.parent / f"{out.stem}.map_{now:%Y%m%d-%H%M}.json"
+            shutil.move(mp, map_bak)
+            res["map_backup"] = str(map_bak)
+        ed.save(out)
+        new = inspect(out, {})
+        cols = new["layout"]["ledger_cols"]
+        carry = _carry_rows(old, rename)
+        lost = sorted({k for d in carry for k in d if k not in cols})
+        if lost:
+            hint = " → setup 재원을 2가지 이상 적으면 재원구분 열이 생긴다" if "재원구분" in lost else ""
+            raise ValueError("새 파일에 옮길 열이 없어 멈춤(원래 파일 그대로): " + ", ".join(lost) + hint)
+        writes = [{cols[k]: v for k, v in d.items()} for d in carry]
+        e = Editor(out)
+        if writes:
+            e.append_table_rows(new["layout"]["ledger_table"], writes)
+        L = new["layout"]
+        planned = {rename.get(x["세세목"], x["세세목"]): x["집행예정"] for x in old["layout"]["lines"] if x["집행예정"]}
+        col = L["status_cols"].get("집행예정")
+        cells = {f"{col}{x['row']}": planned[x["세세목"]] for x in L["lines"] if col and x["세세목"] in planned}
+        if cells:
+            e.set_cells(L["status_sheet"], cells)
+        e.save(out)
+        res["dropped_changes"] = any(x["변경예산"] is not None for x in old["layout"]["lines"])
+        after = [r for r in inspect(out, {})["ledger_rows"] if _has_data(r)]
+        money = lambda rows: sum(r.get("금액") for r in rows if isinstance(r.get("금액"), (int, float)))
+        if len(after) != len(carry) or money(after) != money([r for r in old["ledger_rows"] if _has_data(r)]):
+            raise RuntimeError(f"옮긴 집행내역이 맞지 않습니다(전 {len(carry)}건, 후 {len(after)}건)")
+        known = {c["세세목"] for c in new["layout"]["categories"]}
+        res["carried"] = len(after)
+        res["unmatched"] = [{"연번": r.get("연번"), "세세목": r.get("세세목"), "금액": r.get("금액")}
+                            for r in after if r.get("세세목") not in known]
+    except Exception:
+        shutil.copy2(bak, out)  # 되돌림
+        if map_bak and map_bak.exists():
+            shutil.move(map_bak, mp)
+        res.pop("map_backup", None)
+        raise
+    return res
+
+
+def group_unmatched(rows: list[dict]) -> list[tuple[str, int, int, list]]:
+    """세세목 다시 지정할 행 → (세세목, 건수, 금액 합, 연번 목록), 처음 나온 순서."""
+    out: dict[str, list] = {}
+    for r in rows:
+        g = out.setdefault(r["세세목"], [r["세세목"], 0, 0, []])
+        g[1] += 1
+        g[2] += r["금액"] if isinstance(r.get("금액"), (int, float)) else 0
+        g[3].append(r["연번"])
+    return [tuple(g) for g in out.values()]
+
+
+def learn_accounts(xlsx: Path) -> dict[str, str]:
+    """기존 현황 파일의 세세목 → 재단계정 표(다음 사업 setup.json 의 "계정표"로 쓴다)."""
+    return {x["세세목"]: x["계정"] for x in inspect(Path(xlsx))["layout"]["lines"] if x["계정"]}
+
+
+def plan_diff(setup: dict, xlsx: Path, rename: dict | None = None) -> dict:
+    """새 계획(setup) ↔ 현재 현황 파일. changes = 예산변경(안) 열에 넣을 {현재 세세목: 변경 후 금액}."""
+    rename = rename or {}
+    inv = {v: k for k, v in rename.items()}
+    cur = {x["세세목"]: x["예산"] for x in inspect(Path(xlsx))["layout"]["lines"]}
+    new: dict[str, int] = {}
+    added = []
+    for x in setup.get("비목표") or []:
+        name = inv.get(x["세세목"], x["세세목"])
+        if name in cur:
+            new[name] = x["예산"]
+        else:
+            added.append((x["세세목"], x["예산"]))
+    changes = {k: new.get(k, 0) for k in cur if new.get(k, 0) != cur[k]}
+    return {"changes": changes, "added": added, "removed": [k for k in cur if k not in new],
+            "current": cur, "total_before": sum(cur.values()),
+            "total_after": sum(new.values()) + sum(v for _, v in added)}
+
+
+def diff_md(d: dict) -> str:
+    out = ["| 세세목 | 현재 | 새 계획 | 증감 |", "|---|---:|---:|---:|"]
+    for k, v in d["changes"].items():
+        out.append(f"| {k} | {d['current'][k]:,} | {v:,} | {v - d['current'][k]:+,} |")
+    for k, v in d["added"]:
+        out.append(f"| {k} (새 세세목) | 0 | {v:,} | {v:+,} |")
+    out.append(f"\n합계: {d['total_before']:,}원 → {d['total_after']:,}원 ({d['total_after'] - d['total_before']:+,})")
+    if d["added"]:
+        out.append("새 세세목은 예산변경(안) 열에 넣을 줄이 없음 → 집행 전이면 create --replace, 집행 중이면 변경 승인 후 다시 만들기")
+    if not d["changes"] and not d["added"]:
+        out.append("바뀐 금액 없음")
+    return "\n".join(out)
 
 
 # ---------- 출력 ----------
@@ -383,30 +657,69 @@ def report(setup: dict, chk: dict) -> str:
     if chk["funds"]:
         out.append("재원: " + ", ".join(f"{k} {v:,}원" for k, v in chk["funds"].items() if _is_won(v))
                    + f" = {chk['fund_total']:,}원")
+    if chk["auto_accounts"]:
+        out.append("재단계정 자동(계정표): " + ", ".join(f"{a} → {b}" for a, b in chk["auto_accounts"]))
+    if chk["notes"]:
+        out.append("표 차이(사용자 확인):\n- " + "\n- ".join(chk["notes"]))
     out.append("확인 필요:\n- " + "\n- ".join(chk["problems"]) if chk["problems"] else "확인 필요: 없음")
     return "\n".join(out)
+
+
+def _json(path: str | None) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8")) if path else {}
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="새 사업비 현황 엑셀 만들기")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    c = sub.add_parser("check")
+    c = sub.add_parser("check", help="확인표(쓰지 않음)")
     c.add_argument("setup")
-    k = sub.add_parser("create")
+    k = sub.add_parser("create", help="승인 후 만들기")
     k.add_argument("setup")
     k.add_argument("xlsx")
+    k.add_argument("--replace", action="store_true", help="기존 파일을 백업하고 다시 만들어 집행내역을 옮김")
+    k.add_argument("--rename", help='세세목 이름 바꿈 JSON {"옛 이름": "새 이름"}')
+    d = sub.add_parser("diff", help="새 계획 ↔ 현재 파일 → 예산변경(안)")
+    d.add_argument("setup")
+    d.add_argument("xlsx")
+    d.add_argument("--rename")
+    d.add_argument("--out", help="changes.json 저장(append_rows.py set-change 입력)")
+    g = sub.add_parser("accounts", help="기존 파일의 세세목 → 재단계정 표")
+    g.add_argument("xlsx")
     a = ap.parse_args()
+    if a.cmd == "accounts":
+        print(json.dumps(learn_accounts(Path(a.xlsx)), ensure_ascii=False, indent=1))
+        return
     setup = json.loads(Path(a.setup).read_text(encoding="utf-8"))
     if a.cmd == "check":
         chk = check_setup(setup)
         print(report(setup, chk))
         sys.exit(1 if chk["problems"] else 0)
+    if a.cmd == "diff":
+        r = plan_diff(setup, Path(a.xlsx), _json(a.rename))
+        print(diff_md(r))
+        if a.out and r["changes"]:
+            Path(a.out).write_text(json.dumps(r["changes"], ensure_ascii=False, indent=1), encoding="utf-8")
+            print(f"저장: {a.out} → 승인 후 python append_rows.py set-change {a.xlsx} {a.out}")
+        return
     try:
-        r = create(setup, Path(a.xlsx))
-    except (FileExistsError, ValueError) as e:
+        r = create(setup, Path(a.xlsx), replace=a.replace, rename=_json(a.rename))
+    except LockedError as e:
+        print(e, file=sys.stderr)
+        sys.exit(2)
+    except (FileExistsError, ValueError, RuntimeError) as e:
         print(e, file=sys.stderr)
         sys.exit(1)
     print(f"만듦: {r['path']} · 세세목 {r['lines']}개 · 합계 {r['total']:,}원 · {r['year']}년도")
+    if r["backup"]:
+        print(f"백업: {r['backup']} · 옮긴 집행내역 {r['carried']}건")
+        if r["map_backup"]:
+            print(f"옛 머리글 대응표는 새 파일에 맞지 않아 옮김: {r['map_backup']}")
+        for name, n, amt, nos in group_unmatched(r["unmatched"]):
+            more = f" 외 {len(nos) - 10}" if len(nos) > 10 else ""
+            print(f"세세목 다시 지정 필요: '{name}' {n}건 {amt:,}원 (연번 {'·'.join(map(str, nos[:10]))}{more})")
+        if r["dropped_changes"]:
+            print("옛 예산변경(안) 값은 옮기지 않음(새 계획이 기준)")
 
 
 if __name__ == "__main__":
