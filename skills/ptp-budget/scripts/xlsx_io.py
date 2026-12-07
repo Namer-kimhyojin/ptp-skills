@@ -43,6 +43,16 @@ def idx_to_col(i: int) -> str:
     return s
 
 
+def _file_url_path(t: str) -> str:
+    """file:///C:/a → C:/a, file:///tmp/a → /tmp/a, file://서버/공유 → //서버/공유. 그 밖은 그대로."""
+    if t.lower().startswith("file:///"):
+        rest = t[8:]
+        return rest if re.match(r"[A-Za-z]:", rest) else "/" + rest
+    if t.lower().startswith("file://"):
+        return t[5:]
+    return t
+
+
 def split_ref(ref: str) -> tuple[str, int]:
     m = re.fullmatch(r"\$?([A-Z]+)\$?(\d+)", ref)
     if not m:
@@ -50,17 +60,17 @@ def split_ref(ref: str) -> tuple[str, int]:
     return m.group(1), int(m.group(2))
 
 
-_REF = re.compile(r"(?<![A-Za-z_\d.\]])(\$?)([A-Z]{1,3})(\$?)(\d+)(?![\d(A-Za-z_])")
+_REF = re.compile(r"(?<![A-Za-z_\d.\]])(\$?)([A-Z]{1,3})(\$?)(\d+)(?![\d(A-Za-z_!])")  # 뒤에 ! 이면 시트 이름
 
 
 def translate_formula(text: str, drow: int, dcol: int = 0) -> str:
-    """상대 참조를 drow·dcol만큼 옮긴다. 문자열 상수와 구조적 참조([...]) 안은 그대로 둔다."""
+    """상대 참조를 drow·dcol만큼 옮긴다. 문자열 상수·'시트 이름'·구조적 참조([...]) 안은 그대로 둔다."""
     if not drow and not dcol:
         return text
     out, depth = [], 0
-    parts = re.split(r'("(?:[^"]|"")*")', text)
+    parts = re.split(r'("(?:[^"]|"")*"|\'(?:[^\']|\'\')*\')', text)
     for part in parts:
-        if part.startswith('"'):
+        if part.startswith(('"', "'")):
             out.append(part)
             continue
         buf, seg = [], ""
@@ -184,7 +194,7 @@ class Book:
             t = targets.get(rid.group(1)) if rid else None
             if ref and t:
                 t = unquote(t).replace("\\", "/")
-                out[ref.group(1)] = t[8:] if t.lower().startswith("file:///") else t
+                out[ref.group(1)] = _file_url_path(t)
         return out
 
     def _load_strings(self) -> list[str]:

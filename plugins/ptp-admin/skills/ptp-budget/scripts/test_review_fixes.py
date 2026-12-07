@@ -364,5 +364,34 @@ class PrReview5Test(Base):
         self.assertEqual(Book(self.x).cells("집행내역")["D2"].formula, "입력!B2")
 
 
+class PrReview6Test(Base):
+    """PR #44 6차 리뷰 지적 재현."""
+
+    def test_sheet_names_like_cell_refs_are_not_shifted(self):
+        from xlsx_io import translate_formula
+        self.assertEqual(translate_formula("'Q1'!$A$1+Q1!B2+A1", 1), "'Q1'!$A$1+Q1!B3+A2")
+
+    def test_posix_file_url_keeps_leading_slash(self):
+        y = self.tmp / "y.xlsx"
+        self.rows([{"세세목": MEAL, "금액": 84000, "지급처": "가나식당", "내용": "식대 [거래 2026-03-12]"}])
+        rel_t = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink"
+        rewrite_xlsx(self.x, y, [
+            ("xl/worksheets/sheet2.xml", "<pageMargins", '<hyperlinks><hyperlink ref="K2" r:id="rId9"/><hyperlink ref="K3" r:id="rId8"/></hyperlinks><pageMargins'),
+            ("xl/worksheets/_rels/sheet2.xml.rels", "</Relationships>",
+             f'<Relationship Id="rId9" Type="{rel_t}" Target="file:///tmp/project/a.pdf" TargetMode="External"/>'
+             f'<Relationship Id="rId8" Type="{rel_t}" Target="file:///C:/project/b.pdf" TargetMode="External"/></Relationships>')])
+        links = Book(y).hyperlinks("집행내역")
+        self.assertEqual(links["K2"], "/tmp/project/a.pdf")
+        self.assertEqual(links["K3"], "C:/project/b.pdf")
+
+    def test_serial_text_is_escaped_in_html(self):
+        bad = '<img src=x onerror="alert(1)">'
+        r = {"연번": bad, "세세목": "관내출장", "금액": 1000, "_formulas": {}}
+        res = analyze(Layout.from_dict(inspect(self.x)["layout"]), [r], date(2026, 10, 1), None)
+        html = analyze_cli.render_html(res)
+        self.assertNotIn(bad, html)
+        self.assertIn("&lt;img", html)
+
+
 if __name__ == "__main__":
     unittest.main()

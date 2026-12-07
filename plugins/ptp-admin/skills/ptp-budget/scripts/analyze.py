@@ -235,7 +235,7 @@ def render_html(res: dict) -> str:
                    + _table(["비목", "세세목", "당초", "변경", "증감", "변경 후 잔액"], rows, {2, 3, 4, 5}) + "</section>")
     checks = res["checks"]
     ck_html = _table(["유형", "연번", "내용", "고칠 방법"],
-                     [[e(c["유형"]), "" if c["연번"] is None else c["연번"], e(c["내용"]), e(c["고칠 방법"])] for c in checks]) \
+                     [[e(c["유형"]), "" if c["연번"] is None else e(str(c["연번"])), e(c["내용"]), e(c["고칠 방법"])] for c in checks]) \
         if checks else '<p class="empty">점검에서 찾은 문제가 없습니다.</p>'
     return f"""<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
