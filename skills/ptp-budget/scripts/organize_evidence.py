@@ -106,7 +106,15 @@ def _same_evidence(f: str, cur: str | None, row: dict) -> bool:
         return False
     tail = f"_{slug(row.get('지급처') or '')}_{int(row['금액'])}"
     stem = PurePosixPath(f).stem
-    return stem.endswith(tail) or re.sub(r"_\d+$", "", stem).endswith(tail)
+    if not (stem.endswith(tail) or re.sub(r"_\d+$", "", stem).endswith(tail)):
+        return False
+    m = re.match(r"(\d{4})_(\d{8})_", name)
+    if not m:
+        return True
+    d = trade_date_of(row, fallback=False)  # 결재일·전표제출은 거래일이 아니므로 쓰지 않는다
+    if d is not None:
+        return m.group(2) == f"{d:%Y%m%d}"  # 다른 날 거래의 증빙은 받지 않는다
+    return int(m.group(1)) == row["연번"]  # 날짜를 모르면 연번이 같아야 한다
 
 
 def plan_sync(xlsx: Path) -> dict:
@@ -140,7 +148,7 @@ def plan_sync(xlsx: Path) -> dict:
                 move["copy"] = True
             plan["moves"].append(move)
         elif found != cur:
-            plan["relinks"].append(row["연번"])
+            plan["relinks"].append({"연번": row["연번"], "to": found})
     plan["orphans"] = [f for f in files if f not in used]
     return plan
 
@@ -182,15 +190,11 @@ def apply_sync(xlsx: Path, plan: dict, now: datetime) -> dict:
             _log(base, now, "이동", m["from"], str(dst), m["연번"])
         links[m["연번"]] = str(dst)
     if plan["relinks"]:
-        r = inspect(xlsx)
-        layout = Layout.from_dict(r["layout"])
-        for row in r["ledger_rows"]:
-            if row.get("연번") in plan["relinks"]:
-                cur = link_of(row)
-                exp = _expected(layout, row, PurePosixPath(cur).suffix if cur else "")
-                if exp and (base / exp).is_file():
-                    links[row["연번"]] = str(exp)
-                    _log(base, now, "링크 갱신", cur or "", str(exp), row["연번"])
+        cur = {row["연번"]: link_of(row) for row in inspect(xlsx)["ledger_rows"] if row.get("세세목")}
+        for m in plan["relinks"]:
+            if (base / m["to"]).is_file():
+                links[m["연번"]] = m["to"]
+                _log(base, now, "링크 갱신", cur.get(m["연번"]) or "", m["to"], m["연번"])
     for f in plan["orphans"]:
         dst = _free(base, PurePosixPath(EVIDENCE_ROOT, UNREGISTERED, PurePosixPath(f).name))
         (base / dst).parent.mkdir(parents=True, exist_ok=True)
@@ -243,8 +247,8 @@ def _print_plan(plan: dict) -> None:
     for k, title in [("moves", "이동"), ("copies", "복사")]:
         for m in plan.get(k, []):
             print(f"[{'복사' if m.get('copy') else title}] #{m['연번']}  {m['from']}  →  {m['to']}")
-    for no in plan.get("relinks", []):
-        print(f"[링크 갱신] #{no}")
+    for m in plan.get("relinks", []):
+        print(f"[링크 갱신] #{m['연번']}  →  {m['to']}")
     for no in plan.get("missing", []):
         print(f"[증빙 누락] #{no}")
     for f in plan.get("orphans", []) + plan.get("unmatched", []):

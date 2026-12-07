@@ -6,12 +6,13 @@ from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import quote
 
-from append_rows import apply
+from append_rows import apply, set_change
+import analyze as analyze_cli
 from budget_model import Layout, analyze, evidence_relpath, link_of
 from inspect_workbook import inspect
 from organize_evidence import apply_sync, plan_adopt, plan_sync
 from test_inspect import rewrite_xlsx
-from xlsx_io import Book, Editor, Formula
+from xlsx_io import Book, Editor, Formula, LayoutError
 
 T = Path(__file__).resolve().parents[1] / "assets" / "template.xlsx"
 NOW = datetime(2026, 12, 7, 10, 0)
@@ -152,6 +153,61 @@ class TemplateTest(unittest.TestCase):
                 ref = f"{col}{line['row']}"
                 self.assertTrue(ref in c and c[ref].formula, ref)
         self.assertIn("IFERROR", c["O24"].formula)
+
+
+class PrReviewTest(Base):
+    """PR #44 리뷰 지적 재현."""
+
+    def test_sync_rejects_candidate_with_other_trade_date(self):
+        feb = self.expected(2, date(2026, 2, 25), "코레일", 33000)
+        (self.tmp / feb).parent.mkdir(parents=True)
+        (self.tmp / feb).write_bytes(b"feb")
+        self.rows([{"세세목": MEAL, "금액": 33000, "지급처": "코레일", "내용": "1월 [거래 2026-01-25]"}])
+        plan = plan_sync(self.x)
+        self.assertEqual(plan["moves"], [])
+        self.assertEqual(plan["missing"], [1])
+        self.assertEqual(plan["orphans"], [feb])
+
+    def test_relink_writes_link_for_found_file_without_link(self):
+        rel = self.expected(1, date(2026, 3, 12), "가나식당", 84000)
+        (self.tmp / rel).parent.mkdir(parents=True)
+        (self.tmp / rel).write_bytes(b"r")
+        self.rows([{"세세목": MEAL, "금액": 84000, "지급처": "가나식당", "내용": "식대 [거래 2026-03-12]"}])
+        plan = plan_sync(self.x)
+        self.assertEqual([m["연번"] for m in plan["relinks"]], [1])
+        self.assertEqual(apply_sync(self.x, plan, NOW)["relinked"], 1)
+        self.assertEqual(link_of(inspect(self.x)["ledger_rows"][0]), rel)
+
+    def test_ledger_without_serial_column_gets_row_number(self):
+        y = self.tmp / "y.xlsx"
+        rewrite_xlsx(self.x, y, [("*", "연번", "번호")])
+        shutil.move(y, self.x)
+        f = self.tmp / "a.pdf"
+        f.write_bytes(b"a")
+        apply(self.x, [{"file": str(f), "거래일": "2026-03-12", "지급처": "가나식당", "합계": 84000, "적요": "식대",
+                        "지급방법": "카드", "세세목": MEAL, "근거": "식대", "확신": "높음"}], on=date(2026, 12, 7), now=NOW)
+        self.assertEqual(inspect(self.x)["ledger_rows"][0]["연번"], 1)
+        plan_sync(self.x)
+        analyze_cli.run(self.x, date(2026, 12, 7), None)
+
+    def test_set_change_keeps_cached_value_of_unrelated_formula(self):
+        y = self.tmp / "y.xlsx"
+        rewrite_xlsx(self.x, y, [("xl/worksheets/sheet1.xml", '<c r="E8" s="209"><v>380000000</v></c>',
+                                  '<c r="E8" s="209"><f>190000000*2</f><v>380000000</v></c>')])
+        shutil.move(y, self.x)
+        line = inspect(self.x)["layout"]["lines"][0]
+        set_change(self.x, {line["세세목"]: 100}, NOW)
+        self.assertEqual(inspect(self.x)["layout"]["lines"][0]["예산"], 380000000)
+
+    def test_table_totals_row_is_not_data_or_append_target(self):
+        y = self.tmp / "y.xlsx"
+        rewrite_xlsx(self.x, y, [("xl/tables/table1.xml", 'ref="A1:K45"', 'ref="A1:K45" totalsRowCount="1"')])
+        shutil.move(y, self.x)
+        t = Book(self.x).tables()["집행내역"]
+        self.assertEqual(t.last_row, 44)
+        self.rows([{"세세목": MEAL, "금액": 1000 + i} for i in range(43)])
+        with self.assertRaises(LayoutError):
+            self.rows([{"세세목": MEAL, "금액": 5}])
 
 
 if __name__ == "__main__":

@@ -106,7 +106,7 @@ class FolderTest(unittest.TestCase):
             {"세세목": "관내출장", "금액": 12000, "지급처": "코레일", "내용": "출장 [거래 2026-03-20]"},  # 링크 없음
         ])
         plan = plan_sync(self.x)
-        self.assertEqual(plan["relinks"], [1])
+        self.assertEqual([m["연번"] for m in plan["relinks"]], [1])
         self.assertEqual(plan["missing"], [2])
         self.assertEqual(plan["orphans"], [f"{DIR1}/아무파일.pdf"])
         apply_sync(self.x, plan, NOW)

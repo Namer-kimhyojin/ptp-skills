@@ -121,6 +121,7 @@ class Table:
     last_row: int
     col_letters: dict[str, str] = field(default_factory=dict)
     part: str = ""
+    totals: int = 0  # 요약 행(Total Row) 수. last_row 는 그 위 마지막 데이터 행
 
 
 # ---------- 읽기 ----------
@@ -247,7 +248,8 @@ class Book:
                 cols = [tc.get("name") for tc in t.find("m:tableColumns", NS)]
                 letters = {name: idx_to_col(col_to_idx(c1) + i) for i, name in enumerate(cols)}
                 hdr = int(t.get("headerRowCount", "1"))
-                out[t.get("name")] = Table(t.get("name"), sheet, ref, cols, r1, r1 + hdr, r2, letters, target)
+                tot = int(t.get("totalsRowCount", "0"))
+                out[t.get("name")] = Table(t.get("name"), sheet, ref, cols, r1, r1 + hdr, r2 - tot, letters, target, tot)
         return out
 
     def table_rows(self, name: str) -> list[dict]:
@@ -440,7 +442,19 @@ class Editor:
         return rowxml[:pos] + self._cell_xml(ref, None, value, book) + rowxml[pos:]
 
     @staticmethod
-    def _strip_cached(rowxml: str) -> str:
+    def _strip_cached(rowxml: str, refs=None) -> str:
+        """수식 캐시(<v>)를 지운다. refs가 있으면 그 셀을 참조하는 수식만(다른 수식 값은 읽을 수 있게 둔다)."""
+        if refs:
+            pats = []
+            for ref in refs:
+                c, r = split_ref(ref)
+                pats.append(rf"(?<![A-Z$])\$?{c}\$?{r}(?!\d)|(?<![A-Z$])\$?{c}:\$?{c}(?![A-Z])")
+            hit = re.compile("|".join(pats))
+
+            def one(m: re.Match) -> str:
+                f = re.search(r"<f[^>]*>(.*?)</f>", m.group(0), re.S)
+                return Editor._strip_cached(m.group(0)) if f and hit.search(f.group(1)) else m.group(0)
+            return re.sub(r"<c [^>]*(?<!/)>(?:(?!</c>).)*?<f[^>]*>.*?</f>.*?</c>", one, rowxml, flags=re.S)
         rowxml = re.sub(r'(<c [^>]*?) t="(?:str|e|b)"([^>]*>(?:<f[^>]*/>|<f[^>]*>.*?</f>))<v>.*?</v>', r"\1\2", rowxml)
         rowxml = re.sub(r"(<f[^>]*/>|<f[^>]*>.*?</f>)(?:<v>.*?</v>|<v/>)", r"\1", rowxml)
         return rowxml
@@ -476,7 +490,7 @@ class Editor:
             rowxml = self._row_xml(xml, r) or f'<row r="{r}"></row>'
             for ref, v in sorted(items, key=lambda x: col_to_idx(split_ref(x[0])[0])):
                 rowxml = self._put_in_row(rowxml, ref, v, book)
-            xml = self._replace_row(xml, r, self._strip_cached(rowxml))
+            xml = self._replace_row(xml, r, self._strip_cached(rowxml, [ref for ref, _ in items]))
         self._put(part, self._fix_dimension(xml))
 
     def drop_hyperlinks(self, sheet: str, refs) -> None:
@@ -502,6 +516,8 @@ class Editor:
         xml = self._get(part)
         cells = book.cells(t.sheet)
         c_lo, c_hi = col_to_idx(t.col_letters[t.columns[0]]), col_to_idx(t.col_letters[t.columns[-1]])
+        if extra and t.totals:
+            raise LayoutError(f"'{table}' 표에 요약 행이 있어 늘릴 수 없습니다. 엑셀 [표 디자인] → '요약 행'을 끈 뒤 다시 실행하세요")
         if extra:
             for ref, c in cells.items():
                 col, r = split_ref(ref)
