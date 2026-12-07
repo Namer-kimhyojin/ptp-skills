@@ -1,0 +1,413 @@
+#!/usr/bin/env python3
+"""처음 시작: 사업계획서에서 뽑은 setup.json → 새 사업비 현황 엑셀.
+
+  python init_workbook.py check  setup.json              # 확인표(쓰지 않음)
+  python init_workbook.py create setup.json 사업비.xlsx   # 승인 후 만들기
+
+setup.json
+  {"사업명": "OO 지원 사업", "사업기간": ["2026-03-01", "2026-12-31"], "연도": 2026,
+   "재원": {"국비": 60000000, "시비": 40000000},
+   "비목표": [{"비목": "직접비", "세목": "운영", "세세목": "행사 대행", "재단계정": "위탁용역비",
+              "예산": 50000000, "근거": "계획서 p.12 예산표"}]}
+- 예산·재원은 원 단위 정수. 연도·재단계정·근거·재원은 없어도 된다(연도 = 사업 시작 연도)
+- 비목표 순서 = 집행현황 줄 순서 = 증빙 폴더 번호. 같은 비목은 붙여 적는다
+
+만드는 것(assets/template.xlsx 기반)
+- 집행현황: 제목·사업기간·사업비 문구, 비목별 세세목 줄 + 소계 + 합계(수식), 병합·조건부 서식·인쇄 범위
+- 비고: 관항목 표(비목표), 재원 표
+- 집행내역: 빈 표 + 거래일 열(항상), 재원구분 열(재원 2가지 이상)
+- 지출분석: 연도
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from xlsx_io import Editor, _esc, col_to_idx, idx_to_col, split_ref  # noqa: E402
+
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "template.xlsx"
+STATUS, LEDGER, CODES, SPEND = "집행현황", "집행내역", "비고", "지출분석"
+FIRST = 8          # 집행현황 첫 세세목 줄
+MAX_FUNDS = 4      # 비고 시트 재원 표 자리(F4:F7)
+
+
+def _date(v) -> date | None:
+    try:
+        return date.fromisoformat(str(v))
+    except ValueError:
+        return None
+
+
+def _is_won(v) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool) and v > 0
+
+
+def check_setup(s: dict) -> dict:
+    """빠진 값·합계 불일치 등을 찾는다. problems 가 비어야 만들 수 있다."""
+    problems = []
+    if not str(s.get("사업명") or "").strip():
+        problems.append("사업명 없음")
+    p = s.get("사업기간") or []
+    start, end = (_date(p[0]), _date(p[1])) if len(p) == 2 else (None, None)
+    if not (start and end):
+        problems.append('사업기간 없음 또는 형식 오류 (예: ["2026-03-01", "2026-12-31"])')
+    elif start > end:
+        problems.append("사업기간 시작일이 종료일보다 늦음")
+    lines = s.get("비목표") or []
+    if not lines:
+        problems.append("비목표 없음")
+    by_cat: dict[str, int] = {}
+    for i, x in enumerate(lines, 1):
+        name = x.get("세세목") or f"{i}번 줄"
+        if not all(str(x.get(k) or "").strip() for k in ("비목", "세목", "세세목")):
+            problems.append(f"{i}번 줄: 비목·세목·세세목 중 빈 칸")
+        if re.search(r"소계|합\s*계", str(x.get("세세목") or "")):
+            problems.append(f"{i}번 줄 '{name}': 소계·합계 줄은 비목표에서 뺀다")
+        if not _is_won(x.get("예산")):
+            problems.append(f"{i}번 줄 '{name}': 예산이 원 단위 양의 정수가 아님 ({x.get('예산')!r})")
+        else:
+            by_cat[x["비목"]] = by_cat.get(x["비목"], 0) + x["예산"]
+    for name, n in Counter(x.get("세세목") for x in lines if x.get("세세목")).items():
+        if n > 1:
+            problems.append(f"세세목 중복: {name} ({n}번)")
+    order = [x.get("비목") for x in lines]
+    runs = [k for i, k in enumerate(order) if i == 0 or order[i - 1] != k]
+    for k, n in Counter(runs).items():
+        if n > 1:
+            problems.append(f"비목 '{k}' 줄이 떨어져 있음 → 같은 비목끼리 붙여 적기")
+    total = sum(by_cat.values())
+    funds = s.get("재원") or {}
+    if len(funds) > MAX_FUNDS:
+        problems.append(f"재원은 {MAX_FUNDS}가지까지 ({len(funds)}가지)")
+    bad = [k for k, v in funds.items() if not _is_won(v)]
+    for k in bad:
+        problems.append(f"재원 '{k}': 금액이 원 단위 양의 정수가 아님 ({funds[k]!r})")
+    fund_total = sum(v for v in funds.values() if _is_won(v))
+    if funds and not bad and fund_total != total:
+        problems.append(f"재원 합계 {fund_total:,}원 ≠ 예산 합계 {total:,}원")
+    return {"lines": lines, "by_비목": by_cat, "total": total, "funds": funds,
+            "fund_total": fund_total, "problems": problems}
+
+
+# ---------- 쓰기 도우미 ----------
+
+def _money(v: int) -> str:
+    return f"{v // 1_000_000:,}백만원" if v % 1_000_000 == 0 else f"{v:,}원"
+
+
+def _months(a: date, b: date) -> int:
+    return (b.year - a.year) * 12 + b.month - a.month + 1
+
+
+def _cell(ref: str, style: int | None, value=None, formula: str | None = None) -> str:
+    s = f' s="{style}"' if style is not None else ""
+    if formula is not None:
+        return f'<c r="{ref}"{s}><f>{_esc(formula)}</f></c>'
+    if value is None or value == "":
+        return f'<c r="{ref}"{s}/>'
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return f'<c r="{ref}"{s}><v>{value}</v></c>'
+    return f'<c r="{ref}"{s} t="inlineStr"><is><t xml:space="preserve">{_esc(str(value))}</t></is></c>'
+
+
+def _row_styles(xml: str, r: int) -> dict[str, int]:
+    m = re.search(r'<row r="%d"[^>]*>(.*?)</row>' % r, xml, re.S)
+    return {c: int(s) for c, s in re.findall(r'<c r="([A-Z]+)\d+" s="(\d+)"', m.group(1))} if m else {}
+
+
+def _set_row(xml: str, r: int, cells: dict[str, str], drop: set[str], new_attrs: str) -> str:
+    """r행에서 drop 열 칸을 지우고 cells({열: 칸 XML})를 열 순서대로 넣는다. 행이 없으면 만든다."""
+    m = re.search(r'<row r="%d"(?:\s[^>]*?)?(?:/>|>.*?</row>)' % r, xml, re.S)
+    if m:
+        head = re.match(r"<row\b[^>]*?(?=/?>)", m.group(0)).group(0)
+        inner = re.search(r">(.*)</row>$", m.group(0), re.S)
+        inner = inner.group(1) if inner and not m.group(0).endswith("/>") else ""
+    else:
+        head, inner = f'<row r="{r}"{new_attrs}', ""
+    old = {c: x for x, c in ((x, re.match(r'<c r="([A-Z]+)', x).group(1))
+                             for x in re.findall(r'<c r="[A-Z]+\d+"(?:\s[^>]*?)?(?:/>|>.*?</c>)', inner, re.S))}
+    for c in drop:
+        old.pop(c, None)
+    old.update(cells)
+    body = "".join(old[c] for c in sorted(old, key=col_to_idx))
+    row = f"{head}>{body}</row>"
+    if m:
+        return xml[: m.start()] + row + xml[m.end():]
+    pos = xml.index("</sheetData>")
+    for rm in re.finditer(r'<row r="(\d+)"', xml):
+        if int(rm.group(1)) > r:
+            pos = rm.start()
+            break
+    return xml[:pos] + row + xml[pos:]
+
+
+# ---------- 시트별 ----------
+
+def _status_rows(lines: list[dict], xml: str) -> tuple[str, list[str], int]:
+    """집행현황 8행부터의 행 XML, 병합 목록, 합계 행 번호."""
+    st_first, st_cont, st_new_sub = _row_styles(xml, 8), _row_styles(xml, 9), _row_styles(xml, 10)
+    st_sub, st_total = _row_styles(xml, 17), _row_styles(xml, 24)
+    groups: list[list[dict]] = []
+    for x in lines:
+        if groups and groups[-1][0]["비목"] == x["비목"]:
+            groups[-1].append(x)
+        else:
+            groups.append([x])
+    total = FIRST + sum(len(g) + 1 for g in groups)
+    rows, merges, subs = [], [], []
+    attrs = ' spans="1:15" ht="21.75" customHeight="1"'
+    r = FIRST
+    for g in groups:
+        a = r
+        run_start = r
+        for i, x in enumerate(g):
+            new_sub = i == 0 or g[i - 1]["세목"] != x["세목"]
+            if new_sub and i:
+                if r - 1 > run_start:
+                    merges.append(f"B{run_start}:B{r - 1}")
+                run_start = r
+            st = st_first if i == 0 else st_new_sub if new_sub else st_cont
+            E, M = f"E{r}", f"M{r}"
+            cells = [
+                _cell(f"A{r}", st.get("A"), g[0]["비목"] if i == 0 else None),
+                _cell(f"B{r}", st.get("B"), x["세목"] if new_sub else None),
+                _cell(f"C{r}", st.get("C"), x["세세목"]),
+                _cell(f"D{r}", st.get("D"), x.get("재단계정") or None),
+                _cell(E, st.get("E"), x["예산"]),
+                _cell(f"F{r}", st.get("F"), formula=f"{E}/$E${total}"),
+                _cell(f"G{r}", st.get("G"), formula=f'SUMIFS(집행내역[금액],집행내역[세세목],C{r},집행내역[전표제출],"<>")'),
+                _cell(f"H{r}", st.get("H"), formula=f"{E}-G{r}"),
+                _cell(f"I{r}", st.get("I"), formula=f"IFERROR(G{r}/{E},0)"),
+                _cell(f"J{r}", st.get("J")),
+                _cell(f"K{r}", st.get("K"), formula=f"H{r}-J{r}"),
+                _cell(f"L{r}", st.get("L"), formula=f"IFERROR((G{r}+J{r})/{E},0)"),
+                _cell(M, st.get("M")),
+                _cell(f"N{r}", st.get("N"), formula=f'IF({M}="",{E},{M})-G{r}-J{r}'),
+                _cell(f"O{r}", st.get("O"), formula=f'IFERROR(G{r}/IF({M}="",{E},{M}),0)'),
+            ]
+            rows.append(f'<row r="{r}"{attrs}>{"".join(cells)}</row>')
+            r += 1
+        if r - 1 > run_start:
+            merges.append(f"B{run_start}:B{r - 1}")
+        b, s = r - 1, r
+        sm = lambda c: f"SUM({c}{a}:{c}{b})"
+        cells = [
+            _cell(f"A{s}", st_sub.get("A")), _cell(f"B{s}", st_sub.get("B"), f"{g[0]['비목']} 소계"),
+            _cell(f"C{s}", st_sub.get("C")), _cell(f"D{s}", st_sub.get("D")),
+            _cell(f"E{s}", st_sub.get("E"), formula=sm("E")),
+            _cell(f"F{s}", st_sub.get("F"), formula=f"E{s}/$E${total}"),
+            _cell(f"G{s}", st_sub.get("G"), formula=sm("G")),
+            _cell(f"H{s}", st_sub.get("H"), formula=f"E{s}-G{s}"),
+            _cell(f"I{s}", st_sub.get("I"), formula=f"IFERROR(G{s}/E{s},0)"),
+            _cell(f"J{s}", st_sub.get("J"), formula=sm("J")),
+            _cell(f"K{s}", st_sub.get("K"), formula=f"H{s}-J{s}"),
+            _cell(f"L{s}", st_sub.get("L"), formula=f"IFERROR((G{s}+J{s})/E{s},0)"),
+            _cell(f"M{s}", st_sub.get("M"), formula=f'SUMPRODUCT((M{a}:M{b}="")*E{a}:E{b})+SUM(M{a}:M{b})'),
+            _cell(f"N{s}", st_sub.get("N"), formula=sm("N")),
+            _cell(f"O{s}", st_sub.get("O"), formula=f"IFERROR(G{s}/M{s},0)"),
+        ]
+        rows.append(f'<row r="{s}"{attrs}>{"".join(cells)}</row>')
+        merges += [f"A{a}:A{s}", f"B{s}:D{s}"]
+        subs.append(s)
+        r = s + 1
+    t = total
+    add = lambda c: "+".join(f"{c}{s}" for s in subs)
+    cells = [
+        _cell(f"A{t}", st_total.get("A"), "합 계"), _cell(f"B{t}", st_total.get("B")),
+        _cell(f"C{t}", st_total.get("C")), _cell(f"D{t}", st_total.get("D")),
+        _cell(f"E{t}", st_total.get("E"), formula=add("E")),
+        _cell(f"F{t}", st_total.get("F"), formula=f"E{t}/$E${t}"),
+        _cell(f"G{t}", st_total.get("G"), formula=add("G")),
+        _cell(f"H{t}", st_total.get("H"), formula=f"E{t}-G{t}"),
+        _cell(f"I{t}", st_total.get("I"), formula=f"IFERROR(G{t}/E{t},0)"),
+        _cell(f"J{t}", st_total.get("J"), formula=add("J")),
+        _cell(f"K{t}", st_total.get("K"), formula=f"H{t}-J{t}"),
+        _cell(f"L{t}", st_total.get("L"), formula=f"IFERROR((G{t}+J{t})/E{t},0)"),
+        _cell(f"M{t}", st_total.get("M"), formula=add("M")),
+        _cell(f"N{t}", st_total.get("N"), formula=add("N")),
+        _cell(f"O{t}", st_total.get("O"), formula=f"IFERROR(G{t}/M{t},0)"),
+    ]
+    rows.append(f'<row r="{t}"{attrs}>{"".join(cells)}</row>')
+    rows.append(f'<row r="{t + 1}"{attrs}>{_cell(f"M{t + 1}", 116, formula=f"E{t}-M{t}")}</row>')
+    merges.append(f"A{t}:C{t}")
+    return "".join(rows), merges, t
+
+
+def _write_status(ed: Editor, setup: dict, chk: dict) -> int:
+    part = ed._book().sheet_part(STATUS)
+    xml = ed._get(part)
+    rows, merges, t = _status_rows(chk["lines"], xml)
+    i, j = xml.index("<sheetData>"), xml.index("</sheetData>")
+    keep = [m.group(0) for m in re.finditer(r'<row r="(\d+)"(?:\s[^>]*?)?(?:/>|>.*?</row>)', xml[i:j], re.S)
+            if int(m.group(1)) < FIRST]
+    xml = xml[: i + len("<sheetData>")] + "".join(keep) + rows + xml[j:]
+    head = [m for m in re.findall(r'<mergeCell ref="([^"]+)"/>', xml) if split_ref(m.split(":")[-1])[1] < FIRST]
+    allm = head + merges
+    xml = re.sub(r"<mergeCells\b.*?</mergeCells>",
+                 f'<mergeCells count="{len(allm)}">' + "".join(f'<mergeCell ref="{m}"/>' for m in allm) + "</mergeCells>",
+                 xml, count=1, flags=re.S)
+    k = xml.index("</sheetData>")
+    tail = re.sub(r"\b([A-O])8:([A-O])24\b", lambda m: f"{m.group(1)}8:{m.group(2)}{t}", xml[k:])
+    tail = re.sub(r"<ignoredErrors>.*?</ignoredErrors>",
+                  '<ignoredErrors><ignoredError sqref="A5:L7" formula="1"/>'
+                  f'<ignoredError sqref="A{FIRST}:O{t}" formula="1" evalError="1"/></ignoredErrors>', tail, flags=re.S)
+    xml = xml[:k] + tail
+    ed._put(part, Editor._fix_dimension(xml))
+
+    start, end = _date(setup["사업기간"][0]), _date(setup["사업기간"][1])
+    year = int(setup.get("연도") or start.year)
+    funds = chk["funds"]
+    money = ", ".join(f"({k}) {_money(v)}" for k, v in funds.items()) if funds else _money(chk["total"])
+    ed.set_cells(STATUS, {
+        "A1": f"■ {setup['사업명'].strip()} ({year}년도)",
+        "A3": f"       - 사업기간 : {start.year}. {start.month}. {start.day}. ~ {end.year}. {end.month}. {end.day}. "
+              f"({_months(start, end)}개월)",
+        "A4": f"       - 사업비 : {money}",
+    })
+    wb = ed._get("xl/workbook.xml")
+    ed._put("xl/workbook.xml", re.sub(r"(집행현황!\$A\$1:\$L\$)\d+", rf"\g<1>{t}", wb))
+    return year
+
+
+def _write_codes(ed: Editor, chk: dict) -> int:
+    """비고 시트: 관항목 표(A:D)와 재원 표(F). 반환 = 관항목 마지막 행."""
+    book = ed._book()
+    part = book.sheet_part(CODES)
+    xml = ed._get(part)
+    st = _row_styles(xml, 5)
+    lines = chk["lines"]
+    last = 3 + len(lines)
+    old_last = split_ref(book.tables()["관항목"].ref.split(":")[1])[1]
+    attrs = ' spans="1:6" ht="20.25" customHeight="1"'
+    for r in range(4, max(last, old_last) + 1):
+        x = lines[r - 4] if r <= last else None
+        cells = {} if x is None else {
+            "A": _cell(f"A{r}", st.get("A"), x["세세목"]), "B": _cell(f"B{r}", st.get("B"), x["비목"]),
+            "C": _cell(f"C{r}", st.get("C"), x["세목"]), "D": _cell(f"D{r}", st.get("D"), x["세세목"]),
+        }
+        xml = _set_row(xml, r, cells, {"A", "B", "C", "D"}, attrs)
+    funds = list(chk["funds"]) or [None]
+    fst = _row_styles(xml, 4).get("F")
+    for r in range(4, 4 + MAX_FUNDS):
+        i = r - 4
+        cells = {"F": _cell(f"F{r}", fst, funds[i])} if i < len(funds) else {}
+        xml = _set_row(xml, r, cells, {"F"}, attrs)
+    ed._put(part, Editor._fix_dimension(xml))
+
+    tables = book.tables()
+    t = tables["관항목"]
+    tx = re.sub(r"<sortState\b.*?</sortState>", "", ed._get(t.part), flags=re.S)
+    ed._put(t.part, tx.replace(f'ref="{t.ref}"', f'ref="A3:D{last}"'))
+    t = tables["재원"]
+    ed._put(t.part, ed._get(t.part).replace(f'ref="{t.ref}"', f'ref="F3:F{3 + len(funds)}"'))
+    return last
+
+
+def _write_ledger(ed: Editor, chk: dict, codes_last: int) -> None:
+    """집행내역 표에 거래일(항상)·재원구분(재원 2가지 이상) 열을 붙이고 세세목 목록 상자 범위를 맞춘다."""
+    book = ed._book()
+    t = book.tables()[LEDGER]
+    part = book.sheet_part(LEDGER)
+    xml = ed._get(part)
+    add = [("거래일", "H")] + ([("재원구분", "J")] if len(chk["funds"]) >= 2 else [])
+    end = col_to_idx(split_ref(t.ref.split(":")[1])[0])
+    letters = [idx_to_col(end + i + 1) for i in range(len(add))]
+    new_end = letters[-1]
+    for r in range(t.header_row, t.last_row + 1):
+        st = _row_styles(xml, r)
+        cells = {L: _cell(f"{L}{r}", st.get(src), name if r == t.header_row else None)
+                 for (name, src), L in zip(add, letters)}
+        xml = _set_row(xml, r, cells, set(), "")
+        xml = re.sub(r'(<row r="%d"[^>]*?\sspans=")1:\d+"' % r, rf'\g<1>1:{end + len(add)}"', xml, count=1)
+    xml = xml.replace("비고!$D$4:$D$17", f"비고!$D$4:$D${codes_last}")
+    if len(add) > 1:
+        n_f = 3 + len(chk["funds"])
+        dv = ('<x14:dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1">'
+              f"<x14:formula1><xm:f>비고!$F$4:$F${n_f}</xm:f></x14:formula1>"
+              f"<xm:sqref>{letters[1]}{t.first_row}:{letters[1]}{t.last_row}</xm:sqref></x14:dataValidation>")
+        xml = re.sub(r'<x14:dataValidations count="(\d+)"', lambda m: f'<x14:dataValidations count="{int(m.group(1)) + 1}"', xml)
+        xml = xml.replace("</x14:dataValidations>", dv + "</x14:dataValidations>", 1)
+    ed._put(part, Editor._fix_dimension(xml))
+
+    tx = ed._get(t.part)
+    new_ref = f"{t.ref.split(':')[0]}:{new_end}{split_ref(t.ref.split(':')[1])[1]}"
+    tx = tx.replace(f'ref="{t.ref}"', f'ref="{new_ref}"')
+    nid = 1 + max(int(x) for x in re.findall(r'<tableColumn id="(\d+)"', tx))
+    cols = "".join(f'<tableColumn id="{nid + i}" name="{name}"/>' for i, (name, _) in enumerate(add))
+    n = len(re.findall(r"<tableColumn\b", tx)) + len(add)
+    tx = re.sub(r'<tableColumns count="\d+">', f'<tableColumns count="{n}">', tx)
+    ed._put(t.part, tx.replace("</tableColumns>", cols + "</tableColumns>"))
+
+
+def create(setup: dict, out: Path) -> dict:
+    out = Path(out)
+    if out.exists():
+        raise FileExistsError(f"{out} 이(가) 이미 있습니다. 다른 이름을 주거나 기존 파일을 옮긴 뒤 다시 실행하세요")
+    chk = check_setup(setup)
+    if chk["problems"]:
+        raise ValueError("setup.json 확인 필요:\n- " + "\n- ".join(chk["problems"]))
+    ed = Editor(TEMPLATE)
+    year = _write_status(ed, setup, chk)
+    codes_last = _write_codes(ed, chk)
+    _write_ledger(ed, chk, codes_last)
+    ed.set_cells(SPEND, {"D1": year})
+    out.parent.mkdir(parents=True, exist_ok=True)
+    ed.save(out)
+    return {"path": str(out), "lines": len(chk["lines"]), "total": chk["total"], "year": year}
+
+
+# ---------- 출력 ----------
+
+def report(setup: dict, chk: dict) -> str:
+    out = ["| # | 비목 | 세목 | 세세목 | 예산 | 근거 |", "|---|---|---|---|---:|---|"]
+    for i, x in enumerate(chk["lines"], 1):
+        v = x.get("예산")
+        out.append(f"| {i} | {x.get('비목') or ''} | {x.get('세목') or ''} | {x.get('세세목') or ''} | "
+                   f"{f'{v:,}' if _is_won(v) else repr(v)} | {x.get('근거') or ''} |")
+    p = setup.get("사업기간") or ["?", "?"]
+    out += ["", f"사업: {setup.get('사업명') or '(없음)'} · 사업기간 {p[0]} ~ {p[-1]}",
+            "비목 소계: " + ", ".join(f"{k} {v:,}원" for k, v in chk["by_비목"].items()),
+            f"합계: {chk['total']:,}원"]
+    if chk["funds"]:
+        out.append("재원: " + ", ".join(f"{k} {v:,}원" for k, v in chk["funds"].items() if _is_won(v))
+                   + f" = {chk['fund_total']:,}원")
+    out.append("확인 필요:\n- " + "\n- ".join(chk["problems"]) if chk["problems"] else "확인 필요: 없음")
+    return "\n".join(out)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="새 사업비 현황 엑셀 만들기")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("check")
+    c.add_argument("setup")
+    k = sub.add_parser("create")
+    k.add_argument("setup")
+    k.add_argument("xlsx")
+    a = ap.parse_args()
+    setup = json.loads(Path(a.setup).read_text(encoding="utf-8"))
+    if a.cmd == "check":
+        chk = check_setup(setup)
+        print(report(setup, chk))
+        sys.exit(1 if chk["problems"] else 0)
+    try:
+        r = create(setup, Path(a.xlsx))
+    except (FileExistsError, ValueError) as e:
+        print(e, file=sys.stderr)
+        sys.exit(1)
+    print(f"만듦: {r['path']} · 세세목 {r['lines']}개 · 합계 {r['total']:,}원 · {r['year']}년도")
+
+
+if __name__ == "__main__":
+    main()
