@@ -3,7 +3,7 @@
  *
  * 붙이는 곳: 구글 폼 편집 화면 › ⋮ › Apps Script (화면에 따라 '스크립트 편집기')
  * 처음 한 번: 위쪽 함수 목록에서 setupTrigger 를 고르고 실행 → 권한 허용
- * 받는 사람: 이 스크립트를 실행한 계정(폼 주인). 주소를 코드에 적지 않는다.
+ * 받는 사람: 이 스크립트를 실행한 계정(폼 주인) + 스크립트 속성 NOTIFY_CC(선택). 주소를 코드에 적지 않는다.
  * 안내: docs/feedback-board/setup.md
  */
 
@@ -42,9 +42,13 @@ function onFormSubmit(e) {
   }
   tail.push('공개하려면 응답 시트에서 공개 칸에 체크하고 상태·답변을 적으세요.');
 
-  MailApp.sendEmail({
+  // 함께 받을 주소: 프로젝트 설정 › 스크립트 속성 NOTIFY_CC (쉼표로 여러 개). 코드에는 적지 않는다.
+  var cc = PropertiesService.getScriptProperties().getProperty('NOTIFY_CC') || '';
+  var mail = {
     to: Session.getEffectiveUser().getEmail(),
     subject: subject,
     body: lines.join('\n\n') + '\n\n---\n' + tail.join('\n'),
-  });
+  };
+  if (cc) mail.cc = cc;
+  MailApp.sendEmail(mail);
 }
