@@ -10,16 +10,16 @@ https://namer-kimhyojin.github.io/ptp-skills/
 
 ## 설치(Claude 데스크톱 앱·Claude Code)
 
-Claude 데스크톱 앱(Cowork·Code 탭)에서는 왼쪽 **Customize** › **Plugins**에서 마켓플레이스를 추가하고 `Namer-kimhyojin/ptp-skills`를 넣은 뒤 묶음을 고릅니다.
+Claude 데스크톱 앱(Cowork·Code 탭)에서는 왼쪽 **Customize** › **Plugins**에서 마켓플레이스를 추가하고 `Namer-kimhyojin/ptp-skills`를 넣은 뒤 필요한 스킬(플러그인)을 고릅니다.
 
 터미널의 Claude Code에서는 아래 명령으로 설치합니다.
 
 ```
 /plugin marketplace add Namer-kimhyojin/ptp-skills
-/plugin install ptp-pr@pohang-tp
+/plugin install ptp-press@pohang-tp
 ```
 
-`ptp-pr`은 보도·홍보 묶음, `ptp-admin`은 회의·행정 묶음, `ptp-report`는 기획·발표·보고 묶음입니다. 업무별 묶음은 필요한 것만 골라 설치하고, 모두 받으려면 `ptp-all@pohang-tp` 하나만 설치하세요. 전체 묶음과 업무별 묶음을 함께 설치하면 같은 스킬이 겹칩니다. 스킬을 직접 올리거나 고치려면 [CONTRIBUTING.md](CONTRIBUTING.md)를 읽어 주세요.
+스킬 하나가 플러그인 하나이고, 플러그인 이름은 스킬 이름(`skills/` 폴더 이름)과 같습니다. 필요한 스킬만 하나씩 설치하고, 모두 받으려면 `ptp-all@pohang-tp` 하나만 설치하세요. 전체 묶음과 개별 스킬을 함께 설치하면 같은 스킬이 겹칩니다. 스킬을 직접 올리거나 고치려면 [CONTRIBUTING.md](CONTRIBUTING.md)를 읽어 주세요.
 
 ## 들어 있는 스킬
 
@@ -41,5 +41,5 @@ Claude 데스크톱 앱(Cowork·Code 탭)에서는 왼쪽 **Customize** › **Pl
 ## 관리자 메모
 
 - 보도자료 스킬의 원장명 기본값은 공개 정보이며, 인사이동 시 `skills/ptp-press/SKILL.md`에서 수정해야 합니다.
-- 스킬 폴더의 `catalog.yaml`은 사이트 표시용 정보이며, 배포 zip과 묶음 폴더에는 들어가지 않습니다.
-- `plugins/` 폴더는 묶음 설치용으로 `npm run build`가 `skills/`를 복사해 만듭니다. 직접 고치지 말고 `skills/`를 고치세요.
+- 스킬 폴더의 `catalog.yaml`은 사이트 표시용 정보이며, 배포 zip과 플러그인 폴더에는 들어가지 않습니다.
+- `plugins/` 폴더는 플러그인 설치용으로 `npm run build`가 `skills/`를 복사해 만듭니다. 직접 고치지 말고 `skills/`를 고치세요. 묶음은 `bundles.yaml`에 적으며 지금은 `ptp-all`만 있습니다.

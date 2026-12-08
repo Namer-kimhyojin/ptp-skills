@@ -2,18 +2,30 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { distributable } from './packages.mjs';
 
-// 묶음마다 plugins/<묶음 id>/ 폴더를 따로 둔다.
-// 데스크톱 앱(Cowork·Code 탭)은 묶음 폴더가 따로 있는 형식만 확실히 읽는다.
+// 플러그인마다 plugins/<플러그인 이름>/ 폴더를 따로 둔다.
+// 데스크톱 앱(Cowork·Code 탭)은 플러그인 폴더가 따로 있는 형식만 확실히 읽는다.
+// 스킬 하나가 플러그인 하나다(이름 = 스킬 이름). 묶음(bundles.yaml)은 그 뒤에 붙는다(지금은 ptp-all만).
 export const PLUGINS_DIR = 'plugins';
 
-export function bundlePlugins(bundles, skills) {
-  const out = [];
-  for (const b of bundles) {
+function skillDescription(s) {
+  const title = s.catalog?.title;
+  const summary = s.catalog?.summary;
+  if (title && summary) return `${title}: ${summary}`;
+  return title || summary || s.frontmatter?.description || s.name;
+}
+
+export function pluginEntries(bundles, skills) {
+  const sorted = [...skills].sort((x, y) => x.name.localeCompare(y.name));
+  const ids = new Set(sorted.map(s => s.name));
+  const clash = (bundles ?? []).filter(b => ids.has(b.id)).map(b => b.id);
+  if (clash.length) throw new Error(`묶음 이름이 스킬 이름과 겹칩니다: ${clash.join(', ')}`);
+  const out = sorted.map(s => ({ id: s.name, description: skillDescription(s), skills: [s] }));
+  for (const b of bundles ?? []) {
     const picked = b.categories === 'all'
-      ? skills
-      : skills.filter(s => (b.categories ?? []).includes(s.catalog?.category));
+      ? sorted
+      : sorted.filter(s => [].concat(b.categories ?? []).includes(s.catalog?.category));
     if (picked.length === 0) continue;
-    out.push({ bundle: b, skills: [...picked].sort((x, y) => x.name.localeCompare(y.name)) });
+    out.push({ id: b.id, description: b.description, skills: picked });
   }
   return out;
 }
@@ -23,10 +35,10 @@ export function buildMarketplace(bundles, skills) {
     name: 'pohang-tp',
     description: '포항테크노파크 업무 스킬 모음',
     owner: { name: '포항테크노파크 업무 스킬 (Namer-kimhyojin)' },
-    plugins: bundlePlugins(bundles, skills).map(({ bundle: b }) => ({
-      name: b.id,
-      description: b.description,
-      source: `./${PLUGINS_DIR}/${b.id}`,
+    plugins: pluginEntries(bundles, skills).map(p => ({
+      name: p.id,
+      description: p.description,
+      source: `./${PLUGINS_DIR}/${p.id}`,
     })),
   };
 }
@@ -35,12 +47,12 @@ export function serializeMarketplace(obj) {
   return JSON.stringify(obj, null, 2) + '\n';
 }
 
-// 묶음 폴더에 들어갈 파일: 저장소 기준 경로 → 내용(Buffer)
+// 플러그인 폴더에 들어갈 파일: 저장소 기준 경로 → 내용(Buffer)
 export function buildPluginFiles(bundles, skills) {
   const files = new Map();
-  for (const { bundle: b, skills: picked } of bundlePlugins(bundles, skills)) {
-    const base = `${PLUGINS_DIR}/${b.id}`;
-    const manifest = { name: b.id, description: b.description, author: { name: '포항테크노파크' } };
+  for (const { id, description, skills: picked } of pluginEntries(bundles, skills)) {
+    const base = `${PLUGINS_DIR}/${id}`;
+    const manifest = { name: id, description, author: { name: '포항테크노파크' } };
     files.set(`${base}/.claude-plugin/plugin.json`, Buffer.from(serializeMarketplace(manifest)));
     for (const s of picked) {
       for (const f of distributable(s)) {
@@ -82,9 +94,9 @@ export function pluginFilesStale(root, files) {
   return false;
 }
 
-// 묶음 정보(marketplace.json·plugins 폴더)가 최신이 아닐 때 오류로 셀지 경고로 셀지 정한다.
+// 플러그인 정보(marketplace.json·plugins 폴더)가 최신이 아닐 때 오류로 셀지 경고로 셀지 정한다.
 export function marketplaceStaleResult(stale, warnOnly) {
   if (!stale) return { error: null, warning: null };
-  const msg = '묶음 정보(marketplace.json·plugins 폴더)가 최신이 아닙니다. npm run build 후 커밋하세요';
+  const msg = '플러그인 정보(marketplace.json·plugins 폴더)가 최신이 아닙니다. npm run build 후 커밋하세요';
   return warnOnly ? { error: null, warning: msg } : { error: msg, warning: null };
 }

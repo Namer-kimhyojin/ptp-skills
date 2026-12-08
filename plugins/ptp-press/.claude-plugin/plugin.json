@@ -1,0 +1,7 @@
+{
+  "name": "ptp-press",
+  "description": "보도자료 작성: 계획안·행사자료를 주면 포항TP 양식 보도자료(HWPX)로 작성·검수",
+  "author": {
+    "name": "포항테크노파크"
+  }
+}
