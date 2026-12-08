@@ -1,0 +1,255 @@
+// ptp-budget 구글 시트판: 시트 메뉴(gas.js)를 가짜 구글 객체로 시험한다.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const read = (p) => fs.readFileSync(new URL(`../skills/ptp-budget/google/${p}`, import.meta.url), 'utf8');
+
+// ---------- 가짜 구글 ----------
+function iter(list) {
+  let i = 0;
+  return { hasNext: () => i < list.length, next: () => list[i++] };
+}
+
+let seq = 0;
+class FFile {
+  constructor(name, parent) { this.id = `file${++seq}`; this.name = name; this.parent = parent; this.locked = false; this.owner = '담당자B'; }
+  getId() { return this.id; }
+  getName() { return this.name; }
+  setName(n) { if (this.locked) throw new Error('권한 없음'); this.name = n; }
+  isTrashed() { return false; }
+  getOwner() { return { getEmail: () => this.owner }; }
+  getParents() { return iter([this.parent]); }
+  moveTo(f) {
+    if (this.locked) throw new Error('권한 없음');
+    this.parent.files = this.parent.files.filter((x) => x !== this);
+    f.files.push(this);
+    this.parent = f;
+  }
+}
+class FFolder {
+  constructor(name) { this.id = `folder${++seq}`; this.name = name; this.folders = []; this.files = []; }
+  getId() { return this.id; }
+  getName() { return this.name; }
+  getFoldersByName(n) { return iter(this.folders.filter((f) => f.name === n)); }
+  createFolder(n) { const f = new FFolder(n); this.folders.push(f); return f; }
+  getFiles() { return iter(this.files.slice()); }
+  getFolders() { return iter(this.folders.slice()); }
+  createFile(blob) { const f = new FFile(blob.name, this); this.files.push(f); return f; }
+  path(names) { return names.reduce((cur, n) => cur && cur.folders.find((f) => f.name === n), this); }
+}
+
+class FSheet {
+  constructor(name, rows = [], formulas = []) { this.name = name; this.v = rows.map((r) => r.slice()); this.f = formulas.map((r) => r.slice()); this.active = null; }
+  getName() { return this.name; }
+  at(r, c) { return (this.v[r - 1] || [])[c - 1]; }
+  put(r, c, val, fml = '') {
+    while (this.v.length < r) this.v.push([]);
+    while (this.f.length < r) this.f.push([]);
+    this.v[r - 1][c - 1] = val;
+    this.f[r - 1][c - 1] = fml;
+  }
+  getLastRow() {
+    for (let r = this.v.length; r >= 1; r--) {
+      if ((this.v[r - 1] || []).some((x) => x !== '' && x !== undefined && x !== null) ||
+        (this.f[r - 1] || []).some((x) => x)) return r;
+    }
+    return 0;
+  }
+  getLastColumn() { return Math.max(0, ...this.v.map((r) => r.length)); }
+  getRange(r, c, nr = 1, nc = 1) {
+    const sh = this;
+    const grid = (src, def) => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => {
+      const x = (src[r - 1 + i] || [])[c - 1 + j];
+      return x === undefined || x === null ? def : x;
+    }));
+    return {
+      getRow: () => r,
+      getValues: () => grid(sh.v, ''),
+      getFormulas: () => grid(sh.f, ''),
+      setValue: (val) => sh.put(r, c, val),
+      setFormula: (fml) => sh.put(r, c, `(계산값)`, fml),
+      setValues: (g) => g.forEach((line, i) => line.forEach((val, j) => sh.put(r + i, c + j, val))),
+    };
+  }
+  clearContents() { this.v = []; this.f = []; }
+  getActiveRange() { return this.active; }
+}
+
+const COLS = ['연번', '비목', '세목', '세세목', '금액', '내용', '거래일', '전표제출', '결재일', '지급방법', '지급처', '재원구분', '비고', '입력자', '입력시각'];
+const c = (name) => COLS.indexOf(name) + 1;
+
+function world({ lockOk = true, email = '담당자A' } = {}) {
+  const drive = new FFolder('내 드라이브');
+  const project = drive.createFolder('사업비');
+  const ssFile = project.createFile({ name: '사업비현황' });
+  const ledger = new FSheet('집행내역', [COLS]);
+  // 2행: 기존 집행 1건, 3~5행: 비목·세목·연번 수식만 있는 빈 행
+  for (let r = 2; r <= 5; r++) {
+    ledger.put(r, c('연번'), r - 1, 'ROW()-1');
+    ledger.put(r, c('비목'), r === 2 ? '간접비' : '', 'IFERROR(VLOOKUP(…))');
+    ledger.put(r, c('세목'), r === 2 ? '경비' : '', 'IFERROR(VLOOKUP(…))');
+  }
+  ledger.put(2, c('연번'), 1);
+  ledger.put(2, c('세세목'), '회의비');
+  ledger.put(2, c('금액'), 1000000);
+  ledger.put(2, c('지급처'), '가나식당');
+  const config = new FSheet('_구성', [
+    ['비목', '세목', '세세목', '예산', '변경예산', '', '지급방법', '재원'],
+    ['직접비', '운영', '행사 대행', 50000000, '', '', '카드', '국비'],
+    ['간접비', '경비', '회의비', 2000000, '', '', '계좌이체', '시비'],
+  ]);
+  const sheets = [ledger, config];
+  const props = { doc: {}, user: {} };
+  const state = { menu: [], released: 0, sidebar: null, alerts: [] };
+  const ss = {
+    getId: () => ssFile.id,
+    getSheetByName: (n) => sheets.find((s) => s.name === n) || null,
+    insertSheet: (n) => { const s = new FSheet(n); sheets.push(s); return s; },
+    getSpreadsheetTimeZone: () => 'Asia/Seoul',
+    setSpreadsheetTimeZone: () => {},
+    getActiveSheet: () => ledger,
+  };
+  const store = (o) => ({ getProperty: (k) => o[k] ?? null, setProperty: (k, v) => { o[k] = v; } });
+  const ctx = {
+    SpreadsheetApp: {
+      getActiveSpreadsheet: () => ss,
+      flush: () => {},
+      getUi: () => ({
+        createMenu: (title) => {
+          const m = { title, items: [], addItem(label, fn) { this.items.push([label, fn]); return this; }, addToUi() { state.menu.push(this); } };
+          return m;
+        },
+        showSidebar: (h) => { state.sidebar = h; },
+        alert: (t) => state.alerts.push(t),
+      }),
+    },
+    DriveApp: {
+      getFileById: (id) => [ssFile].find((f) => f.id === id),
+      getFolderById: (id) => {
+        const walk = (f) => (f.id === id ? f : f.folders.map(walk).find(Boolean));
+        const hit = walk(drive);
+        if (!hit) throw new Error('없음');
+        return hit;
+      },
+      getRootFolder: () => drive,
+    },
+    Utilities: {
+      formatDate: (d, tz, fmt) => (fmt === 'yyyy-MM-dd' ? d.toISOString().slice(0, 10) : '2026-12-08 10:00'),
+      base64Decode: (s) => Array.from(Buffer.from(s, 'base64')),
+      newBlob: (bytes, mime, name) => ({ name, bytes, mime }),
+    },
+    LockService: { getDocumentLock: () => ({ tryLock: () => lockOk, releaseLock: () => { state.released++; } }) },
+    PropertiesService: { getDocumentProperties: () => store(props.doc), getUserProperties: () => store(props.user) },
+    Session: { getActiveUser: () => ({ getEmail: () => email }) },
+    HtmlService: { createHtmlOutput: (s) => ({ html: s, setTitle(t) { this.title = t; return this; } }) },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(read('lib.js') + '\n' + read('gas.js') + '\nvar SIDEBAR_HTML = "<body data-mode=\\"entry\\">";', ctx);
+  return { ctx, ledger, project, state, sheets };
+}
+
+const FORM = { 세세목: '회의비', 거래일: '2026-03-15', 지급처: '㈜가나식당', 금액: 84000, 내용: '다과', 지급방법: '카드',
+  files: [{ name: '영수증.PDF', mimeType: 'application/pdf', data: Buffer.from('pdf').toString('base64') }] };
+
+test('메뉴 사업비에 5개', () => {
+  const w = world();
+  w.ctx.onOpen();
+  assert.equal(w.state.menu[0].title, '사업비');
+  assert.deepEqual(w.state.menu[0].items.map((x) => x[1]), ['setup', 'showEntryForm', 'attachEvidence', 'runChecksMenu', 'tidyEvidenceMenu']);
+});
+
+test('집행 건 저장: 빈 행·다음 연번·입력자·증빙 폴더·링크', () => {
+  const w = world();
+  const res = w.ctx.saveEntry(structuredClone(FORM));
+  assert.equal(res.row, 3);
+  assert.equal(res.연번, 2);
+  const L = w.ledger;
+  assert.equal(L.at(3, c('연번')), 2);
+  assert.equal(L.at(3, c('세세목')), '회의비');
+  assert.equal(L.at(3, c('금액')), 84000);
+  assert.equal(L.at(3, c('거래일')), '2026-03-15');
+  assert.equal(L.at(3, c('입력자')), '담당자A');
+  assert.equal(L.at(3, c('입력시각')), '2026-12-08 10:00');
+  const folder = w.project.path(['증빙', '2_간접비', '01_회의비']);
+  assert.ok(folder, '증빙 폴더');
+  assert.equal(folder.files[0].name, '0002_20260315_회의비_가나식당_84000.pdf');
+  assert.equal(L.f[2][c('비고') - 1], `=HYPERLINK("https://drive.google.com/file/d/${folder.files[0].id}/view","0002_20260315_회의비_가나식당_84000.pdf")`);
+  assert.equal(L.f[2][c('비목') - 1], 'IFERROR(VLOOKUP(…))'); // 자동 수식 열은 그대로
+  assert.equal(w.state.released, 1);
+});
+
+test('누가 다음 행에 먼저 쓰고 있으면 그 다음 행에 저장', () => {
+  const w = world();
+  w.ledger.put(3, c('지급처'), '입력 중');
+  const res = w.ctx.saveEntry(structuredClone(FORM));
+  assert.equal(res.row, 4);
+  assert.equal(w.ledger.at(3, c('지급처')), '입력 중');
+});
+
+test('두 번 저장하면 다른 행·다른 연번', () => {
+  const w = world();
+  const a = w.ctx.saveEntry({ ...structuredClone(FORM), files: [] });
+  const b = w.ctx.saveEntry({ ...structuredClone(FORM), files: [] });
+  assert.deepEqual([a.row, a.연번, b.row, b.연번], [3, 2, 4, 3]);
+});
+
+test('표 끝까지 차면 마지막 행 아래에 저장', () => {
+  const w = world();
+  for (let r = 3; r <= 5; r++) w.ledger.put(r, c('세세목'), '회의비');
+  assert.equal(w.ctx.saveEntry({ ...structuredClone(FORM), files: [] }).row, 6);
+});
+
+test('잠금을 못 잡으면 저장하지 않고 안내', () => {
+  const w = world({ lockOk: false });
+  assert.throws(() => w.ctx.saveEntry(structuredClone(FORM)), /다른 분이 저장 중입니다/);
+  assert.equal(w.ledger.at(3, c('세세목')), undefined);
+});
+
+test('잔액이 모자라면 확인을 받고, force 면 저장', () => {
+  const w = world();
+  const big = { ...structuredClone(FORM), 금액: 1500000, files: [] };
+  const r1 = w.ctx.saveEntry(big);
+  assert.equal(r1.needConfirm, true);
+  assert.equal(r1.balance.after, -500000);
+  assert.equal(w.ledger.at(3, c('세세목')), undefined);
+  assert.equal(w.ctx.saveEntry({ ...big, force: true }).row, 3);
+});
+
+test('50MB 넘는 파일은 막는다', () => {
+  const w = world();
+  const huge = { ...structuredClone(FORM), files: [{ name: 'big.pdf', data: 'A'.repeat(70 * 1024 * 1024) }] };
+  assert.throws(() => w.ctx.saveEntry(huge), /50MB/);
+});
+
+test('이메일이 없으면 폼에서 받은 이름을 쓰고 기억한다', () => {
+  const w = world({ email: '' });
+  w.ctx.saveEntry({ ...structuredClone(FORM), files: [], userName: '담당자C' });
+  assert.equal(w.ledger.at(3, c('입력자')), '담당자C');
+  assert.equal(w.ctx.getFormData().user, '담당자C');
+});
+
+test('증빙 정리: 남의 파일은 건너뛰고 기록, 짝 없는 파일은 _미등록으로', () => {
+  const w = world();
+  w.ctx.saveEntry(structuredClone(FORM)); // 2번 행 증빙
+  const root = w.project.path(['증빙']);
+  const mine = w.project.path(['증빙', '2_간접비', '01_회의비']).files[0];
+  w.ledger.put(3, c('지급처'), '다라상사'); // 이름이 바뀌어야 함
+  mine.locked = true; // 남의 파일
+  const stray = root.createFile({ name: '모름.pdf' });
+  const res = w.ctx.tidyEvidenceMenu();
+  assert.deepEqual({ ...res }, { moved: 1, failed: 1 }); // vm 밖 객체로
+  assert.equal(w.project.path(['증빙', '_미등록']).files[0], stray);
+  const log = w.sheets.find((s) => s.name === '정리기록');
+  assert.match(log.v.map((r) => r.join('|')).join('\n'), /주인 실행 필요 \(담당자B\)/);
+});
+
+test('점검: 점검결과 시트에 기록', () => {
+  const w = world();
+  const n = w.ctx.runChecksMenu();
+  const sh = w.sheets.find((s) => s.name === '점검결과');
+  assert.equal(sh.v[1].join('|'), '유형|연번|내용');
+  assert.equal(sh.v.length, 2 + n);
+  assert.ok(n >= 2); // 2행: 전표제출 없음·증빙 링크 없음
+});

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+  body { font: 13px/1.5 'Malgun Gothic', sans-serif; margin: 12px; color: #222; }
+  label { display: block; margin-top: 10px; font-weight: 600; }
+  input, select, textarea { width: 100%; box-sizing: border-box; padding: 6px; margin-top: 3px; font: inherit; }
+  .hint { color: #666; font-weight: 400; font-size: 12px; }
+  #bal { margin-top: 8px; padding: 8px; background: #f3f6f9; border-radius: 4px; }
+  #bal.warn { background: #fdecea; color: #a50e0e; }
+  button { margin-top: 14px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  #msg { margin-top: 10px; white-space: pre-line; }
+  .err { color: #a50e0e; }
+  .entry-only[hidden] { display: none; }
+</style>
+</head>
+<body data-mode="entry">
+<form id="f">
+  <div class="entry-only">
+    <label>세세목 <select id="세세목" required></select></label>
+    <div id="bal">세세목과 금액을 넣으면 잔액이 보입니다</div>
+    <label>거래일 <input id="거래일" type="date" required></label>
+    <label>지급처 <input id="지급처" required></label>
+    <label>금액(원) <input id="금액" type="number" min="1" step="1" required></label>
+    <label>내용 <input id="내용"></label>
+    <label>지급방법 <select id="지급방법"></select></label>
+    <label id="재원칸" hidden>재원구분 <select id="재원구분"></select></label>
+    <label id="이름칸" hidden>입력자 이름 <span class="hint">(처음 한 번만)</span><input id="이름"></label>
+  </div>
+  <label>증빙 파일 <span class="hint">(여러 개 가능, 파일마다 50MB까지)</span><input id="files" type="file" multiple></label>
+  <button id="save" type="submit">저장</button>
+</form>
+<div id="msg"></div>
+<script>
+  var mode = document.body.getAttribute('data-mode');
+  var row = Number(document.body.getAttribute('data-row') || 0);
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { $('msg').textContent = t; $('msg').className = err ? 'err' : ''; }
+  function fill(sel, items) { sel.innerHTML = ''; items.forEach(function (x) { var o = document.createElement('option'); o.value = o.textContent = x; sel.appendChild(o); }); }
+  function money(n) { return Number(n).toLocaleString('ko-KR'); }
+
+  if (mode === 'attach') {
+    Array.prototype.forEach.call(document.querySelectorAll('.entry-only'), function (e) { e.hidden = true; });
+    ['세세목', '거래일', '지급처', '금액'].forEach(function (id) { $(id).required = false; });
+  } else {
+    google.script.run.withSuccessHandler(function (d) {
+      fill($('세세목'), d.cats.map(function (c) { return c.세세목; }));
+      fill($('지급방법'), [''].concat(d.payMethods));
+      if (d.funds.length > 1) { $('재원칸').hidden = false; fill($('재원구분'), d.funds); }
+      if (d.needName) $('이름칸').hidden = false;
+      preview();
+    }).withFailureHandler(function (e) { say(e.message, true); }).getFormData();
+  }
+
+  function preview() {
+    var s = $('세세목').value, a = Number($('금액').value || 0);
+    if (!s) return;
+    google.script.run.withSuccessHandler(function (b) {
+      if (!b) return;
+      $('bal').textContent = '예산 ' + money(b.budget) + ' · 입력됨 ' + money(b.entered) + ' · 이 건 후 잔액 ' + money(b.after);
+      $('bal').className = b.after < 0 ? 'warn' : '';
+    }).previewBalance(s, a);
+  }
+  $('세세목').addEventListener('change', preview);
+  $('금액').addEventListener('change', preview);
+
+  function readFiles(list) {
+    return Promise.all(Array.prototype.map.call(list, function (f) {
+      return new Promise(function (ok, no) {
+        if (f.size > 50 * 1024 * 1024) { no(new Error("'" + f.name + "' 파일이 50MB 를 넘습니다")); return; }
+        var r = new FileReader();
+        r.onload = function () { ok({ name: f.name, mimeType: f.type, data: String(r.result).split(',')[1] || '' }); };
+        r.onerror = function () { no(r.error); };
+        r.readAsDataURL(f);
+      });
+    }));
+  }
+
+  function send(form) {
+    $('save').disabled = true; say('저장 중…');
+    var done = function (res) {
+      $('save').disabled = false;
+      if (res && res.needConfirm) {
+        if (confirm('잔액이 ' + money(res.balance.after) + '원으로 모자랍니다. 그래도 저장할까요?')) { form.force = true; send(form); }
+        else say('저장하지 않았습니다');
+        return;
+      }
+      say((res.연번 ? res.연번 + '번 ' : '') + res.row + '행에 저장했습니다' + (res.links.length ? ' · 증빙 ' + res.links.length + '개' : ''));
+      $('f').reset(); preview();
+    };
+    var fail = function (e) { $('save').disabled = false; say(e.message, true); };
+    if (mode === 'attach') google.script.run.withSuccessHandler(done).withFailureHandler(fail).attachToRow(row, form.files);
+    else google.script.run.withSuccessHandler(done).withFailureHandler(fail).saveEntry(form);
+  }
+
+  $('f').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    readFiles($('files').files).then(function (files) {
+      if (mode === 'attach' && !files.length) { say('파일을 고르세요', true); return; }
+      send({ 세세목: $('세세목').value, 거래일: $('거래일').value, 지급처: $('지급처').value.trim(),
+        금액: Number($('금액').value), 내용: $('내용').value.trim(), 지급방법: $('지급방법').value,
+        재원구분: $('재원칸').hidden ? '' : $('재원구분').value, userName: $('이름').value.trim(), files: files });
+    }, function (e) { say(e.message, true); });
+  });
+</script>
+</body>
+</html>
