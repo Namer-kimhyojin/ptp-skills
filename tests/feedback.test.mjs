@@ -1,7 +1,7 @@
 // 스킬 수정요청 게시판: 공개 CSV 읽기, 폼 링크, 메일 알림 스크립트를 확인한다.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsv, normDate, toItems, formLink, feedbackReady, STATUSES } from '../site/src/lib/feedback.js';
+import { parseCsv, normDate, toItems, formLink, feedbackReady, validHeader, STATUSES } from '../site/src/lib/feedback.js';
 
 const CFG = { formUrl: 'https://docs.google.com/forms/d/e/X/viewform', skillEntry: 'entry.1', csvUrl: 'c' };
 const HEAD = ['시각', '스킬', '종류', '내용', '상태', '답변'];
@@ -58,4 +58,11 @@ test('메일 알림 스크립트: 받는 주소를 코드에 적지 않고 폼 �
   for (const s of ['function onFormSubmit(e)', 'function setupTrigger()', 'MailApp.sendEmail', 'Session.getEffectiveUser()', '[스킬 수정요청]']) {
     assert.ok(gs.includes(s), `${s} 없음`);
   }
+});
+
+test('머리글 확인: 열이 밀리거나(이메일 수집) HTML이 오면 목록을 그리지 않음', () => {
+  assert.equal(validHeader([['타임스탬프', '스킬', '요청 종류', '내용', '상태', '답변']]), true);
+  assert.equal(validHeader([['타임스탬프', '이메일 주소', '스킬', '요청 종류', '상태', '답변']]), false);
+  assert.equal(validHeader(parseCsv('<!DOCTYPE html><html><body>로그인</body></html>')), false);
+  assert.equal(validHeader([]), false);
 });

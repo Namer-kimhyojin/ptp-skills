@@ -53,7 +53,7 @@ export function parseCsv(text) {
 
 const pad = n => String(n).padStart(2, '0');
 
-/** 시트 시각 표기 → 'YYYY-MM-DD'. 모르는 표기는 그대로 둔다. */
+/** 시트 시각 표기 → 'YYYY-MM-DD'. 한국어(연. 월. 일)·미국(월/일/연) 로케일 기준. 모르는 표기는 그대로 둔다. */
 export function normDate(s) {
   const t = String(s).trim();
   let m = t.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
@@ -61,6 +61,12 @@ export function normDate(s) {
   m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   if (m) return `${m[3]}-${pad(m[1])}-${pad(m[2])}`;
   return t;
+}
+
+/** 1행 머리글이 질문 제목(스킬·요청 종류·내용)과 맞는지. 이메일 수집으로 열이 밀렸거나 CSV가 아닌 응답이면 false. */
+export function validHeader(rows) {
+  const h = (rows[0] ?? []).map(c => String(c).trim());
+  return h[1] === '스킬' && h[2] === '요청 종류' && h[3] === '내용';
 }
 
 /** 공개목록 CSV 행 → 카드 항목. 열 순서: 시각, 스킬, 요청 종류, 내용, 상태, 답변. 1행은 머리글. */
