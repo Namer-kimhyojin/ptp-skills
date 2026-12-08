@@ -83,6 +83,12 @@ class AppendTest(unittest.TestCase):
         existing = [{"연번": 3, "지급처": "㈜가나식당", "금액": 84000, "내용": "식대", "결재일": "2026-04-01", "_formulas": {}}]
         self.assertEqual(find_duplicates(existing, [self.A]), {0: "중복 의심(일자 미상, 기존 #3)"})
 
+    def test_long_payee_names_are_not_cut_for_duplicates(self):
+        existing = [{"연번": 1, "지급처": "International Conference Services Ltd", "금액": 84000,
+                     "거래일": "2026-03-12", "_formulas": {}}]
+        new = [dict(self.A, 지급처="International Conference Systems Ltd", 합계=84000, 거래일="2026-03-12")]
+        self.assertEqual(find_duplicates(existing, new), {})
+
     def test_locked_exit_code(self):
         items = self.tmp / "items.json"
         items.write_text(json.dumps([self.A], ensure_ascii=False), encoding="utf-8")

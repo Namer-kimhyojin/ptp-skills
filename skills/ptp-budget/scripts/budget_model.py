@@ -103,6 +103,11 @@ def slug(name: str, maxlen: int = 20) -> str:
     return s[:maxlen]
 
 
+def payee_key(name) -> str:
+    """중복 비교용 지급처 이름(slug 와 같게 다듬되 자르지 않는다 — 앞 20자가 같은 다른 업체를 구별)."""
+    return slug(name, maxlen=10**6)
+
+
 def evidence_relpath(cat: Category, 연번: int, 거래일: date, 지급처: str, 금액: int, ext: str) -> PurePosixPath:
     folder = PurePosixPath(EVIDENCE_ROOT, f"{cat.비목순번}_{safe_folder(cat.비목)}",
                            f"{cat.세세목순번:02d}_{safe_folder(cat.세세목)}")
@@ -169,10 +174,10 @@ def find_duplicates(existing: list[dict], new: list[dict]) -> dict[int, str]:
             continue
         d = trade_date_of(row, fallback=False)
         if d:
-            known.setdefault((slug(row["지급처"]), amt, d), row.get("연번"))
-            dated_any.setdefault((slug(row["지급처"]), amt), row.get("연번"))
+            known.setdefault((payee_key(row["지급처"]), amt, d), row.get("연번"))
+            dated_any.setdefault((payee_key(row["지급처"]), amt), row.get("연번"))
         else:
-            undated.setdefault((slug(row["지급처"]), amt), row.get("연번"))
+            undated.setdefault((payee_key(row["지급처"]), amt), row.get("연번"))
     seen: dict[tuple, int] = {}
     for i, it in enumerate(new):
         amt = _amount(it.get("합계"))
@@ -182,7 +187,7 @@ def find_duplicates(existing: list[dict], new: list[dict]) -> dict[int, str]:
             d = None
         if amt is None or not it.get("지급처"):
             continue
-        k = (slug(it["지급처"]), amt, d)
+        k = (payee_key(it["지급처"]), amt, d)
         if d and k in known:
             out[i] = f"중복 의심(기존 #{known[k]})"
         elif k[:2] in undated:

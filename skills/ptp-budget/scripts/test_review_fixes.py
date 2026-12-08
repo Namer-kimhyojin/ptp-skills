@@ -404,5 +404,30 @@ class LinkSpaceTest(unittest.TestCase):
         row = {"_formulas": {"비고": 'HYPERLINK( "증빙/receipt.pdf", "receipt.pdf")'}}
         self.assertEqual(link_of(row), "증빙/receipt.pdf")
 
+
+class OccupiedLinkRowTest(Base):
+    def test_append_skips_row_with_only_link_formula(self):
+        self.rows([{"비고": Formula('HYPERLINK("old.pdf","old receipt")')}])
+        self.rows([{"세세목": MEAL, "금액": 1000}])
+        rows = inspect(self.x)["ledger_rows"]
+        self.assertIn("old.pdf", rows[0]["_formulas"]["비고"])
+        self.assertEqual((rows[1]["세세목"], rows[1]["금액"]), (MEAL, 1000))
+
+    def test_append_skips_row_with_only_ctrl_k_link(self):
+        y = self.tmp / "y.xlsx"
+        rel_t = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink"
+        rewrite_xlsx(self.x, y, [
+            ("xl/worksheets/sheet2.xml", "<pageMargins", '<hyperlinks><hyperlink ref="K2" r:id="rId9"/></hyperlinks><pageMargins'),
+            ("xl/worksheets/_rels/sheet2.xml.rels", "</Relationships>",
+             f'<Relationship Id="rId9" Type="{rel_t}" Target="old.pdf" TargetMode="External"/></Relationships>')])
+        shutil.move(y, self.x)
+        self.assertEqual(self.rowsat(), [3])
+
+    def rowsat(self):
+        e = Editor(self.x)
+        out = e.append_table_rows("집행내역", [{"세세목": MEAL, "금액": 1000}])
+        e.save(self.x)
+        return out
+
 if __name__ == "__main__":
     unittest.main()

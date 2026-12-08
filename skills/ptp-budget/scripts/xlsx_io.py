@@ -543,9 +543,15 @@ class Editor:
         existing = book.table_rows(table)
         formula_cols = {c for row in existing for c in row["_formulas"]}
         write_cols = {c for data in rows for c in data} & set(t.columns)
-        # 새 값을 쓸 칸에 값이나 수식(다른 시트 참조 등)이 있으면 차 있는 행. 연번·비목 같은 자동 수식 열만 보는 것은 아님
+        # 차 있는 행: 새로 쓸 칸 또는 자동 수식 열(모든 행에 수식, 예: 연번·비목)이 아닌 칸에 값·수식이 있거나
+        # 칸에 하이퍼링크(Ctrl+K)가 걸린 행. 비고(증빙 링크)는 나중에 쓰이므로 write_cols 에 없어도 본다
+        auto = {c for c in t.columns if existing and all(c in row["_formulas"] for row in existing)} - write_cols
+        letters = {t.col_letters[c] for c in t.columns}
+        linked = {int(r) for col, r in re.findall(r'<hyperlink\s[^>]*?ref="([A-Z]+)(\d+)"', self._get(book.sheet_part(t.sheet)))
+                  if col in letters}
         used = [i for i, row in enumerate(existing)
-                if any(row[c] not in (None, "") or c in row["_formulas"] for c in write_cols)]
+                if row["_row"] in linked
+                or any(row[c] not in (None, "") or c in row["_formulas"] for c in set(t.columns) - auto)]
         free = [row["_row"] for row in existing[(used[-1] + 1 if used else 0):]]
         targets = free[: len(rows)]
         extra = len(rows) - len(targets)
