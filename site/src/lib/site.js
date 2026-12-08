@@ -61,8 +61,10 @@ export function bundlesFor(skill) {
   return [...has.filter(b => b.categories !== 'all'), ...has.filter(b => b.categories === 'all')];
 }
 
-export function installCommand(bundle) {
-  return `/plugin install ${bundle.id}@${MARKETPLACE}`;
+/** 플러그인 설치 명령. 스킬(개별 플러그인)이나 묶음 모두 받는다. */
+export function installCommand(target) {
+  const id = target.id ?? target.name;
+  return `/plugin install ${id}@${MARKETPLACE}`;
 }
 
 export const MARKETPLACE_ADD = `/plugin marketplace add ${REPO}`;
@@ -100,9 +102,4 @@ export function skillsIn(category) {
   return skills
     .filter(s => s.catalog.category === category)
     .sort((a, b) => lastUpdated(b).localeCompare(lastUpdated(a)) || a.catalog.title.localeCompare(b.catalog.title, 'ko'));
-}
-
-/** 이 분류만 담은 묶음(전체 묶음 제외). 없으면 undefined. */
-export function categoryBundle(category) {
-  return bundles.find(b => b.categories !== 'all' && [].concat(b.categories).includes(category));
 }

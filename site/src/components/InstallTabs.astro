@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import CopyBlock from './CopyBlock.astro';
 import LevelMark from './LevelMark.astro';
-import { url, LEVELS, REPO, bundlesFor } from '../lib/site.js';
+import { url, LEVELS, REPO } from '../lib/site.js';
 
 interface Props { skill: any }
 const { skill } = Astro.props;
@@ -37,7 +37,6 @@ const needsWhat = makesHwpx ? 'HWPX 파일까지 만들려면' : '이 스킬의 
 // 지침이 붙여넣기 칸에 다 들어가면 SKILL.md는 따로 올리지 않는다.
 const uploadFiles = skill.files.filter((f: string) => (skill.overLimit && f === 'SKILL.md') || f.startsWith('references/'));
 const FREE_FILE_LIMIT = 5;
-const [mainBundle] = bundlesFor(skill);
 const id = (s: string) => `${skill.name}-${s}`;
 // Gemini zip에서 빠진 파일: 형식(확장자)만 간추려 보여 준다.
 const gemDropped: string[] = skill.gemini?.dropped ?? [];
@@ -72,15 +71,15 @@ const level = (t: { compat?: { level?: string } }) => (t.compat?.level ?? 'none'
         <Fragment>
           <p class="panel-lead">Claude 앱(웹·데스크톱·모바일)은 계정에 스킬을 한 번 넣어 두면 어디서나 씁니다. 아래 두 방법 중 하나만 하면 됩니다.</p>
 
-          <h4>방법 1. 묶음으로 설치 <span class="h4-sub">데스크톱 앱 · 유료 요금제 · 새 스킬 자동으로 받기</span></h4>
+          <h4>방법 1. 플러그인으로 설치 <span class="h4-sub">데스크톱 앱 · 유료 요금제 · 새 스킬 자동으로 받기</span></h4>
           <ol class="steps">
             <li><p>Claude 데스크톱 앱 왼쪽의 <b>사용자 지정(Customize)</b>을 누르고 <b>Plugins</b>를 엽니다.</p></li>
             <li>
               <p><b>Add</b> &gt; <b>Add marketplace</b> &gt; <b>Add from a repository</b>를 고르고 아래 주소를 넣습니다. 처음 한 번만 하면 됩니다.</p>
               <CopyBlock id={id('repo')} text={REPO} />
             </li>
-            {mainBundle && <li><p>목록에서 <b>{mainBundle.id}</b>({mainBundle.title})를 고르고 <b>Add</b>를 누릅니다.</p></li>}
-            <li><p>새 대화를 열고 요청 예시처럼 요청합니다. 묶음으로 넣은 스킬은 웹·데스크톱·모바일 채팅과 Cowork·Code 탭에서 함께 쓸 수 있습니다.</p></li>
+            <li><p>목록에서 <b>{skill.name}</b>({title})를 고르고 <b>Add</b>를 누릅니다.</p></li>
+            <li><p>새 대화를 열고 요청 예시처럼 요청합니다. 플러그인으로 넣은 스킬은 웹·데스크톱·모바일 채팅과 Cowork·Code 탭에서 함께 쓸 수 있습니다.</p></li>
           </ol>
           <p class="hint">플러그인은 유료 요금제(Pro·Max·Team·Enterprise 등)에서 쓸 수 있습니다. 새 스킬이 안 보이면 같은 화면에서 업데이트 확인(Check for updates)을 누릅니다.</p>
 

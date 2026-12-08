@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import CopyBlock from '../../components/CopyBlock.astro';
 import SkillGroup from '../../components/SkillGroup.astro';
 import AiFilter from '../../components/AiFilter.astro';
-import { url, categories, categoryId, skillsIn, categoryBundle, installCommand, MARKETPLACE_ADD } from '../../lib/site.js';
+import { url, categories, categoryId, skillsIn, installCommand, MARKETPLACE_ADD } from '../../lib/site.js';
 
 export function getStaticPaths() {
   return categories.map(category => ({ params: { id: categoryId(category) }, props: { category } }));
@@ -11,7 +11,6 @@ export function getStaticPaths() {
 
 const { category } = Astro.props;
 const items = skillsIn(category);
-const bundle = categoryBundle(category);
 ---
 <Base title={`${category} 스킬`} description={`포항테크노파크 ${category} 업무 스킬 ${items.length}개. 고른 스킬을 안내대로 내 AI에 넣어 쓰세요.`}>
   <div class="wrap page">
@@ -35,14 +34,19 @@ const bundle = categoryBundle(category);
         )}
       </div>
 
-      {bundle && items.length > 0 && (
-        <aside class="home-grid__side" aria-labelledby="bundle-h">
-          <h2 id="bundle-h">한 번에 설치하기</h2>
-          <p class="side__lead">터미널의 Claude Code에서는 아래 명령으로 이 분류의 스킬을 한 번에 넣습니다. Claude 데스크톱 앱(Cowork·Code 탭)은 설치 안내의 앱 방법을 따릅니다.</p>
+      {items.length > 0 && (
+        <aside class="home-grid__side" aria-labelledby="plugin-h">
+          <h2 id="plugin-h">Claude Code로 설치하기</h2>
+          <p class="side__lead">터미널의 Claude Code에서는 스킬마다 아래 명령으로 넣습니다. 필요한 스킬만 고르세요. Claude 데스크톱 앱(Cowork·Code 탭)은 설치 안내의 앱 방법을 따릅니다.</p>
           <p class="side__step">1. 스킬 목록 등록 (처음 한 번)</p>
           <CopyBlock id="cat-mk-add" text={MARKETPLACE_ADD} />
-          <p class="side__step">2. {bundle.title} 설치</p>
-          <CopyBlock id={`cat-bundle-${bundle.id}`} text={installCommand(bundle)} />
+          <p class="side__step">2. 필요한 스킬 설치</p>
+          {items.map(s => (
+            <>
+              <p class="side__label">{s.catalog.title}</p>
+              <CopyBlock id={`cat-plugin-${s.name}`} text={installCommand(s)} />
+            </>
+          ))}
           <p class="side__link"><a class="link" href={url('install/')}>자세한 설치 안내 보기</a></p>
         </aside>
       )}

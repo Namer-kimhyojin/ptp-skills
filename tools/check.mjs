@@ -47,7 +47,7 @@ const mp = marketplaceStaleResult(stale, process.argv.includes('--marketplace-wa
 if (mp.error) errors.push(mp.error);
 if (mp.warning) {
   warnings.push(mp.warning);
-  if (process.env.GITHUB_ACTIONS) console.log('::warning::묶음 정보(marketplace.json·plugins 폴더)가 최신이 아닙니다. 병합 후 관리자가 갱신합니다');
+  if (process.env.GITHUB_ACTIONS) console.log('::warning::플러그인 정보(marketplace.json·plugins 폴더)가 최신이 아닙니다. 병합 후 관리자가 갱신합니다');
 }
 
 for (const w of warnings) console.warn(`경고: ${w}`);

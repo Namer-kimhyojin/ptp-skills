@@ -2,8 +2,6 @@
 import Base from '../layouts/Base.astro';
 import CopyBlock from '../components/CopyBlock.astro';
 import { skills, categories, bundles, bundleSkills, skillUrl, installCommand, lastUpdated, formatDate, MARKETPLACE, MARKETPLACE_ADD, REPO } from '../lib/site.js';
-// 업무별 묶음을 먼저, 전체 묶음은 맨 뒤에 둔다.
-const orderedBundles = [...bundles.filter(b => b.categories !== 'all'), ...bundles.filter(b => b.categories === 'all')];
 // 스킬 목록·버전·날짜는 모두 catalog(skills.json)에서 만든다. 손으로 적지 않는다.
 const latest = skills.map(lastUpdated).filter(Boolean).sort().at(-1);
 const byCategory = categories
@@ -15,11 +13,11 @@ const MANAGED = JSON.stringify({
   enabledPlugins: { [`ptp-all@${MARKETPLACE}`]: true },
 }, null, 2);
 ---
-<Base title="설치 안내" description="포항TP 업무 스킬을 Claude 앱·ChatGPT 앱·Gemini 앱에 넣는 방법과, Claude 데스크톱 앱·Claude Code에 묶음으로 설치하는 방법입니다." current="install">
+<Base title="설치 안내" description="포항TP 업무 스킬을 Claude 앱·ChatGPT 앱·Gemini 앱에 넣는 방법과, Claude 데스크톱 앱·Claude Code에 플러그인으로 설치하는 방법입니다." current="install">
   <div class="wrap page">
     <h1>설치 안내</h1>
-    <p class="lead measure">쓰는 AI 앱에 따라 방법이 다릅니다. Claude 데스크톱 앱은 묶음으로 한 번에 설치할 수 있고, ChatGPT 앱과 Gemini 앱은 스킬 상세 화면에서 하나씩 받습니다. 묶음으로 설치했다면 <a href="#update">자동 업데이트</a>를 켜 두세요.</p>
-    <p class="meta install-status">현재 스킬 {skills.length}종 · 묶음 {bundles.length}개 · 마지막 수정 <time datetime={latest}>{formatDate(latest)}</time></p>
+    <p class="lead measure">쓰는 AI 앱에 따라 방법이 다릅니다. Claude 데스크톱 앱·Claude Code는 스킬마다 플러그인으로 설치하고, ChatGPT 앱과 Gemini 앱은 스킬 상세 화면에서 하나씩 받습니다. 플러그인으로 설치했다면 <a href="#update">자동 업데이트</a>를 켜 두세요.</p>
+    <p class="meta install-status">현재 스킬 {skills.length}종 · 플러그인 {skills.length + bundles.length}개(스킬별 {skills.length} + 전체 묶음) · 마지막 수정 <time datetime={latest}>{formatDate(latest)}</time></p>
 
     <section class="block" aria-labelledby="which-h">
       <h2 id="which-h">AI별 설치 방법</h2>
@@ -27,7 +25,7 @@ const MANAGED = JSON.stringify({
         <table class="compat-table">
           <thead><tr><th scope="col">AI 앱</th><th scope="col">넣는 방법</th><th scope="col">받는 파일</th><th scope="col">어디서 안내하나</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Claude 앱<span class="compat-table__sub">웹·데스크톱·모바일</span></th><td>데스크톱 앱: 묶음 설치(유료 요금제)<br>웹·데스크톱: 스킬 파일 올리기</td><td>묶음 또는 전체 파일 zip</td><td>이 화면 아래 · 스킬 상세 화면</td></tr>
+            <tr><th scope="row">Claude 앱<span class="compat-table__sub">웹·데스크톱·모바일</span></th><td>데스크톱 앱: 플러그인 설치(유료 요금제)<br>웹·데스크톱: 스킬 파일 올리기</td><td>플러그인 또는 전체 파일 zip</td><td>이 화면 아래 · 스킬 상세 화면</td></tr>
             <tr><th scope="row">ChatGPT 앱<span class="compat-table__sub">대화·프로젝트·Codex</span></th><td>Codex 화면: 스킬 폴더에 넣기<br>회사 워크스페이스: 스킬 올리기<br>개인 계정: 프로젝트에 지침 넣기</td><td>전체 파일 zip</td><td>스킬 상세 화면 › 내 AI에 넣기</td></tr>
             <tr><th scope="row">Gemini 앱<span class="compat-table__sub">웹·모바일</span></th><td>스킬 올리기(개인 계정, 만 18세 이상)</td><td>Gemini용 zip</td><td>스킬 상세 화면 › 내 AI에 넣기</td></tr>
           </tbody>
@@ -35,27 +33,39 @@ const MANAGED = JSON.stringify({
       </div>
     </section>
 
-    <section class="block" aria-labelledby="bundles-h">
-      <h2 id="bundles-h">스킬 묶음</h2>
-      <p class="block__lead">묶음은 업무별로 스킬을 모은 것입니다. 내 업무에 맞는 묶음만 설치하면 관계없는 스킬이 끼어들지 않습니다.</p>
-      <div class="bundles">
-        {orderedBundles.map(b => {
-          const items = bundleSkills(b);
-          const all = b.categories === 'all';
-          return (
-            <article class="card bundle">
-              <h3 class="card__title">{b.title} <code class="bundle__id">{b.id}</code></h3>
-              <p class="card__summary">{b.description}</p>
-              {all && <p class="bundle__warn">스킬을 한꺼번에 많이 넣으면 AI가 상관없는 스킬을 꺼내 쓰기도 합니다. 되도록 업무별 묶음을 설치하세요.</p>}
-              <CopyBlock id={`bundle-${b.id}`} text={installCommand(b)} />
-              <p class="bundle__label">들어 있는 스킬 {items.length}개</p>
-              <ul class="bundle__skills">
-                {items.map(s => <li><a href={skillUrl(s)}>{s.catalog.title}</a> <span class="meta">v{s.catalog.version}</span></li>)}
-              </ul>
-            </article>
-          );
-        })}
-      </div>
+    <section class="block" aria-labelledby="plugins-h">
+      <h2 id="plugins-h">Claude 플러그인 목록</h2>
+      <p class="block__lead">스킬 하나가 플러그인 하나입니다. 내 업무에 필요한 스킬만 골라 설치하면 관계없는 스킬이 끼어들지 않습니다. 영문 이름이 앱 목록에 보이는 플러그인 이름입니다.</p>
+      {byCategory.map(g => (
+        <>
+          <h3 class="install-cat">{g.category} <span class="meta">{g.items.length}개</span></h3>
+          <div class="bundles">
+            {g.items.map(s => (
+              <article class="card bundle">
+                <h3 class="card__title"><a href={skillUrl(s)}>{s.catalog.title}</a> <code class="bundle__id">{s.name}</code></h3>
+                <p class="card__summary">{s.catalog.summary} <span class="meta">v{s.catalog.version}</span></p>
+                <CopyBlock id={`plugin-${s.name}`} text={installCommand(s)} />
+              </article>
+            ))}
+          </div>
+        </>
+      ))}
+      {bundles.map(b => {
+        const items = bundleSkills(b);
+        return (
+          <>
+            <h3 class="install-cat">{b.title} <span class="meta">스킬 {items.length}개</span></h3>
+            <div class="bundles">
+              <article class="card bundle">
+                <h3 class="card__title">{b.title} <code class="bundle__id">{b.id}</code></h3>
+                <p class="card__summary">{b.description}</p>
+                <p class="bundle__warn">스킬을 한꺼번에 많이 넣으면 AI가 상관없는 스킬을 꺼내 쓰기도 합니다. 되도록 필요한 스킬만 하나씩 설치하세요. 전체 묶음과 개별 스킬을 함께 설치하면 같은 스킬이 겹칩니다.</p>
+                <CopyBlock id={`bundle-${b.id}`} text={installCommand(b)} />
+              </article>
+            </div>
+          </>
+        );
+      })}
     </section>
 
     <section class="block" aria-labelledby="cw-h">
@@ -66,7 +76,7 @@ const MANAGED = JSON.stringify({
           <p><b>Plugins</b> 탭에서 <b>Add</b> &gt; <b>Add marketplace</b> &gt; <b>Add from a repository</b>를 고르고 아래 주소를 넣습니다.</p>
           <CopyBlock id="repo" text={REPO} />
         </li>
-        <li><p><b>Discover</b> 탭에서 필요한 묶음(위 <b>스킬 묶음</b>의 영문 이름)을 고르고 <b>Add</b>를 누릅니다.</p></li>
+        <li><p><b>Discover</b> 탭에서 필요한 스킬(위 <b>Claude 플러그인 목록</b>의 영문 이름)을 고르고 <b>Add</b>를 누릅니다. 여러 개면 하나씩 추가합니다.</p></li>
       </ol>
       <p class="hint measure">플러그인은 유료 요금제에서 쓸 수 있습니다. 메뉴 이름은 바뀔 수 있습니다. 새 스킬이 바로 안 보이면 같은 화면에서 업데이트 확인(Check for updates)을 누릅니다.</p>
     </section>
@@ -79,7 +89,7 @@ const MANAGED = JSON.stringify({
           <p>Claude Code 입력창에 아래 명령을 붙여넣고 Enter를 누릅니다. 포항TP 스킬 목록(<b>{MARKETPLACE}</b>)을 등록하며, 처음 한 번만 하면 됩니다.</p>
           <CopyBlock id="mk-add" text={MARKETPLACE_ADD} />
         </li>
-        <li><p>위 <b>스킬 묶음</b>에서 필요한 묶음의 설치 명령을 복사해 붙여넣습니다. 설치 범위를 물으면 <b>Install for you (user scope)</b>를 고릅니다.</p></li>
+        <li><p>위 <b>Claude 플러그인 목록</b>에서 필요한 스킬의 설치 명령을 복사해 붙여넣습니다. 여러 개면 하나씩 붙여넣습니다. 설치 범위를 물으면 <b>Install for you (user scope)</b>를 고릅니다.</p></li>
         <li><p><code>/reload-plugins</code>를 실행하라는 문장이 나오면 그대로 입력합니다.</p></li>
         <li><p>자동 업데이트를 켭니다. 직접 등록한 스킬 목록은 자동 업데이트가 꺼진 채로 시작합니다. <code>/plugin</code>을 입력하고 <b>Marketplaces</b> 탭에서 <b>{MARKETPLACE}</b>를 고른 뒤 자동 업데이트(auto-update)를 켭니다.</p></li>
       </ol>
@@ -88,14 +98,14 @@ const MANAGED = JSON.stringify({
 
     <section class="block" id="update" aria-labelledby="up-h">
       <h2 id="up-h">스킬 자동 업데이트</h2>
-      <p class="block__lead measure">스킬은 고칠 때마다 이 저장소에 반영됩니다. 묶음으로 설치했다면 아래처럼 한 번만 설정해 두면 새 버전을 따로 받지 않아도 됩니다. 파일(zip)로 넣은 경우는 자동으로 바뀌지 않습니다.</p>
+      <p class="block__lead measure">스킬은 고칠 때마다 이 저장소에 반영됩니다. 플러그인으로 설치했다면 아래처럼 한 번만 설정해 두면 새 버전을 따로 받지 않아도 됩니다. 파일(zip)로 넣은 경우는 자동으로 바뀌지 않습니다.</p>
       <div class="table-wrap">
         <table class="compat-table">
           <colgroup><col style="width:24%"><col style="width:20%"><col></colgroup>
           <thead><tr><th scope="col">설치한 방법</th><th scope="col">자동 업데이트</th><th scope="col">할 일</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Claude 데스크톱 앱<span class="compat-table__sub">묶음 설치</span></th><td>됨 (동기화 켜기)</td><td><b>Customize</b> &gt; <b>Plugins</b>에서 <b>{MARKETPLACE}</b> 화면에 <b>자동 동기화(Sync automatically)</b>가 보이면 켭니다. 새 스킬이 안 보이면 <b>업데이트 확인(Check for updates)</b>을 누릅니다.</td></tr>
-            <tr><th scope="row">Claude Code<span class="compat-table__sub">묶음 설치</span></th><td><b>처음엔 꺼져 있음</b></td><td><code>/plugin</code> &gt; <b>Marketplaces</b> 탭 &gt; <b>{MARKETPLACE}</b> &gt; 자동 업데이트(auto-update) 켜기. 켜 두면 새 대화를 시작한 뒤 몇 분 안에 알아서 받습니다. 바로 받으려면 같은 화면의 <b>Update marketplace</b>를 고르고 <code>/reload-plugins</code>를 입력합니다.</td></tr>
+            <tr><th scope="row">Claude 데스크톱 앱<span class="compat-table__sub">플러그인 설치</span></th><td>됨 (동기화 켜기)</td><td><b>Customize</b> &gt; <b>Plugins</b>에서 <b>{MARKETPLACE}</b> 화면에 <b>자동 동기화(Sync automatically)</b>가 보이면 켭니다. 새 스킬이 안 보이면 <b>업데이트 확인(Check for updates)</b>을 누릅니다.</td></tr>
+            <tr><th scope="row">Claude Code<span class="compat-table__sub">플러그인 설치</span></th><td><b>처음엔 꺼져 있음</b></td><td><code>/plugin</code> &gt; <b>Marketplaces</b> 탭 &gt; <b>{MARKETPLACE}</b> &gt; 자동 업데이트(auto-update) 켜기. 켜 두면 새 대화를 시작한 뒤 몇 분 안에 알아서 받습니다. 바로 받으려면 같은 화면의 <b>Update marketplace</b>를 고르고 <code>/reload-plugins</code>를 입력합니다.</td></tr>
             <tr><th scope="row">파일(zip)로 넣음<span class="compat-table__sub">Claude·ChatGPT·Gemini</span></th><td>되지 않음</td><td>스킬 상세 화면에서 새 파일을 받아 다시 올리고, 예전 스킬은 지웁니다. 상세 화면의 버전·수정일로 새 버전인지 확인합니다.</td></tr>
           </tbody>
         </table>

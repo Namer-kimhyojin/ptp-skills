@@ -96,3 +96,18 @@ test('설치 안내에 catalog의 스킬이 모두, 현재 버전으로 나온�
     assert.ok(names.has(m[1]), `없는 스킬 링크: ${m[1]}`);
   }
 });
+
+test('설치 안내에 스킬마다 개별 플러그인 설치 명령이 있고, 없어진 묶음은 없다', () => {
+  const data = JSON.parse(fs.readFileSync(path.resolve('site/src/data/skills.json'), 'utf8'));
+  const mp = JSON.parse(fs.readFileSync(path.resolve('.claude-plugin/marketplace.json'), 'utf8'));
+  const html = fs.readFileSync(path.join(dist, 'install', 'index.html'), 'utf8');
+  const names = mp.plugins.map(p => p.name);
+  for (const s of data.skills) {
+    assert.ok(names.includes(s.name), `marketplace에 ${s.name} 플러그인 없음`);
+    assert.ok(html.includes(`/plugin install ${s.name}@pohang-tp`), `${s.name} 설치 명령 없음`);
+  }
+  for (const b of data.bundles) assert.ok(html.includes(`/plugin install ${b.id}@pohang-tp`), `${b.id} 설치 명령 없음`);
+  for (const m of html.matchAll(/\/plugin install ([a-z0-9-]+)@pohang-tp/g)) {
+    assert.ok(names.includes(m[1]), `marketplace에 없는 플러그인 명령: ${m[1]}`);
+  }
+});
