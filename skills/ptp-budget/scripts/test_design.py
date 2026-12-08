@@ -13,7 +13,7 @@ from append_rows import apply
 from init_workbook import create, restyle_file
 from inspect_workbook import inspect
 from test_init import SETUP
-from xlsx_io import Book
+from xlsx_io import Book, Editor
 
 T = Path(__file__).resolve().parent.parent / "assets" / "template.xlsx"
 NOW = datetime(2026, 12, 8, 10, 0)
@@ -259,6 +259,18 @@ class ReviewFixTest(Base):
                 b'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>'))
         design.apply(x)
         self.assertNotIn("xl/charts/_rels/chart2.xml.rels", names(x))
+
+    def test_user_dashboard_sheet_kept(self):
+        x = self.tpl()  # 사용자가 직접 만든 '대시보드' 시트가 있는 파일
+        ed = Editor(x)
+        ed.put_value_sheet("대시보드", [["내가 만든 표"], [123]])
+        ed.save(x)
+        design.apply(x)
+        design.apply(x)
+        sheets = Book(x).sheet_names()
+        self.assertEqual(sheets[0], design.SHEET2)
+        self.assertEqual(sheets.count(design.SHEET2), 1)
+        self.assertEqual(Book(x).cells("대시보드")["A1"].value, "내가 만든 표")
 
     def test_font_children_in_excel_order(self):
         f = design._font_variant('<font><sz val="10"/><name val="X"/></font>', bold=True, color="FF112233")

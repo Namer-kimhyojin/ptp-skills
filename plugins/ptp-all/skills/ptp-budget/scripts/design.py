@@ -19,6 +19,7 @@ from xlsx_io import Book, Editor, Formula, _esc, col_to_idx, idx_to_col, split_r
 NAVY, LIGHT, SUB, TOTAL = "FF1F3A5F", "FFDCE6F1", "FFF2F2F2", "FFD9D9D9"
 BAR, BAR2, MID, WHITE, MUTED, LINE, RED = "FFB4C7E7", "FFD9D9D9", "FF9DB3D3", "FFFFFFFF", "FF595959", "FFBFBFBF", "FFC00000"
 SHEET = "대시보드"
+SHEET2 = "사업비 대시보드"  # 사용자가 만든 '대시보드' 시트가 이미 있으면 이 이름
 
 # (rgb) 또는 (theme, tint 소수 둘째 자리) → 새 색
 FILL_MAP = {
@@ -449,8 +450,20 @@ def _ct(ed: Editor, part: str, ctype: str) -> None:
         ed._put("[Content_Types].xml", ct.replace("</Types>", f'<Override PartName="/{part}" ContentType="{ctype}"/></Types>'))
 
 
+def _dash_name(ed: Editor) -> str:
+    """이 스킬이 만든 대시보드(남색 탭)가 있으면 그 이름, 없으면 비어 있는 이름(사용자 시트는 덮어쓰지 않음)."""
+    book = ed._book()
+    names = book.sheet_names()
+    ours = lambda n: f'<tabColor rgb="{NAVY}"/>' in ed._get(book.sheet_part(n))
+    for n in (SHEET, SHEET2):
+        if n in names and ours(n):
+            return n
+    return next(n for n in (SHEET, SHEET2) if n not in names)
+
+
 def add_dashboard(ed: Editor, L: dict, info: dict | None = None) -> None:
     book = ed._book()
+    dash = _dash_name(ed)
     F = _status_facts(book, L)
     S, B, G, a, z = _q(F["sheet"]), F["budget"], F["spent"], F["first"], F["last"]
     body_style = Editor._style_of(re.search(r'<c r="%s%d"[^>]*?/?>' % (B, a), ed._get(book.sheet_part(F["sheet"]))).group(0)) \
@@ -530,7 +543,7 @@ def add_dashboard(ed: Editor, L: dict, info: dict | None = None) -> None:
     put(r, "D", Formula(f"B{r}-C{r}"), ttm)
     put(r, "E", Formula(f"IFERROR(C{r}/B{r},0)"), ttp)
     tot1 = r
-    me = _q(SHEET)
+    me = _q(dash)
     charts = [("비목별 예산 대비 집행", f"{me}!$A${c1}:$A${c2}",
                [(f"{me}!$B${r0 + 1}", f"{me}!$B${c1}:$B${c2}", MID), (f"{me}!$C${r0 + 1}", f"{me}!$C${c1}:$C${c2}", NAVY)],
                r0 - 1, max(14, c2 - r0 + 4))]
@@ -636,12 +649,12 @@ def add_dashboard(ed: Editor, L: dict, info: dict | None = None) -> None:
            '<drawing r:id="rId1"/></worksheet>')
 
     names = ed._book().sheet_names()
-    if SHEET in names:
-        sp = ed._book().sheet_part(SHEET)
+    if dash in names:
+        sp = ed._book().sheet_part(dash)
         _drop_drawing(ed, sp)
         ed._put(sp, xml)
     else:
-        sp = ed.add_sheet(SHEET, xml, first=True)
+        sp = ed.add_sheet(dash, xml, first=True)
     dp = _free(ed, "xl/drawings/drawing{}.xml")
     ed._put(_rels_of(sp), '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
             '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
@@ -660,7 +673,7 @@ def add_dashboard(ed: Editor, L: dict, info: dict | None = None) -> None:
     ed._put(_rels_of(dp), '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
             f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{"".join(drels)}</Relationships>')
     wb = ed._get("xl/workbook.xml")
-    i = ed._book().sheet_names().index(SHEET)
+    i = ed._book().sheet_names().index(dash)
     if re.search(r'activeTab="\d+"', wb):
         wb = re.sub(r'activeTab="\d+"', f'activeTab="{i}"', wb)
     elif i:
@@ -670,7 +683,7 @@ def add_dashboard(ed: Editor, L: dict, info: dict | None = None) -> None:
         p = ed._book().sheet_part(s)
         x = ed._get(p)
         x2 = re.sub(r'\stabSelected="1"', "", x)
-        if s == SHEET:
+        if s == dash:
             x2 = x2.replace('<sheetView ', '<sheetView tabSelected="1" ', 1)
         if x2 != x:
             ed._put(p, x2)
