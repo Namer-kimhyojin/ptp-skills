@@ -27,7 +27,6 @@ skills/
 | 사업비 관리·정산 | `ptp-budget` |
 | 보고서 자동 작성 | `ptp-report` |
 | RCMS 집행 등록 | `ptp-rcms` |
-| 마크다운 한글 변환 | `ptp-md2hwp` |
 
 ## 방법 1. 웹에서 폴더 올리기
 
