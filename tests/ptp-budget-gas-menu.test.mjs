@@ -59,8 +59,11 @@ class FSheet {
     return 0;
   }
   getLastColumn() { return Math.max(0, ...this.v.map((r) => r.length)); }
+  getMaxRows() { return this.maxRows ?? 1000; }
+  insertRowsAfter(after, n) { this.maxRows = this.getMaxRows() + n; }
   getRange(r, c, nr = 1, nc = 1) {
     const sh = this;
+    if (r + nr - 1 > this.getMaxRows()) throw new Error('범위 좌표가 시트 크기를 벗어납니다.'); // 실제처럼 격자 밖은 안 됨
     const grid = (src, def) => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => {
       const x = (src[r - 1 + i] || [])[c - 1 + j];
       return x === undefined || x === null ? def : x;
@@ -150,7 +153,10 @@ function world({ lockOk = true, email = '담당자A', ready = true } = {}) {
       base64Decode: (s) => Array.from(Buffer.from(s, 'base64')),
       newBlob: (bytes, mime, name) => ({ name, bytes, mime }),
     },
-    LockService: { getDocumentLock: () => ({ tryLock: () => state.lockOk, releaseLock: () => { state.released++; } }) },
+    LockService: { getDocumentLock: () => ({
+      tryLock: () => { const f = state.onLock; state.onLock = null; if (f) f(); return state.lockOk; }, // onLock = 잠그는 사이 남이 한 일
+      releaseLock: () => { state.released++; },
+    }) },
     PropertiesService: { getDocumentProperties: () => store(props.doc), getUserProperties: () => store(props.user) },
     Session: { getActiveUser: () => ({ getEmail: () => email }) },
     HtmlService: { createHtmlOutput: (s) => ({ html: s, setTitle(t) { this.title = t; return this; } }) },
@@ -218,6 +224,36 @@ test('잠금을 못 잡으면 저장하지 않고 안내', () => {
   const w = world({ lockOk: false });
   assert.throws(() => w.ctx.saveEntry(structuredClone(FORM)), /다른 분이 저장 중입니다/);
   assert.equal(w.ledger.at(3, c('세세목')), undefined);
+});
+
+test('시트 행이 모자라면 늘려서 저장(새 시트는 1,000행)', () => {
+  const w = world();
+  w.ledger.maxRows = 5;
+  for (let r = 3; r <= 5; r++) w.ledger.put(r, c('세세목'), '회의비');
+  const res = w.ctx.saveEntry({ ...structuredClone(FORM), files: [] });
+  assert.equal(res.row, 6);
+  assert.equal(w.ledger.at(6, c('금액')), 84000);
+});
+
+test('잠그는 사이 남이 같은 예산을 쓰면 잠금 안에서 다시 확인한다', () => {
+  const w = world();
+  // 예산 2,000,000 · 이미 1,000,000 → 900,000 은 처음엔 되지만, 그 사이 남이 500,000 을 넣는다
+  w.state.onLock = () => { w.ledger.put(3, c('세세목'), '회의비'); w.ledger.put(3, c('금액'), 500000); };
+  const res = w.ctx.saveEntry({ ...structuredClone(FORM), 금액: 900000, files: [] });
+  assert.equal(res.needConfirm, true);
+  assert.equal(res.balance.after, -400000);
+  assert.equal(w.ledger.at(4, c('세세목')), undefined);
+  assert.equal(w.state.released, 1);
+});
+
+test('삭제한 행의 연번은 다시 쓰지 않는다(남은 증빙이 새 건에 붙지 않게)', () => {
+  const w = world();
+  w.ctx.saveEntry({ ...structuredClone(FORM), files: [] }); // 3행 = 2번
+  const b = w.ctx.saveEntry({ ...structuredClone(FORM), files: [] }); // 4행 = 3번
+  assert.equal(b.연번, 3);
+  w.ledger.v[3] = []; w.ledger.f[3] = []; // 4행(3번) 지움
+  const n = w.ctx.saveEntry({ ...structuredClone(FORM), files: [] });
+  assert.equal(n.연번, 4);
 });
 
 test('잔액이 모자라면 확인을 받고, force 면 저장', () => {
@@ -306,6 +342,45 @@ test('증빙 폴더를 열 수 없으면 새로 만들지 않고 안내', () => 
   assert.equal(w.props.doc.evidenceRootId, 'folder-남의-것'); // 남의 내 드라이브로 바꾸지 않음
   assert.equal(w.drive.folders.filter((f) => f.name === '증빙').length, 0);
   assert.ok(before);
+});
+
+test('같은 폴더에 다른 사업의 증빙 폴더가 있어도 따로 만든다', () => {
+  const w = world({ ready: false });
+  const other = w.project.createFolder('증빙'); // 다른 사업비 시트가 먼저 만든 폴더
+  w.ctx.setup();
+  const id = w.props.doc.evidenceRootId;
+  assert.ok(id);
+  assert.notEqual(id, other.id);
+  assert.equal(w.project.folders.length, 2);
+  w.ctx.setup(); // 다시 눌러도 그 폴더 그대로
+  assert.equal(w.props.doc.evidenceRootId, id);
+  assert.equal(w.project.folders.length, 2);
+});
+
+test('증빙 올리기: 고른 행 연번으로 이름을 붙이고 비고에 링크', () => {
+  const w = world();
+  w.ledger.put(2, c('거래일'), '2026-03-15');
+  const res = w.ctx.attachToRow(2, structuredClone(FORM.files));
+  assert.equal(res.links[0].name, '0001_20260315_회의비_가나식당_1000000.pdf');
+});
+
+test('증빙 올리기: 직접 적어 연번이 빈 행은 연번을 새로 매긴 뒤 올린다(0000_ 없음)', () => {
+  const w = world();
+  w.ledger.put(6, c('세세목'), '회의비');
+  w.ledger.put(6, c('금액'), 10000);
+  w.ledger.put(6, c('거래일'), '2026-04-01');
+  w.ledger.put(6, c('지급처'), '다라상회');
+  const res = w.ctx.attachToRow(6, structuredClone(FORM.files).concat(structuredClone(FORM.files)));
+  assert.equal(w.ledger.at(6, c('연번')), 2);
+  assert.deepEqual(res.links.map((x) => x.name.slice(0, 5)), ['0002_', '0002_']);
+  assert.equal(w.ctx.saveEntry({ ...structuredClone(FORM), files: [] }).연번, 3); // 매긴 번호는 다시 안 씀
+});
+
+test('증빙 올리기: 연번이 숫자가 아니면 안내', () => {
+  const w = world();
+  w.ledger.put(2, c('거래일'), '2026-03-15');
+  w.ledger.put(2, c('연번'), '가');
+  assert.throws(() => w.ctx.attachToRow(2, structuredClone(FORM.files)), /연번/);
 });
 
 test('처음 설정 전에는 증빙을 올리지 않고 안내', () => {

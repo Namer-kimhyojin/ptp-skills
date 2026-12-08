@@ -10,6 +10,7 @@ var CHECKS = '점검결과';
 var TIDY_LOG = '정리기록';
 var ROOT_KEY = 'evidenceRootId';
 var NAME_KEY = 'userName';
+var SERIAL_KEY = 'serialHigh';
 var MAX_BYTES = 50 * 1024 * 1024;
 var KNOWN_AUTO = ['연번', '비목', '세목', '입력자', '입력시각'];
 var WRITE_COLS = ['연번', '세세목', '금액', '거래일', '내용', '지급처', '지급방법', '재원구분', '입력자', '입력시각'];
@@ -106,8 +107,9 @@ function makeRoot_() {
   var file = DriveApp.getFileById(ss_().getId());
   var parents = file.getParents();
   var parent = parents.hasNext() ? parents.next() : DriveApp.getRootFolder();
-  var it = parent.getFoldersByName(EVIDENCE_ROOT);
-  var folder = it.hasNext() ? it.next() : parent.createFolder(EVIDENCE_ROOT);
+  // 같은 폴더에 다른 사업비 시트의 '증빙'이 있어도 빌려 쓰지 않는다(증빙 정리가 남의 증빙을 옮기게 됨) → 이 시트 전용으로 새로
+  var name = parent.getFoldersByName(EVIDENCE_ROOT).hasNext() ? EVIDENCE_ROOT + ' (' + file.getName() + ')' : EVIDENCE_ROOT;
+  var folder = parent.createFolder(name);
   PropertiesService.getDocumentProperties().setProperty(ROOT_KEY, folder.getId());
   return folder;
 }
@@ -295,20 +297,22 @@ function saveEntry(form) {
   if (!isNum(form.금액) || form.금액 <= 0) throw new Error('금액은 0보다 큰 숫자로 적어 주세요');
   if (!isoDate(form.거래일)) throw new Error('거래일을 날짜(예: 2026-03-15)로 적어 주세요');
   checkFiles_(form.files);
-  if (!form.force) {
-    var b = balance(cat, readLedger_().rows, form.금액);
-    if (b.after < 0) return { needConfirm: true, balance: b };
-  }
   var lock = LockService.getDocumentLock();
   if (!lock.tryLock(30000)) throw new Error(LOCK_MSG);
   try {
-    var L = readLedger_(); // 잠금 안에서 다시 읽는다: 그 사이 다른 사람이 쓴 행·연번 반영
+    var L = readLedger_(); // 잠금 안에서 읽는다: 그 사이 다른 사람이 쓴 행·연번·잔액 반영
+    if (!form.force) {
+      var b = balance(cat, L.rows, form.금액);
+      if (b.after < 0) return { needConfirm: true, balance: b };
+    }
     var auto = autoColumns(L.rows, L.cols, KNOWN_AUTO);
     // 연번·입력자 등 자동 열은 빈 행에도 수식(ROW()-1 등)이 있을 수 있어 빈 행 판정·연번 계산에서 뺀다
     var mine = WRITE_COLS.filter(function (c) { return KNOWN_AUTO.indexOf(c) < 0; });
     var row = findFreeRow(L.rows, L.cols, auto, mine);
     if (row === null) row = (L.rows.length ? L.rows[L.rows.length - 1]._row : 1) + 1;
-    var serial = nextSerial(L.rows.filter(hasData));
+    var max = L.sheet.getMaxRows(); // 새 시트는 1,000행 — 넘으면 늘린다
+    if (row > max) L.sheet.insertRowsAfter(max, row - max);
+    var serial = takeSerial_(L.rows);
     var who = user_(form.userName);
     var values = { 연번: serial, 세세목: form.세세목, 금액: form.금액, 거래일: form.거래일, 내용: form.내용 || '',
       지급처: form.지급처 || '', 지급방법: form.지급방법 || '', 재원구분: form.재원구분 || '', 입력자: who, 입력시각: now_() };
@@ -337,6 +341,18 @@ function saveEntry(form) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/**
+ * 다음 연번(잠금 안에서 부른다). 지금까지 매긴 가장 큰 번호를 문서에 기억한다:
+ * 행을 지워도 그 번호를 다시 쓰지 않는다 — 남은 증빙(0003_…)이 새 건에 붙지 않게.
+ */
+function takeSerial_(rows) {
+  var props = PropertiesService.getDocumentProperties();
+  var high = Number(props.getProperty(SERIAL_KEY) || 0);
+  var serial = Math.max(nextSerial(rows.filter(hasData)), (isNum(high) ? high : 0) + 1);
+  props.setProperty(SERIAL_KEY, String(serial));
+  return serial;
 }
 
 /** 수식으로 읽힐 글(=, +, -, @ 로 시작)은 ' 를 붙여 글로 둔다 */
@@ -368,9 +384,15 @@ function attachToRow(row, files) {
     var L = readLedger_();
     var r = L.rows.filter(function (x) { return x._row === row; })[0];
     var cat = r && readConfig_().cats.filter(function (x) { return x.세세목 === r.세세목; })[0];
-    if (!r || !cat || !isNum(Number(r.연번)) || !isoDate(r.거래일 || r.전표제출) || !isNum(r.금액)) {
-      throw new Error(row + '행: 연번·세세목·거래일·금액을 먼저 채워 주세요');
+    if (!r || !cat || !isoDate(r.거래일 || r.전표제출) || !isNum(r.금액)) {
+      throw new Error(row + '행: 세세목·거래일·금액을 먼저 채워 주세요');
     }
+    if (blank(r.연번) && L.cols.indexOf('연번') >= 0 && r._formulas.indexOf('연번') < 0) { // 직접 적은 행: 연번을 매겨 적는다(0000_ 이름 방지)
+      r.연번 = takeSerial_(L.rows);
+      L.sheet.getRange(row, L.cols.indexOf('연번') + 1).setValue(r.연번);
+    }
+    var no = Number(r.연번);
+    if (!(no > 0 && Math.floor(no) === no)) throw new Error(row + "행: 연번 '" + r.연번 + "' 은(는) 1 이상의 정수여야 합니다");
     var folder = ensureFolder_(root_(), evidenceFolder(cat).slice(1));
     var prefix = pad(Number(r.연번), 4) + '_';
     var have = 0, it = folder.getFiles();

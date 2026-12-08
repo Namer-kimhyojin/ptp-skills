@@ -63,6 +63,23 @@ test('세세목을 빨리 바꿔 답이 늦게 와도 지금 고른 세세목의
   assert.match(w.el('bal').textContent, /^예산 2,000,000 /);
 });
 
+test('저장을 두 번 눌러도 한 번만 보낸다(파일을 읽는 동안에도)', async () => {
+  const w = world();
+  w.calls.find((c) => c.fn === 'getFormData').ok({ cats: CATS, payMethods: [], funds: ['국비'], needName: false });
+  w.el('files').files = [];
+  w.el('f').fire('submit');
+  assert.equal(w.el('save').disabled, true); // 파일을 읽기 전에 바로 막는다
+  w.el('f').fire('submit');
+  await new Promise((r) => setTimeout(r, 0));
+  const saves = w.calls.filter((c) => c.fn === 'saveEntry');
+  assert.equal(saves.length, 1);
+  saves[0].ok({ row: 3, 연번: 2, links: [] });
+  assert.equal(w.el('save').disabled, false);
+  w.el('f').fire('submit'); // 끝나면 다시 저장할 수 있다
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(w.calls.filter((c) => c.fn === 'saveEntry').length, 2);
+});
+
 test('세세목을 고르면 그 잔액이 보인다', () => {
   const w = world();
   w.calls.find((c) => c.fn === 'getFormData').ok({ cats: CATS, payMethods: [], funds: ['국비'], needName: true });

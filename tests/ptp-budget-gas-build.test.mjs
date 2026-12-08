@@ -92,10 +92,11 @@ test('_구성: 예산·변경예산은 집행현황 칸을 따라간다', () => 
 test('요약: 합계·비목 소계를 가리키고 막대·경고 수식', () => {
   const s = sheet(plan(), '요약');
   assert.equal(cell(s, 'A1'), 'OO 지원 사업');
-  assert.equal(cell(s, 'B5'), '=집행현황!E16');
+  // 예산은 예산변경(안) M열(바꾼 줄만 반영, 나머지는 원래 예산) — 입력창 잔액·경고와 같은 기준
+  assert.equal(cell(s, 'B5'), '=집행현황!M16');
   assert.equal(cell(s, 'C5'), '=집행현황!G16');
   assert.match(cell(s, 'F5'), /DATE\(2026,3,1\)/);
-  assert.deepEqual([cell(s, 'A8'), cell(s, 'B8'), cell(s, 'C9')], ['직접비', '=집행현황!E11', '=집행현황!G15']);
+  assert.deepEqual([cell(s, 'A8'), cell(s, 'B8'), cell(s, 'C9')], ['직접비', '=집행현황!M11', '=집행현황!G15']);
   assert.equal(cell(s, 'F8'), '=SPARKLINE(E8,{"charttype","bar";"max",1})');
   const flat = s.rows.flat().map((v) => (v && typeof v === 'object' ? v.f : String(v))).join(' ');
   assert.match(flat, /COUNTIFS\(집행내역!D:D,"<>",집행내역!H:H,""\)/);
@@ -121,6 +122,8 @@ function blankWorld() {
       getName: () => name,
       getLastRow: () => Math.max(0, ...Object.keys(sh.v).map((k) => Number(k.split(',')[0]))),
       getLastColumn: () => Math.max(0, ...Object.keys(sh.v).map((k) => Number(k.split(',')[1]))),
+      getMaxRows: () => 1000,
+      insertRowsAfter: () => {},
       getRange: (a, b, nr = 1, nc = 1) => {
         const key = typeof a === 'string' ? a : `${a},${b},${nr},${nc}`;
         return {

@@ -80,10 +80,13 @@
     }));
   }
 
+  var busy = false; // 저장을 두 번 눌러도 한 번만(파일을 읽는 동안에도)
+  function idle() { busy = false; $('save').disabled = false; }
+
   function send(form) {
-    $('save').disabled = true; say('저장 중…');
+    busy = true; $('save').disabled = true; say('저장 중…');
     var done = function (res) {
-      $('save').disabled = false;
+      idle();
       if (res && res.needConfirm) {
         if (confirm('잔액이 ' + money(res.balance.after) + '원으로 모자랍니다. 그래도 저장할까요?')) { form.force = true; send(form); }
         else say('저장하지 않았습니다');
@@ -97,19 +100,21 @@
       say((res.연번 ? res.연번 + '번 ' : '') + res.row + '행에 저장했습니다' + (res.links.length ? ' · 증빙 ' + res.links.length + '개' : ''));
       $('f').reset(); preview();
     };
-    var fail = function (e) { $('save').disabled = false; say(e.message, true); };
+    var fail = function (e) { idle(); say(e.message, true); };
     if (mode === 'attach') google.script.run.withSuccessHandler(done).withFailureHandler(fail).attachToRow(row, form.files);
     else google.script.run.withSuccessHandler(done).withFailureHandler(fail).saveEntry(form);
   }
 
   $('f').addEventListener('submit', function (ev) {
     ev.preventDefault();
+    if (busy) return;
+    busy = true; $('save').disabled = true; // 파일을 읽기 전에 바로 막는다
     readFiles($('files').files).then(function (files) {
-      if (mode === 'attach' && !files.length) { say('파일을 고르세요', true); return; }
+      if (mode === 'attach' && !files.length) { idle(); say('파일을 고르세요', true); return; }
       send({ 세세목: $('세세목').value, 거래일: $('거래일').value, 지급처: $('지급처').value.trim(),
         금액: Number($('금액').value), 내용: $('내용').value.trim(), 지급방법: $('지급방법').value,
         재원구분: $('재원칸').hidden ? '' : $('재원구분').value, userName: $('이름').value.trim(), files: files });
-    }, function (e) { say(e.message, true); });
+    }, function (e) { idle(); say(e.message, true); });
   });
 </script>
 </body>

@@ -151,12 +151,13 @@ function summaryPlan_(P, st, L) {
   var d0 = 'DATE(' + p0.join(',') + ')', d1 = 'DATE(' + p1.join(',') + ')';
   s.rows = [[P.사업명], ['기준일', f_('=TEXT(TODAY(),"yyyy-mm-dd")')], [],
     ['구분', '예산', '집행', '잔액', '집행률', '기간 경과율'],
-    ['전체', f_('=집행현황!E' + T), f_('=집행현황!G' + T), f_('=B5-C5'), f_('=IFERROR(C5/B5,0)'),
+    // 예산 = 예산변경(안) M열(안 바꾼 줄은 원래 예산)
+    ['전체', f_('=집행현황!M' + T), f_('=집행현황!G' + T), f_('=B5-C5'), f_('=IFERROR(C5/B5,0)'),
       f_('=MAX(0,MIN(1,(TODAY()-' + d0 + '+1)/(' + d1 + '-' + d0 + '+1)))')],
     [], ['비목', '예산', '집행', '잔액', '집행률', '막대']];
   Object.keys(st.subRow).forEach(function (b) {
     var r = s.rows.length + 1, sr = st.subRow[b];
-    s.rows.push([b, f_('=집행현황!E' + sr), f_('=집행현황!G' + sr), f_('=B' + r + '-C' + r), f_('=IFERROR(C' + r + '/B' + r + ',0)'),
+    s.rows.push([b, f_('=집행현황!M' + sr), f_('=집행현황!G' + sr), f_('=B' + r + '-C' + r), f_('=IFERROR(C' + r + '/B' + r + ',0)'),
       f_('=SPARKLINE(E' + r + ',{"charttype","bar";"max",1})')]);
   });
   var rows = P.lines.map(function (x) { return st.lineRow[x.세세목]; });
