@@ -142,12 +142,12 @@ def form_items(responses: Path, folder: Path, done: set[str] | None = None) -> d
         form = {"거래일": parse_date(get(r, "거래일")), "지급처": get(r, "지급처") or None,
                 "합계": parse_amount(get(r, "합계")), "세세목": get(r, "세세목") or None,
                 "지급방법": pay if pay in PAY_METHODS else None}
-        it = {"접수번호": no, "file": str(files[0]) if files else None, **form,
+        it = {"접수번호": no, "file": str(files[0].resolve()) if files else None, **form,
               "적요": get(r, "적요") or None, "근거": "폼 입력(증빙 확인 전)", "확신": "낮음", "폼": form}
         if get(r, "제출자"):
             it["제출자"] = get(r, "제출자")
         if len(files) > 1:
-            it["추가파일"] = [str(p) for p in files[1:]]
+            it["추가파일"] = [str(p.resolve()) for p in files[1:]]
             notes.append(f"{no}: 영수증 {len(files)}개 — 지급 증빙 1개를 file 로 두고 나머지는 같은 건 보관용인지 확인")
         if not files:
             notes.append(f"{no}: 영수증 파일 없음 — 폴더를 다시 내려받거나 제출자에게 요청")
@@ -158,7 +158,7 @@ def form_items(responses: Path, folder: Path, done: set[str] | None = None) -> d
 def scan_items(folder: Path) -> list[dict]:
     files = sorted(p for p in folder.rglob("*") if p.is_file() and p.suffix.lower() in RECEIPT_EXT
                    and not any(part.startswith((".", "_")) for part in p.relative_to(folder).parts))
-    return [{"file": str(p), "거래일": None, "지급처": None, "공급가": None, "부가세": None, "합계": None,
+    return [{"file": str(p.resolve()), "거래일": None, "지급처": None, "공급가": None, "부가세": None, "합계": None,
              "적요": None, "지급방법": None, "세세목": None, "근거": None, "확신": "낮음"} for p in files]
 
 

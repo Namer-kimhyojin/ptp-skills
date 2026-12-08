@@ -74,7 +74,8 @@ function onBudgetFormSubmit(e) {
   var no;
   try {
     var col = noColumn_(sheet);
-    no = 'R' + ('000' + (row - 1)).slice(-4);
+    var n = String(row - 1);
+    no = 'R' + (n.length < 4 ? ('000' + n).slice(-4) : n); // 1만 건이 넘어도 자르지 않는다
     sheet.getRange(row, col).setValue(no);
   } finally {
     lock.releaseLock();
@@ -85,7 +86,8 @@ function onBudgetFormSubmit(e) {
   var cat = v(Q.cat);
   var files = renameReceipts_(no, v(Q.receipt));
 
-  var b = budget_().filter(function (x) { return x.cat === cat; })[0];
+  var all = budget_();
+  var b = all.filter(function (x) { return x.cat === cat; })[0];
   var lines = [
     '접수번호: ' + no,
     '사용일: ' + v(Q.date),
@@ -99,7 +101,8 @@ function onBudgetFormSubmit(e) {
   ];
   var warn = '';
   if (b) {
-    var pending = pendingAmount_(sheet, cat, b.registered); // 이번 건 포함, 엑셀에 아직 안 들어간 접수
+    var allRegistered = all.reduce(function (a, x) { return a.concat(x.registered); }, []); // 증빙 확인으로 세세목이 바뀐 접수도 제외
+    var pending = pendingAmount_(sheet, cat, allRegistered); // 이번 건 포함, 엑셀에 아직 안 들어간 접수
     var used = b.spent + pending;
     var left = b.budget - used;
     lines.push('', '[' + cat + '] 예산 ' + won_(b.budget) + ' · 엑셀 집행 ' + won_(b.spent) + '(' + b.asof + ' 기준)'

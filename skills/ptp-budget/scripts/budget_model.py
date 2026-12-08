@@ -250,7 +250,7 @@ _DATA_KEYS = ("세세목", "금액", "내용", "거래일", "전표제출", "결
 
 def _has_data(r: dict) -> bool:
     """빈 양식 행(수식 열만 있는 행)이 아닌 실제 집행 행."""
-    return any(r.get(k) not in (None, "") for k in _DATA_KEYS) or bool(r.get("_hyperlink"))
+    return any(r.get(k) not in (None, "") for k in _DATA_KEYS) or bool(link_of(r))  # 캐시 값 없는 HYPERLINK 수식 행도 포함
 
 
 def analyze(layout: Layout, rows: list[dict], asof: date, move_limit: float | None,

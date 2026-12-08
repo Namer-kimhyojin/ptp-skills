@@ -138,6 +138,27 @@ class FormIntakeTest(unittest.TestCase):
         self.assertEqual(len(json.loads(j.read_text(encoding="utf-8"))), 3)
         self.assertIn("접수번호 없음", p.stdout)
 
+    def test_relative_folder_other_out_dir(self):
+        """영수증 폴더를 상대 경로로, --out 은 다른 폴더로 줘도 append_rows 가 파일을 찾는다."""
+        from append_rows import _load_items
+        (self.tmp / "out").mkdir()
+        for mode, args in (("scan", ["영수증"]), ("items", [str(self.csv), "영수증"])):
+            out = self.tmp / "out" / f"{mode}.json"
+            p = subprocess.run([sys.executable, str(HERE / "form_intake.py"), mode, *args, "--out", "out/" + out.name],
+                               cwd=self.tmp, capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            items = [it for it in _load_items(out) if it.get("file")]
+            self.assertTrue(items)
+            for it in items:
+                self.assertTrue(Path(it["file"]).is_file(), it["file"])
+
+    def test_link_only_row_has_data(self):
+        """비고에 캐시 값 없는 HYPERLINK 수식만 있는 행도 집행 행으로 본다."""
+        from budget_model import _has_data
+        self.assertTrue(_has_data({"_formulas": {"비고": 'HYPERLINK("증빙/a.jpg","a.jpg")'}}))
+        self.assertFalse(_has_data({"_formulas": {"연번": "ROW()-1"}}))
+
+
 
 if __name__ == "__main__":
     unittest.main()
