@@ -269,3 +269,156 @@ function planTidy(rows, cats, files) {
   }).map(function (f) { return f.id; });
   return { moves: moves, orphans: orphans };
 }
+
+// ---------- 예산변경 이력(엑셀 budget_change.py 와 같은 규칙) ----------
+// 줄 = {차수, 상태(당초·요청·승인·반려), 요청일, 승인일, 문서번호, 사유, 비목, 세세목, 변경 전, 변경 후, 증감}
+// lines = 집행현황 세세목 줄 [{비목, 세세목, 예산, 변경예산(null=빈 칸), row}]
+var CHANGE_HEAD = ['차수', '상태', '요청일', '승인일', '문서번호', '사유', '비목', '세세목', '변경 전', '변경 후', '증감'];
+
+function changeLine_(o) {
+  var h = {};
+  CHANGE_HEAD.forEach(function (k) { h[k] = o[k] === undefined ? null : o[k]; });
+  return h;
+}
+
+function readHistory(grid) {
+  return (grid || []).slice(1).filter(function (r) { return !blank(r[0]); }).map(function (r) {
+    var o = {};
+    CHANGE_HEAD.forEach(function (k, j) { o[k] = blank(r[j]) ? null : r[j]; });
+    o.차수 = Number(o.차수);
+    return changeLine_(o);
+  });
+}
+
+function historyGrid(hist) {
+  return [CHANGE_HEAD.slice()].concat(hist.map(function (h) {
+    return CHANGE_HEAD.map(function (k) { return h[k] === null || h[k] === undefined ? '' : h[k]; });
+  }));
+}
+
+function pendingChange_(hist) {
+  var n = null;
+  hist.forEach(function (h) { if (h.상태 === '요청' && (n === null || h.차수 > n)) n = h.차수; });
+  return n;
+}
+
+/** 요청 기록: (안) 열에서 예산과 다른 줄을 n차 '요청'으로. 처음이면 0차(당초)도. 승인 전 다시 부르면 같은 차수를 바꿔 쓴다. */
+function badPlan_(lines) {
+  var bad = lines.filter(function (x) { return isNum(x.변경예산) && (x.변경예산 < 0 || x.변경예산 !== Math.round(x.변경예산)); });
+  if (bad.length) throw new Error('예산변경(안) 칸은 0 이상의 원 단위 정수로 적어 주세요: ' +
+    bad.map(function (x) { return x.세세목 + '(' + x.변경예산 + ')'; }).join(', '));
+}
+
+function changeRequest(hist, lines, day, reason) {
+  badPlan_(lines);
+  var want = lines.filter(function (x) { return isNum(x.변경예산) && x.변경예산 !== x.예산; });
+  if (!want.length) throw new Error('예산이 바뀌는 세세목이 없습니다(예산변경(안) 열이 비었거나 예산액과 같음)');
+  var out = hist.slice();
+  if (!out.some(function (h) { return h.차수 === 0; })) {
+    out = lines.map(function (x) {
+      return changeLine_({ 차수: 0, 상태: '당초', 요청일: day, 비목: x.비목, 세세목: x.세세목, '변경 후': x.예산 });
+    }).concat(out);
+  }
+  var n = pendingChange_(out);
+  if (n !== null) out = out.filter(function (h) { return !(h.차수 === n && h.상태 === '요청'); });
+  else n = out.reduce(function (m, h) { return Math.max(m, h.차수 || 0); }, 0) + 1;
+  want.forEach(function (x) {
+    out.push(changeLine_({ 차수: n, 상태: '요청', 요청일: day, 사유: reason || null, 비목: x.비목, 세세목: x.세세목,
+      '변경 전': x.예산, '변경 후': x.변경예산, 증감: x.변경예산 - x.예산 }));
+  });
+  return { 차수: n, hist: out, want: want };
+}
+
+/** 승인 계획: 대기 중인 요청과 지금 (안)·예산 열이 같아야 한다. */
+function changeApprove(hist, lines) {
+  var n = pendingChange_(hist);
+  if (n === null) throw new Error('승인할 변경 요청이 없습니다 → 먼저 예산변경 요청 기록');
+  badPlan_(lines);
+  var by = {}, asked = {}, base = {}, now = {}, stale = false;
+  lines.forEach(function (x) {
+    by[x.세세목] = x;
+    if (isNum(x.변경예산) && x.변경예산 !== x.예산) now[x.세세목] = x.변경예산;
+  });
+  hist.forEach(function (h) {
+    if (h.차수 !== n || h.상태 !== '요청') return;
+    asked[h.세세목] = h['변경 후'];
+    base[h.세세목] = h['변경 전'];
+    if (!by[h.세세목] || by[h.세세목].예산 !== h['변경 전']) stale = true;
+  });
+  var same = Object.keys(now).length === Object.keys(asked).length &&
+    Object.keys(asked).every(function (k) { return now[k] === asked[k]; });
+  if (!same || stale) throw new Error('예산변경(안)·예산액 열이 ' + n + '차 요청 기록과 다릅니다 → [예산변경 요청 기록]으로 다시 요청한 뒤 승인');
+  var before = lines.reduce(function (s, x) { return s + x.예산; }, 0);
+  var after = before + Object.keys(asked).reduce(function (s, k) { return s + asked[k] - by[k].예산; }, 0);
+  return { 차수: n, asked: asked, base: base, before: before, after: after };
+}
+
+/** 승인 계획을 비교할 열쇠: 차수·세세목별 변경 전/후·총액이 하나라도 다르면 다른 요청 */
+function changeKey(p) {
+  var pairs = Object.keys(p.asked).sort().map(function (k) { return [k, p.base[k], p.asked[k]]; });
+  return JSON.stringify([p.차수, pairs, p.before, p.after]);
+}
+
+function markChange(hist, n, fields) {
+  return hist.map(function (h) {
+    if (h.차수 !== n || h.상태 !== '요청') return h;
+    var o = changeLine_(h);
+    Object.keys(fields).forEach(function (k) { o[k] = fields[k]; });
+    return o;
+  });
+}
+
+function changeReject(hist, reason) {
+  var n = pendingChange_(hist);
+  if (n === null) throw new Error('반려할 변경 요청이 없습니다');
+  var names = [];
+  var out = hist.map(function (h) {
+    if (h.차수 !== n || h.상태 !== '요청') return h;
+    names.push(h.세세목);
+    var o = changeLine_(h);
+    o.상태 = '반려';
+    if (reason) o.사유 = [h.사유, '반려: ' + reason].filter(function (x) { return x; }).join(' / ');
+    return o;
+  });
+  return { 차수: n, hist: out, names: names };
+}
+
+var FUND_RE = /\(((?:[^()]|\([^()]*\))+)\)\s*([\d,.]+)\s*(백만원|천원|원)/g; // (국비(산업부)) 처럼 괄호 한 겹까지
+
+function fundsFromText(text) {
+  var unit = { '백만원': 1000000, '천원': 1000, '원': 1 }, out = {}, m;
+  FUND_RE.lastIndex = 0;
+  while ((m = FUND_RE.exec(String(text || ''))) !== null) out[m[1]] = Math.round(Number(m[2].replace(/,/g, '')) * unit[m[3]]);
+  return out;
+}
+
+function wonText_(v) {
+  return v % 1000000 === 0 ? (v / 1000000).toLocaleString('en-US') + '백만원' : v.toLocaleString('en-US') + '원';
+}
+
+/** '- 사업비 : …' 문구를 새 재원 금액(없으면 총액)으로 다시 쓴다. */
+function fundText(text, funds, total) {
+  var m = /사업비\s*:/.exec(String(text));
+  var head = m ? String(text).slice(0, m.index + m[0].length) : '       - 사업비 :';
+  var keys = Object.keys(funds || {});
+  return head + ' ' + (keys.length ? keys.map(function (k) { return '(' + k + ') ' + wonText_(funds[k]); }).join(', ') : wonText_(total));
+}
+
+/** 승인 때 고칠 재원 금액. null = 고칠 것 없음. 재원 2가지 이상에서 총액이 바뀌면 given 이 있어야 한다. */
+function planFunds(funds, before, after, given) {
+  var keys = Object.keys(funds || {});
+  if (given) {
+    var g = Object.keys(given);
+    if (keys.length && (g.length !== keys.length || g.some(function (k) { return keys.indexOf(k) < 0; }))) {
+      throw new Error('재원 이름이 사업비 문구와 다릅니다: ' + keys.join(', '));
+    }
+    var sum = g.reduce(function (s, k) { return s + given[k]; }, 0);
+    if (sum !== after) throw new Error('재원 합 ' + money(sum) + '원 ≠ 변경 후 총액 ' + money(after) + '원');
+    return given;
+  }
+  if (after === before) return null;
+  if (keys.length > 1) throw new Error('총액이 바뀝니다(' + money(before) + ' → ' + money(after) + '원) → 재원별 금액이 필요합니다');
+  var out = {};
+  if (keys.length) out[keys[0]] = after;
+  return out;
+}

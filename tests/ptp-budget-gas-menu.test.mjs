@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
+const plain = (x) => JSON.parse(JSON.stringify(x));
 const read = (p) => fs.readFileSync(new URL(`../skills/ptp-budget/google/${p}`, import.meta.url), 'utf8');
 
 // ---------- 가짜 구글 ----------
@@ -112,7 +113,7 @@ function world({ lockOk = true, email = '담당자A', ready = true } = {}) {
     ['경고', '건수']]);
   const sheets = [ledger, config, summary];
   const props = { doc: {}, user: {} };
-  const state = { lockOk: true, menu: [], released: 0, sidebar: null, alerts: [] };
+  const state = { lockOk: true, menu: [], released: 0, sidebar: null, alerts: [], answers: [], prompts: [] };
   const ss = {
     getId: () => ssFile.id,
     getSheetByName: (n) => sheets.find((s) => s.name === n) || null,
@@ -131,11 +132,18 @@ function world({ lockOk = true, email = '담당자A', ready = true } = {}) {
       flush: () => {},
       getUi: () => ({
         createMenu: (title) => {
-          const m = { title, items: [], addItem(label, fn) { this.items.push([label, fn]); return this; }, addToUi() { state.menu.push(this); } };
+          const m = { title, items: [], addItem(label, fn) { this.items.push([label, fn]); return this; }, addSeparator() { return this; }, addToUi() { state.menu.push(this); } };
           return m;
         },
         showSidebar: (h) => { state.sidebar = h; },
         alert: (t) => state.alerts.push(t),
+        prompt: (title, msg) => { // answers 에서 하나씩(null = 취소)
+          state.prompts.push(msg);
+          const a = state.answers.shift();
+          return { getSelectedButton: () => (a === null || a === undefined ? 'CANCEL' : 'OK'), getResponseText: () => String(a ?? '') };
+        },
+        Button: { OK: 'OK', CANCEL: 'CANCEL' },
+        ButtonSet: { OK_CANCEL: 'OK_CANCEL' },
       }),
     },
     DriveApp: {
@@ -172,11 +180,95 @@ function world({ lockOk = true, email = '담당자A', ready = true } = {}) {
 const FORM = { 세세목: '회의비', 거래일: '2026-03-15', 지급처: '㈜가나식당', 금액: 84000, 내용: '다과', 지급방법: '카드',
   files: [{ name: '영수증.PDF', mimeType: 'application/pdf', data: Buffer.from('pdf').toString('base64') }] };
 
-test('메뉴 사업비에 5개', () => {
+test('메뉴 사업비에 8개', () => {
   const w = world();
   w.ctx.onOpen();
   assert.equal(w.state.menu[0].title, '사업비');
-  assert.deepEqual(w.state.menu[0].items.map((x) => x[1]), ['setup', 'showEntryForm', 'attachEvidence', 'runChecksMenu', 'tidyEvidenceMenu']);
+  assert.deepEqual(w.state.menu[0].items.map((x) => x[1]), ['setup', 'showEntryForm', 'attachEvidence', 'runChecksMenu', 'tidyEvidenceMenu',
+    'requestChangeMenu', 'approveChangeMenu', 'rejectChangeMenu']);
+});
+
+// ---------- 예산변경 메뉴 ----------
+// 집행현황: 4행 사업비 문구, 8행 행사 대행(예산 E·변경안 M), 9행 회의비. 요약: 재원 표(국비·시비)
+function withStatus(w, m8 = '', m9 = '') {
+  const st = new FSheet('집행현황');
+  st.put(4, 1, '       - 사업비 : (국비) 30백만원, (시비) 22백만원');
+  st.put(6, 3, '세세목');
+  st.put(8, 3, '행사 대행'); st.put(8, 5, 50000000); st.put(8, 13, m8);
+  st.put(9, 3, '회의비'); st.put(9, 5, 2000000); st.put(9, 13, m9);
+  w.sheets.push(st);
+  const sum = w.sheets.find((s) => s.name === '요약');
+  [['재원', '예산', '집행'], ['국비', 30000000, 0], ['시비', 22000000, 0], ['재원 미지정', '', 0], ['합계', 52000000, 0]]
+    .forEach((r, i) => r.forEach((v, j) => sum.put(13 + i, j + 1, v)));
+  return st;
+}
+const hist = (w) => w.sheets.find((s) => s.name === '예산변경이력');
+
+test('예산변경 요청 기록 → 승인 반영: 예산액을 바꾸고 (안)을 비우고 이력은 승인', () => {
+  const w = world();
+  const st = withStatus(w, 45000000, 7000000);
+  w.state.answers = ['행사 축소'];
+  assert.deepEqual(plain(w.ctx.requestChangeMenu()), { 차수: 1, 세세목: 2 });
+  const h = hist(w);
+  assert.deepEqual(h.v[0], [...w.ctx.CHANGE_HEAD]);
+  assert.equal(h.v.filter((r) => r[1] === '요청').length, 2);
+  w.state.answers = ['2026-12-20', 'OO과-123'];
+  const res = w.ctx.approveChangeMenu();
+  assert.equal(res.차수, 1);
+  assert.deepEqual([st.at(8, 5), st.at(8, 13), st.at(9, 5), st.at(9, 13)], [45000000, '', 7000000, '']);
+  assert.ok(h.v.filter((r) => r[0] === 1).every((r) => r[1] === '승인' && r[3] === '2026-12-20' && r[4] === 'OO과-123'));
+  assert.equal(st.at(4, 1), '       - 사업비 : (국비) 30백만원, (시비) 22백만원'); // 총액 그대로 → 문구 그대로
+  assert.equal(w.state.released, 2);
+});
+
+test('예산변경 총액이 바뀌면 재원별 금액을 묻고 요약·사업비 문구를 고침', () => {
+  const w = world();
+  const st = withStatus(w, 55000000);
+  w.state.answers = ['협약변경 증액'];
+  w.ctx.requestChangeMenu();
+  w.state.answers = ['2026-12-20', '', '33000000', '20000000'];
+  assert.throws(() => w.ctx.approveChangeMenu(), /합/);
+  assert.equal(st.at(8, 5), 50000000);
+  w.state.answers = ['2026-12-20', '', '33,000,000', '24000000'];
+  w.ctx.approveChangeMenu();
+  const sum = w.sheets.find((s) => s.name === '요약');
+  assert.deepEqual([sum.at(14, 2), sum.at(15, 2)], [33000000, 24000000]);
+  assert.equal(st.at(4, 1), '       - 사업비 : (국비) 33백만원, (시비) 24백만원');
+  assert.equal(st.at(8, 5), 55000000);
+});
+
+test('예산변경 승인 중 요청이 바뀌면(총액은 같아도) 반영하지 않음', () => {
+  const w = world();
+  const st = withStatus(w, 45000000, 7000000);
+  w.state.answers = ['행사 축소'];
+  w.ctx.requestChangeMenu();
+  w.state.answers = ['2026-12-20', ''];
+  w.state.onLock = () => { // 잠그는 사이 남이 같은 총액으로 나눔만 바꿔 다시 요청
+    st.put(8, 13, 46000000); st.put(9, 13, 6000000);
+    hist(w).v.forEach((r) => {
+      if (r[0] !== 1) return;
+      r[9] = r[7] === '행사 대행' ? 46000000 : 6000000;
+      r[10] = r[9] - r[8];
+    });
+  };
+  assert.throws(() => w.ctx.approveChangeMenu(), /바뀌었/);
+  assert.deepEqual([st.at(8, 5), st.at(9, 5)], [50000000, 2000000]);
+});
+
+test('예산변경 반려: (안) 비우고 예산은 그대로, 취소하면 아무것도 안 함', () => {
+  const w = world();
+  const st = withStatus(w, 45000000, 7000000);
+  w.state.answers = [null];
+  assert.equal(w.ctx.requestChangeMenu(), null);
+  assert.equal(hist(w), undefined);
+  w.state.answers = ['행사 축소'];
+  w.ctx.requestChangeMenu();
+  w.state.answers = ['전담기관 반려'];
+  assert.equal(w.ctx.rejectChangeMenu().차수, 1);
+  assert.deepEqual([st.at(8, 5), st.at(8, 13), st.at(9, 13)], [50000000, '', '']);
+  assert.ok(hist(w).v.filter((r) => r[0] === 1).every((r) => r[1] === '반려'));
+  w.state.answers = ['2026/12/20'];
+  assert.throws(() => w.ctx.approveChangeMenu(), /YYYY-MM-DD/);
 });
 
 test('집행 건 저장: 빈 행·다음 연번·입력자·증빙 폴더·링크', () => {
