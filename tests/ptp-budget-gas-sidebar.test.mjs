@@ -100,3 +100,25 @@ test('증빙 올리기 창은 고른 집행 건 표시(key)를 함께 보낸다'
   const call = w.calls.find((x) => x.fn === 'attachToRow');
   assert.deepEqual([call.args[0], call.args[2]], [2, key]);
 });
+
+test('증빙 올리기 창: 연번이 새로 매겨지면 다음 올리기는 바뀐 key·행으로 보낸다', async () => {
+  const w = world({ 'data-mode': 'attach', 'data-row': '6', 'data-key': encodeURIComponent('["","회의비"]') });
+  w.el('files').files = [{ name: 'a.pdf', type: 'application/pdf', size: 1 }];
+  w.el('f').fire('submit');
+  await new Promise((r) => setTimeout(r, 0));
+  w.calls.find((x) => x.fn === 'attachToRow').ok({ row: 7, links: [{ id: 'x', name: 'a' }], key: '["2","회의비"]' });
+  w.el('f').fire('submit');
+  await new Promise((r) => setTimeout(r, 0));
+  const call = w.calls.filter((x) => x.fn === 'attachToRow').at(-1);
+  assert.deepEqual([call.args[0], call.args[2]], [7, '["2","회의비"]']);
+});
+
+test('증빙 올리기 창: 일부만 올라가면 다시 저장하지 말라는 대신 못 올린 파일만 다시 고르라고 알린다', async () => {
+  const w = world({ 'data-mode': 'attach', 'data-row': '2', 'data-key': '' });
+  w.el('files').files = [{ name: 'a.pdf', type: 'application/pdf', size: 1 }];
+  w.el('f').fire('submit');
+  await new Promise((r) => setTimeout(r, 0));
+  w.calls.find((x) => x.fn === 'attachToRow').ok({ row: 2, links: [{ id: 'x', name: 'a' }], uploadError: '용량 초과' });
+  assert.match(w.el('msg').textContent, /1개.*못 올린 파일만/);
+  assert.equal(w.el('msg').className, 'err');
+});

@@ -380,7 +380,7 @@ test('증빙 올리기: 직접 적어 연번이 빈 행은 연번을 새로 매�
   w.ledger.put(6, c('지급처'), '다라상회');
   const res = w.ctx.attachToRow(6, structuredClone(FORM.files).concat(structuredClone(FORM.files)));
   assert.equal(w.ledger.at(6, c('연번')), 2);
-  assert.deepEqual(res.links.map((x) => x.name.slice(0, 5)), ['0002_', '0002_']);
+  assert.deepEqual(Array.from(res.links, (x) => x.name.slice(0, 5)), ['0002_', '0002_']); // 스크립트 쪽 배열이라 Array.from
   assert.equal(w.ctx.saveEntry({ ...structuredClone(FORM), files: [] }).연번, 3); // 매긴 번호는 다시 안 씀
 });
 
@@ -469,4 +469,51 @@ test('Ctrl+K 로 건 증빙 링크도 링크로 본다', () => {
   w.ctx.runChecksMenu();
   const sh = w.sheets.find((s) => s.name === '점검결과');
   assert.ok(!sh.v.some((r) => r[0] === '증빙 링크 없음' && r[2] === 2), sh.v.map((r) => r.join('|')).join('\n'));
+});
+
+// 둘째 파일부터 실패: 첫 파일만 만들어진 상태
+const failSecond = (w) => { let n = 0; const orig = w.ctx.Utilities.newBlob; w.ctx.Utilities.newBlob = (...a) => { if (++n > 1) throw new Error('용량 초과'); return orig(...a); }; };
+const TWO = () => structuredClone(FORM.files).concat(structuredClone(FORM.files));
+
+test('저장: 증빙 여러 개 중 뒤 파일이 실패해도 앞에서 올린 파일은 링크하고 알린다', () => {
+  const w = world();
+  failSecond(w);
+  const res = w.ctx.saveEntry({ ...structuredClone(FORM), files: TWO() });
+  assert.equal(res.links.length, 1);
+  assert.match(res.uploadError, /용량 초과/);
+  assert.match(w.ledger.f[2][c('비고') - 1], new RegExp(res.links[0].id));
+});
+
+test('증빙 올리기: 뒤 파일이 실패해도 앞에서 올린 파일은 링크하고 알린다', () => {
+  const w = world();
+  w.ledger.put(2, c('거래일'), '2026-03-15');
+  failSecond(w);
+  const res = w.ctx.attachToRow(2, TWO());
+  assert.equal(res.links.length, 1);
+  assert.match(res.uploadError, /용량 초과/);
+  assert.match(w.ledger.f[1][c('비고') - 1], new RegExp(res.links[0].id));
+});
+
+test('증빙 올리기: 연번을 새로 매기면 바뀐 건 표시(key)를 돌려줘 같은 창에서 또 올릴 수 있다', () => {
+  const w = world();
+  w.ledger.put(6, c('세세목'), '회의비');
+  w.ledger.put(6, c('금액'), 10000);
+  w.ledger.put(6, c('거래일'), '2026-04-01');
+  w.ledger.active = w.ledger.getRange(6, 1);
+  w.ctx.attachEvidence();
+  const key = decodeURIComponent(/data-key="([^"]*)"/.exec(w.state.sidebar.html)[1]);
+  const res = w.ctx.attachToRow(6, structuredClone(FORM.files), key);
+  assert.equal(w.ledger.at(6, c('연번')), 2);
+  assert.match(res.key, /^\["2","회의비"/); // 연번이 들어간 새 표시
+  const again = w.ctx.attachToRow(res.row, structuredClone(FORM.files), res.key);
+  assert.equal(again.links[0].name.slice(0, 5), '0002_');
+});
+
+test('증빙 올리기: 비고에 적어 둔 글은 링크로 덮지 않는다', () => {
+  const w = world();
+  w.ledger.put(2, c('거래일'), '2026-03-15');
+  w.ledger.put(2, c('비고'), '현금 결제 예외');
+  w.ctx.attachToRow(2, structuredClone(FORM.files));
+  assert.equal(w.ledger.at(2, c('비고')), '현금 결제 예외');
+  assert.equal(w.ledger.f[1][c('비고') - 1] || '', '');
 });

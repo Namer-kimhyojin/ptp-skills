@@ -93,8 +93,13 @@
         else say('저장하지 않았습니다');
         return;
       }
-      if (res.uploadError) { // 행은 저장됨 → 다시 저장하면 같은 건이 두 줄이 된다
-        say(res.row + '행에 저장했지만 증빙을 못 올렸습니다(' + res.uploadError + '). 다시 저장하지 말고 집행내역에서 ' + res.row + '행을 고른 뒤 사업비 > 증빙 올리기', true);
+      if (res.key) key = res.key; // 연번을 새로 매기면 건 표시가 바뀐다 → 같은 창에서 또 올릴 수 있게
+      if (mode === 'attach' && res.row) row = res.row;
+      if (res.uploadError) {
+        var n = res.links.length; // 실패 전에 올린 파일은 이미 증빙 폴더에 있다
+        if (mode === 'attach') say((n ? '증빙 ' + n + '개는 올렸지만 나머지는' : '증빙을') + ' 못 올렸습니다(' + res.uploadError + '). ' + (n ? '못 올린 파일만' : '파일을') + ' 다시 골라 저장하세요', true);
+        // 행은 저장됨 → 다시 저장하면 같은 건이 두 줄이 된다
+        else say(res.row + '행에 저장했지만 증빙' + (n ? ' ' + n + '개만 올리고 나머지는' : '을') + ' 못 올렸습니다(' + res.uploadError + '). 다시 저장하지 말고 집행내역에서 ' + res.row + '행을 고른 뒤 사업비 > 증빙 올리기' + (n ? '로 못 올린 파일만' : ''), true);
         $('f').reset(); preview();
         return;
       }

@@ -286,13 +286,25 @@ function checkFiles_(files) {
   });
 }
 
-function upload_(folder, files, serial, form, startSeq) {
-  return (files || []).map(function (f, i) {
+/** 파일을 하나씩 올리며 done 에 쌓는다 — 중간에 실패해도 앞에서 올린 파일은 done 에 남는다(다시 올리면 둘이 됨) */
+function upload_(folder, files, serial, form, startSeq, done) {
+  done = done || [];
+  (files || []).forEach(function (f, i) {
     var name = evidenceName(serial, form.거래일, form.세세목, form.지급처, form.금액, extOf(f.name), startSeq + i);
     var blob = Utilities.newBlob(Utilities.base64Decode(f.data), f.mimeType || 'application/octet-stream', name);
     var file = folder.createFile(blob);
-    return { id: file.getId(), name: name };
+    done.push({ id: file.getId(), name: name });
   });
+  return done;
+}
+
+/** 비고가 비었을 때만 첫 증빙을 링크한다 — 적어 둔 글·다른 링크는 그대로 둔다 */
+function linkFirst_(L, row, links) {
+  var bi = L.cols.indexOf('비고');
+  if (bi < 0 || !links.length) return;
+  var cell = L.sheet.getRange(row, bi + 1);
+  if (!blank(cell.getValues()[0][0]) || cell.getFormulas()[0][0]) return;
+  cell.setFormula(linkFormula(links[0].id, links[0].name));
 }
 
 /**
@@ -334,18 +346,16 @@ function saveEntry(form) {
         throw new Error(row + '행: 저장하는 사이 다른 입력과 겹쳤습니다. 그 행을 확인하고 필요하면 다시 저장하세요');
       }
     });
-    var links = [];
+    var links = [], err = null;
     if (root) {
-      // 행은 이미 저장됨 → 올리기가 실패해도 오류로 끝내지 않고 알린다(다시 저장하면 같은 건이 두 줄이 됨)
-      try {
-        links = upload_(ensureFolder_(root, evidenceFolder(cat).slice(1)), form.files, serial, form, 1);
-        var bi = L.cols.indexOf('비고');
-        if (bi >= 0) L.sheet.getRange(row, bi + 1).setFormula(linkFormula(links[0].id, links[0].name));
-      } catch (e) {
-        return { row: row, 연번: serial, links: [], uploadError: String(e && e.message || e) };
-      }
+      // 행은 이미 저장됨 → 올리기가 실패해도 오류로 끝내지 않고 알린다(다시 저장하면 같은 건이 두 줄이 됨).
+      // 실패 전에 올린 파일은 링크해 둔다
+      try { upload_(ensureFolder_(root, evidenceFolder(cat).slice(1)), form.files, serial, form, 1, links); } catch (e) { err = e; }
+      try { linkFirst_(L, row, links); } catch (e) { err = err || e; }
     }
-    return { row: row, 연번: serial, links: links };
+    var res = { row: row, 연번: serial, links: links };
+    if (err) res.uploadError = String(err && err.message || err);
+    return res;
   } finally {
     lock.releaseLock();
   }
@@ -392,7 +402,9 @@ function rowKey_(r) {
 }
 
 /** 이미 있는 행에 증빙 추가(교체하지 않음). 비고가 비었으면 첫 파일을 링크한다.
- *  key(창을 열 때 고른 건)가 있으면 잠금 안에서 그 건을 다시 찾는다 — 행이 밀렸으면 옮겨 간 행으로. */
+ *  key(창을 열 때 고른 건)가 있으면 잠금 안에서 그 건을 다시 찾는다 — 행이 밀렸으면 옮겨 간 행으로.
+ *  돌려주는 key 는 지금 그 건의 표시(연번을 새로 매기면 바뀐다) — 창은 다음 올리기에 그것을 쓴다.
+ *  일부 파일만 올라가도 오류로 끝내지 않는다: 올린 파일은 links, 실패는 uploadError. */
 function attachToRow(row, files, key) {
   checkFiles_(files);
   var lock = LockService.getDocumentLock();
@@ -409,21 +421,23 @@ function attachToRow(row, files, key) {
     if (!r || !cat || !isoDate(r.거래일 || r.전표제출) || !isNum(r.금액)) {
       throw new Error(row + '행: 세세목·거래일·금액을 먼저 채워 주세요');
     }
+    var folder = ensureFolder_(root_(), evidenceFolder(cat).slice(1)); // 연번을 매기기 전에: 폴더를 못 열면 행을 바꾸지 않는다
     if (blank(r.연번) && L.cols.indexOf('연번') >= 0 && r._formulas.indexOf('연번') < 0) { // 직접 적은 행: 연번을 매겨 적는다(0000_ 이름 방지)
       r.연번 = takeSerial_(L.rows);
       L.sheet.getRange(row, L.cols.indexOf('연번') + 1).setValue(r.연번);
     }
     var no = Number(r.연번);
     if (!(no > 0 && Math.floor(no) === no)) throw new Error(row + "행: 연번 '" + r.연번 + "' 은(는) 1 이상의 정수여야 합니다");
-    var folder = ensureFolder_(root_(), evidenceFolder(cat).slice(1));
     var prefix = pad(Number(r.연번), 4) + '_';
     var have = 0, it = folder.getFiles();
     while (it.hasNext()) { if (it.next().getName().indexOf(prefix) === 0) have++; }
     var form = { 거래일: r.거래일 || r.전표제출, 세세목: r.세세목, 지급처: r.지급처, 금액: r.금액 };
-    var links = upload_(folder, files, Number(r.연번), form, have + 1);
-    var bi = L.cols.indexOf('비고');
-    if (bi >= 0 && !r._link && links.length) L.sheet.getRange(row, bi + 1).setFormula(linkFormula(links[0].id, links[0].name));
-    return { row: row, links: links };
+    var links = [], err = null;
+    try { upload_(folder, files, Number(r.연번), form, have + 1, links); } catch (e) { err = e; }
+    try { linkFirst_(L, row, links); } catch (e) { err = err || e; }
+    var res = { row: row, links: links, key: rowKey_(r) };
+    if (err) res.uploadError = String(err && err.message || err);
+    return res;
   } finally {
     lock.releaseLock();
   }
