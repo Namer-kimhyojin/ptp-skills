@@ -420,6 +420,18 @@ test('증빙 폴더가 휴지통에 있으면 안내', () => {
   assert.throws(() => w.ctx.saveEntry(structuredClone(FORM)), /휴지통/);
 });
 
+test('증빙 정리: 정리기록이 시트 행 끝까지 찼어도 늘려서 남긴다', () => {
+  const w = world();
+  const log = Object.assign(new FSheet('정리기록', [['시각', '사람', '파일', '원래 위치', '새 위치', '결과']]), { maxRows: 1 });
+  w.sheets.push(log);
+  w.ctx.saveEntry(structuredClone(FORM));
+  w.project.path(['증빙']).createFile({ name: '모름.pdf' });
+  w.project.path(['증빙']).createFile({ name: '모름2.pdf' });
+  const res = w.ctx.tidyEvidenceMenu();
+  assert.equal(log.v.length, 1 + res.moved + res.failed);
+  assert.ok(log.v.length >= 3);
+});
+
 test('증빙 정리도 잠금을 잡는다', () => {
   const w = world({ lockOk: false });
   assert.throws(() => w.ctx.tidyEvidenceMenu(), /다른 분이 저장 중입니다/);

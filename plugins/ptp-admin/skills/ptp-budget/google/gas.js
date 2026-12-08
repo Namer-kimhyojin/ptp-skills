@@ -146,13 +146,18 @@ function user_(name) {
   return props.getProperty(NAME_KEY) || email || ''; // 입력창에 적은 이름이 먼저(개인 계정은 이메일이 비기도 한다)
 }
 
+/** last 행까지 쓸 수 있게 시트 행을 늘린다(격자 밖 범위는 오류) */
+function ensureRows_(sh, last) {
+  var max = sh.getMaxRows();
+  if (last > max) sh.insertRowsAfter(max, last - max);
+}
+
 function writeSheet_(name, rows) {
   var sh = ss_().getSheetByName(name) || ss_().insertSheet(name);
   sh.clearContents();
   var w = Math.max.apply(null, rows.map(function (r) { return r.length; }));
   var grid = rows.map(function (r) { var x = r.slice(); while (x.length < w) x.push(''); return x; });
-  var max = sh.getMaxRows(); // 결과가 시트 행보다 많으면 늘린다(격자 밖은 못 씀)
-  if (grid.length > max) sh.insertRowsAfter(max, grid.length - max);
+  ensureRows_(sh, grid.length); // 결과가 시트 행보다 많으면 늘린다
   sh.getRange(1, 1, grid.length, w).setValues(grid);
   return sh;
 }
@@ -314,8 +319,7 @@ function saveEntry(form) {
     var mine = WRITE_COLS.filter(function (c) { return KNOWN_AUTO.indexOf(c) < 0; });
     var row = findFreeRow(L.rows, L.cols, auto, mine);
     if (row === null) row = (L.rows.length ? L.rows[L.rows.length - 1]._row : 1) + 1;
-    var max = L.sheet.getMaxRows(); // 새 시트는 1,000행 — 넘으면 늘린다
-    if (row > max) L.sheet.insertRowsAfter(max, row - max);
+    ensureRows_(L.sheet, row); // 새 시트는 1,000행 — 넘으면 늘린다
     var serial = takeSerial_(L.rows);
     var who = user_(form.userName);
     var values = { 연번: serial, 세세목: form.세세목, 금액: form.금액, 거래일: form.거래일, 내용: form.내용 || '',
@@ -441,7 +445,9 @@ function logTidy_(entries) {
   if (!entries.length) return;
   var sh = ss_().getSheetByName(TIDY_LOG) || ss_().insertSheet(TIDY_LOG);
   if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, 6).setValues([['시각', '사람', '파일', '원래 위치', '새 위치', '결과']]);
-  sh.getRange(sh.getLastRow() + 1, 1, entries.length, 6).setValues(entries);
+  var at = sh.getLastRow() + 1;
+  ensureRows_(sh, at + entries.length - 1); // 옮긴 뒤라 기록이 끊기면 되찾을 수 없다
+  sh.getRange(at, 1, entries.length, 6).setValues(entries);
 }
 
 /** 계획대로 옮기고 이름을 바꾼다. 남의 파일 등으로 실패하면 건너뛰고 기록만(삭제 없음). */
