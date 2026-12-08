@@ -1,9 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import CopyBlock from '../components/CopyBlock.astro';
-import { skills, bundles, bundleSkills, skillUrl, installCommand, MARKETPLACE, MARKETPLACE_ADD, REPO } from '../lib/site.js';
+import { skills, categories, bundles, bundleSkills, skillUrl, installCommand, lastUpdated, formatDate, MARKETPLACE, MARKETPLACE_ADD, REPO } from '../lib/site.js';
 // 업무별 묶음을 먼저, 전체 묶음은 맨 뒤에 둔다.
 const orderedBundles = [...bundles.filter(b => b.categories !== 'all'), ...bundles.filter(b => b.categories === 'all')];
+// 스킬 목록·버전·날짜는 모두 catalog(skills.json)에서 만든다. 손으로 적지 않는다.
+const latest = skills.map(lastUpdated).filter(Boolean).sort().at(-1);
+const byCategory = categories
+  .map(c => ({ category: c, items: skills.filter(s => s.catalog.category === c) }))
+  .filter(g => g.items.length);
 // 관리자용 Claude Code 관리 설정 예시: 스킬 목록 등록 + 자동 업데이트 고정 + 전체 묶음 사용
 const MANAGED = JSON.stringify({
   extraKnownMarketplaces: { [MARKETPLACE]: { source: { source: 'github', repo: REPO }, autoUpdate: true } },
@@ -14,6 +19,7 @@ const MANAGED = JSON.stringify({
   <div class="wrap page">
     <h1>설치 안내</h1>
     <p class="lead measure">쓰는 AI 앱에 따라 방법이 다릅니다. Claude 데스크톱 앱은 묶음으로 한 번에 설치할 수 있고, ChatGPT 앱과 Gemini 앱은 스킬 상세 화면에서 하나씩 받습니다. 묶음으로 설치했다면 <a href="#update">자동 업데이트</a>를 켜 두세요.</p>
+    <p class="meta install-status">현재 스킬 {skills.length}종 · 묶음 {bundles.length}개 · 마지막 수정 <time datetime={latest}>{formatDate(latest)}</time></p>
 
     <section class="block" aria-labelledby="which-h">
       <h2 id="which-h">AI별 설치 방법</h2>
@@ -44,7 +50,7 @@ const MANAGED = JSON.stringify({
               <CopyBlock id={`bundle-${b.id}`} text={installCommand(b)} />
               <p class="bundle__label">들어 있는 스킬 {items.length}개</p>
               <ul class="bundle__skills">
-                {items.map(s => <li><a href={skillUrl(s)}>{s.catalog.title}</a></li>)}
+                {items.map(s => <li><a href={skillUrl(s)}>{s.catalog.title}</a> <span class="meta">v{s.catalog.version}</span></li>)}
               </ul>
             </article>
           );
@@ -105,9 +111,14 @@ const MANAGED = JSON.stringify({
     <section class="block" aria-labelledby="one-h">
       <h2 id="one-h">ChatGPT 앱·Gemini 앱에 스킬 넣기</h2>
       <p class="block__lead">ChatGPT 앱과 Gemini 앱, Claude 앱의 스킬 파일 올리기는 스킬마다 받는 파일과 순서가 다릅니다. 스킬을 고른 뒤 상세 화면의 ‘내 AI에 넣기’를 따라 하세요.</p>
-      <ul class="link-list">
-        {skills.map(s => <li><a href={`${skillUrl(s)}#install`}>{s.catalog.title}</a> <span class="meta">{s.catalog.category}</span></li>)}
-      </ul>
+      {byCategory.map(g => (
+        <>
+          <h3 class="install-cat">{g.category} <span class="meta">{g.items.length}개</span></h3>
+          <ul class="link-list">
+            {g.items.map(s => <li><a href={`${skillUrl(s)}#install`}>{s.catalog.title}</a> <span class="meta">v{s.catalog.version} · {formatDate(lastUpdated(s))} 수정</span></li>)}
+          </ul>
+        </>
+      ))}
     </section>
   </div>
 </Base>

@@ -81,3 +81,18 @@ test('수정요청 화면이 메뉴에 있고 설정이 비면 준비 중 안내
   assert.ok(html.includes('data-fb-root'), '게시판 영역 없음');
   assert.ok(html.includes('data-skills='), '스킬 이름표 없음');
 });
+
+test('설치 안내에 catalog의 스킬이 모두, 현재 버전으로 나온다', () => {
+  const data = JSON.parse(fs.readFileSync(path.resolve('site/src/data/skills.json'), 'utf8'));
+  const html = fs.readFileSync(path.join(dist, 'install', 'index.html'), 'utf8');
+  assert.ok(html.includes(`현재 스킬 ${data.skills.length}종`), '스킬 수 표시 없음');
+  for (const s of data.skills) {
+    assert.ok(html.includes(`href="${BASE}skills/${s.name}/#install"`), `${s.name} 설치 링크 없음`);
+    assert.ok(html.includes(`v${s.catalog.version}`), `${s.name} 버전 v${s.catalog.version} 없음`);
+  }
+  // 저장소에 없는 스킬 링크가 남아 있지 않다
+  const names = new Set(data.skills.map(s => s.name));
+  for (const m of html.matchAll(new RegExp(`href="${BASE}skills/([^/"]+)/`, 'g'))) {
+    assert.ok(names.has(m[1]), `없는 스킬 링크: ${m[1]}`);
+  }
+});
