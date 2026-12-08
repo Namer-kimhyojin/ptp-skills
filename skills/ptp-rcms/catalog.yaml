@@ -1,10 +1,10 @@
 title: RCMS 집행 등록
-summary: 집행 증빙 PDF를 주면 내역을 뽑아 확인받고 RCMS 사용등록·증빙 첨부(이체 실행은 직접) 후 엑셀이나 ptp-budget 원장에 누적
+summary: 집행 증빙 PDF를 주면 내역을 뽑아 확인받고 RCMS 연구비 사용 등록·증빙 첨부(이체 실행은 직접) 후 엑셀이나 ptp-budget 원장에 누적
 category: 회의·행정
 version: 1.1.0
 owner: 포항테크노파크
 outputs: [xlsx, text]
-tags: [RCMS, 연구비, 국가R&D, 사업비 사용등록, 집행내역, 증빙, 예산집행, 비목, 집행 등록, 전자세금계산서, 엑셀 누적]
+tags: [RCMS, 연구비, 국가R&D, 연구비 사용 등록, 집행내역, 증빙, 예산집행, 비목, 집행 등록, 전자세금계산서, 엑셀 누적]
 examples:
   - "이 집행 증빙 PDF로 RCMS에 등록해줘"
   - "영수증 PDF 읽어서 집행내역 표로 정리해줘"
