@@ -245,6 +245,20 @@ class ReplaceTest(Tmp):
         with self.assertRaises(ValueError):
             _carry_rows({"ledger_rows": [row2]}, {}, {"집행내역"})
 
+    def test_carry_materializes_other_table_references(self):
+        row = {"_row": 3, "세세목": "회의비", "금액": 1000, "지급처": "코레일",
+               "_formulas": {"지급처": "OldLedger[@내용]", "금액": "집행내역[@금액]*1"}}
+        d = _carry_rows({"ledger_rows": [row]}, {}, {"집행내역"}, {"집행내역"})[0]
+        self.assertEqual(d["지급처"], "코레일")          # 새 파일에 없는 표 → 저장된 값으로
+        self.assertIsInstance(d["금액"], Formula)         # 새 파일에도 있는 표는 그대로
+        with self.assertRaises(ValueError):
+            _carry_rows({"ledger_rows": [dict(row, 지급처=None)]}, {}, {"집행내역"}, {"집행내역"})
+
+    def test_link_formula_only_row_has_data(self):
+        from budget_model import _has_data
+        self.assertTrue(_has_data({"_formulas": {"비고": 'HYPERLINK("증빙/a.pdf","a.pdf")'}}))
+        self.assertFalse(_has_data({"_formulas": {"연번": "ROW()-4"}}))
+
     def test_replace_refuses_open_file(self):
         create(SETUP, self.x)
         (self.tmp / f"~${self.x.name}").write_bytes(b"")

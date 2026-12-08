@@ -682,9 +682,19 @@ def _cell_refs(formula: str) -> bool:
     return bool(_CELL_REF.search(re.sub(r"\[[^\]]*\]", "", re.sub(r'"[^"]*"', "", formula))))
 
 
-def _carry_rows(old: dict, rename: dict, sheets: set[str]) -> list[dict]:
+_TABLE_REF = re.compile(r"(?<![\w.\]!])([^\W\d][\w.]*)\[")
+
+
+def _lost_tables(formula: str, tables: set[str] | None) -> bool:
+    """표[열] 참조 중 새 파일에 없는 표가 있는가(tables=None 이면 보지 않음)."""
+    if tables is None:
+        return False
+    return any(t not in tables for t in _TABLE_REF.findall(re.sub(r'"[^"]*"', "", formula)))
+
+
+def _carry_rows(old: dict, rename: dict, sheets: set[str], tables: set[str] | None = None) -> list[dict]:
     """기존 집행내역 행 → 새 표에 쓸 값(표준 열 이름). 연번·비목·세목은 새 표 수식이 채운다.
-    새 파일(sheets)에 없는 시트·칸(A1) 참조 수식은 저장된 값으로 옮기고, 값도 없으면 멈춘다."""
+    새 파일(sheets·tables)에 없는 시트·표·칸(A1) 참조 수식은 저장된 값으로 옮기고, 값도 없으면 멈춘다."""
     rows = []
     for r in old["ledger_rows"]:
         if not _has_data(r):
@@ -694,7 +704,7 @@ def _carry_rows(old: dict, rename: dict, sheets: set[str]) -> list[dict]:
             if k in AUTO_COLS:
                 continue
             f = r["_formulas"].get(k)
-            if f is not None and (_outside_refs(f, sheets) or _cell_refs(f)):
+            if f is not None and (_outside_refs(f, sheets) or _cell_refs(f) or _lost_tables(f, tables)):
                 if r.get(k) in (None, ""):
                     raise ValueError(f"집행내역 {r['_row']}행 '{k}' 수식({f})이 새 파일에서 옮겨지는 칸·없는 시트를 참조하고 "
                                      "저장된 값도 없어 멈춤(원래 파일 그대로) → 엑셀에서 열어 저장한 뒤 다시")
@@ -751,7 +761,8 @@ def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = 
         ed.save(out)
         new = inspect(out, {})
         cols = new["layout"]["ledger_cols"]
-        carry = _carry_rows(old, rename, set(Book(out).sheet_names()))
+        nb = Book(out)
+        carry = _carry_rows(old, rename, set(nb.sheet_names()), set(nb.tables()))
         lost = sorted({k for d in carry for k in d if k not in cols})
         if lost:
             hint = " → setup 재원을 2가지 이상 적으면 재원구분 열이 생긴다" if "재원구분" in lost else ""
