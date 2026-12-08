@@ -44,6 +44,16 @@ class CheckSetupTest(unittest.TestCase):
         for word in ("사업명", "재원 합계", "세세목 중복", "예산"):
             self.assertIn(word, probs)
 
+    def test_names_that_break_sumifs(self):
+        # 집행 합계(SUMIFS)는 =·<·> 로 시작하면 비교 기호로, *·?·~ 는 와일드카드로 읽어 합계가 틀린다
+        bad = ["=외부 강사료", "<특별> 행사", ">초과분", "기타*", "확인?", "물결~표"]
+        ok = ["홍보·마케팅(온라인/오프라인)", "-예비비", "+보험료", "기타 & 잡비 \"예비\""]
+        s = dict(SETUP)
+        s["비목표"] = SETUP["비목표"] + [{"비목": "간접비", "세목": "경비", "세세목": n, "예산": 1000}
+                                        for n in bad + ok]
+        probs = [p for p in check_setup(s)["problems"] if "집행 합계" in p]
+        self.assertEqual(sorted(p.split("'")[1] for p in probs), sorted(bad))
+
     def test_period_order(self):
         probs = " / ".join(check_setup(dict(SETUP, 사업기간=["2026-12-31", "2026-03-01"]))["problems"])
         self.assertIn("사업기간", probs)

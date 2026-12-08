@@ -94,6 +94,9 @@ def check_setup(s: dict) -> dict:
         name = x.get("세세목") or f"{i}번 줄"
         if not all(str(x.get(k) or "").strip() for k in ("비목", "세목", "세세목")):
             problems.append(f"{i}번 줄: 비목·세목·세세목 중 빈 칸")
+        if re.match(r"\s*[=<>]", str(x.get("세세목") or "")) or re.search(r"[*?~]", str(x.get("세세목") or "")):
+            # 집행현황 SUMIFS(엑셀·구글 모두)가 =·<·> 를 비교 기호로, *·?·~ 를 와일드카드로 읽는다
+            problems.append(f"{i}번 줄 '{name}': 집행 합계가 틀리게 잡히는 이름(=·<·> 로 시작, *·?·~ 포함) → 그 글자를 빼거나 바꾸기")
         if re.search(r"소계|합\s*계", str(x.get("세세목") or "")):
             problems.append(f"{i}번 줄 '{name}': 소계·합계 줄은 비목표에서 뺀다")
         if not _is_won(x.get("예산")):
