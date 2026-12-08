@@ -99,7 +99,7 @@ const titles = Object.fromEntries(sorted.map(s => [s.name, s.catalog.title]));
       li.append(head, el('p', 'fb-item__body', it.body));
       if (it.reply) {
         const r = el('div', 'fb-reply');
-        r.append(el('p', 'fb-reply__label', '담당 부서 답변'), el('p', 'fb-reply__body', it.reply));
+        r.append(el('p', 'fb-reply__label', '답변 내용'), el('p', 'fb-reply__body', it.reply));
         li.append(r);
       }
       return li;
