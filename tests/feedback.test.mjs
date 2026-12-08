@@ -50,3 +50,12 @@ test('설정이 비면 준비 안 됨', () => {
 test('상태 목록', () => {
   assert.deepEqual(STATUSES, ['접수', '검토 중', '반영', '보류']);
 });
+
+test('메일 알림 스크립트: 받는 주소를 코드에 적지 않고 폼 주인에게 보냄', async () => {
+  const { readFileSync } = await import('node:fs');
+  const gs = readFileSync(new URL('../docs/feedback-board/notify.gs', import.meta.url), 'utf8');
+  assert.doesNotMatch(gs, /[\w.+-]+@[\w-]+\.[\w.]+/, '이메일 주소가 들어 있으면 안 됩니다');
+  for (const s of ['function onFormSubmit(e)', 'function setupTrigger()', 'MailApp.sendEmail', 'Session.getEffectiveUser()', '[스킬 수정요청]']) {
+    assert.ok(gs.includes(s), `${s} 없음`);
+  }
+});
