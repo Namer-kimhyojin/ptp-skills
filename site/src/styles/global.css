@@ -478,6 +478,9 @@ main:focus { outline: none; }
 .link-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 .link-list li:last-child { border-bottom: 1px solid var(--line); }
 .link-list a { font-weight: 600; }
+.install-status { margin-top: 8px; }
+.install-cat { margin: 24px 0 8px; font-size: 18px; }
+.install-cat:first-of-type { margin-top: 16px; }
 .rules { padding-left: 20px; margin: 0; }
 .rules li + li { margin-top: 8px; }
 
