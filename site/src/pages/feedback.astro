@@ -1,0 +1,146 @@
+---
+import Base from '../layouts/Base.astro';
+import { url, skills } from '../lib/site.js';
+import { feedbackReady, formLink, STATUSES } from '../lib/feedback.js';
+
+const ready = feedbackReady();
+const sorted = [...skills].sort((a, b) => a.catalog.title.localeCompare(b.catalog.title, 'ko'));
+const titles = Object.fromEntries(sorted.map(s => [s.name, s.catalog.title]));
+---
+<Base title="스킬 수정요청" description="스킬을 쓰다가 틀린 결과나 바꾸고 싶은 점을 GitHub 계정 없이 알리고, 처리 상태와 답변을 확인합니다." current="feedback">
+  <div class="wrap page" data-fb-root data-skills={JSON.stringify(titles)} data-skill-base={url('skills/')}>
+    <h1>스킬 수정요청</h1>
+    <p class="lead measure">스킬이 틀린 결과를 내거나 바꾸고 싶은 점이 있으면 알려 주세요. GitHub 계정 없이 구글 폼으로 씁니다. 담당 부서가 확인한 요청은 처리 상태와 답변과 함께 이 화면에 올라옵니다.</p>
+
+    {ready ? (
+      <p class="btn-row">
+        <a class="btn btn--primary" href={formLink()} target="_blank" rel="noopener">수정요청 쓰기</a>
+        <span class="hint fb-hint">스킬 화면의 '수정요청' 칸에서 쓰면 스킬 이름이 미리 채워집니다.</span>
+      </p>
+    ) : (
+      <p class="fb-note measure">수정요청 게시판을 준비하고 있습니다. 급한 요청은 기관 내부 메신저로 스킬 담당 부서에 알려 주세요.</p>
+    )}
+
+    {ready && (
+      <section class="block" aria-labelledby="fb-list-h">
+        <h2 id="fb-list-h">요청 목록</h2>
+        <div class="fb-filters" data-fb-filters hidden>
+          <label class="fb-field">
+            <span>스킬</span>
+            <select data-fb-skill>
+              <option value="">전체</option>
+              {sorted.map(s => <option value={s.name}>{s.catalog.title}</option>)}
+              <option value="__other">기타</option>
+            </select>
+          </label>
+          <label class="fb-field">
+            <span>상태</span>
+            <select data-fb-status>
+              <option value="">전체</option>
+              {STATUSES.map(st => <option value={st}>{st}</option>)}
+            </select>
+          </label>
+        </div>
+        <p class="fb-msg" data-fb-msg aria-live="polite">목록을 불러오는 중입니다.</p>
+        <ul class="fb-list" data-fb-list></ul>
+        <noscript><p class="fb-note">목록은 브라우저의 JavaScript가 켜져 있어야 보입니다.</p></noscript>
+      </section>
+    )}
+
+    <p class="hint measure">이름·연락처 같은 개인정보와 내부 비공개 자료는 적지 마세요. 공개된 요청은 누구나 볼 수 있습니다.</p>
+  </div>
+</Base>
+
+<script>
+  import { FEEDBACK, feedbackReady, parseCsv, toItems, STATUSES } from '../lib/feedback.js';
+
+  type Item = ReturnType<typeof toItems>[number];
+  const root = document.querySelector<HTMLElement>('[data-fb-root]');
+
+  if (root && feedbackReady()) {
+    const titles: Record<string, string> = JSON.parse(root.dataset.skills || '{}');
+    const skillBase = root.dataset.skillBase || '';
+    const filters = root.querySelector<HTMLElement>('[data-fb-filters]')!;
+    const skillSel = root.querySelector<HTMLSelectElement>('[data-fb-skill]')!;
+    const statusSel = root.querySelector<HTMLSelectElement>('[data-fb-status]')!;
+    const msg = root.querySelector<HTMLElement>('[data-fb-msg]')!;
+    const list = root.querySelector<HTMLUListElement>('[data-fb-list]')!;
+    const STATE_CLASS = ['new', 'review', 'done', 'hold'];
+
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    };
+    const showDate = (d: string) => {
+      const m = d.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? `${m[1]}. ${Number(m[2])}. ${Number(m[3])}.` : d;
+    };
+
+    const card = (it: Item) => {
+      const li = el('li', 'fb-item');
+      const head = el('div', 'fb-item__head');
+      if (titles[it.skill]) {
+        const a = el('a', 'fb-item__skill', titles[it.skill]);
+        a.href = `${skillBase}${it.skill}/`;
+        head.append(a);
+      } else {
+        head.append(el('span', 'fb-item__skill', it.skill || '스킬 미지정'));
+      }
+      if (it.kind) head.append(el('span', 'tag', it.kind));
+      const idx = STATUSES.indexOf(it.status);
+      head.append(el('span', `fb-state fb-state--${STATE_CLASS[idx] ?? 'new'}`, it.status));
+      if (it.date) {
+        const t = el('time', 'fb-item__date', showDate(it.date));
+        if (/^\d{4}-\d{2}-\d{2}$/.test(it.date)) t.dateTime = it.date;
+        head.append(t);
+      }
+      li.append(head, el('p', 'fb-item__body', it.body));
+      if (it.reply) {
+        const r = el('div', 'fb-reply');
+        r.append(el('p', 'fb-reply__label', '담당 부서 답변'), el('p', 'fb-reply__body', it.reply));
+        li.append(r);
+      }
+      return li;
+    };
+
+    let items: Item[] = [];
+
+    const render = () => {
+      const sk = skillSel.value;
+      const st = statusSel.value;
+      const shown = items.filter(it =>
+        (!sk || (sk === '__other' ? !titles[it.skill] : it.skill === sk)) && (!st || it.status === st));
+      list.replaceChildren(...shown.map(card));
+      if (!items.length) msg.textContent = '아직 공개된 수정요청이 없습니다.';
+      else if (!shown.length) msg.textContent = '조건에 맞는 요청이 없습니다.';
+      else msg.textContent = `요청 ${shown.length}건`;
+    };
+
+    const syncUrl = () => {
+      const u = new URL(location.href);
+      skillSel.value ? u.searchParams.set('skill', skillSel.value) : u.searchParams.delete('skill');
+      statusSel.value ? u.searchParams.set('status', statusSel.value) : u.searchParams.delete('status');
+      history.replaceState(null, '', u);
+    };
+
+    const params = new URL(location.href).searchParams;
+    const wantSkill = params.get('skill') ?? '';
+    skillSel.value = wantSkill && !titles[wantSkill] && wantSkill !== '__other' ? '__other' : wantSkill;
+    const wantStatus = params.get('status') ?? '';
+    statusSel.value = STATUSES.includes(wantStatus) ? wantStatus : '';
+
+    skillSel.addEventListener('change', () => { syncUrl(); render(); });
+    statusSel.addEventListener('change', () => { syncUrl(); render(); });
+
+    fetch(FEEDBACK.csvUrl, { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
+      .then(text => {
+        items = toItems(parseCsv(text));
+        filters.hidden = false;
+        render();
+      })
+      .catch(() => { msg.textContent = '목록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'; });
+  }
+</script>

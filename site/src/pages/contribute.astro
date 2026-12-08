@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import { REPO_URL } from '../lib/site.js';
+import { REPO_URL, url } from '../lib/site.js';
+import { feedbackReady } from '../lib/feedback.js';
 
 const issues = [
   { href: `${REPO_URL}/issues/new?template=skill-request.yml`, title: '스킬 요청하기', text: '이런 업무에 쓸 스킬이 있으면 좋겠다는 의견을 남깁니다.' },
@@ -22,7 +23,9 @@ const issues = [
           </article>
         ))}
       </div>
-      <p class="hint measure">GitHub 계정이 없으면 기관 내부 메신저로 스킬 담당 부서에 알려 주세요.</p>
+      {feedbackReady()
+        ? <p class="hint measure">GitHub 계정이 없으면 <a href={url('feedback/')}>스킬 수정요청 게시판</a>에 구글 폼으로 남겨 주세요.</p>
+        : <p class="hint measure">GitHub 계정이 없으면 기관 내부 메신저로 스킬 담당 부서에 알려 주세요.</p>}
     </section>
 
     <section class="block" aria-labelledby="up-h">

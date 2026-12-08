@@ -4,6 +4,8 @@ import Process from '../../components/Process.astro';
 import CopyBlock from '../../components/CopyBlock.astro';
 import InstallTabs from '../../components/InstallTabs.astro';
 import LevelMark from '../../components/LevelMark.astro';
+import FeedbackLinks from '../../components/FeedbackLinks.astro';
+import { feedbackReady } from '../../lib/feedback.js';
 import { url, skills, AIS, LEVELS, REPO_URL, categoryUrl, formatDate, plainSubject, lastUpdated, outputLabels } from '../../lib/site.js';
 
 export function getStaticPaths() {
@@ -107,6 +109,8 @@ const githubUrl = `${REPO_URL}/tree/main/skills/${skill.name}`;
           </ol>
         </section>
 
+        <FeedbackLinks skill={skill} />
+
         <section class="block" aria-labelledby="gh-h" data-pagefind-ignore>
           <h2 id="gh-h">GitHub에서 보기·고치기</h2>
           <p class="measure">스킬 파일 전체와 수정 기록을 GitHub에서 볼 수 있습니다. 보기만 할 때는 계정이 필요 없고, 고칠 내용을 올리려면 GitHub 계정이 필요합니다.</p>
@@ -143,6 +147,7 @@ const githubUrl = `${REPO_URL}/tree/main/skills/${skill.name}`;
           <a href="#compat-h">AI별 지원 범위</a>
           <a href="#install-h">내 AI에 넣기</a>
           <a href="#history-h">변경 이력</a>
+          {feedbackReady() && <a href="#fb-h">수정요청</a>}
         </nav>
       </aside>
     </div>

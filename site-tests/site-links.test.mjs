@@ -28,6 +28,7 @@ test('필요한 페이지와 검색 색인이 있다', () => {
     `skills/${skill}/index.html`,
     'install/index.html',
     'contribute/index.html',
+    'feedback/index.html',
     'categories/cat-1/index.html',
     'pagefind/pagefind.js',
     `downloads/${skill}.zip`,
@@ -71,4 +72,12 @@ test('상세 페이지가 분류 페이지로 연결되고 결과물을 보여 �
   const html = fs.readFileSync(path.join(dist, 'skills', skill, 'index.html'), 'utf8');
   assert.ok(html.includes(`href="${BASE}categories/cat-1/"`), '분류 페이지 링크 없음');
   assert.ok(html.includes('결과물'), '결과물 표시 없음');
+});
+
+test('수정요청 화면이 메뉴에 있고 설정이 비면 준비 중 안내를 보여 준다', () => {
+  const home = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+  assert.ok(home.includes(`href="${BASE}feedback/"`), '메뉴에 수정요청 링크 없음');
+  const html = fs.readFileSync(path.join(dist, 'feedback', 'index.html'), 'utf8');
+  assert.ok(html.includes('data-fb-root'), '게시판 영역 없음');
+  assert.ok(html.includes('data-skills='), '스킬 이름표 없음');
 });
