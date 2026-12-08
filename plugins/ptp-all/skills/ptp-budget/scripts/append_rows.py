@@ -38,7 +38,8 @@ for _s in (sys.stdout, sys.stderr):
 
 
 
-HARD = {"합계(원 단위 정수)", "거래일(YYYY-MM-DD)", "증빙 파일", LONG_PATH}  # 이 사유가 있으면 쓰지 않는다(나머지는 확인 필요 표시만)
+NO_SUBMIT = "전표제출 열 없음(열을 추가하거나 .map.json 에 대응을 적어 주세요)"  # 없으면 등록해도 집행액에 안 잡힌다
+HARD = {"합계(원 단위 정수)", "거래일(YYYY-MM-DD)", "증빙 파일", LONG_PATH, NO_SUBMIT}  # 이 사유가 있으면 쓰지 않는다(나머지는 확인 필요 표시만)
 
 
 def _problems(it: dict) -> list[str]:
@@ -69,6 +70,8 @@ def check(xlsx: Path, items: list[dict]) -> list[dict]:
     out = []
     for i, it in enumerate(items):
         probs = _problems(it)
+        if "전표제출" not in layout.ledger_cols:
+            probs.append(NO_SUBMIT)
         if "재원구분" in layout.ledger_cols and not it.get("재원"):
             probs.append("재원(국비·시비 등)")
         cat = layout.category(it.get("세세목") or "")
