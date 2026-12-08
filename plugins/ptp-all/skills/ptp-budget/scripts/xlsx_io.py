@@ -6,10 +6,13 @@ ElementTree로 다시 쓰면 네임스페이스 접두사가 바뀌어 조건부
 """
 from __future__ import annotations
 
+import os
 import posixpath
 import re
 import shutil
+import sys
 import zipfile
+from html import unescape
 from urllib.parse import unquote
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
@@ -337,6 +340,31 @@ class LockedError(Exception):
     """엑셀에서 파일이 열려 있을 때."""
 
 
+def run_cli(main) -> None:
+    """스크립트 진입점. 예상 못 한 오류도 traceback 대신 한 줄 안내로 끝낸다(PTP_DEBUG=1 이면 traceback).
+    종료코드: 0 성공, 1 오류, 2 엑셀이 열려 있음."""
+    try:
+        main()
+    except (SystemExit, KeyboardInterrupt):
+        raise
+    except Exception as e:
+        if os.environ.get("PTP_DEBUG"):
+            raise
+        if isinstance(e, LockedError):
+            print(e, file=sys.stderr)
+            sys.exit(2)
+        if isinstance(e, zipfile.BadZipFile):
+            msg = "엑셀(.xlsx) 파일이 아니거나 손상된 파일입니다. 엑셀에서 열어 .xlsx로 다시 저장해 주세요"
+        elif isinstance(e, FileNotFoundError):
+            msg = f"파일을 찾을 수 없습니다: {e.filename or e}"
+        elif isinstance(e, (ValueError, LayoutError, RuntimeError)):
+            msg = str(e)
+        else:
+            msg = f"처리하지 못했습니다({type(e).__name__}: {e}). 같은 파일로 PTP_DEBUG=1 을 붙여 다시 실행하면 자세한 위치가 나옵니다"
+        print(msg, file=sys.stderr)
+        sys.exit(1)
+
+
 @dataclass
 class Formula:
     text: str  # 등호 없이
@@ -362,15 +390,32 @@ def backup(path: Path, now: datetime) -> Path:
     return dst
 
 
-def is_locked(path: Path) -> bool:
-    path = Path(path)
-    if (path.parent / f"~${path.name}").exists():
-        return True
+def _owner_file(path: Path) -> Path:
+    return path.parent / f"~${path.name}"  # 엑셀이 파일을 여는 동안 만드는 잠금 파일
+
+
+def _open_denied(path: Path) -> bool:
     try:
         with open(path, "r+b"):
             return False
     except PermissionError:
         return True
+
+
+def is_locked(path: Path) -> bool:
+    path = Path(path)
+    return _owner_file(path).exists() or _open_denied(path)
+
+
+def locked_message(path: Path) -> str:
+    """잠김 안내. 엑셀이 비정상 종료돼 잠금 파일(~$…)만 남은 경우 지우는 방법까지 알려 준다."""
+    path = Path(path)
+    msg = "엑셀에서 파일을 닫은 뒤 다시 실행하세요"
+    owner = _owner_file(path)
+    if owner.exists() and not _open_denied(path):
+        msg += (f". 엑셀을 이미 닫았다면 같은 폴더에 남은 잠금 파일 '{owner.name}'(숨김 파일일 수 있음)을 "
+                "지운 뒤 다시 실행하세요")
+    return msg
 
 
 class Editor:
@@ -513,11 +558,35 @@ class Editor:
         m = re.search(_ROW_RE % r, xml, re.S)
         return m.group(0) if m else None
 
+    @staticmethod
+    def _unshare(xml: str, refs) -> str:
+        """refs 가운데 공유 수식(shared formula)의 기준 칸이 있으면, 그 묶음의 다른 칸을 각자 수식으로 풀어 둔다.
+        기준 칸을 덮어써도 나머지 칸의 수식이 사라지지 않게."""
+        for ref in refs:
+            m = re.search(_CELL_RE % ref, xml, re.S)
+            fm = re.search(r'<f\b([^>]*)>(.*?)</f>', m.group(0), re.S) if m else None
+            if not fm or 't="shared"' not in fm.group(1):
+                continue
+            si = re.search(r'\ssi="(\d+)"', fm.group(1))
+            if not si:
+                continue
+            text, (mc, mr) = unescape(fm.group(2)), split_ref(ref)
+            pat = re.compile(r'<f\b[^>]*\bt="shared"[^>]*\bsi="%s"[^>]*?(?:/>|>.*?</f>)|'
+                             r'<f\b[^>]*\bsi="%s"[^>]*\bt="shared"[^>]*?(?:/>|>.*?</f>)' % (si.group(1), si.group(1)), re.S)
+
+            def one(cm: re.Match) -> str:
+                cc, cr = split_ref(cm.group(1))
+                f = translate_formula(text, cr - mr, col_to_idx(cc) - col_to_idx(mc))
+                return pat.sub(lambda _: f"<f>{_esc(f)}</f>", cm.group(0))
+            xml = re.sub(r'<c r="([A-Z]+\d+)"(?:\s[^>]*?)?(?:/>|>.*?</c>)',
+                         lambda cm: one(cm) if pat.search(cm.group(0)) else cm.group(0), xml, flags=re.S)
+        return xml
+
     # --- 공개
     def set_cells(self, sheet: str, values: dict) -> None:
         book = self._book()
         part = book.sheet_part(sheet)
-        xml = self._get(part)
+        xml = self._unshare(self._get(part), values)
         by_row: dict[int, list] = {}
         for ref, v in values.items():
             by_row.setdefault(split_ref(ref)[1], []).append((ref, v))
@@ -587,6 +656,8 @@ class Editor:
             new_last = t.last_row + extra
             self._extend_ranges(t, new_last)
             xml = self._extend_sqrefs(xml, t, new_last)
+        xml = self._unshare(xml, [f"{t.col_letters[c]}{r}" for r, data in zip(targets, rows) for c in data
+                                  if c in t.col_letters])
         for r, data in zip(targets, rows):
             rowxml = self._row_xml(xml, r) or f'<row r="{r}"></row>'
             for col, v in data.items():
@@ -634,20 +705,16 @@ class Editor:
 
     def put_value_sheet(self, name: str, rows: list[list], money_cols: tuple[int, ...] = (),
                         pct_cols: tuple[int, ...] = ()) -> None:
-        """값만 있는 시트(수식도 됨). money_cols(1부터 센 열)의 숫자·수식은 #,##0, pct_cols 는 0.00%."""
-        styles = {}
-        if money_cols:
-            m = self._add_xf(None, 3)
-            styles.update({j: m for j in money_cols})
-        if pct_cols:
-            p = self._add_xf(None, 10)
-            styles.update({j: p for j in pct_cols})
+        """값만 있는 시트. money_cols(1부터 센 열)의 숫자는 천 단위 쉼표(#,##0), pct_cols 는 백분율(0.00%)."""
+        money = self._add_xf(None, 3) if money_cols else None
+        pct = self._add_xf(None, 10) if pct_cols else None
         book = self._book()
         body = []
 
         def style(j, v):
-            num = isinstance(v, (int, float, Formula)) and not isinstance(v, bool)
-            return styles.get(j) if num else None
+            if not isinstance(v, (int, float)) or isinstance(v, bool):
+                return None
+            return money if j in money_cols else pct if j in pct_cols else None
 
         for i, row in enumerate(rows, 1):
             cells = "".join(self._cell_xml(f"{idx_to_col(j)}{i}", style(j, v), v, book)

@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from budget_model import (EVIDENCE_ROOT, _has_data, LOG_NAME, UNREGISTERED, Layout, evidence_relpath,  # noqa: E402
                           link_of, slug, trade_date_of)
 from inspect_workbook import inspect  # noqa: E402
-from xlsx_io import Book, Editor, Formula, LockedError, backup, is_locked  # noqa: E402
+from xlsx_io import Book, Editor, Formula, LockedError, backup, is_locked, locked_message, run_cli  # noqa: E402
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -73,10 +73,29 @@ def _log(base: Path, now: datetime, action: str, src: str, dst: str, no) -> None
         w.writerow([now.strftime("%Y-%m-%d %H:%M"), action, src, dst, "" if no is None else no])
 
 
+MAX_LINK = 255  # 엑셀 수식 안 문자열 한 개의 최대 길이(HYPERLINK 경로)
+MAX_PATH = 259  # Windows 전체 경로 한도(260자, 끝 문자 포함)
+LONG_PATH = "증빙 경로가 너무 김"
+
+
+def path_problem(base: Path, rel, margin: int = 0) -> str | None:
+    """증빙 경로가 엑셀 링크(255자)나 Windows 경로(260자) 한도를 넘으면 사유를 돌려준다.
+    margin: 같은 이름이 있을 때 붙는 _2 등을 감안한 여유."""
+    n_rel, n_full = len(str(rel)) + margin, len(str(Path(base) / str(rel))) + margin
+    if n_rel > MAX_LINK:
+        return f"{LONG_PATH}({n_rel}자 > 엑셀 링크 한도 {MAX_LINK}자, 세세목·지급처 이름을 줄여야 함)"
+    if n_full > MAX_PATH:
+        return f"{LONG_PATH}({n_full}자 > Windows 한도 260자, 사업비 파일을 더 짧은 폴더로 옮겨야 함)"
+    return None
+
+
 def link_formula(rel: str | PurePosixPath, label: str | None = None) -> Formula:
     """HYPERLINK 수식. label 이 없으면 파일 이름을 보여 준다."""
     rel = str(rel)
+    if len(rel.replace('"', '""')) > MAX_LINK:
+        raise ValueError(f"증빙 경로가 {len(rel)}자라 엑셀 링크(HYPERLINK)에 넣을 수 없습니다(한도 {MAX_LINK}자): {rel}")
     label = (label or rel.rsplit("/", 1)[-1]).replace('"', '""')
+    label = label if len(label) <= MAX_LINK else label[:MAX_LINK - 1] + "…"
     return Formula(f'HYPERLINK("{rel}","{label}")')
 
 
@@ -164,6 +183,12 @@ def plan_sync(xlsx: Path) -> dict:
             continue
         used.add(found)
         exp = _expected(layout, row, PurePosixPath(found).suffix)
+        long = path_problem(base, exp, margin=4) if exp and str(exp) != found else None
+        if long:  # 규칙 이름이 한도를 넘으면 옮기지 않고 알린다
+            plan.setdefault("problems", []).append({"from": found, "연번": row["연번"], "이유": long})
+            exp = None
+            if found == cur:
+                continue
         if exp and str(exp) != found:
             move = {"연번": row["연번"], "from": found, "to": str(exp)}
             if found not in files:  # 증빙 폴더 밖(사용자 폴더·네트워크) 파일은 옮기지 않고 복사
@@ -183,7 +208,7 @@ def _write_links(xlsx: Path, links: dict[int, str], now: datetime) -> None:
     if not links:
         return
     if is_locked(xlsx):
-        raise LockedError("엑셀에서 파일을 닫은 뒤 다시 실행하세요")
+        raise LockedError(locked_message(xlsx))
     r = inspect(xlsx)
     t = Book(xlsx).tables()[r["layout"]["ledger_table"]]
     col = t.col_letters[r["layout"]["ledger_cols"]["비고"]]
@@ -199,7 +224,7 @@ def _write_links(xlsx: Path, links: dict[int, str], now: datetime) -> None:
 def apply_sync(xlsx: Path, plan: dict, now: datetime) -> dict:
     base = _base(xlsx)
     if is_locked(xlsx) and (plan["moves"] or plan["relinks"]):
-        raise LockedError("엑셀에서 파일을 닫은 뒤 다시 실행하세요")
+        raise LockedError(locked_message(xlsx))
     links: dict[int, str] = {}
     for m in plan["moves"]:
         dst = _free(base, PurePosixPath(m["to"]))
@@ -245,6 +270,10 @@ def plan_adopt(xlsx: Path, mapping: dict, base_dir: Path | None = None) -> dict:
         if not exp:
             plan["problems"].append({"from": src, "연번": no, "이유": "연번이 없거나 거래일·금액을 알 수 없음"})
             continue
+        long = path_problem(_base(xlsx), exp, margin=4)
+        if long:
+            plan["problems"].append({"from": src, "연번": no, "이유": long})
+            continue
         plan["copies"].append({"연번": int(no), "from": src, "to": str(exp)})
     return plan
 
@@ -252,7 +281,7 @@ def plan_adopt(xlsx: Path, mapping: dict, base_dir: Path | None = None) -> dict:
 def apply_adopt(xlsx: Path, plan: dict, now: datetime) -> dict:
     base = _base(xlsx)
     if is_locked(xlsx) and plan["copies"]:
-        raise LockedError("엑셀에서 파일을 닫은 뒤 다시 실행하세요")
+        raise LockedError(locked_message(xlsx))
     links = {}
     for c in plan["copies"]:
         links[c["연번"]] = str(register(xlsx, Path(c["from"]), c["to"], now, c["연번"]))
@@ -308,4 +337,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run_cli(main)

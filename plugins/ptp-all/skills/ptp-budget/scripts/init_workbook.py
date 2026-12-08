@@ -48,7 +48,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from budget_model import LEDGER_KEYS, _has_data  # noqa: E402
 from inspect_workbook import DATE_KEYS, inspect  # noqa: E402
 from organize_evidence import link_formula  # noqa: E402
-from xlsx_io import Book, Editor, Formula, LockedError, _esc, backup, col_to_idx, idx_to_col, is_locked, split_ref  # noqa: E402
+from xlsx_io import Book, Editor, Formula, LockedError, _esc, backup, col_to_idx, idx_to_col, is_locked, locked_message, split_ref, run_cli  # noqa: E402
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -59,7 +59,6 @@ for _s in (sys.stdout, sys.stderr):
 TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "template.xlsx"
 STATUS, LEDGER, CODES, SPEND, BASIS = "집행현황", "집행내역", "비고", "지출분석", "예산근거"
 AUTO_COLS = ("연번", "비목", "세목")  # 새 표 수식이 채우는 열
-LOCKED_MSG = "엑셀에서 파일을 닫은 뒤 다시 실행하세요"
 FIRST = 8          # 집행현황 첫 세세목 줄
 MAX_FUNDS = 4      # 비고 시트 재원 표 자리(F4:F7)
 
@@ -221,7 +220,7 @@ def _check_summary(summary: list[dict], lines: list[dict], by_cat: dict) -> tupl
         if sv != lv:
             problems.append(f"요약표 '{b}' {sv:,}원 ≠ 비목표 {lv:,}원")
             continue
-        if list(s_sub[b]) != list(l_sub.get(b, {})):
+        if set(s_sub[b]) != set(l_sub.get(b, {})):  # 줄 순서만 다른 것은 같은 구분으로 보고 금액을 대조한다
             notes.append(f"요약표 '{b}' 세목 구분이 다름: 요약표 {'·'.join(s_sub[b])} / 비목표 {'·'.join(l_sub.get(b, {}))}"
                          " → 어느 쪽으로 할지 사용자 확인")
         else:
@@ -607,14 +606,14 @@ def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = 
         if not replace:
             raise FileExistsError(f"{out} 이(가) 이미 있습니다. 다시 만들려면 --replace(기존 집행내역을 옮김)를 주세요")
         if is_locked(out):
-            raise LockedError(LOCKED_MSG)
+            raise LockedError(locked_message(out))
         old = inspect(out)
     chk = check_setup(setup)
     if chk["problems"]:
         raise ValueError("setup.json 확인 필요:\n- " + "\n- ".join(chk["problems"]))
     ed, year = _build(setup, chk)
     res = {"path": str(out), "lines": len(chk["lines"]), "total": chk["total"], "year": year,
-           "backup": None, "map_backup": None, "carried": 0, "unmatched": [], "dropped_changes": False}
+           "backup": None, "map_backup": None, "carried": 0, "unmatched": [], "dropped_changes": False, "dropped_planned": []}
     if old is None:
         out.parent.mkdir(parents=True, exist_ok=True)
         ed.save(out)
@@ -643,9 +642,15 @@ def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = 
         if writes:
             e.append_table_rows(new["layout"]["ledger_table"], writes)
         L = new["layout"]
-        planned = {rename.get(x["세세목"], x["세세목"]): x["집행예정"] for x in old["layout"]["lines"] if x["집행예정"]}
+        planned: dict[str, int] = {}  # 두 세세목을 하나로 합치면 집행예정도 더한다
+        for x in old["layout"]["lines"]:
+            if x["집행예정"]:
+                k = rename.get(x["세세목"], x["세세목"])
+                planned[k] = planned.get(k, 0) + x["집행예정"]
         col = L["status_cols"].get("집행예정")
         cells = {f"{col}{x['row']}": planned[x["세세목"]] for x in L["lines"] if col and x["세세목"] in planned}
+        placed = {x["세세목"] for x in L["lines"]} if col else set()
+        res["dropped_planned"] = [{"세세목": k, "집행예정": v} for k, v in planned.items() if k not in placed]
         if cells:
             e.set_cells(L["status_sheet"], cells)
         e.save(out)
@@ -807,9 +812,11 @@ def main() -> None:
         for name, n, amt, nos in group_unmatched(r["unmatched"]):
             more = f" 외 {len(nos) - 10}" if len(nos) > 10 else ""
             print(f"세세목 다시 지정 필요: '{name}' {n}건 {amt:,}원 (연번 {'·'.join(map(str, nos[:10]))}{more})")
+        for x in r["dropped_planned"]:
+            print(f"집행예정 옮기지 못함: '{x['세세목']}' {x['집행예정']:,}원 → 새 세세목에 직접 적거나 --rename 으로 짝지어 다시 실행")
         if r["dropped_changes"]:
             print("옛 예산변경(안) 값은 옮기지 않음(새 계획이 기준)")
 
 
 if __name__ == "__main__":
-    main()
+    run_cli(main)

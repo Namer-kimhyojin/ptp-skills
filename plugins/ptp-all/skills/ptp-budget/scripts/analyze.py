@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from budget_model import Layout, analyze  # noqa: E402
 from inspect_workbook import inspect  # noqa: E402
 from organize_evidence import plan_sync  # noqa: E402
-from xlsx_io import Book, Editor, LockedError, backup, is_locked  # noqa: E402
+from xlsx_io import Book, Editor, LayoutError, LockedError, backup, is_locked, locked_message, run_cli  # noqa: E402
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -88,16 +88,32 @@ def sheets(res: dict) -> dict[str, list[list]]:
     return out
 
 
+# 시트별 숫자 서식(1부터 센 열): 금액은 천 단위 쉼표, 비율은 %
+FORMATS = {"분석_집행현황": {"money_cols": (4, 5, 6, 8, 9), "pct_cols": (7, 10)},
+           "분석_변경대비": {"money_cols": (2, 3, 4, 5, 7), "pct_cols": (6,)}}
+
+
+def _ours(book: Book, name: str) -> bool:
+    """이 스크립트가 쓴 시트인지(A1이 '기준일 …'). 사용자가 같은 이름으로 만든 시트는 덮어쓰지 않는다."""
+    a1 = book.cells(name).get("A1")
+    return a1 is not None and isinstance(a1.value, str) and a1.value.startswith("기준일 ")
+
+
 def write_sheets(xlsx: Path, res: dict) -> Path:
     if is_locked(xlsx):
-        raise LockedError("엑셀에서 파일을 닫은 뒤 다시 실행하세요")
+        raise LockedError(locked_message(xlsx))
+    book = Book(xlsx)
+    out = sheets(res)
+    if "분석_변경대비" not in out and "분석_변경대비" in book.sheet_names():  # 지난번 변경안 표가 남지 않게
+        out["분석_변경대비"] = [[f"기준일 {res['asof']}"], ["변경(안) 없음 — 집행현황 예산변경(안) 열이 비어 있습니다"]]
+    taken = [n for n in out if n in book.sheet_names() and not _ours(book, n)]
+    if taken:
+        raise LayoutError("같은 이름의 시트가 이미 있어 덮어쓰지 않았습니다: " + ", ".join(taken)
+                          + ". 그 시트 이름을 바꾼 뒤 다시 실행하세요")
     bak = backup(xlsx, datetime.now())
     e = Editor(xlsx)
-    out = sheets(res)
-    if "분석_변경대비" not in out and "분석_변경대비" in Book(xlsx).sheet_names():  # 지난번 변경안 표가 남지 않게
-        out["분석_변경대비"] = [[f"기준일 {res['asof']}"], ["변경(안) 없음 — 집행현황 예산변경(안) 열이 비어 있습니다"]]
     for name, rows in out.items():
-        e.put_value_sheet(name, rows)
+        e.put_value_sheet(name, rows, **FORMATS.get(name, {}))
     e.save(xlsx)
     return bak
 
@@ -314,4 +330,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run_cli(main)

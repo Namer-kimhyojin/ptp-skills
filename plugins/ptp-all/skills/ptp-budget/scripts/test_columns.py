@@ -43,5 +43,33 @@ class ColumnsTest(unittest.TestCase):
         self.assertIn("재원", c["사유"])
 
 
+class NoSubmitColumnTest(unittest.TestCase):
+    """전표제출 열을 못 찾으면 등록한 집행이 집행액에 안 잡힌다 → 쓰지 않는다."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.x = self.tmp / "사업비.xlsx"
+        rewrite_xlsx(T, self.x, [("*", "전표제출", "처리메모")])
+        f = self.tmp / "a.pdf"
+        f.write_bytes(b"a")
+        self.item = {"file": str(f), "거래일": "2026-03-12", "지급처": "가나식당", "합계": 33000, "적요": "식대",
+                     "지급방법": "카드", "세세목": "회의 식대 및 다과", "근거": "식대", "확신": "높음"}
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_check_flags_missing_submit_column(self):
+        c = check(self.x, [self.item])[0]
+        self.assertEqual(c["상태"], "확인 필요")
+        self.assertIn("전표제출 열", c["사유"])
+
+    def test_apply_refuses_without_writing(self):
+        before = self.x.read_bytes()
+        with self.assertRaisesRegex(ValueError, "전표제출"):
+            apply(self.x, [self.item], on=date(2026, 12, 7), now=NOW)
+        self.assertEqual(self.x.read_bytes(), before)  # 백업도 만들지 않고 원본 그대로
+        self.assertEqual([p.name for p in self.tmp.iterdir() if p.name != "a.pdf"], ["사업비.xlsx"])
+
+
 if __name__ == "__main__":
     unittest.main()
