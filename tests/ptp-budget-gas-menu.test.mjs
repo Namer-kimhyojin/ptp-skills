@@ -210,7 +210,7 @@ test('누가 다음 행에 먼저 쓰고 있으면 그 다음 행에 저장', ()
 test('두 번 저장하면 다른 행·다른 연번', () => {
   const w = world();
   const a = w.ctx.saveEntry({ ...structuredClone(FORM), files: [] });
-  const b = w.ctx.saveEntry({ ...structuredClone(FORM), files: [] });
+  const b = w.ctx.saveEntry({ ...structuredClone(FORM), 금액: 90000, files: [] });
   assert.deepEqual([a.row, a.연번, b.row, b.연번], [3, 2, 4, 3]);
 });
 
@@ -249,10 +249,10 @@ test('잠그는 사이 남이 같은 예산을 쓰면 잠금 안에서 다시 �
 test('삭제한 행의 연번은 다시 쓰지 않는다(남은 증빙이 새 건에 붙지 않게)', () => {
   const w = world();
   w.ctx.saveEntry({ ...structuredClone(FORM), files: [] }); // 3행 = 2번
-  const b = w.ctx.saveEntry({ ...structuredClone(FORM), files: [] }); // 4행 = 3번
+  const b = w.ctx.saveEntry({ ...structuredClone(FORM), 금액: 90000, files: [] }); // 4행 = 3번
   assert.equal(b.연번, 3);
   w.ledger.v[3] = []; w.ledger.f[3] = []; // 4행(3번) 지움
-  const n = w.ctx.saveEntry({ ...structuredClone(FORM), files: [] });
+  const n = w.ctx.saveEntry({ ...structuredClone(FORM), 금액: 95000, files: [] });
   assert.equal(n.연번, 4);
 });
 
@@ -264,6 +264,18 @@ test('잔액이 모자라면 확인을 받고, force 면 저장', () => {
   assert.equal(r1.balance.after, -500000);
   assert.equal(w.ledger.at(3, c('세세목')), undefined);
   assert.equal(w.ctx.saveEntry({ ...big, force: true }).row, 3);
+});
+
+test('같은 지급처·금액·거래일 건이 있으면 확인을 받고, forceDup 이면 저장', () => {
+  const w = world();
+  const f = { ...structuredClone(FORM), files: [] };
+  assert.equal(w.ctx.saveEntry(f).row, 3);
+  const r = w.ctx.saveEntry({ ...f, 지급처: '㈜가나 식당' });
+  assert.equal(r.needConfirm, true);
+  assert.deepEqual([r.dup.row, r.dup.연번], [3, 2]);
+  assert.equal(w.ledger.at(4, c('세세목')), undefined);
+  assert.equal(w.state.released, 2);
+  assert.equal(w.ctx.saveEntry({ ...f, forceDup: true }).row, 4);
 });
 
 test('50MB 넘는 파일은 막는다', () => {
@@ -283,7 +295,7 @@ test('폼에 이름을 적었으면 이메일이 있어도 그 이름을 쓴다(
   const w = world({ email: 'a@example.com' });
   w.ctx.saveEntry({ ...structuredClone(FORM), files: [], userName: '담당자C' });
   assert.equal(w.ledger.at(3, c('입력자')), '담당자C');
-  w.ctx.saveEntry({ ...structuredClone(FORM), files: [], userName: '' }); // 다음부터는 기억한 이름
+  w.ctx.saveEntry({ ...structuredClone(FORM), 금액: 90000, files: [], userName: '' }); // 다음부터는 기억한 이름
   assert.equal(w.ledger.at(4, c('입력자')), '담당자C');
 });
 

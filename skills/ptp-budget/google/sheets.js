@@ -13,7 +13,7 @@ var THEME = {
   sub: '#eef2f7', total: '#d6e0ec',          // 소계·합계 줄
   auto: '#f5f6f8',                           // 자동으로 채워지는 칸(손대지 않음)
   input: '#fff8e1',                          // 직접 적는 칸(집행예정·예산변경안)
-  band: '#f7f9fc', bar: '#3b6ea5', bad: '#c5221f', badBg: '#fdecea',
+  band: '#f7f9fc', bar: '#3b6ea5', mid: '#9db3d3', bad: '#c5221f', badBg: '#fdecea',
   tab: { 요약: '#1f3a5f', 집행현황: '#3b6ea5', 집행내역: '#2e7d5b', 예산근거: '#9aa5b1' },
 };
 
@@ -211,7 +211,9 @@ function summaryPlan_(P, st, L) {
   var s = newSpec_('요약');
   var T = st.total, p0 = P.기간[0].split('-').map(Number), p1 = P.기간[1].split('-').map(Number);
   var d0 = 'DATE(' + p0.join(',') + ')', d1 = 'DATE(' + p1.join(',') + ')';
-  s.rows = [[P.사업명], ['기준일', f_('=TEXT(TODAY(),"yyyy-mm-dd")')], [],
+  var info = Object.keys(P.사업정보 || {}).filter(function (k) { return P.사업정보[k] !== '' && P.사업정보[k] !== null; })
+    .map(function (k) { return k + ' ' + P.사업정보[k]; }).join(' · ');
+  s.rows = [[P.사업명], ['기준일', f_('=TEXT(TODAY(),"yyyy-mm-dd")')], info ? [info] : [],
     ['구분', '예산', '집행', '잔액', '집행률', '기간 경과율'],
     // 예산 = 예산변경(안) M열(안 바꾼 줄은 원래 예산)
     ['전체', f_('=집행현황!M' + T), f_('=집행현황!G' + T), f_('=B5-C5'), f_('=IFERROR(C5/B5,0)'),
@@ -245,7 +247,25 @@ function summaryPlan_(P, st, L) {
       f_('=IFERROR(C' + t + '/B' + t + ',0)'), bar_('E' + t)]);
     fundTotal = t;
   }
+  // 차트: 표 오른쪽(H열)에 위아래로. 범위 = 이름·예산·집행 열(머리글 포함)
+  s.charts = [{ title: '비목별 예산 대비 집행', range: 'A7:C' + bEnd, row: 4, col: 8 }];
+  if (fundHead) s.charts.push({ title: '재원별 예산 대비 집행', range: 'A' + fundHead + ':C' + (fundHead + P.재원.length), row: 24, col: 8 });
   var rows = P.lines.map(function (x) { return st.lineRow[x.세세목]; });
+  var accs = [];
+  P.lines.forEach(function (x) { if (x.재단계정 && accs.indexOf(x.재단계정) < 0) accs.push(x.재단계정); });
+  var accHead = 0;
+  if (accs.length) { // 재단 자체 예산계정별: 집행현황 D열(재단계정)로 더한다
+    var a0 = Math.min.apply(null, rows), a1 = Math.max.apply(null, rows);
+    var rng = function (c) { return '집행현황!$' + c + '$' + a0 + ':$' + c + '$' + a1; };
+    s.rows.push([], ['재단계정', '예산', '집행', '잔액', '집행률', '막대']);
+    accHead = s.rows.length;
+    accs.forEach(function (k) {
+      var r = s.rows.length + 1;
+      s.rows.push([k, f_('=SUMIFS(' + rng('E') + ',' + rng('D') + ',$A' + r + ')'), f_('=SUMIFS(' + rng('G') + ',' + rng('D') + ',$A' + r + ')'),
+        f_('=B' + r + '-C' + r), f_('=IFERROR(C' + r + '/B' + r + ',0)'), bar_('E' + r)]);
+    });
+  }
+  var accEnd = s.rows.length;
   var budget = function (r) { return 'IF(집행현황!M' + r + '="",집행현황!E' + r + ',집행현황!M' + r + ')'; };
   var over = rows.map(function (r) { return '(집행현황!G' + r + '>' + budget(r) + ')'; }).join('+');
   var short = rows.map(function (r) { return '((' + budget(r) + ')-집행현황!G' + r + '-N(집행현황!J' + r + ')<0)'; }).join('+');
@@ -272,6 +292,11 @@ function summaryPlan_(P, st, L) {
     style_(s, 'A' + fundTotal + ':F' + fundTotal, { bg: THEME.sub, bold: true });
     s.red.push({ range: 'C' + (fundTotal - 1), formula: '=$C' + (fundTotal - 1) + '>0', bg: THEME.badBg });
   }
+  if (accHead) {
+    headStyle_(s, 'A' + accHead + ':F' + accHead);
+    style_(s, 'A' + (accHead + 1) + ':F' + accEnd, { border: 'grid' });
+  }
+  if (info) style_(s, 'A3', { color: THEME.muted });
   headStyle_(s, 'A' + warnHead + ':B' + warnHead);
   style_(s, 'A' + (warnHead + 1) + ':B' + s.rows.length, { border: 'grid' });
   style_(s, 'B' + (warnHead + 1) + ':B' + s.rows.length, { align: 'center', bold: true });

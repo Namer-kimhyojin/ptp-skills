@@ -88,6 +88,11 @@
     busy = true; $('save').disabled = true; say('저장 중…');
     var done = function (res) {
       idle();
+      if (res && res.needConfirm && res.dup) {
+        if (confirm('같은 지급처·금액·거래일 건이 이미 있습니다(' + (res.dup.연번 ? res.dup.연번 + '번, ' : '') + res.dup.row + '행). 그래도 저장할까요?')) { form.forceDup = true; send(form); }
+        else say('저장하지 않았습니다');
+        return;
+      }
       if (res && res.needConfirm) {
         if (confirm('잔액이 ' + money(res.balance.after) + '원으로 모자랍니다. 그래도 저장할까요?')) { form.force = true; send(form); }
         else say('저장하지 않았습니다');

@@ -122,6 +122,36 @@ test('요약: 재원이 2가지 이상이면 재원별 예산·집행·잔액, �
   assert.equal(cell(s, `B${w}`), '=COUNTIFS(집행내역!D:D,"<>",집행내역!L:L,"")');
 });
 
+test('요약: 차트 2개(비목별·재원별 예산 대비 집행) 범위는 표의 이름·예산·집행', () => {
+  const s = sheet(plan(), '요약');
+  assert.equal(s.charts.length, 2);
+  const [b, f] = s.charts;
+  assert.equal(b.title, '비목별 예산 대비 집행');
+  assert.equal(b.range, 'A7:C9');
+  const h = rowOf(s, '재원');
+  assert.equal(f.title, '재원별 예산 대비 집행');
+  assert.equal(f.range, `A${h}:C${h + 2}`);
+  assert.ok(b.row >= 1 && b.col >= 8, '표 오른쪽');
+});
+
+test('요약: 재원이 1가지면 차트 1개', () => {
+  const s = sheet(plan({ ...PROJECT, 재원: ['국비'], 재원예산: { 국비: 100000000 } }), '요약');
+  assert.deepEqual(s.charts.map((c) => c.title), ['비목별 예산 대비 집행']);
+});
+
+test('요약: 사업정보 한 줄, 재단계정이 있으면 재단계정별 집행 표', () => {
+  const p = JSON.parse(JSON.stringify(PROJECT));
+  p.사업정보 = { 주관부서: 'OO팀', 정산시스템: 'e나라도움' };
+  p.lines[0].재단계정 = '위탁용역비'; p.lines[4].재단계정 = '회의행사비';
+  const s = sheet(plan(p), '요약');
+  assert.equal(cell(s, 'A3'), '주관부서 OO팀 · 정산시스템 e나라도움');
+  const h = rowOf(s, '재단계정');
+  assert.ok(h > 0);
+  assert.deepEqual([cell(s, `A${h + 1}`), cell(s, `A${h + 2}`)], ['위탁용역비', '회의행사비']);
+  assert.equal(cell(s, `C${h + 2}`), `=SUMIFS(집행현황!$G$8:$G$14,집행현황!$D$8:$D$14,$A${h + 2})`);
+  assert.equal(rowOf(sheet(plan(), '요약'), '재단계정'), 0);
+});
+
 test('요약: 재원이 1가지면 재원 표 없음', () => {
   const s = sheet(plan({ ...PROJECT, 재원: ['국비'], 재원예산: { 국비: 100000000 } }), '요약');
   assert.equal(rowOf(s, '재원'), 0);
@@ -167,6 +197,16 @@ function blankWorld() {
   const mk = (name) => {
     const sh = {
       name, v: {}, f: {}, hidden: false, prot: [], dv: {}, fmt: {}, merges: [], frozen: 0, cf: [], style: {}, widths: {}, heights: {}, tab: null, noGrid: false,
+      charts: [],
+      newChart: () => {
+        const ch = { opts: {} };
+        const b = { asBarChart: () => b, addRange: (r) => { ch.range = r.key; return b; }, setNumHeaders: (n) => { ch.headers = n; return b; },
+          setPosition: (r, c) => { ch.row = r; ch.col = c; return b; }, setOption: (k, v) => { ch.opts[k] = v; return b; }, build: () => ch };
+        return b;
+      },
+      insertChart: (ch) => { sh.charts.push(ch); },
+      getCharts: () => sh.charts.slice(),
+      removeChart: (ch) => { sh.charts = sh.charts.filter((x) => x !== ch); },
       getName: () => name,
       getLastRow: () => Math.max(0, ...Object.keys(sh.v).map((k) => Number(k.split(',')[0]))),
       getLastColumn: () => Math.max(0, ...Object.keys(sh.v).map((k) => Number(k.split(',')[1]))),
@@ -175,6 +215,7 @@ function blankWorld() {
       getRange: (a, b, nr = 1, nc = 1) => {
         const key = typeof a === 'string' ? a : `${a},${b},${nr},${nc}`;
         return {
+          key,
           setValues: (g) => g.forEach((line, i) => line.forEach((x, j) => {
             const k = `${a + i},${b + j}`;
             if (typeof x === 'string' && x[0] === '=') { // 수식: 값은 계산 결과(머리글 배열 수식이면 머리글 글자)
@@ -306,6 +347,18 @@ test('처음 설정: 디자인(탭 색·격자 숨김·머리글 색·열 너비
   assert.ok(by['집행내역'].widths[4] >= 140); // 세세목(D)
   assert.ok(by['집행내역'].banding && by['집행내역'].banding.second);
   assert.ok(by['집행현황'].style['A16:O16'].bg);
+  assert.equal(by['요약'].charts.length, 2);
+  assert.equal(by['요약'].charts[0].opts.title, '비목별 예산 대비 집행');
+  assert.equal(by['요약'].charts[0].range, 'A7:C9');
+});
+
+test('처음 설정을 다시 그려도 차트가 두 벌이 되지 않는다', () => {
+  const w = blankWorld();
+  run(w, PROJECT);
+  w.ctx.setup();
+  const y = w.sheets.find((s) => s.name === '요약');
+  w.ctx.build_();
+  assert.equal(y.charts.length, 2);
 });
 
 test('처음 설정을 다시 눌러도 만든 시트를 덮어쓰지 않는다', () => {

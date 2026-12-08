@@ -43,7 +43,7 @@ function world(attrs = { 'data-mode': 'entry' }) {
   };
   vm.createContext(ctx);
   vm.runInContext(SCRIPT, ctx);
-  return { el, calls };
+  return { el, calls, ctx };
 }
 
 const CATS = ['행사 대행', '참여인력 인건비', '회의비'].map((세세목) => ({ 세세목 }));
@@ -79,6 +79,23 @@ test('저장을 두 번 눌러도 한 번만 보낸다(파일을 읽는 동안�
   w.el('f').fire('submit'); // 끝나면 다시 저장할 수 있다
   await new Promise((r) => setTimeout(r, 0));
   assert.equal(w.calls.filter((c) => c.fn === 'saveEntry').length, 2);
+});
+
+test('같은 건이 이미 있으면 묻고, 확인하면 forceDup 으로 다시 보낸다', async () => {
+  const asked = [];
+  const w = world();
+  w.ctx.confirm = (t) => { asked.push(t); return true; };
+  w.calls.find((c) => c.fn === 'getFormData').ok({ cats: CATS, payMethods: [], funds: ['국비'], needName: false });
+  w.el('세세목').value = '회의비'; w.el('금액').value = '84000'; w.el('거래일').value = '2026-03-15'; w.el('지급처').value = '가나식당';
+  w.el('files').files = [];
+  w.el('f').fire('submit');
+  await new Promise((r) => setTimeout(r, 0));
+  const first = w.calls.filter((c) => c.fn === 'saveEntry').at(-1);
+  first.ok({ needConfirm: true, dup: { row: 3, 연번: 2 } });
+  assert.match(asked[0], /같은 지급처·금액·거래일.*2번.*3행/);
+  const again = w.calls.filter((c) => c.fn === 'saveEntry').at(-1);
+  assert.notEqual(again, first);
+  assert.equal(again.args[0].forceDup, true);
 });
 
 test('세세목을 고르면 그 잔액이 보인다', () => {

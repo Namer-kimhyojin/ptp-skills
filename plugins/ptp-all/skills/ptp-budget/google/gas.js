@@ -241,6 +241,14 @@ function build_() {
       } catch (e) { /* 이미 줄무늬 */ }
     }
     paint_(sh, s);
+    if (s.charts) { // 다시 그려도 한 벌
+      sh.getCharts().forEach(function (c) { sh.removeChart(c); });
+      s.charts.forEach(function (c) {
+        sh.insertChart(sh.newChart().asBarChart().addRange(sh.getRange(c.range)).setNumHeaders(1)
+          .setPosition(c.row, c.col, 0, 0).setOption('title', c.title).setOption('colors', [THEME.mid, THEME.head])
+          .setOption('legend', { position: 'bottom' }).setOption('width', 520).setOption('height', 340).build());
+      });
+    }
   });
   var names = specs.map(function (s) { return s.name; });
   specs.forEach(function (s, i) { ss.setActiveSheet(ss.getSheetByName(s.name)); ss.moveActiveSheet(i + 1); });
@@ -340,7 +348,8 @@ function linkFirst_(L, row, links) {
 
 /**
  * 폼 저장. form = {세세목, 거래일 'YYYY-MM-DD', 지급처, 금액, 내용, 지급방법, 재원구분, files:[{name,mimeType,data(base64)}], force, userName}
- * 잔액이 모자라고 force 가 아니면 저장하지 않고 {needConfirm, balance} 를 돌려준다.
+ * 같은 지급처·금액·거래일 건이 있고 forceDup 이 아니면 {needConfirm, dup:{row, 연번}},
+ * 잔액이 모자라고 force 가 아니면 {needConfirm, balance} 를 돌려주고 저장하지 않는다.
  */
 function saveEntry(form) {
   var conf = readConfig_();
@@ -353,6 +362,10 @@ function saveEntry(form) {
   if (!lock.tryLock(30000)) throw new Error(LOCK_MSG);
   try {
     var L = readLedger_(); // 잠금 안에서 읽는다: 그 사이 다른 사람이 쓴 행·연번·잔액 반영
+    if (!form.forceDup) {
+      var dup = findDuplicate(L.rows, form);
+      if (dup) return { needConfirm: true, dup: { row: dup._row, 연번: dup.연번 } };
+    }
     if (!form.force) {
       var b = balance(cat, L.rows, form.금액);
       if (b.after < 0) return { needConfirm: true, balance: b };

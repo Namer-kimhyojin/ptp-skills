@@ -38,6 +38,16 @@ test('slug·payeeKey·safeFolder 는 파이썬 규칙과 같다', () => {
   assert.equal(L.safeFolder('  공백   많음 '), '공백 많음');
 });
 
+test('같은 지급처·금액·거래일 건 찾기(지급처 띄어쓰기 무시, 거래일이 빈 쪽은 같은 것으로)', () => {
+  const rows = [rec({ _row: 2, 연번: 1, 지급처: '가나 식당', 금액: 84000, 거래일: '2026-03-12' }),
+    rec({ _row: 3, 연번: 2, 지급처: '다라상회', 금액: 5000, 거래일: '' })];
+  assert.equal(L.findDuplicate(rows, { 지급처: '가나식당', 금액: 84000, 거래일: '2026-03-12' })._row, 2);
+  assert.equal(L.findDuplicate(rows, { 지급처: '가나식당', 금액: 84000, 거래일: '2026-03-13' }), null);
+  assert.equal(L.findDuplicate(rows, { 지급처: '가나식당', 금액: 84001, 거래일: '2026-03-12' }), null);
+  assert.equal(L.findDuplicate(rows, { 지급처: '다라 상회', 금액: 5000, 거래일: '2026-04-01' })._row, 3);
+  assert.equal(L.findDuplicate(rows, { 지급처: '', 금액: 5000, 거래일: '2026-04-01' }), null);
+});
+
 test('비목·세세목 순번은 표 등장 순서(세세목은 비목마다 1부터)', () => {
   const cats = plain(L.buildCategories([...CODES, { 비목: '', 세세목: 'x' }, { 비목: '간접비', 세세목: '' }]));
   assert.deepEqual(cats.map((c) => [c.세세목, c.비목순번, c.세세목순번]),

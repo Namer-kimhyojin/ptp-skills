@@ -630,7 +630,7 @@ def google_project(setup: dict, chk: dict) -> dict:
            if f"F{r}" in codes and codes[f"F{r}"].value not in (None, "")]
     return {"사업명": setup["사업명"].strip(), "연도": head["연도"], "기간": [str(x) for x in setup["사업기간"]],
             "제목": head["제목"], "기간문구": head["기간문구"], "사업비문구": head["사업비문구"],
-            "재원": list(chk["funds"]), "재원예산": dict(chk["funds"]), "지급방법": pay, "출처": setup.get("출처") or "", "줄재원": bool(chk["line_funds"]),
+            "사업정보": chk["info"], "재원": list(chk["funds"]), "재원예산": dict(chk["funds"]), "지급방법": pay, "출처": setup.get("출처") or "", "줄재원": bool(chk["line_funds"]),
             "lines": [{"비목": x["비목"], "세목": x["세목"], "세세목": x["세세목"], "재단계정": x.get("재단계정") or "",
                        "예산": x["예산"], "재원": x.get("재원") or {}, "근거": x.get("근거") or ""} for x in chk["lines"]]}
 

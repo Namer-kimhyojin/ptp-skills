@@ -136,6 +136,16 @@ function balance(cat, rows, amount) {
   return { budget: budget, entered: entered, after: budget - entered - (Number(amount) || 0) };
 }
 
+/** 같은 지급처(띄어쓰기·기호 무시)·금액·거래일인 행(거래일이 빈 쪽은 같은 것으로). 없으면 null — 점검의 '중복 의심'과 같은 기준 */
+function findDuplicate(rows, form) {
+  var key = payeeKey(form.지급처), d = isoDate(form.거래일);
+  if (!key || !isNum(form.금액)) return null;
+  return rows.filter(function (r) {
+    var rd = isoDate(r.거래일);
+    return payeeKey(r.지급처) === key && r.금액 === form.금액 && (!d || !rd || rd === d);
+  })[0] || null;
+}
+
 function money(v) {
   return isNum(v) ? Math.round(v).toLocaleString('en-US') : String(blank(v) ? 0 : v);
 }
