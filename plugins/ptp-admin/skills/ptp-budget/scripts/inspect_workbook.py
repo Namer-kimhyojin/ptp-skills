@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from budget_model import LEDGER_ALIASES, LEDGER_KEYS, BudgetLine, Layout, build_categories  # noqa: E402
-from xlsx_io import Book, col_to_idx, idx_to_col, serial_to_date, split_ref  # noqa: E402
+from xlsx_io import Book, col_to_idx, idx_to_col, serial_to_date, split_ref, run_cli  # noqa: E402
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -184,8 +184,12 @@ def _vlookup_args(f: str) -> list[int]:
     return out
 
 
+_TOTAL_LABEL = re.compile(r".{0,20}?(?:합\s*계|소\s*계)(?:\s*\(.*\))?")  # 예: 합계, 총 합계, 인건비 소계, 합계(A+B)
+
+
 def find_formula_issues(book: Book, layout: Layout) -> list[dict]:
     issues, seen = [], set()
+    tables = book.tables()
 
     def add(sheet, cell, kind, detail):
         key = (sheet, re.sub(r"\d+", "", cell), kind) if kind == "vlookup_approx" else (sheet, cell, kind)
@@ -205,14 +209,16 @@ def find_formula_issues(book: Book, layout: Layout) -> list[dict]:
         for m in re.finditer(r"<x14:dataValidation\b.*?<xm:f>([^<]*#REF![^<]*)</xm:f>.*?<xm:sqref>([^<]*)</xm:sqref>", xml, re.S):
             add(sheet, m.group(2), "ref_error", f"데이터 유효성 목록 참조가 끊김({m.group(1)})")
 
-        # 합계·소계 행의 숫자 고정
+        # 합계·소계 행의 숫자 고정. 칸 하나가 통째로 'OO 합계'·'소계' 같은 이름표인 행만 본다
+        # (내용에 '합계'가 든 집행 행을 합계 행으로 오인하지 않게, 표 데이터 행은 빼고)
+        in_table = {r for t in tables.values() if t.sheet == sheet for r in range(t.first_row, t.last_row + 1)}
         rows: dict[int, dict] = {}
         for ref, c in cells.items():
             col, r = split_ref(ref)
             rows.setdefault(r, {})[col] = c
         for r, rc in sorted(rows.items()):
-            label = " ".join(str(c.value) for c in rc.values() if isinstance(c.value, str))
-            if not re.search(r"합\s*계|소계", label):
+            if r in in_table or not any(isinstance(c.value, str) and _TOTAL_LABEL.fullmatch(c.value.strip())
+                                        for c in rc.values()):
                 continue
             has_f = any(c.formula for c in rc.values())
             for col, c in sorted(rc.items(), key=lambda kv: col_to_idx(kv[0])):
@@ -264,4 +270,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run_cli(main)

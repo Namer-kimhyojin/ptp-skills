@@ -47,7 +47,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from budget_model import LEDGER_KEYS, _has_data  # noqa: E402
 from inspect_workbook import DATE_KEYS, inspect  # noqa: E402
 from organize_evidence import link_formula  # noqa: E402
-from xlsx_io import Book, Editor, Formula, LockedError, _esc, backup, col_to_idx, idx_to_col, is_locked, split_ref  # noqa: E402
+from xlsx_io import Book, Editor, Formula, LockedError, _esc, backup, col_to_idx, idx_to_col, is_locked, locked_message, split_ref, run_cli  # noqa: E402
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -58,7 +58,6 @@ for _s in (sys.stdout, sys.stderr):
 TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "template.xlsx"
 STATUS, LEDGER, CODES, SPEND, BASIS = "집행현황", "집행내역", "비고", "지출분석", "예산근거"
 AUTO_COLS = ("연번", "비목", "세목")  # 새 표 수식이 채우는 열
-LOCKED_MSG = "엑셀에서 파일을 닫은 뒤 다시 실행하세요"
 FIRST = 8          # 집행현황 첫 세세목 줄
 MAX_FUNDS = 4      # 비고 시트 재원 표 자리(F4:F7)
 
@@ -564,7 +563,7 @@ def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = 
         if not replace:
             raise FileExistsError(f"{out} 이(가) 이미 있습니다. 다시 만들려면 --replace(기존 집행내역을 옮김)를 주세요")
         if is_locked(out):
-            raise LockedError(LOCKED_MSG)
+            raise LockedError(locked_message(out))
         old = inspect(out)
     chk = check_setup(setup)
     if chk["problems"]:
@@ -757,4 +756,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run_cli(main)

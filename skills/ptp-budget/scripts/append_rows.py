@@ -13,7 +13,7 @@ items.json 항목(파일 1개 = 1행):
 새 행: 금액=합계, 전표제출=결재일=등록일(기본 오늘), 거래일(사용일자) 열=거래일, 재원구분 열=재원,
       내용='적요 [거래 날짜] (공급가 n / 부가세 m)' (거래일 열이 있으면 [거래 날짜]는 생략),
       비고=증빙 파일 링크. 쓰기 전 백업/ 폴더에 원본을 남긴다. 엑셀이 열려 있으면 종료코드 2.
-changes.json: {"세세목": 변경 예산액, ...}
+changes.json: {"세세목": 변경 예산액, ...}  (값을 null 로 주면 그 세세목의 변경(안)을 지운다)
 """
 from __future__ import annotations
 
@@ -27,8 +27,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from budget_model import PAY_METHODS, Layout, evidence_relpath, find_duplicates  # noqa: E402
 from inspect_workbook import inspect  # noqa: E402
-from organize_evidence import link_formula, register  # noqa: E402
-from xlsx_io import Book, Editor, LayoutError, LockedError, backup, is_locked  # noqa: E402
+from organize_evidence import LONG_PATH, link_formula, path_problem, register  # noqa: E402
+from xlsx_io import Book, Editor, LayoutError, LockedError, backup, is_locked, locked_message, run_cli  # noqa: E402
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -36,10 +36,9 @@ for _s in (sys.stdout, sys.stderr):
     except Exception:
         pass
 
-LOCKED_MSG = "엑셀에서 파일을 닫은 뒤 다시 실행하세요"
 
 
-HARD = {"합계(원 단위 정수)", "거래일(YYYY-MM-DD)", "증빙 파일"}  # 이 사유가 있으면 쓰지 않는다(나머지는 확인 필요 표시만)
+HARD = {"합계(원 단위 정수)", "거래일(YYYY-MM-DD)", "증빙 파일", LONG_PATH}  # 이 사유가 있으면 쓰지 않는다(나머지는 확인 필요 표시만)
 
 
 def _problems(it: dict) -> list[str]:
@@ -72,6 +71,12 @@ def check(xlsx: Path, items: list[dict]) -> list[dict]:
         probs = _problems(it)
         if "재원구분" in layout.ledger_cols and not it.get("재원"):
             probs.append("재원(국비·시비 등)")
+        cat = layout.category(it.get("세세목") or "")
+        if cat and "합계(원 단위 정수)" not in probs and "거래일(YYYY-MM-DD)" not in probs and it.get("file"):
+            rel = evidence_relpath(cat, 9999, date.fromisoformat(it["거래일"]), it.get("지급처") or "", it["합계"],
+                                   Path(it["file"]).suffix)  # 연번 자리는 늘 네 자리
+            if path_problem(Path(xlsx).resolve().parent, rel, margin=4):
+                probs.append(LONG_PATH)
         if not layout.category(it.get("세세목") or ""):
             state = "세세목 없음"
         elif i in dups:
@@ -97,7 +102,7 @@ def _content(it: dict, tag: bool = True) -> str:
 def apply(xlsx: Path, items: list[dict], on: date, now: datetime) -> dict:
     xlsx = Path(xlsx)
     if is_locked(xlsx):
-        raise LockedError(LOCKED_MSG)
+        raise LockedError(locked_message(xlsx))
     checked = check(xlsx, items)
     blocked = [f"#{i + 1} {c['상태']}" for i, c in enumerate(checked)
                if c["상태"] == "세세목 없음" or (c["상태"].startswith("중복") and not c.get("force"))]
@@ -146,7 +151,7 @@ def apply(xlsx: Path, items: list[dict], on: date, now: datetime) -> dict:
 def set_change(xlsx: Path, changes: dict[str, int], now: datetime) -> dict:
     xlsx = Path(xlsx)
     if is_locked(xlsx):
-        raise LockedError(LOCKED_MSG)
+        raise LockedError(locked_message(xlsx))
     r = inspect(xlsx)
     L = r["layout"]
     col = L["status_cols"].get("변경예산액")
@@ -156,11 +161,16 @@ def set_change(xlsx: Path, changes: dict[str, int], now: datetime) -> dict:
     unknown = [k for k in changes if k not in rows]
     if unknown:
         raise ValueError("집행현황에 없는 세세목: " + ", ".join(unknown))
+    bad = [k for k, v in changes.items()
+           if v is not None and (isinstance(v, bool) or not isinstance(v, (int, float)) or v != int(v) or v < 0)]
+    if bad:
+        raise ValueError("변경 예산액은 0 이상의 원 단위 정수(지우려면 null)여야 합니다: " + ", ".join(bad))
     bak = backup(xlsx, now)
     e = Editor(xlsx)
-    e.set_cells(L["status_sheet"], {f"{col}{rows[k]}": int(v) for k, v in changes.items()})
+    e.set_cells(L["status_sheet"], {f"{col}{rows[k]}": None if v is None else int(v) for k, v in changes.items()})
     e.save(xlsx)
-    return {"changed": len(changes), "backup": str(bak)}
+    return {"changed": sum(v is not None for v in changes.values()),
+            "cleared": sum(v is None for v in changes.values()), "backup": str(bak)}
 
 
 def table_md(checked: list[dict]) -> str:
@@ -210,4 +220,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run_cli(main)
