@@ -1,5 +1,5 @@
-// ptp-budget 시트 메뉴: 구글 호출(시트·드라이브·잠금). lib.js 의 함수를 쓴다. Apps Script 전역 함수 파일.
-// 시트 구성(create --google 이 만든다):
+// ptp-budget 시트 메뉴: 구글 호출(시트·드라이브·잠금). lib.js·sheets.js 의 함수를 쓴다. Apps Script 전역 함수 파일.
+// 시트 구성('처음 설정'이 빈 스프레드시트에 sheets.js 계획대로 만든다, 사업 정보 = PROJECT):
 //   집행내역 1행 = 머리글(연번·비목·세목·세세목·금액·내용·거래일·전표제출·결재일·지급방법·지급처·재원구분·비고·입력자·입력시각)
 //   _구성(숨김) 1행 = 머리글, 2행부터 [비목, 세목, 세세목, 예산, 변경예산, , 지급방법 목록, 재원 목록]
 
@@ -165,20 +165,70 @@ function setup() {
   var lock = LockService.getDocumentLock();
   if (!lock.tryLock(30000)) throw new Error(LOCK_MSG);
   var root;
-  try { root = root_(true); } finally { lock.releaseLock(); }
+  try {
+    if (!ss.getSheetByName(LEDGER)) build_(); // 이미 만든 시트는 다시 눌러도 건드리지 않는다
+    root = root_(true);
+  } finally { lock.releaseLock(); }
   user_();
   var cfg = ss.getSheetByName(CONFIG);
   if (cfg) cfg.hideSheet(); // 메뉴가 읽는 표 — 사람이 고칠 일 없음
-  var sum = ss.getSheetByName(SUMMARY);
-  if (sum) {
-    ss.setActiveSheet(sum);
-    ss.moveActiveSheet(1);
-    // 비목 줄(8행부터 빈 줄 전까지) 막대 = 집행률
-    for (var r = 8; String(sum.getRange(r, 1).getValues()[0][0] || '') !== ''; r++) {
-      sum.getRange(r, 6).setFormula('=SPARKLINE(E' + r + ',{"charttype","bar";"max",1})');
-    }
-  }
   SpreadsheetApp.getUi().alert('설정 완료: 증빙 폴더 = ' + root.getName() + '\n증빙 폴더는 담당자·팀장에게만 공유하세요(링크 공개 금지).');
+}
+
+/** 계획 칸 값 → setValues 값: 수식은 그대로, 수식으로 읽힐 글은 글로 */
+function planValue_(v) {
+  if (v && typeof v === 'object') return v.f;
+  return v === undefined || v === null ? '' : text_(v);
+}
+
+/** 빈 스프레드시트에 시트를 만든다(PROJECT = 스킬이 스크립트에 넣은 사업 정보) */
+function build_() {
+  if (typeof PROJECT === 'undefined') {
+    throw new Error('이 스크립트에는 사업 정보가 없습니다. 스킬에서 만든 사업비메뉴.gs 를 붙여넣으세요(init_workbook.py google)');
+  }
+  var ss = ss_();
+  var specs = sheetPlan(PROJECT);
+  specs.forEach(function (s) {
+    var sh = ss.getSheetByName(s.name) || ss.insertSheet(s.name);
+    var w = Math.max.apply(null, s.rows.map(function (r) { return r.length; }).concat([1]));
+    var grid = s.rows.map(function (r) {
+      var line = [];
+      for (var j = 0; j < w; j++) line.push(planValue_(r[j]));
+      return line;
+    });
+    sh.getRange(1, 1, grid.length, w).setValues(grid);
+    s.formats.forEach(function (f) { sh.getRange(f[0]).setNumberFormat(f[1]); });
+    s.merges.forEach(function (a) { sh.getRange(a).merge(); });
+    s.bold.forEach(function (a) { sh.getRange(a).setFontWeight('bold'); });
+    if (s.freeze) sh.setFrozenRows(s.freeze);
+    s.validations.forEach(function (v) {
+      var b = SpreadsheetApp.newDataValidation();
+      if (v.list) b = b.requireValueInList(v.list, true);
+      else if (v.ref) b = b.requireValueInRange(ss.getRange(v.ref), true);
+      else if (v.date) b = b.requireDate();
+      else if (v.positive) b = b.requireNumberGreaterThan(0);
+      sh.getRange(v.range).setDataValidation(b.setAllowInvalid(!!v.allowInvalid).build());
+    });
+    s.warn.forEach(function (a) { sh.getRange(a).protect().setWarningOnly(true); });
+    if (s.red.length) {
+      var rules = sh.getConditionalFormatRules();
+      s.red.forEach(function (x) {
+        rules.push(SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(x.formula).setFontColor('#c5221f')
+          .setRanges([sh.getRange(x.range)]).build());
+      });
+      sh.setConditionalFormatRules(rules);
+    }
+    if (s.banding) {
+      try { sh.getRange(s.banding).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY); } catch (e) { /* 이미 줄무늬 */ }
+    }
+  });
+  var names = specs.map(function (s) { return s.name; });
+  specs.forEach(function (s, i) { ss.setActiveSheet(ss.getSheetByName(s.name)); ss.moveActiveSheet(i + 1); });
+  ss.getSheets().forEach(function (sh) { // 새 스프레드시트의 빈 '시트1'
+    if (names.indexOf(sh.getName()) < 0 && sh.getLastRow() === 0 && sh.getLastColumn() === 0) ss.deleteSheet(sh);
+  });
+  specs.forEach(function (s) { if (s.hidden) ss.getSheetByName(s.name).hideSheet(); }); // 순서를 바꾼 뒤 숨긴다(활성화하면 다시 보임)
+  ss.setActiveSheet(ss.getSheetByName(names[0]));
 }
 
 function showEntryForm() {

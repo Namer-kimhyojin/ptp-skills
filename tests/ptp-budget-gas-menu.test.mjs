@@ -267,16 +267,13 @@ test('점검: 점검결과 시트에 기록', () => {
   assert.ok(n >= 2); // 2행: 전표제출 없음·증빙 링크 없음
 });
 
-test('처음 설정: 증빙 폴더·_구성 숨김·요약 맨 앞·비목 막대', () => {
+test('처음 설정: 시트가 이미 있으면 만들지 않고 증빙 폴더·_구성 숨김만', () => {
   const w = world();
+  const names = w.sheets.map((x) => x.name);
   w.ctx.setup();
   assert.ok(w.project.path(['증빙']));
-  assert.equal(w.sheets[0].name, '요약');
+  assert.deepEqual(w.sheets.map((x) => x.name), names); // 집행내역이 있으면 다시 만들지 않는다(PROJECT 없이도)
   assert.equal(w.sheets.find((x) => x.name === '_구성').hidden, true);
-  const sum = w.sheets[0];
-  assert.equal(sum.f[7][5], '=SPARKLINE(E8,{"charttype","bar";"max",1})');
-  assert.equal(sum.f[8][5], '=SPARKLINE(E9,{"charttype","bar";"max",1})');
-  assert.equal(sum.f[9] && sum.f[9][5], undefined); // 빈 줄에서 멈춤
   w.ctx.setup(); // 두 번 해도 폴더 하나
   assert.equal(w.project.folders.filter((f) => f.name === '증빙').length, 1);
 });

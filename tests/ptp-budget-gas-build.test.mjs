@@ -1,0 +1,270 @@
+// ptp-budget 구글 시트판: 빈 스프레드시트에 시트를 새로 만드는 계획(sheets.js)과 처음 설정(gas.js).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const read = (p) => fs.readFileSync(new URL(`../skills/ptp-budget/google/${p}`, import.meta.url), 'utf8');
+
+// 가짜 값. 줄 순서: 직접비 8~10행 + 소계 11행, 간접비 12~14행 + 소계 15행, 합계 16행
+const LINES = [
+  ['직접비', '운영', '행사 대행', 50000000], ['직접비', '운영', '장소 임차', 10000000], ['직접비', '홍보', '홍보물 제작', 5000000],
+  ['간접비', '인건비', '참여인력 인건비', 30000000], ['간접비', '경비', '회의비', 2000000], ['간접비', '경비', '국내여비', 3000000],
+];
+const PROJECT = {
+  사업명: 'OO 지원 사업', 연도: 2026, 기간: ['2026-03-01', '2026-12-31'],
+  제목: '■ OO 지원 사업 (2026년도)', 기간문구: '       - 사업기간 : 2026. 3. 1. ~ 2026. 12. 31. (10개월)',
+  사업비문구: '       - 사업비 : (국비) 60백만원, (시비) 40백만원',
+  재원: ['국비', '시비'], 지급방법: ['세금계산서', '계좌이체', '카드', '지로'], 출처: '계획서.pdf', 줄재원: false,
+  lines: LINES.map(([a, b, c, d]) => ({ 비목: a, 세목: b, 세세목: c, 재단계정: '', 예산: d, 재원: {}, 근거: '계획서 예산표' })),
+};
+
+function load(extra = '') {
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(read('lib.js') + '\n' + read('sheets.js') + '\n' + extra, ctx);
+  return ctx;
+}
+const plan = (p = PROJECT) => JSON.parse(JSON.stringify(load().sheetPlan(JSON.parse(JSON.stringify(p))))); // vm 밖 배열로
+const sheet = (pl, name) => pl.find((s) => s.name === name);
+const cell = (s, a1) => {
+  const m = /^([A-Z]+)(\d+)$/.exec(a1);
+  const col = m[1].split('').reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+  const v = (s.rows[Number(m[2]) - 1] || [])[col - 1];
+  return v && typeof v === 'object' ? v.f : v;
+};
+
+test('시트 순서: 요약·집행현황·집행내역·예산근거·_구성(숨김)', () => {
+  const pl = plan();
+  assert.deepEqual(pl.map((s) => s.name), ['요약', '집행현황', '집행내역', '예산근거', '_구성']);
+  assert.equal(sheet(pl, '_구성').hidden, true);
+});
+
+test('집행내역 머리글: 재원 2가지면 재원구분, 비목·세목은 머리글 칸의 배열 수식', () => {
+  const s = sheet(plan(), '집행내역');
+  const head = s.rows[0].map((v) => (v && typeof v === 'object' ? v.label : v));
+  assert.deepEqual(head, ['연번', '비목', '세목', '세세목', '금액', '내용', '거래일', '전표제출', '결재일', '지급방법', '지급처', '재원구분', '비고', '입력자', '입력시각']);
+  assert.match(cell(s, 'B1'), /^=\{"비목";ARRAYFORMULA\(IF\(D2:D="","",IFERROR\(VLOOKUP\(D2:D,\{'_구성'!C2:C,'_구성'!A2:B\},2,FALSE\),"미분류"\)\)\)\}$/);
+  assert.match(cell(s, 'C1'), /,3,FALSE\)/);
+  assert.equal(s.freeze, 1);
+  assert.ok(s.warn.includes('B2:C'), '자동 열은 고치면 경고');
+  const v = Object.fromEntries(s.validations.map((x) => [x.range, x]));
+  assert.equal(v['D2:D'].ref, "'_구성'!$C$2:$C$7");
+  assert.deepEqual(v['J2:J'].list, ['세금계산서', '계좌이체', '카드', '지로']);
+  assert.deepEqual(v['L2:L'].list, ['국비', '시비']);
+  assert.equal(v['G2:G'].date, true);
+  assert.equal(v['E2:E'].positive, true);
+});
+
+test('재원이 1가지면 재원구분 열 없음', () => {
+  const s = sheet(plan({ ...PROJECT, 재원: ['국비'] }), '집행내역');
+  assert.ok(!s.rows[0].includes('재원구분'));
+  assert.equal(s.rows[0][11], '비고');
+});
+
+test('집행현황: 열 전체 범위 SUMIFS(표 밖 행도 잡힘), 소계·합계 행', () => {
+  const s = sheet(plan(), '집행현황');
+  assert.equal(cell(s, 'A1'), '■ OO 지원 사업 (2026년도)');
+  assert.match(cell(s, 'A3'), /사업기간 : 2026\. 3\. 1\. ~ 2026\. 12\. 31\./);
+  assert.deepEqual(['C6', 'E7', 'G7', 'J7', 'M7'].map((a) => cell(s, a)), ['세세목', '예산액', '집행액', '집행예정', '예산액']);
+  assert.equal(cell(s, 'C8'), '행사 대행');
+  assert.equal(cell(s, 'E8'), 50000000);
+  assert.equal(cell(s, 'G8'), '=SUMIFS(집행내역!$E:$E,집행내역!$D:$D,$C8,집행내역!$H:$H,"<>")');
+  assert.equal(cell(s, 'B11'), '직접비 소계');
+  assert.equal(cell(s, 'E11'), '=SUM(E8:E10)');
+  assert.equal(cell(s, 'C13'), '회의비');
+  assert.equal(cell(s, 'A16'), '합 계');
+  assert.equal(cell(s, 'E16'), '=E11+E15');
+  assert.equal(cell(s, 'N13'), '=IF(M13="",E13,M13)-G13-J13');
+  assert.ok(s.merges.includes('A8:A11') && s.merges.includes('B8:B9') && s.merges.includes('A16:C16'));
+  assert.ok(s.red.some((r) => r.range === 'H8:H16' && r.formula === '=$H8<0'));
+});
+
+test('_구성: 예산·변경예산은 집행현황 칸을 따라간다', () => {
+  const s = sheet(plan(), '_구성');
+  assert.deepEqual(s.rows[0], ['비목', '세목', '세세목', '예산', '변경예산', '', '지급방법', '재원']);
+  assert.deepEqual(s.rows[1].slice(0, 3), ['직접비', '운영', '행사 대행']);
+  assert.equal(cell(s, 'D2'), '=집행현황!E8');
+  assert.equal(cell(s, 'E6'), '=IF(집행현황!M13="","",집행현황!M13)'); // 회의비 = 13행
+  assert.deepEqual([cell(s, 'G2'), cell(s, 'H2'), cell(s, 'H3')], ['세금계산서', '국비', '시비']);
+});
+
+test('요약: 합계·비목 소계를 가리키고 막대·경고 수식', () => {
+  const s = sheet(plan(), '요약');
+  assert.equal(cell(s, 'A1'), 'OO 지원 사업');
+  assert.equal(cell(s, 'B5'), '=집행현황!E16');
+  assert.equal(cell(s, 'C5'), '=집행현황!G16');
+  assert.match(cell(s, 'F5'), /DATE\(2026,3,1\)/);
+  assert.deepEqual([cell(s, 'A8'), cell(s, 'B8'), cell(s, 'C9')], ['직접비', '=집행현황!E11', '=집행현황!G15']);
+  assert.equal(cell(s, 'F8'), '=SPARKLINE(E8,{"charttype","bar";"max",1})');
+  const flat = s.rows.flat().map((v) => (v && typeof v === 'object' ? v.f : String(v))).join(' ');
+  assert.match(flat, /COUNTIFS\(집행내역!D:D,"<>",집행내역!H:H,""\)/);
+  assert.ok(s.formats.some(([r, f]) => r === 'E5:F' && /%/.test(f)));
+});
+
+test('예산근거: 줄마다 예산·근거, 합계', () => {
+  const s = sheet(plan(), '예산근거');
+  assert.deepEqual(s.rows[0], ['출처', '계획서.pdf']);
+  assert.deepEqual(s.rows[2], ['순번', '비목', '세목', '세세목', '예산', '재단계정', '근거']);
+  assert.deepEqual(s.rows[3], [1, '직접비', '운영', '행사 대행', 50000000, '', '계획서 예산표']);
+  assert.deepEqual(s.rows.at(-1).slice(0, 5), ['합계', '', '', '', 100000000]);
+});
+
+// ---------- 처음 설정: 빈 스프레드시트에 만들기 ----------
+
+function blankWorld() {
+  const log = [];
+  const sheets = [];
+  const mk = (name) => {
+    const sh = {
+      name, v: {}, f: {}, hidden: false, prot: [], dv: {}, fmt: {}, merges: [], frozen: 0, cf: [],
+      getName: () => name,
+      getLastRow: () => Math.max(0, ...Object.keys(sh.v).map((k) => Number(k.split(',')[0]))),
+      getLastColumn: () => Math.max(0, ...Object.keys(sh.v).map((k) => Number(k.split(',')[1]))),
+      getRange: (a, b, nr = 1, nc = 1) => {
+        const key = typeof a === 'string' ? a : `${a},${b},${nr},${nc}`;
+        return {
+          setValues: (g) => g.forEach((line, i) => line.forEach((x, j) => {
+            const k = `${a + i},${b + j}`;
+            if (typeof x === 'string' && x[0] === '=') { // 수식: 값은 계산 결과(머리글 배열 수식이면 머리글 글자)
+              sh.f[k] = x;
+              sh.v[k] = (/^=\{"([^"]+)";/.exec(x) || [])[1] || '(계산값)';
+            } else if (x !== '') sh.v[k] = x;
+          })),
+          getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => sh.v[`${a + i},${b + j}`] ?? '')),
+          getFormulas: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => sh.f[`${a + i},${b + j}`] ?? '')),
+          getRichTextValues: () => Array.from({ length: nr }, () => Array.from({ length: nc }, () => ({ getLinkUrl: () => null }))),
+          setFormula: (f) => { sh.f[`${a},${b}`] = f; sh.v[`${a},${b}`] = '(계산값)'; },
+          setNumberFormat: (f) => { sh.fmt[key] = f; return this; },
+          merge: () => { sh.merges.push(key); },
+          setFontWeight: () => {},
+          setBackground: () => {},
+          setDataValidation: (rule) => { sh.dv[key] = rule; },
+          protect: () => { const p = { range: key, warn: false, setWarningOnly(w) { this.warn = w; return this; } }; sh.prot.push(p); return p; },
+          applyRowBanding: () => {},
+        };
+      },
+      setFrozenRows: (n) => { sh.frozen = n; },
+      hideSheet: () => { sh.hidden = true; },
+      setColumnWidth: () => {},
+      getConditionalFormatRules: () => sh.cf.slice(),
+      setConditionalFormatRules: (r) => { sh.cf = r; },
+    };
+    return sh;
+  };
+  sheets.push(mk('시트1'));
+  const state = { active: null, alerts: [], props: {} };
+  const builder = () => {
+    const rule = {};
+    const b = {
+      requireValueInList: (l) => { rule.list = l; return b; },
+      requireValueInRange: (r) => { rule.ref = r; return b; },
+      requireDate: () => { rule.date = true; return b; },
+      requireNumberGreaterThan: (n) => { rule.gt = n; return b; },
+      setAllowInvalid: (x) => { rule.allowInvalid = x; return b; },
+      setHelpText: () => b,
+      whenFormulaSatisfied: (f) => { rule.formula = f; return b; },
+      setFontColor: () => b,
+      setRanges: (r) => { rule.ranges = r; return b; },
+      build: () => rule,
+    };
+    return b;
+  };
+  const evid = { getId: () => 'root1', getName: () => '증빙', isTrashed: () => false };
+  const folder = { getFoldersByName: () => ({ hasNext: () => false }), createFolder: () => evid };
+  const ss = {
+    getId: () => 'ss1',
+    getSheetByName: (n) => sheets.find((s) => s.name === n) || null,
+    getSheets: () => sheets.slice(),
+    insertSheet: (n) => { const s = mk(n); sheets.push(s); return s; },
+    deleteSheet: (s) => { sheets.splice(sheets.indexOf(s), 1); log.push(['delete', s.name]); },
+    getRange: (a1) => ({ a1 }),
+    setSpreadsheetTimeZone: () => {},
+    getSpreadsheetTimeZone: () => 'Asia/Seoul',
+    setActiveSheet: (s) => { state.active = s; return s; },
+    moveActiveSheet: (pos) => { sheets.splice(sheets.indexOf(state.active), 1); sheets.splice(pos - 1, 0, state.active); },
+  };
+  const ctx = {
+    SpreadsheetApp: {
+      getActiveSpreadsheet: () => ss, flush: () => {},
+      newDataValidation: builder, newConditionalFormatRule: builder,
+      BandingTheme: { LIGHT_GREY: 'g' },
+      getUi: () => ({ alert: (t) => state.alerts.push(t) }),
+    },
+    DriveApp: { getFolderById: () => evid, getFileById: () => ({ getParents: () => ({ hasNext: () => true, next: () => folder }) }), getRootFolder: () => folder },
+    LockService: { getDocumentLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
+    PropertiesService: {
+      getDocumentProperties: () => ({ getProperty: (k) => state.props[k] ?? null, setProperty: (k, v) => { state.props[k] = v; } }),
+      getUserProperties: () => ({ getProperty: () => null, setProperty: () => {} }),
+    },
+    Session: { getActiveUser: () => ({ getEmail: () => '담당자A' }) },
+    Utilities: { formatDate: () => '2026-12-08 10:00' },
+  };
+  return { ctx, sheets, state, log };
+}
+
+function run(w, project) {
+  vm.createContext(w.ctx);
+  const pj = project === undefined ? '' : `var PROJECT = ${JSON.stringify(project)};`;
+  vm.runInContext(read('lib.js') + '\n' + read('sheets.js') + '\n' + read('gas.js') + '\n' + pj, w.ctx);
+}
+
+test('처음 설정: 빈 시트에 시트를 만들고 빈 시트1은 지우고 _구성은 숨긴다', () => {
+  const w = blankWorld();
+  run(w, PROJECT);
+  w.ctx.setup();
+  assert.deepEqual(w.sheets.map((s) => s.name), ['요약', '집행현황', '집행내역', '예산근거', '_구성']);
+  const by = Object.fromEntries(w.sheets.map((s) => [s.name, s]));
+  assert.equal(by['_구성'].hidden, true);
+  assert.equal(by['집행내역'].v['1,1'], '연번');
+  assert.equal(by['집행내역'].v['1,2'], '비목');
+  assert.match(by['집행내역'].f['1,2'], /^=\{"비목";ARRAYFORMULA/);
+  assert.equal(by['집행현황'].f['8,7'], '=SUMIFS(집행내역!$E:$E,집행내역!$D:$D,$C8,집행내역!$H:$H,"<>")');
+  assert.equal(by['집행내역'].frozen, 1);
+  assert.equal(by['집행내역'].dv['D2:D'].ref.a1, "'_구성'!$C$2:$C$7");
+  assert.equal(by['집행내역'].prot[0].warn, true);
+  assert.ok(by['집행현황'].merges.includes('A8:A11'));
+  assert.equal(by['집행현황'].cf.length, 2);
+  assert.match(w.state.alerts[0], /설정 완료/);
+});
+
+test('처음 설정을 다시 눌러도 만든 시트를 덮어쓰지 않는다', () => {
+  const w = blankWorld();
+  run(w, PROJECT);
+  w.ctx.setup();
+  const L = w.sheets.find((s) => s.name === '집행내역');
+  L.v['2,4'] = '회의비';
+  w.ctx.setup();
+  assert.equal(L.v['2,4'], '회의비');
+  assert.equal(w.sheets.length, 5);
+});
+
+test('글로 들어갈 칸이 =, +, - 로 시작하면 글로 둔다', () => {
+  const w = blankWorld();
+  run(w, { ...PROJECT, lines: PROJECT.lines.map((x, i) => (i === 0 ? { ...x, 세세목: '-행사 대행' } : x)) });
+  w.ctx.setup();
+  const st = w.sheets.find((s) => s.name === '집행현황');
+  assert.equal(st.v['8,3'], "'-행사 대행");
+});
+
+test('사업 정보 없이 붙여넣은 스크립트로는 빈 시트에 만들지 않고 안내', () => {
+  const w = blankWorld();
+  run(w);
+  assert.throws(() => w.ctx.setup(), /스킬에서 만든 사업비메뉴\.gs/);
+  assert.deepEqual(w.sheets.map((s) => s.name), ['시트1']);
+});
+
+test('만든 집행내역에 바로 저장된다(첫 줄 = 2행, 연번 1)', () => {
+  const w = blankWorld();
+  run(w, PROJECT);
+  w.ctx.setup();
+  // _구성 예산 칸은 실제 시트에선 수식 값 — 여기선 숫자를 넣어 둔다
+  const cfg = w.sheets.find((s) => s.name === '_구성');
+  for (let r = 2; r <= 7; r++) cfg.v[`${r},4`] = LINES[r - 2][3];
+  const res = w.ctx.saveEntry({ 세세목: '회의비', 거래일: '2026-03-15', 지급처: '가나식당', 금액: 84000, 내용: '다과', 지급방법: '카드', 재원구분: '국비', files: [] });
+  assert.deepEqual([res.row, res.연번], [2, 1]);
+  const L = w.sheets.find((s) => s.name === '집행내역');
+  assert.equal(L.v['2,4'], '회의비');
+  assert.equal(L.v['2,12'], '국비');
+  assert.match(L.f['1,2'], /^=\{"비목"/); // 머리글 배열 수식은 그대로
+});

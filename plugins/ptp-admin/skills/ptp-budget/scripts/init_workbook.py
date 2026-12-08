@@ -8,6 +8,7 @@
   python init_workbook.py diff     setup.json 사업비.xlsx [--rename r.json] [--out changes.json]
                                    # 새 계획 ↔ 현재 파일 → 예산변경(안)
   python init_workbook.py accounts 옛사업비.xlsx > 계정표.json    # 세세목 → 재단계정
+  python init_workbook.py google   setup.json 구글폴더             # 구글 시트판: 메뉴 스크립트·설치 안내
 
 setup.json
   {"사업명": "OO 지원 사업", "사업기간": ["2026-03-01", "2026-12-31"], "연도": 2026,
@@ -374,6 +375,18 @@ def _status_rows(lines: list[dict], xml: str) -> tuple[str, list[str], int]:
     return "".join(rows), merges, t
 
 
+def _header_texts(setup: dict, chk: dict) -> dict:
+    """집행현황 맨 위 제목·사업기간·사업비 문구(inspect 가 사업기간 문구를 읽는다)."""
+    start, end = _date(setup["사업기간"][0]), _date(setup["사업기간"][1])
+    year = int(setup.get("연도") or start.year)
+    funds = chk["funds"]
+    money = ", ".join(f"({k}) {_money(v)}" for k, v in funds.items()) if funds else _money(chk["total"])
+    return {"연도": year, "제목": f"■ {setup['사업명'].strip()} ({year}년도)",
+            "기간문구": f"       - 사업기간 : {start.year}. {start.month}. {start.day}. ~ {end.year}. {end.month}. {end.day}. "
+                     f"({_months(start, end)}개월)",
+            "사업비문구": f"       - 사업비 : {money}"}
+
+
 def _write_status(ed: Editor, setup: dict, chk: dict) -> int:
     part = ed._book().sheet_part(STATUS)
     xml = ed._get(part)
@@ -395,16 +408,9 @@ def _write_status(ed: Editor, setup: dict, chk: dict) -> int:
     xml = xml[:k] + tail
     ed._put(part, Editor._fix_dimension(xml))
 
-    start, end = _date(setup["사업기간"][0]), _date(setup["사업기간"][1])
-    year = int(setup.get("연도") or start.year)
-    funds = chk["funds"]
-    money = ", ".join(f"({k}) {_money(v)}" for k, v in funds.items()) if funds else _money(chk["total"])
-    ed.set_cells(STATUS, {
-        "A1": f"■ {setup['사업명'].strip()} ({year}년도)",
-        "A3": f"       - 사업기간 : {start.year}. {start.month}. {start.day}. ~ {end.year}. {end.month}. {end.day}. "
-              f"({_months(start, end)}개월)",
-        "A4": f"       - 사업비 : {money}",
-    })
+    head = _header_texts(setup, chk)
+    ed.set_cells(STATUS, {"A1": head["제목"], "A3": head["기간문구"], "A4": head["사업비문구"]})
+    year = head["연도"]
     wb = ed._get("xl/workbook.xml")
     ed._put("xl/workbook.xml", re.sub(r"(집행현황!\$A\$1:\$L\$)\d+", rf"\g<1>{t}", wb))
     return year
@@ -444,15 +450,13 @@ def _write_codes(ed: Editor, chk: dict) -> int:
     return last
 
 
-def _write_ledger(ed: Editor, chk: dict, codes_last: int, google: bool = False) -> None:
-    """집행내역 표에 거래일(항상)·재원구분(재원 2가지 이상)·입력자·입력시각(구글판) 열을 붙이고 세세목 목록 상자 범위를 맞춘다."""
+def _write_ledger(ed: Editor, chk: dict, codes_last: int) -> None:
+    """집행내역 표에 거래일(항상)·재원구분(재원 2가지 이상) 열을 붙이고 세세목 목록 상자 범위를 맞춘다."""
     book = ed._book()
     t = book.tables()[LEDGER]
     part = book.sheet_part(LEDGER)
     xml = ed._get(part)
     add = [("거래일", "H")] + ([("재원구분", "J")] if len(chk["funds"]) >= 2 else [])
-    if google:
-        add += [("입력자", "J"), ("입력시각", "J")]
     end = col_to_idx(split_ref(t.ref.split(":")[1])[0])
     letters = [idx_to_col(end + i + 1) for i in range(len(add))]
     new_end = letters[-1]
@@ -497,95 +501,50 @@ def _write_basis(ed: Editor, setup: dict, chk: dict) -> None:
     ed.put_value_sheet(BASIS, rows, money_cols=tuple(range(5, 6 + len(fund_keys))))  # 예산·재원 열
 
 
-def _build(setup: dict, chk: dict, google: bool = False) -> tuple[Editor, int]:
+def _build(setup: dict, chk: dict) -> tuple[Editor, int]:
     ed = Editor(TEMPLATE)
     year = _write_status(ed, setup, chk)
     codes_last = _write_codes(ed, chk)
-    _write_ledger(ed, chk, codes_last, google)
+    _write_ledger(ed, chk, codes_last)
     ed.set_cells(SPEND, {"D1": year})
     _write_basis(ed, setup, chk)
     return ed, year
 
 
 GOOGLE_DIR = Path(__file__).resolve().parent.parent / "google"
-CONFIG, SUMMARY = "_구성", "요약"
 
 
-def _list_validation(xml: str, sqref: str, items: list) -> str:
-    """시트 XML 에 목록 상자(<dataValidation type="list">) 하나를 더한다."""
-    dv = (f'<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="{sqref}">'
-          f'<formula1>"{",".join(str(x) for x in items)}"</formula1></dataValidation>')
-    if "<dataValidations" in xml:
-        xml = re.sub(r'<dataValidations count="(\d+)">', lambda m: f'<dataValidations count="{int(m.group(1)) + 1}">', xml, count=1)
-        return xml.replace("</dataValidations>", dv + "</dataValidations>", 1)
-    block = f'<dataValidations count="1">{dv}</dataValidations>'
-    for tag in ("<hyperlinks", "<printOptions", "<pageMargins", "<pageSetup", "<drawing", "<legacyDrawing", "<tableParts", "<extLst"):
-        if tag in xml:
-            return xml.replace(tag, block + tag, 1)
-    return xml.replace("</worksheet>", block + "</worksheet>")
+def google_project(setup: dict, chk: dict) -> dict:
+    """구글판 스크립트에 넣을 사업 정보(PROJECT). 시트 모양은 google/sheets.js 가 만든다."""
+    head = _header_texts(setup, chk)
+    codes = Book(TEMPLATE).cells(CODES)
+    pay = [codes[f"F{r}"].value for r in range(10, 14)  # 양식의 지급방법 목록(엑셀판 집행내역 목록 상자와 같음)
+           if f"F{r}" in codes and codes[f"F{r}"].value not in (None, "")]
+    return {"사업명": setup["사업명"].strip(), "연도": head["연도"], "기간": [str(x) for x in setup["사업기간"]],
+            "제목": head["제목"], "기간문구": head["기간문구"], "사업비문구": head["사업비문구"],
+            "재원": list(chk["funds"]), "지급방법": pay, "출처": setup.get("출처") or "", "줄재원": bool(chk["line_funds"]),
+            "lines": [{"비목": x["비목"], "세목": x["세목"], "세세목": x["세세목"], "재단계정": x.get("재단계정") or "",
+                       "예산": x["예산"], "재원": x.get("재원") or {}, "근거": x.get("근거") or ""} for x in chk["lines"]]}
 
 
-def _google_extras(setup: dict, chk: dict, out: Path, year: int) -> dict:
-    """구글판: _구성(메뉴가 읽는 세세목·예산 참조·목록)·요약(팀장용) 시트, 지출분석 연·월 목록, 스크립트·안내 파일."""
+def create_google(setup: dict, out_dir: Path) -> dict:
+    """구글 시트판: 빈 구글 시트에 붙여넣을 사업비메뉴.gs(사업 정보 내장)와 구글_설치안내.md. 엑셀은 만들지 않는다.
+    '사업비 > 처음 설정'이 시트(요약·집행현황·집행내역·예산근거·_구성)를 새로 만든다."""
     import build_gas  # noqa: PLC0415
 
-    L = inspect(out, {})["layout"]
-    sc = L["status_cols"]
-    st = L["status_sheet"]
-    rows_of = {x["세세목"]: x["row"] for x in L["lines"]}
-    cells = Book(out).cells(st)
-    codes = Book(out).cells(CODES)
-    pay = [codes[f"F{r}"].value for r in range(10, 14)  # 양식의 지급방법 목록(집행내역 지급방법 목록 상자와 같은 범위)
-           if f"F{r}" in codes and codes[f"F{r}"].value not in (None, "")]
-    funds = list(chk["funds"])
-    E, M, G, J = sc["예산액"], sc.get("변경예산액"), "G", sc.get("집행예정")
-    cfg = [["비목", "세목", "세세목", "예산", "변경예산", "", "지급방법", "재원"]]
-    n = max(len(chk["lines"]), len(pay), len(funds))
-    for i in range(n):
-        x = chk["lines"][i] if i < len(chk["lines"]) else None
-        r = rows_of.get(x["세세목"]) if x else None
-        cfg.append([x["비목"] if x else "", x["세목"] if x else "", x["세세목"] if x else "",
-                    Formula(f"{st}!{E}{r}") if r else "",
-                    Formula(f'IF({st}!{M}{r}="","",{st}!{M}{r})') if r and M else "",
-                    "", pay[i] if i < len(pay) else "", funds[i] if i < len(funds) else ""])
-    sub = {}
-    for k, c in cells.items():
-        m = re.fullmatch(r"B(\d+)", k)
-        if m and isinstance(c.value, str) and c.value.endswith(" 소계"):
-            sub[c.value[:-3]] = int(m.group(1))
-    total = max(sub.values()) + 1
-    p0, p1 = (date.fromisoformat(d) for d in L["period"]) if L.get("period") else (None, None)
-    elapsed = (Formula(f"MAX(0,MIN(1,(TODAY()-DATE({p0.year},{p0.month},{p0.day})+1)/"
-                       f"(DATE({p1.year},{p1.month},{p1.day})-DATE({p0.year},{p0.month},{p0.day})+1)))") if p0 else "")
-    summ = [[setup["사업명"]], ["기준일", Formula('TEXT(TODAY(),"yyyy-mm-dd")')], [],
-            ["구분", "예산", "집행", "잔액", "집행률", "기간 경과율"],
-            ["전체", Formula(f"{st}!{E}{total}"), Formula(f"{st}!G{total}"), Formula("B5-C5"),
-             Formula("IFERROR(C5/B5,0)"), elapsed],
-            [], ["비목", "예산", "집행", "잔액", "집행률", "막대"]]
-    for b in dict.fromkeys(x["비목"] for x in chk["lines"]):
-        r = len(summ) + 1
-        summ.append([b, Formula(f"{st}!{E}{sub[b]}"), Formula(f"{st}!G{sub[b]}"), Formula(f"B{r}-C{r}"),
-                     Formula(f"IFERROR(C{r}/B{r},0)")])
-    budget = lambda r: f'IF({st}!{M}{r}="",{st}!{E}{r},{st}!{M}{r})' if M else f"{st}!{E}{r}"  # noqa: E731
-    lr = list(rows_of.values())
-    over = "+".join(f"({st}!G{r}>{budget(r)})" for r in lr)
-    short = "+".join(f"(({budget(r)})-{st}!G{r}-N({st}!{J}{r})<0)" for r in lr) if J else "0"
-    t = Book(out).tables()[L["ledger_table"]]
-    D, Gs = t.col_letters["세세목"], t.col_letters["전표제출"]
-    summ += [[], ["경고", "건수"], ["예산 초과 세세목", Formula(over)], ["부족 예상 세세목(집행예정 포함)", Formula(short)],
-             ["전표 미제출 건", Formula(f'COUNTIFS({LEDGER}!{D}:{D},"<>",{LEDGER}!{Gs}:{Gs},"")')]]
-    ed = Editor(out)
-    ed.put_value_sheet(CONFIG, cfg, money_cols=(4, 5))
-    ed.put_value_sheet(SUMMARY, summ, money_cols=(2, 3, 4), pct_cols=(5, 6))
-    part = ed._book().sheet_part(SPEND)
-    xml = _list_validation(ed._get(part), "D1", [year - 1, year, year + 1])
-    ed._put(part, _list_validation(xml, "D2", list(range(1, 13))))
-    ed.save(out)
-    gas = build_gas.write(out.with_name("사업비메뉴.gs"))
-    guide = out.with_name("구글_설치안내.md")
-    guide.write_text((GOOGLE_DIR / "install-guide.md").read_text(encoding="utf-8")
-                     .replace("{사업명}", str(setup["사업명"])).replace("{엑셀}", out.name), encoding="utf-8")
-    return {"gas": str(gas), "guide": str(guide)}
+    chk = check_setup(setup)
+    if chk["problems"]:
+        raise ValueError("setup.json 확인 필요:\n- " + "\n- ".join(chk["problems"]))
+    out_dir = Path(out_dir)
+    gs, guide = out_dir / "사업비메뉴.gs", out_dir / "구글_설치안내.md"
+    have = [p.name for p in (gs, guide) if p.exists()]
+    if have:
+        raise FileExistsError(f"{out_dir} 에 이미 있습니다: {', '.join(have)} → 다른 폴더를 주세요")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    build_gas.write(gs, google_project(setup, chk))
+    guide.write_text((GOOGLE_DIR / "install-guide.md").read_text(encoding="utf-8").replace("{사업명}", setup["사업명"].strip()),
+                     encoding="utf-8")
+    return {"gas": str(gs), "guide": str(guide), "lines": len(chk["lines"]), "total": chk["total"]}
 
 
 def _outside_refs(formula: str, sheets: set[str]) -> bool:
@@ -638,15 +597,12 @@ def _carry_rows(old: dict, rename: dict, sheets: set[str]) -> list[dict]:
 
 
 def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = None,
-           now: datetime | None = None, google: bool = False) -> dict:
+           now: datetime | None = None) -> dict:
     """새 현황 파일. replace=True 면 기존 파일을 백업/ 에 남기고 다시 만든 뒤 집행내역·집행예정을 옮긴다
-    (rename = {"옛 세세목": "새 세세목"}). google=True 면 구글 시트용(입력자 열·_구성·요약 시트)과
-    옆에 사업비메뉴.gs·구글_설치안내.md 를 만든다."""
+    (rename = {"옛 세세목": "새 세세목"})."""
     out = Path(out)
     rename = rename or {}
     old = None
-    if google and replace:
-        raise ValueError("구글 시트판은 새로 만들 때만 됩니다(--replace 와 같이 쓸 수 없음)")
     if out.exists():
         if not replace:
             raise FileExistsError(f"{out} 이(가) 이미 있습니다. 다시 만들려면 --replace(기존 집행내역을 옮김)를 주세요")
@@ -656,14 +612,12 @@ def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = 
     chk = check_setup(setup)
     if chk["problems"]:
         raise ValueError("setup.json 확인 필요:\n- " + "\n- ".join(chk["problems"]))
-    ed, year = _build(setup, chk, google)
+    ed, year = _build(setup, chk)
     res = {"path": str(out), "lines": len(chk["lines"]), "total": chk["total"], "year": year,
            "backup": None, "map_backup": None, "carried": 0, "unmatched": [], "dropped_changes": False}
     if old is None:
         out.parent.mkdir(parents=True, exist_ok=True)
         ed.save(out)
-        if google:
-            res.update(_google_extras(setup, chk, out, year))
         return res
 
     now = now or datetime.now()
@@ -802,7 +756,9 @@ def main() -> None:
     k.add_argument("xlsx")
     k.add_argument("--replace", action="store_true", help="기존 파일을 백업하고 다시 만들어 집행내역을 옮김")
     k.add_argument("--rename", help='세세목 이름 바꿈 JSON {"옛 이름": "새 이름"}')
-    k.add_argument("--google", action="store_true", help="구글 시트용: 메뉴 스크립트(사업비메뉴.gs)·설치 안내도 만듦")
+    o = sub.add_parser("google", help="구글 시트판: 빈 구글 시트에 붙여넣을 메뉴 스크립트·설치 안내")
+    o.add_argument("setup")
+    o.add_argument("folder", help="사업비메뉴.gs·구글_설치안내.md 를 둘 폴더")
     d = sub.add_parser("diff", help="새 계획 ↔ 현재 파일 → 예산변경(안)")
     d.add_argument("setup")
     d.add_argument("xlsx")
@@ -819,6 +775,15 @@ def main() -> None:
         chk = check_setup(setup)
         print(report(setup, chk))
         sys.exit(1 if chk["problems"] else 0)
+    if a.cmd == "google":
+        try:
+            r = create_google(setup, Path(a.folder))
+        except (FileExistsError, ValueError) as e:
+            print(e, file=sys.stderr)
+            sys.exit(1)
+        print(f"메뉴 스크립트: {r['gas']} · 세세목 {r['lines']}개 · 합계 {r['total']:,}원")
+        print(f"설치 안내: {r['guide']} (빈 구글 시트에 붙여넣고 '사업비 > 처음 설정')")
+        return
     if a.cmd == "diff":
         r = plan_diff(setup, Path(a.xlsx), _json(a.rename))
         print(diff_md(r))
@@ -827,7 +792,7 @@ def main() -> None:
             print(f"저장: {a.out} → 승인 후 python append_rows.py set-change {a.xlsx} {a.out}")
         return
     try:
-        r = create(setup, Path(a.xlsx), replace=a.replace, rename=_json(a.rename), google=a.google)
+        r = create(setup, Path(a.xlsx), replace=a.replace, rename=_json(a.rename))
     except LockedError as e:
         print(e, file=sys.stderr)
         sys.exit(2)
@@ -835,9 +800,6 @@ def main() -> None:
         print(e, file=sys.stderr)
         sys.exit(1)
     print(f"만듦: {r['path']} · 세세목 {r['lines']}개 · 합계 {r['total']:,}원 · {r['year']}년도")
-    if r.get("gas"):
-        print(f"메뉴 스크립트: {r['gas']}")
-        print(f"설치 안내: {r['guide']} (이 안내대로 구글 드라이브에 올리기)")
     if r["backup"]:
         print(f"백업: {r['backup']} · 옮긴 집행내역 {r['carried']}건")
         if r["map_backup"]:
