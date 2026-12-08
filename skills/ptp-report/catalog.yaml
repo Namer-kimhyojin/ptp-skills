@@ -1,7 +1,7 @@
 title: 보고서 자동 작성
 summary: 회의록·예산서 등 자료를 주면 일반 보고서 서식에 맞춰 내용을 자동 작성해 편집 가능한 HTML과 HWPX로 제공
 category: 기획·발표·보고
-version: 2.0.0
+version: 2.1.0
 former_names: [ptp-mayor]
 owner: 포항테크노파크
 outputs: [html, hwpx]
@@ -18,6 +18,6 @@ process:
   - { title: HWPX 변환, desc: "같은 내용·위계·표 번호로 HWPX 생성" }
   - { title: 쪽수 검증, desc: "쪽 채움·표 번호·검사 경고 0건 확인" }
 compat:
-  claude:  { level: full,    note: "HTML·HWPX 생성까지 (코드 실행이 켜진 환경, HWPX는 hwpx 스킬 필요)" }
+  claude:  { level: full,    note: "HTML·HWPX 생성까지 (코드 실행이 켜진 환경, 다른 스킬 필요 없음)" }
   chatgpt: { level: partial, note: "Codex 화면에서 HTML까지. HWPX는 HTML 내용을 양식에 옮겨 붙이기" }
   gemini:  { level: partial, note: 보고서 문안과 HTML 초안까지 }
