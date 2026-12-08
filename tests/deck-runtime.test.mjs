@@ -144,6 +144,20 @@ test('저장할 때 이웃한 도구 버튼을 빼고 되돌려도 오류가 나
   assert.ok(read('assets/extras/presenter.js').includes('out.reverse().forEach'), '이웃한 버튼을 순서대로 되돌리면 insertBefore 오류로 저장이 멈춥니다');
 });
 
+test('레이저 포인터는 보기·발표 모두에서 켜지고 궤적은 부드럽게 사라진다', () => {
+  const js = read('assets/deck.js'), css = read('assets/deck.css');
+  assert.ok(js.includes("if(editing)t='none';") && !js.includes("t==='laser'&&!presenting"), '보기 화면에서도 레이저');
+  assert.ok(css.includes('.toolbar #lz{display:inline-flex}') && css.includes('body.laser #laser{display:block}'), '툴바 버튼과 점이 보기 화면에도');
+  assert.ok(js.includes('quadraticCurveTo') && js.includes('shadowBlur'), '꺾임 없이 곡선으로 잇고 번지듯 사라짐');
+});
+
+test('개체 효과와 쪽 전환은 따로 여는 창이다', () => {
+  for (const id of ['id="fxbtn"', 'id="trbtn"', 'id="fxpop"', 'id="trpop"', '1번째 넘김', '모든 쪽에 적용']) assert.ok(skill.includes(id), id);
+  assert.ok(!skill.includes('<select id="anim"') && !skill.includes('<select id="trans"'), '한 막대에 섞인 선택 상자는 없어야 합니다');
+  const js = read('assets/deck.js');
+  assert.ok(js.includes('function fxPop(') && js.includes('fxOpen()'), '한 번에 하나, Esc로 닫기');
+});
+
 test('기획·스크립트·발표자 도구 부품이 있고 인라인 스크립트를 끊지 않는다', () => {
   const pres = read('assets/extras/presenter.js'), story = read('assets/extras/story-kit.js'), scenes = read('assets/extras/scenes.css'), mk = read('assets/extras/motion-kit.css');
   for (const [n, js] of [['presenter.js', pres], ['story-kit.js', story], ['motion-kit.js', read('assets/extras/motion-kit.js')]]) {
@@ -151,9 +165,11 @@ test('기획·스크립트·발표자 도구 부품이 있고 인라인 스크�
     assert.doesNotThrow(() => new Function(js), `${n} 문법`);
   }
   assert.ok(pres.includes('screen.isExtended===false') && pres.includes("openWin(auto){if(SINGLE())"), '화면이 하나면 발표자 도구를 열지 않는다');
-  assert.ok(pres.includes('getScreenDetails') && pres.includes('o.screen=s') && pres.includes("c==='d'"), '여러 화면: 발표 화면 바꾸기(D)');
+  assert.ok(pres.includes('getScreenDetails') && !pres.includes('switchStage') && !pres.includes('stageBtn'), '여러 화면: 발표자 도구를 다른 화면에 두고, 발표 화면 바꾸기(D)는 없다');
+  assert.ok(!pres.includes("id='ptp-script'") && !pres.includes('scriptBtn'), '발표 화면에는 스크립트 패널이 없다(스크립트는 발표자 도구에서만)');
+  for (const id of ['id="ed"', 'id="sv"', 'id="ps"', 'pv-keys']) assert.ok(pres.includes(id), `발표자 도구: ${id}(스크립트 고치기·저장·발표 시작/종료·단축키 묶음)`);
   assert.ok(pres.includes('function breathe(') && pres.includes('--ptp-breath'), '숨 단위 줄바꿈');
-  assert.ok(pres.includes('#ptp-script,#scriptBtn,#notesBtn,#stageBtn'), '저장 때 패널·버튼 제외');
+  assert.ok(pres.includes("querySelectorAll('#notesBtn')"), '저장 때 발표자 도구 버튼 제외');
   assert.ok(story.includes('window.deckPlan=deckPlan') && /\[\?&\]plan\b/.test(story) && story.includes("--mo-tempo"), '?plan 점검과 빠르기');
   assert.ok(mk.includes('*var(--mo-tempo,1)'), '모션 길이에 빠르기 곱하기');
   assert.ok(mk.includes('[data-bg=drift]') && mk.includes('[data-bg=ken]') && /print\{[^}]*\[data-bg\]/.test(mk), '표지 배경 움직임(drift·ken)과 인쇄 때 멈춤');
