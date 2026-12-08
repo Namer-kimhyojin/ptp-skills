@@ -8,8 +8,8 @@ import zipfile
 from datetime import date, datetime
 from pathlib import Path
 
-from append_rows import apply
-from init_workbook import check_setup, create, group_unmatched, learn_accounts, plan_diff, report
+from append_rows import apply, set_change
+from init_workbook import _carry_rows, check_setup, create, group_unmatched, learn_accounts, plan_diff, report
 from inspect_workbook import inspect
 from read_plan import budget_pages, extract_text
 from xlsx_io import Book, Editor, Formula, LockedError, _parse_styles
@@ -228,6 +228,13 @@ class ReplaceTest(Tmp):
             create(SETUP, self.x, replace=True, now=NOW)
         self.assertEqual(self.x.read_bytes(), before)
 
+    def test_carry_keeps_ctrl_k_link_with_label(self):
+        old = {"ledger_rows": [{"_row": 5, "_formulas": {}, "세세목": "회의비", "금액": 1000,
+                                "비고": "영수증.pdf", "_hyperlink": "증빙/a.pdf"}]}
+        v = _carry_rows(old, {}, set())[0]["비고"]
+        self.assertIsInstance(v, Formula)
+        self.assertEqual(v.text, 'HYPERLINK("증빙/a.pdf","영수증.pdf")')
+
     def test_replace_refuses_open_file(self):
         create(SETUP, self.x)
         (self.tmp / f"~${self.x.name}").write_bytes(b"")
@@ -276,6 +283,15 @@ class DiffTest(Tmp):
         self.assertEqual(d["added"], [("홍보 영상", 2_000_000)])
         self.assertEqual(d["total_before"], 100_000_000)
         self.assertEqual(d["total_after"], 100_000_000)  # +1백만 −3백만 +2백만
+
+    def test_diff_resets_superseded_change(self):
+        create(SETUP, self.x)
+        set_change(self.x, {"회의비": 3_000_000}, NOW)   # 앞선 변경(안)
+        s2 = copy.deepcopy(SETUP)
+        s2["비목표"][5]["예산"] = 4_000_000               # 새 계획: 회의비는 당초대로, 국내여비만 바꿈
+        s2["비목표"][3]["예산"] = 29_000_000
+        d = plan_diff(s2, self.x)
+        self.assertEqual(d["changes"], {"참여인력 인건비": 29_000_000, "회의비": 2_000_000, "국내여비": 4_000_000})
 
     def test_diff_with_rename(self):
         create(SETUP, self.x)

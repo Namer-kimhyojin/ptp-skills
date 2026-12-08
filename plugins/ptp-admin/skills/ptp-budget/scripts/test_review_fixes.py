@@ -393,5 +393,11 @@ class PrReview6Test(Base):
         self.assertIn("&lt;img", html)
 
 
+
+class LinkSpaceTest(unittest.TestCase):
+    def test_link_of_allows_space_after_paren(self):
+        row = {"_formulas": {"비고": 'HYPERLINK( "증빙/receipt.pdf", "receipt.pdf")'}}
+        self.assertEqual(link_of(row), "증빙/receipt.pdf")
+
 if __name__ == "__main__":
     unittest.main()

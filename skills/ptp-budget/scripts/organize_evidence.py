@@ -73,9 +73,11 @@ def _log(base: Path, now: datetime, action: str, src: str, dst: str, no) -> None
         w.writerow([now.strftime("%Y-%m-%d %H:%M"), action, src, dst, "" if no is None else no])
 
 
-def link_formula(rel: str | PurePosixPath) -> Formula:
+def link_formula(rel: str | PurePosixPath, label: str | None = None) -> Formula:
+    """HYPERLINK 수식. label 이 없으면 파일 이름을 보여 준다."""
     rel = str(rel)
-    return Formula(f'HYPERLINK("{rel}","{rel.rsplit("/", 1)[-1]}")')
+    label = (label or rel.rsplit("/", 1)[-1]).replace('"', '""')
+    return Formula(f'HYPERLINK("{rel}","{label}")')
 
 
 def register(xlsx: Path, src: Path, rel, now: datetime | None = None, no: int | None = None) -> PurePosixPath:

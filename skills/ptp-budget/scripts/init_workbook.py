@@ -537,8 +537,8 @@ def _carry_rows(old: dict, rename: dict, sheets: set[str]) -> list[dict]:
                 v = rename.get(v, v)
             if k in DATE_KEYS and isinstance(v, str) and _date(v):
                 v = _date(v)
-            if k == "비고" and v in (None, "") and r.get("_hyperlink"):
-                v = link_formula(r["_hyperlink"])
+            if k == "비고" and f is None and r.get("_hyperlink"):  # Ctrl+K 링크: 보이는 글은 이름으로 두고 링크도 옮긴다
+                v = link_formula(r["_hyperlink"], str(v) if v not in (None, "") else None)
             if v not in (None, ""):
                 d[k] = v
         rows.append(d)
@@ -636,7 +636,9 @@ def plan_diff(setup: dict, xlsx: Path, rename: dict | None = None) -> dict:
     """새 계획(setup) ↔ 현재 현황 파일. changes = 예산변경(안) 열에 넣을 {현재 세세목: 변경 후 금액}."""
     rename = rename or {}
     inv = {v: k for k, v in rename.items()}
-    cur = {x["세세목"]: x["예산"] for x in inspect(Path(xlsx))["layout"]["lines"]}
+    lines = inspect(Path(xlsx))["layout"]["lines"]
+    cur = {x["세세목"]: x["예산"] for x in lines}
+    prev = {x["세세목"]: x["변경예산"] for x in lines if x.get("변경예산") is not None}  # 앞선 변경(안)
     new: dict[str, int] = {}
     added = []
     for x in setup.get("비목표") or []:
@@ -645,7 +647,8 @@ def plan_diff(setup: dict, xlsx: Path, rename: dict | None = None) -> dict:
             new[name] = x["예산"]
         else:
             added.append((x["세세목"], x["예산"]))
-    changes = {k: new.get(k, 0) for k in cur if new.get(k, 0) != cur[k]}
+    # 당초와 다른 것 + 앞선 변경(안)이 남아 있는데 새 계획과 다른 것(당초로 되돌림 포함) → 열 전체가 새 계획이 된다
+    changes = {k: new.get(k, 0) for k in cur if new.get(k, 0) != cur[k] or (k in prev and prev[k] != new.get(k, 0))}
     return {"changes": changes, "added": added, "removed": [k for k in cur if k not in new],
             "current": cur, "total_before": sum(cur.values()),
             "total_after": sum(new.values()) + sum(v for _, v in added)}

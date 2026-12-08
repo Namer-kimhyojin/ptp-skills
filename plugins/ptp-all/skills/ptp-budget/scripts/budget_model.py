@@ -111,7 +111,7 @@ def evidence_relpath(cat: Category, 연번: int, 거래일: date, 지급처: str
 
 
 _TAG = re.compile(r"\[거래 (\d{4}-\d{2}-\d{2})\]")
-_LINK = re.compile(r'HYPERLINK\("([^"]*)"')
+_LINK = re.compile(r'HYPERLINK\(\s*"([^"]*)"', re.I)
 _LINK_DATE = re.compile(r"(?:^|/)\d{4}_(\d{8})_")
 
 
