@@ -156,7 +156,8 @@ function prefixOwner(name, rows) {
 /** 정산 점검. files = [{id, name, path:[폴더 이름…], trashed}] (증빙 폴더 아래 전부). */
 function runChecks(rows, cats, files) {
   var out = [];
-  function add(kind, no, text) { out.push({ 유형: kind, 연번: blank(no) ? null : no, 내용: text }); }
+  var at = null; // 지금 보는 행 번호(직접 적은 행은 연번이 없어 행으로 찾는다)
+  function add(kind, no, text) { out.push({ 유형: kind, 연번: blank(no) ? null : no, 행: at, 내용: text }); }
   var used = rows.filter(hasData);
   var byName = {};
   cats.forEach(function (c) { byName[c.세세목] = c; });
@@ -167,6 +168,7 @@ function runChecks(rows, cats, files) {
   var seen = [];
   used.forEach(function (r) {
     var no = r.연번;
+    at = r._row || null;
     var desc = ((r.지급처 || '') + ' ' + money(r.금액) + '원').trim();
     if (blank(r.금액)) add('금액 오류', no, desc + ' (금액 빈 칸 → 집행액에 안 잡힘)');
     else if (!isNum(r.금액)) add('금액 오류', no, desc + ' (숫자가 아닌 글자)');
@@ -187,6 +189,7 @@ function runChecks(rows, cats, files) {
       seen.push({ key: key, amt: r.금액, d: d, no: no });
     }
   });
+  at = null;
   cats.forEach(function (c) {
     var spent = 0;
     used.forEach(function (r) { if (r.세세목 === c.세세목 && isNum(r.금액) && isoDate(r.전표제출)) spent += r.금액; });

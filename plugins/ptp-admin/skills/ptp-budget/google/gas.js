@@ -141,7 +141,7 @@ function user_(name) {
   try { email = Session.getActiveUser().getEmail(); } catch (e) { email = ''; }
   var props = PropertiesService.getUserProperties();
   if (name) props.setProperty(NAME_KEY, name);
-  return email || props.getProperty(NAME_KEY) || '';
+  return props.getProperty(NAME_KEY) || email || ''; // 입력창에 적은 이름이 먼저(개인 계정은 이메일이 비기도 한다)
 }
 
 function writeSheet_(name, rows) {
@@ -390,8 +390,8 @@ function runChecksMenu() {
   var cats = readConfig_().cats;
   var files = listFiles_(root_(), [EVIDENCE_ROOT], []);
   var res = runChecks(L.rows, cats, files);
-  var rows = [['기준 ' + now_(), '점검 ' + res.length + '건'], ['유형', '연번', '내용']];
-  res.forEach(function (c) { rows.push([c.유형, c.연번 === null ? '' : c.연번, c.내용]); });
+  var rows = [['기준 ' + now_(), '점검 ' + res.length + '건'], ['유형', '연번', '행', '내용']];
+  res.forEach(function (c) { rows.push([c.유형, c.연번 === null ? '' : c.연번, c.행 || '', c.내용]); });
   if (!res.length) rows.push(['문제 없음']);
   writeSheet_(CHECKS, rows);
   return res.length;

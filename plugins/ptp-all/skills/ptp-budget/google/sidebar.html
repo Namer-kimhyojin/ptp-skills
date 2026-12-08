@@ -53,11 +53,14 @@
     }).withFailureHandler(function (e) { say(e.message, true); }).getFormData();
   }
 
+  var asked = 0; // 세세목을 빨리 바꾸면 답이 순서 없이 온다 → 마지막 질문의 답만 보인다
   function preview() {
     var s = $('세세목').value, a = Number($('금액').value || 0);
     if (!s) return;
+    var mine = ++asked;
+    $('bal').textContent = '잔액 확인 중…'; $('bal').className = '';
     google.script.run.withSuccessHandler(function (b) {
-      if (!b) return;
+      if (mine !== asked || !b) return;
       $('bal').textContent = '예산 ' + money(b.budget) + ' · 입력됨 ' + money(b.entered) + ' · 이 건 후 잔액 ' + money(b.after);
       $('bal').className = b.after < 0 ? 'warn' : '';
     }).previewBalance(s, a);

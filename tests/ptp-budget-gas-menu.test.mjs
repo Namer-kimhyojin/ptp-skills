@@ -243,6 +243,14 @@ test('이메일이 없으면 폼에서 받은 이름을 쓰고 기억한다', ()
   assert.equal(w.ctx.getFormData().user, '담당자C');
 });
 
+test('폼에 이름을 적었으면 이메일이 있어도 그 이름을 쓴다(입력창에서 물은 이름을 버리지 않는다)', () => {
+  const w = world({ email: 'a@example.com' });
+  w.ctx.saveEntry({ ...structuredClone(FORM), files: [], userName: '담당자C' });
+  assert.equal(w.ledger.at(3, c('입력자')), '담당자C');
+  w.ctx.saveEntry({ ...structuredClone(FORM), files: [], userName: '' }); // 다음부터는 기억한 이름
+  assert.equal(w.ledger.at(4, c('입력자')), '담당자C');
+});
+
 test('증빙 정리: 남의 파일은 건너뛰고 기록, 짝 없는 파일은 _미등록으로', () => {
   const w = world();
   w.ctx.saveEntry(structuredClone(FORM)); // 2번 행 증빙
@@ -262,9 +270,21 @@ test('점검: 점검결과 시트에 기록', () => {
   const w = world();
   const n = w.ctx.runChecksMenu();
   const sh = w.sheets.find((s) => s.name === '점검결과');
-  assert.equal(sh.v[1].join('|'), '유형|연번|내용');
+  assert.equal(sh.v[1].join('|'), '유형|연번|행|내용');
   assert.equal(sh.v.length, 2 + n);
   assert.ok(n >= 2); // 2행: 전표제출 없음·증빙 링크 없음
+  assert.ok(sh.v.some((r) => r[0] === '증빙 링크 없음' && r[2] === 2), sh.v.map((r) => r.join('|')).join('\n'));
+});
+
+test('점검: 연번 없이 직접 적은 행도 몇 행인지 보인다', () => {
+  const w = world();
+  w.ledger.put(60, c('세세목'), '회의비');
+  w.ledger.put(60, c('금액'), 10000);
+  w.ctx.runChecksMenu();
+  const sh = w.sheets.find((s) => s.name === '점검결과');
+  const hit = sh.v.find((r) => r[0] === '증빙 링크 없음' && r[2] === 60);
+  assert.ok(hit, sh.v.map((r) => r.join('|')).join('\n'));
+  assert.equal(hit[1], ''); // 연번은 비어 있어도
 });
 
 test('처음 설정: 시트가 이미 있으면 만들지 않고 증빙 폴더·_구성 숨김만', () => {
@@ -336,5 +356,5 @@ test('Ctrl+K 로 건 증빙 링크도 링크로 본다', () => {
   w.ledger.links = { [`2,${c('비고')}`]: `https://drive.google.com/file/d/${f.id}/view?usp=drive_link` };
   w.ctx.runChecksMenu();
   const sh = w.sheets.find((s) => s.name === '점검결과');
-  assert.ok(!sh.v.some((r) => r[0] === '증빙 링크 없음' && r[1] === 1), sh.v.map((r) => r.join('|')).join('\n'));
+  assert.ok(!sh.v.some((r) => r[0] === '증빙 링크 없음' && r[2] === 2), sh.v.map((r) => r.join('|')).join('\n'));
 });

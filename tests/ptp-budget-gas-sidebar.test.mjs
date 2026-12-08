@@ -1,0 +1,74 @@
+// 구글 시트 입력창(sidebar.html) 스크립트 — 가짜 DOM·google.script.run 으로 돌린다. 값은 모두 가짜.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const HTML = fs.readFileSync(new URL('../skills/ptp-budget/google/sidebar.html', import.meta.url), 'utf8');
+const SCRIPT = /<script>([\s\S]*)<\/script>/.exec(HTML)[1];
+
+function world() {
+  const els = {};
+  const el = (id) => els[id] || (els[id] = {
+    id, value: '', textContent: '', className: '', hidden: /id="(재원칸|이름칸)" hidden/.test(HTML) && (id === '재원칸' || id === '이름칸'),
+    options: [], listeners: {},
+    set innerHTML(_) { this.options = []; },
+    appendChild(o) { this.options.push(o); if (this.options.length === 1) this.value = o.value; },
+    addEventListener(t, f) { (this.listeners[t] ||= []).push(f); },
+    fire(t) { (this.listeners[t] || []).forEach((f) => f({ preventDefault() {} })); },
+    reset() {},
+  });
+  const calls = [];
+  const run = () => {
+    const c = { ok: () => {}, fail: () => {} };
+    const p = new Proxy({}, {
+      get: (_, k) => {
+        if (k === 'withSuccessHandler') return (f) => { c.ok = f; return p; };
+        if (k === 'withFailureHandler') return (f) => { c.fail = f; return p; };
+        return (...args) => { c.fn = k; c.args = args; calls.push(c); };
+      },
+    });
+    return p;
+  };
+  const ctx = {
+    document: {
+      body: { getAttribute: (a) => (a === 'data-mode' ? 'entry' : null) },
+      getElementById: el,
+      createElement: () => ({}),
+      querySelectorAll: () => [],
+    },
+    google: { script: { get run() { return run(); } } },
+    Number, String, Promise, Array, confirm: () => false,
+  };
+  vm.createContext(ctx);
+  vm.runInContext(SCRIPT, ctx);
+  return { el, calls };
+}
+
+const CATS = ['행사 대행', '참여인력 인건비', '회의비'].map((세세목) => ({ 세세목 }));
+const BUDGET = { '행사 대행': 50000000, '참여인력 인건비': 30000000, 회의비: 2000000 };
+const bal = (s) => ({ budget: BUDGET[s], entered: 0, after: BUDGET[s] });
+
+test('세세목을 빨리 바꿔 답이 늦게 와도 지금 고른 세세목의 잔액만 보인다', () => {
+  const w = world();
+  const first = w.calls.find((c) => c.fn === 'getFormData');
+  first.ok({ cats: CATS, payMethods: ['카드'], funds: ['국비'], needName: false });
+  const sel = w.el('세세목');
+  sel.value = '참여인력 인건비'; sel.fire('change');
+  sel.value = '회의비'; sel.fire('change');
+  const asks = w.calls.filter((c) => c.fn === 'previewBalance');
+  const last = (s) => asks.filter((c) => c.args[0] === s).at(-1);
+  last('회의비').ok(bal('회의비'));                   // 나중 질문의 답이 먼저 오고
+  last('참여인력 인건비').ok(bal('참여인력 인건비')); // 앞 질문의 답이 늦게 온다
+  assert.match(w.el('bal').textContent, /^예산 2,000,000 /);
+});
+
+test('세세목을 고르면 그 잔액이 보인다', () => {
+  const w = world();
+  w.calls.find((c) => c.fn === 'getFormData').ok({ cats: CATS, payMethods: [], funds: ['국비'], needName: true });
+  assert.equal(w.el('이름칸').hidden, false);
+  const sel = w.el('세세목');
+  sel.value = '회의비'; sel.fire('change');
+  w.calls.filter((c) => c.fn === 'previewBalance').at(-1).ok(bal('회의비'));
+  assert.match(w.el('bal').textContent, /^예산 2,000,000 · 입력됨 0 · 이 건 후 잔액 2,000,000$/);
+});
