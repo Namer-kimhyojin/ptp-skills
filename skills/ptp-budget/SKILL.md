@@ -126,7 +126,7 @@ python scripts/inspect_workbook.py 사업비.xlsx --summary
 **입금 받는 주체 1곳 = 집행내역 1행 = 증빙 파일 1개**. 종류별 읽을 값과 함정은 [references/evidence-reading.md](references/evidence-reading.md).
 - 한 증빙에 지급처가 여럿이면(위원 수당 7명, 수당과 원천징수 기관 입금 등) 받는 주체마다 행을 나눈다
   - 예: 수당 300,000원 → 위원 실지급 273,600원 1행 + 원천징수 26,400원(우리 기관 계좌 입금) 1행
-- 나눈 행마다 증빙도 따로: 항목에 `"pages": [3, 1]`(그 행의 쪽, 1부터)을 적고 `python scripts/split_evidence.py items.json` → `분리/`에 행별 PDF, `file`이 그 파일로 바뀐다(원본 그대로)
+- 나눈 행마다 증빙도 따로: 항목에 `"pages": [3, 1]`(그 행의 쪽, 1부터)을 적고 `python scripts/split_evidence.py items.json` → `분리/items/`(items 파일 이름별 폴더)에 행별 PDF, `file`이 그 파일의 절대 경로로 바뀐다(원본 그대로)
   - 쪽 고르기 예: 위원 행 = [지급 결재문, 본인 계좌이체 승낙서], 원천징수 행 = [지급 결재문, 공통 근거(평가표·결과보고)]
   - 한 파일을 여러 행이 쓰면 확인표에 `증빙 파일을 #n 와 같이 씀`으로 걸린다
 

@@ -4,7 +4,7 @@
   python split_evidence.py items.json            pages 가 있는 항목마다 나눈 파일을 만들고 file 을 바꿔 적는다
 
 items.json 항목에 "pages": [3, 1] (1부터 센 쪽 번호, 적은 순서대로 담음)를 적는다.
-  - 나눈 파일: items.json 옆 '분리/' 폴더. 항목에 "원본"(나누기 전 파일)을 남겨, 다시 돌려도 원본에서 나눈다
+  - 나눈 파일: items.json 옆 '분리/<items 파일 이름>/' 폴더(묶음마다 따로, 경로는 절대 경로로 적음). 항목에 "원본"(나누기 전 파일)을 남겨, 다시 돌려도 원본에서 나눈다
   - 예: 수당 7명 + 원천징수 1건이 한 PDF → 8행, 행마다 [지급 결재문 쪽, 본인 승낙서 쪽] 처럼
 """
 from __future__ import annotations
@@ -102,7 +102,7 @@ def split_items(items: list[dict], out_dir: Path) -> list[dict]:
             raise ValueError(f"#{i} {src.name}: {bad[0]}쪽은 없습니다(1~{n}쪽)")
         dst = Path(out_dir) / f"{i:02d}_{_safe(it.get('지급처'))}_{_runs(pages)}.pdf"
         write_pages(src, pages, dst)
-        out.append({**it, "file": str(dst), "원본": str(src)})
+        out.append({**it, "file": str(dst.resolve()), "원본": str(src)})
     return out
 
 
@@ -110,20 +110,21 @@ def main() -> None:
     if len(sys.argv) != 2:
         print(__doc__)
         sys.exit(1)
-    p = Path(sys.argv[1])
+    p = Path(sys.argv[1]).resolve()  # 나눈 파일 경로를 절대 경로로 적는다(어느 폴더에서 돌려도 다음 단계가 찾게)
     items = json.loads(p.read_text(encoding="utf-8"))
     for it in items:
         for k in ("file", "원본"):
             if it.get(k) and not Path(it[k]).is_absolute():
                 it[k] = str((p.parent / it[k]).resolve())
+    out = p.parent / "분리" / p.stem  # items 파일마다 따로: 같은 폴더의 다른 묶음 증빙을 덮어쓰지 않게
     try:
-        res = split_items(items, p.parent / "분리")
+        res = split_items(items, out)
     except (ValueError, RuntimeError) as e:
         print(e, file=sys.stderr)
         sys.exit(1)
     p.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     n = sum(1 for x in res if x.get("pages"))
-    print(f"나눈 파일 {n}개: {p.parent / '분리'}")
+    print(f"나눈 파일 {n}개: {out}")
 
 
 if __name__ == "__main__":

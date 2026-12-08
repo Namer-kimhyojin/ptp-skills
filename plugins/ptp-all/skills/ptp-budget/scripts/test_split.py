@@ -87,6 +87,41 @@ class SplitTest(unittest.TestCase):
             split_items([dict(self.items[0], pages=[6])], self.tmp / "분리")
         self.assertEqual(page_count(self.src), 5)
 
+    def run_cli(self, json_path, cwd):
+        import os
+        import subprocess
+        import sys
+        env = dict(os.environ, PYTHONUTF8="1")
+        r = subprocess.run([sys.executable, str(HERE / "split_evidence.py"), json_path], cwd=cwd, env=env,
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_relative_json_path_stores_paths_the_next_step_finds(self):
+        sub = self.tmp / "incoming"
+        sub.mkdir()
+        (sub / "items.json").write_text(json.dumps(self.items, ensure_ascii=False), encoding="utf-8")
+        self.run_cli("incoming/items.json", self.tmp)  # 다른 폴더에서 상대 경로로
+        out = json.loads((sub / "items.json").read_text(encoding="utf-8"))
+        for x in out:
+            f = Path(x["file"])
+            self.assertTrue(f.is_absolute(), f)
+            self.assertTrue(f.is_file(), f)
+
+    def test_two_batches_in_one_folder_do_not_overwrite(self):
+        other = self.tmp / "다른결재.pdf"
+        make_pdf(other, 5)
+        a, b = self.tmp / "a.json", self.tmp / "b.json"
+        a.write_text(json.dumps(self.items[:1], ensure_ascii=False), encoding="utf-8")
+        b.write_text(json.dumps([dict(self.items[0], file=str(other))], ensure_ascii=False), encoding="utf-8")
+        self.run_cli(str(a), self.tmp)
+        self.run_cli(str(b), self.tmp)
+        fa = json.loads(a.read_text(encoding="utf-8"))[0]["file"]
+        fb = json.loads(b.read_text(encoding="utf-8"))[0]["file"]
+        self.assertNotEqual(fa, fb)
+        self.assertTrue(Path(fa).is_file() and Path(fb).is_file())
+        self.run_cli(str(a), self.tmp)  # 같은 묶음을 다시 돌리면 같은 파일에 다시 쓴다
+        self.assertEqual(json.loads(a.read_text(encoding="utf-8"))[0]["file"], fa)
+
     def test_items_without_pages_are_left_alone(self):
         it = dict(self.items[0])
         del it["pages"]
