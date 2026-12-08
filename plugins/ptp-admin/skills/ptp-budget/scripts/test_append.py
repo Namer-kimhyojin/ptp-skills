@@ -36,6 +36,14 @@ class AppendTest(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
+    def test_budget_account_mismatch_flagged(self):
+        c = check(self.x, [dict(self.A, 예산과목="사업추진비")])[0]
+        self.assertEqual(c["상태"], "확인 필요")
+        self.assertIn("증빙 예산과목 '사업추진비' ≠ 재단계정 '회의행사비'", c["사유"])
+
+    def test_budget_account_match_ok(self):
+        self.assertEqual(check(self.x, [dict(self.A, 예산과목="회의 행사비")])[0]["상태"], "정상")
+
     def test_check_statuses(self):
         s = [x["상태"] for x in check(self.x, [self.A, self.B, self.C, self.D])]
         self.assertEqual(s, ["정상", "중복 의심(이번 #1)", "세세목 없음", "확인 필요"])

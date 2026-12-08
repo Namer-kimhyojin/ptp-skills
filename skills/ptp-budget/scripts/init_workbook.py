@@ -17,13 +17,17 @@ setup.json
               "예산": 50000000, "재원": {"국비": 30000000, "시비": 20000000}, "근거": "계획서 p.12 예산표"}],
    "검산": {"합계": 100000000, "직접비": 65000000, "간접비/경비": 5000000},
    "요약표": [{"비목": "직접비", "세목": "운영", "예산": 60000000}],
-   "계정표": {"회의비": "회의행사비"}, "출처": "사업계획서.pdf"}
+   "계정표": {"회의비": "회의행사비"}, "출처": "사업계획서.pdf",
+   "원장": "google", "사업정보": {"주관부서": "OO팀", "정산시스템": "e나라도움"}, "계정기준": "재단계정기준.json"}
 - 필수: 사업명·사업기간·비목표(비목·세목·세세목·예산). 금액은 원 단위 정수
 - 줄 재원: 계획서가 줄마다 재원을 나누면 적는다 → 줄 합 = 예산, 재원별 줄 합 = 재원표
 - 검산: 계획서에 적힌 합계·비목 소계('비목/세목' 도 됨) → 줄 합계와 대조
   값을 {"계": n, "국비": a, "시비": b} 로 주면 계획서 표의 재원 나눔(a+b=n)도 검산
 - 요약표: 계획서 앞쪽 요약 사업비 구성 → 비목 금액이 다르면 문제, 세목 나눔만 다르면 알림
 - 계정표: 빈 재단계정을 채움(띄어쓰기·문장부호만 다른 이름도 같은 것으로)
+- 원장: google(구글 시트+드라이브, 권장) | excel(엑셀 파일+PC 폴더). 다른 쪽 만들기 명령은 --also 없이는 거부
+- 사업정보: 주관부서·담당자·전담기관·정산시스템·증빙규칙 등 → 확인표·대시보드(구글 요약) 머리에 보임
+- 계정기준: 재단 자체 예산계정 목록 JSON(사용자 PC, accounts.py) → 기준에 없는 계정은 문제, 빈 계정은 추천
 - 비목표 순서 = 집행현황 줄 순서 = 증빙 폴더 번호. 같은 비목은 붙여 적는다
 
 만드는 것(assets/template.xlsx 기반)
@@ -45,6 +49,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import accounts  # noqa: E402
 from budget_model import LEDGER_KEYS, _has_data  # noqa: E402
 from inspect_workbook import DATE_KEYS, inspect  # noqa: E402
 from organize_evidence import link_formula  # noqa: E402
@@ -60,6 +65,7 @@ TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "template.xlsx"
 STATUS, LEDGER, CODES, SPEND, BASIS = "집행현황", "집행내역", "비고", "지출분석", "예산근거"
 AUTO_COLS = ("연번", "비목", "세목")  # 새 표 수식이 채우는 열
 FIRST = 8          # 집행현황 첫 세세목 줄
+LEDGERS = {"google": "구글 시트+드라이브", "excel": "엑셀 파일+PC 폴더"}
 SUMIFS_NAME = "집행 합계가 틀리게 잡히는 이름(=·<·> 로 시작, *·?·~ 포함) → 그 글자를 빼거나 바꾸기"
 
 
@@ -99,6 +105,10 @@ def check_setup(s: dict) -> dict:
     if not lines:
         problems.append("비목표 없음")
     auto_accounts = _fill_accounts(lines, s.get("계정표"))
+    ledger = s.get("원장")
+    if ledger is not None and ledger not in LEDGERS:
+        problems.append(f"원장은 google 또는 excel (지금: {ledger!r})")
+    account_notes = _check_accounts(lines, s.get("계정기준"), problems)
     by_cat: dict[str, int] = {}
     for i, x in enumerate(lines, 1):
         name = x.get("세세목") or f"{i}번 줄"
@@ -143,11 +153,38 @@ def check_setup(s: dict) -> dict:
     p2, notes = _check_summary(s.get("요약표") or [], lines, by_cat)
     return {"lines": lines, "by_비목": by_cat, "total": total, "funds": funds,
             "fund_total": fund_total, "problems": problems + p2, "notes": notes,
-            "auto_accounts": auto_accounts, "line_funds": any(x.get("재원") for x in lines)}
+            "auto_accounts": auto_accounts, "line_funds": any(x.get("재원") for x in lines),
+            "ledger": ledger, "info": dict(s.get("사업정보") or {}), "account_notes": account_notes}
 
 
-def _norm(name) -> str:
-    return re.sub(r"[\s·‧.,/()\-]", "", str(name or ""))
+def _check_accounts(lines: list[dict], src, problems: list[str]) -> list[str]:
+    """재단계정 기준이 있으면: 기준에 없는 계정은 문제, 빈 계정은 추천(사용자 확인). 반환 = 추천 알림."""
+    if not src:
+        return []
+    try:
+        std = accounts.load(src)
+    except ValueError as e:
+        problems.append(f"재단계정 기준을 읽지 못함: {e}")
+        return []
+    names = {accounts.norm(x["이름"]) for x in std}
+    notes = []
+    for i, x in enumerate(lines, 1):
+        acc, name = x.get("재단계정"), x.get("세세목") or f"{i}번 줄"
+        if acc and accounts.norm(acc) not in names:
+            problems.append(f"{i}번 줄 '{name}': 재단계정 '{acc}' 이(가) 재단 기준에 없음")
+        elif not acc and x.get("세세목"):
+            c = accounts.suggest(x["세세목"], std)
+            notes.append(f"{i}번 줄 '{name}': 재단계정 비어 있음 → " + (f"추천: {', '.join(c)}" if c else "추천 없음(기준에서 고르기)"))
+    return notes
+
+
+def _other_ledger(chk: dict, mine: str, also: bool) -> None:
+    """원장을 하나로: setup.json 원장이 다른 쪽이면 만들지 않는다(also=True 면 둘 다 쓰기로 한 것)."""
+    want = chk.get("ledger")
+    if want and want != mine and not also:
+        cmd = "google" if want == "google" else "create"
+        raise ValueError(f"이 사업은 {'구글' if want == 'google' else '엑셀'} 원장입니다(setup.json 원장: {LEDGERS[want]}) "
+                         f"→ {cmd} 명령을 쓰세요. 그래도 {'엑셀' if mine == 'excel' else '구글'}판을 따로 두려면 --also")
 
 
 def _fill_accounts(lines: list[dict], table) -> list[tuple[str, str]]:
@@ -156,10 +193,10 @@ def _fill_accounts(lines: list[dict], table) -> list[tuple[str, str]]:
         return []
     if isinstance(table, str):
         table = json.loads(Path(table).read_text(encoding="utf-8"))
-    by_norm = {_norm(k): v for k, v in table.items()}
+    by_norm = {accounts.norm(k): v for k, v in table.items()}
     out = []
     for x in lines:
-        acc = by_norm.get(_norm(x.get("세세목")))
+        acc = by_norm.get(accounts.norm(x.get("세세목")))
         if not x.get("재단계정") and acc:
             x["재단계정"] = acc
             out.append((x["세세목"], acc))
@@ -596,7 +633,7 @@ def google_project(setup: dict, chk: dict) -> dict:
                        "예산": x["예산"], "재원": x.get("재원") or {}, "근거": x.get("근거") or ""} for x in chk["lines"]]}
 
 
-def create_google(setup: dict, out_dir: Path) -> dict:
+def create_google(setup: dict, out_dir: Path, also: bool = False) -> dict:
     """구글 시트판: 빈 구글 시트에 붙여넣을 사업비메뉴.gs(사업 정보 내장)와 구글_설치안내.md. 엑셀은 만들지 않는다.
     '사업비 > 처음 설정'이 시트(요약·집행현황·집행내역·예산근거·_구성)를 새로 만든다."""
     import build_gas  # noqa: PLC0415
@@ -604,6 +641,7 @@ def create_google(setup: dict, out_dir: Path) -> dict:
     chk = check_setup(setup)
     if chk["problems"]:
         raise ValueError("setup.json 확인 필요:\n- " + "\n- ".join(chk["problems"]))
+    _other_ledger(chk, "google", also)
     out_dir = Path(out_dir)
     gs, guide = out_dir / "사업비메뉴.gs", out_dir / "구글_설치안내.md"
     have = [p.name for p in (gs, guide) if p.exists()]
@@ -666,7 +704,7 @@ def _carry_rows(old: dict, rename: dict, sheets: set[str]) -> list[dict]:
 
 
 def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = None,
-           now: datetime | None = None) -> dict:
+           now: datetime | None = None, also: bool = False) -> dict:
     """새 현황 파일. replace=True 면 기존 파일을 백업/ 에 남기고 다시 만든 뒤 집행내역·집행예정을 옮긴다
     (rename = {"옛 세세목": "새 세세목"})."""
     out = Path(out)
@@ -681,6 +719,7 @@ def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = 
     chk = check_setup(setup)
     if chk["problems"]:
         raise ValueError("setup.json 확인 필요:\n- " + "\n- ".join(chk["problems"]))
+    _other_ledger(chk, "excel", also)
     ed, year = _build(setup, chk)
     res = {"path": str(out), "lines": len(chk["lines"]), "total": chk["total"], "year": year,
            "backup": None, "map_backup": None, "carried": 0, "unmatched": [], "dropped_changes": False, "dropped_planned": []}
@@ -811,6 +850,12 @@ def report(setup: dict, chk: dict) -> str:
                    + f" = {chk['fund_total']:,}원")
     if chk["auto_accounts"]:
         out.append("재단계정 자동(계정표): " + ", ".join(f"{a} → {b}" for a, b in chk["auto_accounts"]))
+    out.append("원장: " + (LEDGERS[chk["ledger"]] if chk.get("ledger") in LEDGERS
+                          else "정하지 않음 → 구글 시트+드라이브(권장)·엑셀 파일+PC 폴더 중 하나를 묻기"))
+    if chk.get("info"):
+        out.append("사업정보: " + " · ".join(f"{k} {v}" for k, v in chk["info"].items() if v not in (None, "")))
+    if chk.get("account_notes"):
+        out.append("재단계정 추천(사용자 확인):\n- " + "\n- ".join(chk["account_notes"]))
     if chk["notes"]:
         out.append("표 차이(사용자 확인):\n- " + "\n- ".join(chk["notes"]))
     out.append("확인 필요:\n- " + "\n- ".join(chk["problems"]) if chk["problems"] else "확인 필요: 없음")
@@ -831,9 +876,11 @@ def main() -> None:
     k.add_argument("xlsx")
     k.add_argument("--replace", action="store_true", help="기존 파일을 백업하고 다시 만들어 집행내역을 옮김")
     k.add_argument("--rename", help='세세목 이름 바꿈 JSON {"옛 이름": "새 이름"}')
+    k.add_argument("--also", action="store_true", help="원장이 구글인 사업에도 엑셀판을 따로 만든다(권하지 않음)")
     o = sub.add_parser("google", help="구글 시트판: 빈 구글 시트에 붙여넣을 메뉴 스크립트·설치 안내")
     o.add_argument("setup")
     o.add_argument("folder", help="사업비메뉴.gs·구글_설치안내.md 를 둘 폴더")
+    o.add_argument("--also", action="store_true", help="원장이 엑셀인 사업에도 구글판을 따로 만든다(권하지 않음)")
     d = sub.add_parser("diff", help="새 계획 ↔ 현재 파일 → 예산변경(안)")
     d.add_argument("setup")
     d.add_argument("xlsx")
@@ -846,13 +893,16 @@ def main() -> None:
         print(json.dumps(learn_accounts(Path(a.xlsx)), ensure_ascii=False, indent=1))
         return
     setup = json.loads(Path(a.setup).read_text(encoding="utf-8"))
+    std = setup.get("계정기준")
+    if isinstance(std, str) and not Path(std).is_absolute():  # setup.json 옆 파일 기준
+        setup["계정기준"] = str(Path(a.setup).resolve().parent / std)
     if a.cmd == "check":
         chk = check_setup(setup)
         print(report(setup, chk))
         sys.exit(1 if chk["problems"] else 0)
     if a.cmd == "google":
         try:
-            r = create_google(setup, Path(a.folder))
+            r = create_google(setup, Path(a.folder), also=a.also)
         except (FileExistsError, ValueError) as e:
             print(e, file=sys.stderr)
             sys.exit(1)
@@ -867,7 +917,7 @@ def main() -> None:
             print(f"저장: {a.out} → 승인 후 python append_rows.py set-change {a.xlsx} {a.out}")
         return
     try:
-        r = create(setup, Path(a.xlsx), replace=a.replace, rename=_json(a.rename))
+        r = create(setup, Path(a.xlsx), replace=a.replace, rename=_json(a.rename), also=a.also)
     except LockedError as e:
         print(e, file=sys.stderr)
         sys.exit(2)

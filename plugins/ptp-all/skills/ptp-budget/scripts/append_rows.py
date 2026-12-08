@@ -6,9 +6,10 @@
   python append_rows.py set-change 사업비.xlsx changes.json          예산변경(안) 열 기록
 
 items.json 항목(받는 주체 1곳 = 1행 = 증빙 파일 1개, 한 PDF 를 나눌 때는 split_evidence.py 먼저):
-  {"file","거래일","지급처","공급가","부가세","합계","적요","지급방법","세세목","재원","근거","확신","force"}
+  {"file","거래일","지급처","공급가","부가세","합계","적요","지급방법","세세목","재원","예산과목","근거","확신","force"}
   - 재원: 양식에 재원구분 열이 있을 때(예: 국비·시비). 빠지면 확인 필요
   - 지급방법: 세금계산서·계좌이체·카드·지로 / 확신: 높음·낮음 / force: 중복 의심을 그대로 등록
+  - 예산과목: 지출결의서에 찍힌 재단 계정(있으면). 집행현황 재단계정과 다르면 확인 필요
   - file 이 상대 경로면 items.json 이 있는 폴더 기준
 새 행: 금액=합계, 전표제출=결재일=등록일(기본 오늘), 거래일(사용일자) 열=거래일, 재원구분 열=재원,
       내용='적요 [거래 날짜] (공급가 n / 부가세 m)' (거래일 열이 있으면 [거래 날짜]는 생략),
@@ -25,6 +26,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import accounts  # noqa: E402
 from budget_model import PAY_METHODS, Layout, evidence_relpath, find_duplicates  # noqa: E402
 from inspect_workbook import inspect  # noqa: E402
 from organize_evidence import LONG_PATH, link_formula, path_problem, register  # noqa: E402
@@ -82,6 +84,9 @@ def check(xlsx: Path, items: list[dict]) -> list[dict]:
             probs.append(NO_SUBMIT)
         if "재원구분" in layout.ledger_cols and not it.get("재원"):
             probs.append("재원(국비·시비 등)")
+        acc = next((x.계정 for x in layout.lines if x.세세목 == it.get("세세목")), "")
+        if it.get("예산과목") and acc and accounts.norm(it["예산과목"]) != accounts.norm(acc):
+            probs.append(f"증빙 예산과목 '{it['예산과목']}' ≠ 재단계정 '{acc}'")
         cat = layout.category(it.get("세세목") or "")
         if cat and "합계(원 단위 정수)" not in probs and "거래일(YYYY-MM-DD)" not in probs and it.get("file"):
             rel = evidence_relpath(cat, 9999, date.fromisoformat(it["거래일"]), it.get("지급처") or "", it["합계"],
