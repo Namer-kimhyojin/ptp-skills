@@ -11,7 +11,7 @@ from append_rows import apply
 from init_workbook import check_setup, create, group_unmatched, learn_accounts, plan_diff, report
 from inspect_workbook import inspect
 from read_plan import budget_pages, extract_text
-from xlsx_io import Book, Editor, LockedError
+from xlsx_io import Book, Editor, LockedError, _parse_styles
 
 from test_init import SETUP
 from test_inspect import rewrite_xlsx
@@ -113,6 +113,22 @@ class BasisSheetTest(Tmp):
         for v in ("세세목", "국비", "시비", "근거", "회의비", 1_200_000, "계획서 예산표", "계획서.pdf"):
             self.assertIn(v, flat)
         self.assertEqual(inspect(self.x)["formula_issues"], [])
+
+    def test_basis_money_cells_use_thousands_format(self):
+        create(with_funds(SETUP), self.x)
+        b = Book(self.x)
+        _, xfs = _parse_styles(b._parts["xl/styles.xml"])
+        cells = b.cells("예산근거")
+        head = [c.value for ref, c in cells.items() if ref.endswith("3")]
+        money = {ref[0] for ref, c in cells.items() if ref.endswith("3") and c.value in ("예산", "국비", "시비")}
+        self.assertEqual(len(money), 3, head)
+        nums = [(ref, c) for ref, c in cells.items()
+                if ref[0] in money and int(ref[1:]) > 3 and isinstance(c.value, (int, float))]
+        self.assertTrue(nums)
+        for ref, c in nums:
+            self.assertIsNotNone(c.style, ref)
+            self.assertEqual(xfs[c.style], 3, ref)  # 내장 서식 #,##0
+        self.assertIsNone(cells["A4"].style)  # 순번은 그대로
 
 
 class AccountsTest(Tmp):

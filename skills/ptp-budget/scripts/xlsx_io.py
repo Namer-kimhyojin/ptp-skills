@@ -413,17 +413,26 @@ class Editor:
                 st = st.replace("</numFmts>", nf + "</numFmts>", 1)
             else:
                 st = re.sub(r"(<styleSheet[^>]*>)", r'\1<numFmts count="1">' + nf + "</numFmts>", st, count=1)
+        self._put("xl/styles.xml", st)
+        idx = self._add_xf(base, fmt_id)
+        self._date_styles[base] = idx
+        return idx
+
+    def _add_xf(self, base: int | None, fmt_id: int) -> int:
+        """base 셀 서식을 본떠 숫자 서식만 fmt_id 로 바꾼 서식을 하나 더한다."""
+        st = self._get("xl/styles.xml")
         m = re.search(r"<cellXfs count=\"(\d+)\">(.*?)</cellXfs>", st, re.S)
         xfs = re.findall(r"<xf\b[^>]*?(?:/>|>.*?</xf>)", m.group(2), re.S)
         src = xfs[base] if base is not None and base < len(xfs) else xfs[0]
         new = re.sub(r'numFmtId="\d+"', f'numFmtId="{fmt_id}"', src, count=1)
+        if "numFmtId=" not in new:
+            new = new.replace("<xf ", f'<xf numFmtId="{fmt_id}" ', 1)
         new = new.replace(' applyNumberFormat="0"', "")
         if "applyNumberFormat" not in new:
             new = new.replace("<xf ", '<xf applyNumberFormat="1" ', 1)
         idx = len(xfs)
         st = st[: m.start()] + f'<cellXfs count="{idx + 1}">' + m.group(2) + new + "</cellXfs>" + st[m.end():]
         self._put("xl/styles.xml", st)
-        self._date_styles[base] = idx
         return idx
 
     def _cell_xml(self, ref: str, style: int | None, value, book: Book) -> str:
@@ -617,11 +626,15 @@ class Editor:
             return re.sub(r'<dimension ref="[^"]*"/>', f'<dimension ref="{dim}"/>', xml, count=1)
         return xml
 
-    def put_value_sheet(self, name: str, rows: list[list]) -> None:
+    def put_value_sheet(self, name: str, rows: list[list], money_cols: tuple[int, ...] = ()) -> None:
+        """값만 있는 시트. money_cols(1부터 센 열)의 숫자는 천 단위 쉼표(#,##0)."""
+        money = self._add_xf(None, 3) if money_cols else None
         book = self._book()
         body = []
         for i, row in enumerate(rows, 1):
-            cells = "".join(self._cell_xml(f"{idx_to_col(j)}{i}", None, v, book)
+            cells = "".join(self._cell_xml(f"{idx_to_col(j)}{i}",
+                                           money if j in money_cols and isinstance(v, (int, float))
+                                           and not isinstance(v, bool) else None, v, book)
                             for j, v in enumerate(row, 1) if v not in (None, ""))
             body.append(f'<row r="{i}">{cells}</row>')
         width = max((len(r) for r in rows), default=1)

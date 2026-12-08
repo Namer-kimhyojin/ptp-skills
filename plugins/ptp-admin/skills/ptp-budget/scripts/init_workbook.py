@@ -486,7 +486,7 @@ def _write_basis(ed: Editor, setup: dict, chk: dict) -> None:
                      x.get("재단계정") or "", x.get("근거") or ""])
     rows.append(["합계", "", "", "", chk["total"],
                  *[sum((x.get("재원") or {}).get(k, 0) for x in chk["lines"]) for k in fund_keys]])
-    ed.put_value_sheet(BASIS, rows)
+    ed.put_value_sheet(BASIS, rows, money_cols=tuple(range(5, 6 + len(fund_keys))))  # 예산·재원 열
 
 
 def _build(setup: dict, chk: dict) -> tuple[Editor, int]:
