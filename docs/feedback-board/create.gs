@@ -12,6 +12,9 @@
 var BOARD_TITLE = '포항TP 업무 스킬 수정요청';
 var BOARD_KINDS = ['고쳐 주세요', '바꿔 주세요', '추가해 주세요'];
 var BOARD_STATES = ['접수', '검토 중', '반영', '보류'];
+// 스킬 드롭다운 보기 = 스킬 사이트의 한글 제목(skills/*/catalog.yaml title). 스킬이 늘면 폼에도 보기를 추가한다.
+var BOARD_SKILLS = ['보도자료 작성', 'SNS 홍보물 제작·게시', '회의 결과문서 작성', '계약 업무 안내', '공고레이더',
+  '발표자료 제작', '평가위원회 안내자료', '보고서 자동 작성', 'RCMS 집행 등록', '사업비 관리·정산', '기타·새 스킬'];
 
 function createBoard() {
   var form = FormApp.create(BOARD_TITLE);
@@ -22,8 +25,8 @@ function createBoard() {
   form.setConfirmationMessage('보내 주셔서 고맙습니다. 담당 부서가 확인한 뒤 스킬 사이트 수정요청 화면에 올립니다.');
   try { form.setRequireLogin(false); } catch (err) { /* 개인 계정에는 없는 설정 */ }
 
-  var skill = form.addTextItem().setTitle('스킬')
-    .setHelpText('예) ptp-press. 스킬 화면에서 들어오면 자동으로 채워집니다.').setRequired(true);
+  var skill = form.addListItem().setTitle('스킬').setChoiceValues(BOARD_SKILLS)
+    .setHelpText('스킬 화면에서 들어오면 자동으로 골라져 있습니다.').setRequired(true);
   form.addMultipleChoiceItem().setTitle('요청 종류').setChoiceValues(BOARD_KINDS).setRequired(true);
   form.addParagraphTextItem().setTitle('내용')
     .setHelpText('어떤 요청에 어떤 결과가 나왔고, 어떻게 되면 좋은지 적어 주세요.').setRequired(true);
@@ -53,7 +56,7 @@ function createBoard() {
   });
   ScriptApp.newTrigger('onFormSubmit').forForm(form).onFormSubmit().create();
 
-  var prefilled = form.createResponse().withItemResponse(skill.createResponse('ptp-press')).toPrefilledUrl();
+  var prefilled = form.createResponse().withItemResponse(skill.createResponse('보도자료 작성')).toPrefilledUrl();
   var entry = (prefilled.match(/entry\.\d+/) || [''])[0];
   var out = [
     '머리글 확인: ' + resp.getRange('A1:E1').getValues()[0].join(' / '),

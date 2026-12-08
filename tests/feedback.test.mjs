@@ -1,7 +1,7 @@
 // 스킬 수정요청 게시판: 공개 CSV 읽기, 폼 링크, 메일 알림 스크립트를 확인한다.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsv, normDate, toItems, formLink, feedbackReady, validHeader, STATUSES } from '../site/src/lib/feedback.js';
+import { parseCsv, normDate, toItems, formLink, feedbackReady, validHeader, resolveSkill, STATUSES } from '../site/src/lib/feedback.js';
 
 const CFG = { formUrl: 'https://docs.google.com/forms/d/e/X/viewform', skillEntry: 'entry.1', csvUrl: 'c' };
 const HEAD = ['시각', '스킬', '종류', '내용', '상태', '답변'];
@@ -76,4 +76,23 @@ test('한 번에 만들기 스크립트: 이메일 주소 없음, 폼·시트·�
   for (const s of ['function createBoard()', 'function onFormSubmit(e)', "setTitle('스킬')", "setTitle('요청 종류')", "setTitle('내용')", 'setCollectEmail(false)', 'requireCheckbox()', 'select A,B,C,D,G,H where F = TRUE', 'MailApp.sendEmail', 'Session.getEffectiveUser()', "getProperty('NOTIFY_CC')"]) {
     assert.ok(gs.includes(s), `${s} 없음`);
   }
+});
+
+test('스킬 칸: 폴더 이름·한글 제목·제목(이름) 모두 알아봄', () => {
+  const titles = { 'ptp-press': '보도자료 작성', 'ptp-sns': 'SNS 홍보물 제작·게시' };
+  assert.equal(resolveSkill('ptp-press', titles), 'ptp-press');
+  assert.equal(resolveSkill('보도자료 작성', titles), 'ptp-press');
+  assert.equal(resolveSkill(' 보도자료작성 ', titles), 'ptp-press');
+  assert.equal(resolveSkill('보도자료 작성 (ptp-press)', titles), 'ptp-press');
+  assert.equal(resolveSkill('PTP-SNS', titles), 'ptp-sns');
+  assert.equal(resolveSkill('새 스킬', titles), '');
+  assert.equal(resolveSkill('', titles), '');
+});
+
+test('한 번에 만들기 스크립트: 스킬 드롭다운 보기에 사이트 스킬 제목이 모두 있음', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { loadSkills } = await import('../tools/lib/skills.mjs');
+  const { fileURLToPath } = await import('node:url');
+  const gs = readFileSync(new URL('../docs/feedback-board/create.gs', import.meta.url), 'utf8');
+  for (const s of loadSkills(fileURLToPath(new URL('..', import.meta.url)))) assert.ok(gs.includes(`'${s.catalog.title}'`), `BOARD_SKILLS에 ${s.catalog.title} 없음`);
 });
