@@ -51,6 +51,21 @@ export function parseCsv(text) {
   return rows.filter(r => r.some(c => c !== ''));
 }
 
+/**
+ * 스킬 칸 글 → 스킬 폴더 이름. 'ptp-press'·'보도자료 작성'·'보도자료 작성 (ptp-press)' 모두 알아본다.
+ * titles = { 폴더 이름: 한글 제목 }. 모르면 ''.
+ */
+export function resolveSkill(text, titles) {
+  const t = String(text ?? '').trim();
+  if (!t) return '';
+  if (Object.hasOwn(titles, t)) return t;
+  const m = t.match(/\(([\w-]+)\)\s*$/);
+  if (m && Object.hasOwn(titles, m[1])) return m[1];
+  const key = s => String(s).replace(/\s+/g, '').toLowerCase();
+  const k = key(t);
+  return Object.keys(titles).find(n => key(n) === k || key(titles[n]) === k) ?? '';
+}
+
 const pad = n => String(n).padStart(2, '0');
 
 /** 시트 시각 표기 → 'YYYY-MM-DD'. 한국어(연. 월. 일)·미국(월/일/연) 로케일 기준. 모르는 표기는 그대로 둔다. */
