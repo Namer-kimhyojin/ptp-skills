@@ -5,7 +5,7 @@
  * 실행: 위쪽 함수 목록에서 createBoard 선택 › 실행 › 권한 허용
  * 결과: 실행 로그에 사이트 설정 3개 중 2개(formUrl, skillEntry)와 응답 시트 주소가 나온다
  * 남은 수작업: 응답 시트 › 파일 › 공유 › 웹에 게시 › '공개목록' 탭 · CSV → csvUrl
- * 받는 사람: 이 스크립트를 실행한 계정. 주소를 코드에 적지 않는다.
+ * 받는 사람: 이 스크립트를 실행한 계정 + 스크립트 속성 NOTIFY_CC(선택). 주소를 코드에 적지 않는다.
  * 안내: docs/feedback-board/setup.md
  */
 
@@ -89,9 +89,13 @@ function onFormSubmit(e) {
   }
   tail.push('공개하려면 응답 시트에서 공개 칸에 체크하고 상태·답변을 적으세요.');
 
-  MailApp.sendEmail({
+  // 함께 받을 주소: 프로젝트 설정 › 스크립트 속성 NOTIFY_CC (쉼표로 여러 개). 코드에는 적지 않는다.
+  var cc = PropertiesService.getScriptProperties().getProperty('NOTIFY_CC') || '';
+  var mail = {
     to: Session.getEffectiveUser().getEmail(),
     subject: '[스킬 수정요청] ' + skill + (kind ? ' · ' + kind : ''),
     body: lines.join('\n\n') + '\n\n---\n' + tail.join('\n'),
-  });
+  };
+  if (cc) mail.cc = cc;
+  MailApp.sendEmail(mail);
 }
