@@ -24,6 +24,9 @@ skills/
 | 공고레이더 | `ptp-radar` |
 | 평가위원회 안내자료 | `ptp-eval-brief` |
 | 계약 업무 안내 | `ptp-contract-guide` |
+| 시장 보고조서 작성 | `ptp-mayor` |
+| RCMS 집행 등록 | `ptp-rcms` |
+| 마크다운 한글 변환 | `ptp-md2hwp` |
 
 ## 방법 1. 웹에서 폴더 올리기
 
