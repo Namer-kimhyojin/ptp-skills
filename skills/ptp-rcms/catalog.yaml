@@ -1,21 +1,23 @@
 title: RCMS 집행 등록
-summary: 집행 증빙 PDF를 주면 내역을 뽑아 확인받고 RCMS에 집행내역 등록·증빙 첨부 후 엑셀에 실적 누적
+summary: 집행 증빙 PDF를 주면 내역을 뽑아 확인받고 RCMS 연구비 사용 등록·증빙 첨부(이체 실행은 직접) 후 엑셀이나 ptp-budget 원장에 누적
 category: 회의·행정
-version: 1.0.0
+version: 1.1.0
 owner: 포항테크노파크
 outputs: [xlsx, text]
-tags: [RCMS, 연구비, 국가R&D, 집행내역, 증빙, 예산집행, 비목, 집행 등록, 엑셀 누적]
+tags: [RCMS, 연구비, 국가R&D, 연구비 사용 등록, 집행내역, 증빙, 예산집행, 비목, 집행 등록, 전자세금계산서, 엑셀 누적]
 examples:
   - "이 집행 증빙 PDF로 RCMS에 등록해줘"
   - "영수증 PDF 읽어서 집행내역 표로 정리해줘"
   - "등록한 내역을 예산관리 엑셀에 누적해줘"
+  - "RCMS에 올린 건을 사업비 엑셀 집행내역에도 넣어줘"
+  - "카드 미등록 건 증빙 PDF 묶음이야. RCMS 내역이랑 맞춰서 한 번에 등록해줘"
 process:
-  - { title: 사전 확인, desc: "PDF·추가 증빙·엑셀 경로·RCMS 로그인" }
-  - { title: PDF 파싱, desc: "비목·일자·금액·거래처 추출 후 확인" }
-  - { title: RCMS 등록, desc: "브라우저로 건별 입력·증빙 첨부" }
-  - { title: 엑셀 누적, desc: "상세내역 추가, 중복 제외, 비목별 집계" }
-  - { title: 결과 보고, desc: "성공·실패 건수와 금액 합계" }
+  - { title: 증빙 읽기, desc: "PDF에서 승인번호·일자·금액·거래처·품목 추출" }
+  - { title: 짝 맞추기, desc: "RCMS 카드 내역·등록 목록과 대조, 중복·오타·지연 점검" }
+  - { title: RCMS 사용등록, desc: "브라우저로 건별 입력·증빙 첨부. 이체 실행은 직접" }
+  - { title: 엑셀 누적, desc: "누적 엑셀 또는 ptp-budget 원장, 백업·중복 제외" }
+  - { title: 결과 보고, desc: "성공·실패 건수와 금액, 이체 대기 안내" }
 compat:
-  claude:  { level: full,    note: "RCMS 등록까지 (브라우저 도구 Claude in Chrome 필요, 엑셀은 Python과 openpyxl 필요)" }
+  claude:  { level: full,    note: "RCMS 사용등록까지 (내장 브라우저나 Claude in Chrome 필요, 엑셀은 Python과 openpyxl 필요)" }
   chatgpt: { level: partial, note: "PDF 내역 정리와 엑셀 누적까지. RCMS 입력은 직접" }
   gemini:  { level: partial, note: PDF 내역 정리까지. RCMS 입력과 엑셀 누적은 직접 }
