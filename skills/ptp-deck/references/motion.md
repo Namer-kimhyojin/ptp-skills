@@ -38,6 +38,54 @@
 | `glow` | 포인트 색 테두리 빛이 두 번 번짐 | 입력이 끝난 칸, 누를 버튼 | 쪽당 하나, `type` 뒤에 |
 | `orbit` | 천천히 계속 돎(24초 한 바퀴) | 순환 고리의 점(`sc-loop .orb`) | 쪽당 하나 |
 
+## 표지 배경 움직임 `data-bg`
+
+쪽(`<section class="sheet …">`)에 하나 준다. 배경만 아주 천천히 움직이고 글자 위를 지나가지 않는다. 발표 보기에서만 돌고, 인쇄·편집·'움직임 줄이기'에서는 멈춘 한 장면이다.
+
+| 값 | 움직임 | 쓰는 곳 |
+|---|---|---|
+| `drift` | 포인트 색·흰 빛 두 점이 배경 위를 천천히 떠다님(26초 왕복) | 그림 없는 어두운 배경 — 시네마틱 다크 표지(`cn-cover`)·간지·감사 쪽 |
+| `ken` | 배경 그림(`has-art`)이 천천히 다가오며 살짝 옮겨 감(30초 왕복). 중심은 `--mo-x`·`--mo-y`(기본 60% 40%) | 사진·생성 그림을 깐 표지·감사 쪽 |
+
+```html
+<section class="sheet lg-cine cn-cover" id="p1" data-beat="open" data-bg="drift">…</section>
+<section class="sheet cover simple has-art" id="p1" data-bg="ken" style="--art:url(data:image/jpeg;base64,…)">…</section>
+```
+
+- 표지·간지·감사 쪽에만, 덱에서 한두 쪽. 내용 쪽에는 쓰지 않는다.
+- `data-scene`(표지 장면)과 함께 쓰지 않는다(움직임은 한 종류).
+
+## 배경 루프 `data-loop` (bg-loop.css·bg-loop.js)
+
+쪽 맨 뒤 층에 캔버스를 깔아 배경이 **계속** 돈다(한 번 나오고 끝나는 `data-mo`와 다름). 쪽에 이름만 주면 된다. 효과 전체를 움직이는 모습으로 보려면 `examples/bg-loop-gallery.html`을 연다.
+
+```html
+<section class="sheet lg-cine cn-cover" id="p1" data-beat="open" data-loop="constellation">…</section>
+<section class="sheet cn-say" id="p18" data-loop="starfield" style="--loop-o:.45">…</section>
+<section class="sheet cover simple" id="p1" data-loop="flow" data-loop-side="right">…</section>
+```
+
+| 이름 | 움직임 | 어울리는 컨셉·자리 |
+|---|---|---|
+| `constellation` | 점들이 떠다니며 가까우면 선으로 이어짐 | 연결·협력·네트워크·AI. 표지와 마무리(수미상관) |
+| `starfield` | 별이 화면 가운데에서 앞으로 날아옴 | 도약·미래·비전. 정점 문장 쪽 |
+| `waves` | 물결선 여러 겹이 아래쪽에서 흐름 | 해양·항만·흐름·지역. 표지·간지 |
+| `orbits` | 오른쪽 궤도 위를 점들이 돌고 파동이 퍼짐 | 기술·연구·순환·생태계 |
+| `dust` | 빛 먼지가 천천히 떠오르며 반짝임 | 행사·감사·차분한 마무리 |
+| `grid` | 아래쪽 원근 격자가 다가오고 지평선이 빛남 | 디지털·미래 산업·스마트 공장 |
+| `flow` | 여러 갈래 곡선을 따라 데이터 점이 흐름 | 데이터·물류·공급망·과정 |
+| `ripple` | 한 점에서 동그란 파문이 퍼져 나감 | 확산·파급 효과·성과 전파 |
+| `aurora` | 부드러운 빛 띠가 출렁임 | 에너지·환경·격식 있는 행사(글자와 겹치면 `data-loop-side`) |
+| `rain` | 0·1 글자가 세로로 흘러내림 | 소프트웨어·AI·보안 |
+| `bokeh` | 큰 빛망울이 천천히 떠다님 | 축제·시상·홍보·감성 |
+
+- 색: 어두운 쪽(시네마틱 다크 등)은 포인트 색 + 흰색, 밝은 쪽은 주색 + 포인트 색을 자동으로 쓴다. 바꾸려면 `--loop-c`(주된 색)·`--loop-c2`(강조 점), 진하기는 `--loop-o`(기본 .6, 덜 보이게 하려면 .35~.45).
+- `data-loop-side="right|left|bottom"`: 그쪽에만 보이고 글자 쪽은 비운다. 밝은 쪽에서는 꼭 쓴다.
+- `starfield`·`rain`·`dust`는 빛이 흩어지는 효과라 어두운 쪽에서 살아난다. 밝은 쪽에는 `constellation`·`orbits`·`waves`·`grid`·`flow`·`ripple`·`aurora`·`bokeh`.
+- 쪽이 화면에 보이는 동안만 초당 30장 그린다(보이지 않는 쪽은 멈춤). 인쇄·PDF·'움직임 줄이기' 설정에서는 멈춘 한 장면이 찍힌다. 편집 모드에서 저장하면 캔버스는 빠지고 `data-loop`만 남는다.
+- **고르는 법**: 컨셉 카드의 모티프와 같은 이미지의 효과 하나를 덱의 배경 루프로 정하고(예: "연결" → `constellation`, "도약" → `starfield`), 표지·마무리에 같은 효과, 정점 한 쪽에만 다른 효과를 쓸 수 있다. 덱 전체에서 두 종류까지.
+- **쓰지 않는 곳**: 표·수치·글이 많은 내용 쪽(읽기를 방해), 배경 그림(`has-art`)·표지 장면(`data-scene`)·`data-bg`와 같은 쪽(움직임은 한 종류).
+
 ## 빠르기 `--mo-tempo` — 이야기 역할에 맞춘다
 
 - 모든 길이·지연에 `--mo-tempo`(기본 1)가 곱해진다. `story-kit.js`가 쪽의 `data-beat`에 맞춰 넣는다: 열기 1.25 · 틀 1 · 전환 .9 · 쌓기 1 · 근거 .85 · 정점 1.35 · 행동 .9 · 닫기 1.3.

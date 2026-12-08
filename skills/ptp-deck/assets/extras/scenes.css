@@ -82,7 +82,7 @@
 
 /* --- 7. 순환 sc-loop : 네 지점(위·오른쪽·아래·왼쪽)이 도는 고리 + 가운데 한 마디 --- */
 .sc-loop{position:relative;width:calc(var(--d,104mm) * 1.45);height:var(--d,104mm);flex:none}
-.sc-loop .ring,.sc-loop .orb{position:absolute;top:14%;left:50%;height:72%;aspect-ratio:1;transform:translateX(-50%)}
+.sc-loop .ring,.sc-loop .orb{position:absolute;top:14%;left:50%;height:72%;aspect-ratio:1;translate:-50% 0}
 .sc-loop .ring{border-radius:50%;border:2px solid var(--sc-line)}
 .sc-loop .orb::before{content:"";position:absolute;left:50%;top:0;width:5mm;height:5mm;margin:-2.5mm 0 0 -2.5mm;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2mm color-mix(in srgb,var(--accent),transparent 75%)}
 .sc-loop .pt{position:absolute;width:calc(var(--d,104mm) * .5);text-align:center}
