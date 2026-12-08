@@ -1,0 +1,18 @@
+---
+// 스킬 화면의 '수정요청' 칸. 게시판 설정이 비어 있으면 그리지 않는다.
+import { url } from '../lib/site.js';
+import { feedbackReady, formLink } from '../lib/feedback.js';
+
+interface Props { skill: { name: string } }
+const { skill } = Astro.props;
+---
+{feedbackReady() && (
+  <section class="block" aria-labelledby="fb-h" data-pagefind-ignore>
+    <h2 id="fb-h">수정요청</h2>
+    <p class="measure">틀린 결과가 나오거나 바꾸고 싶은 점이 있으면 알려 주세요. GitHub 계정 없이 구글 폼으로 쓰고, 스킬 이름은 미리 채워집니다.</p>
+    <p class="btn-row">
+      <a class="btn btn--secondary" href={formLink(skill.name)} target="_blank" rel="noopener">이 스킬 수정요청 쓰기</a>
+      <a class="link" href={url(`feedback/?skill=${encodeURIComponent(skill.name)}`)}>이 스킬 요청 보기</a>
+    </p>
+  </section>
+)}
