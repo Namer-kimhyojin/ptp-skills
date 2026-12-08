@@ -253,6 +253,13 @@ def _has_data(r: dict) -> bool:
     return any(r.get(k) not in (None, "") for k in _DATA_KEYS) or bool(link_of(r))  # 캐시 값 없는 HYPERLINK 수식 행도 포함
 
 
+def counts_as_spent(r: dict, asof: date) -> bool:
+    """기준일 집행액에 들어가는 행: 금액이 숫자이고, 전표를 냈고, 기준일 뒤에 낸 전표가 아님."""
+    if not _is_num(r.get("금액")) or not _is_submitted(r.get("전표제출")):
+        return False
+    return not (_iso(r["전표제출"]) and str(r["전표제출"]) > asof.isoformat())
+
+
 def analyze(layout: Layout, rows: list[dict], asof: date, move_limit: float | None,
             evidence: dict | None = None, formula_issues: list[dict] | None = None) -> dict:
     cats = {c.세세목: c for c in layout.categories}
@@ -261,10 +268,8 @@ def analyze(layout: Layout, rows: list[dict], asof: date, move_limit: float | No
     by_method: dict[str, int] = {}
     for r in rows:
         amt = r.get("금액")
-        if not _is_num(amt) or not _is_submitted(r.get("전표제출")):
+        if not counts_as_spent(r, asof):
             continue  # 세세목이 빈 집행도 넣는다(총괄에서 미분류로 잡힘)
-        if _iso(r["전표제출"]) and str(r["전표제출"]) > asof.isoformat():
-            continue  # 기준일 뒤에 제출한 전표는 그 시점 집행이 아님
         key = r.get("세세목") or ""
         spent[key] = spent.get(key, 0) + int(amt)
         sub = str(r["전표제출"])

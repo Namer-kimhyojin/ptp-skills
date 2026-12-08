@@ -120,6 +120,9 @@ class FormIntakeTest(unittest.TestCase):
         hit = [r for r in rows[1:] if r[2] == "회의 식대 및 다과"][0]
         self.assertEqual(hit[-1], "R0001")
         self.assertEqual(hit[4], 84000)
+        # 기준일이 전표 제출보다 앞이면 집행에도, 등록 접수번호에도 넣지 않는다
+        early = [r for r in budget_rows(self.x, date(2026, 3, 30))[1:] if r[2] == "회의 식대 및 다과"][0]
+        self.assertEqual((early[4], early[-1]), (0, ""))
 
     def test_same_no_twice_in_batch(self):
         c = check(self.x, [self._item(), self._item(file=str(self.rc / "R0002_이체.pdf"), 합계=1000, 지급처="x")])

@@ -22,7 +22,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from budget_model import PAY_METHODS, RECEIPT_TAG, Layout, analyze, receipt_nos  # noqa: E402
+from budget_model import PAY_METHODS, RECEIPT_TAG, Layout, analyze, counts_as_spent, receipt_nos  # noqa: E402
 from inspect_workbook import inspect  # noqa: E402
 from xlsx_io import LayoutError, run_cli  # noqa: E402
 
@@ -58,6 +58,8 @@ def budget_rows(xlsx: Path, asof: date) -> list[list]:
     res = analyze(layout, r["ledger_rows"], asof, None)
     by_cat: dict[str, list[str]] = {}
     for row in r["ledger_rows"]:
+        if not counts_as_spent(row, asof):
+            continue  # 엑셀집행에 안 들어간 접수는 알림에서 미등록으로 계속 센다
         for m in RECEIPT_TAG.finditer(str(row.get("내용") or "")):
             by_cat.setdefault(row.get("세세목") or "", []).append(m.group(1))
     out = [["비목", "세목", "세세목", "예산", "엑셀집행", "기준일", "등록접수번호"]]
