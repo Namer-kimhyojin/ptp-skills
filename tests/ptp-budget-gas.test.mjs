@@ -188,3 +188,72 @@ test('증빙 정리 계획: 이름·폴더가 다르면 옮기고, 짝 없는 �
   ]);
   assert.deepEqual(p.orphans, ['orph']);
 });
+
+// ---------- 예산변경 이력 ----------
+const LINES = [
+  { 비목: '직접비', 세세목: '행사 대행', 예산: 50000000, 변경예산: 45000000, row: 8 },
+  { 비목: '직접비', 세세목: '장소 임차', 예산: 10000000, 변경예산: 15000000, row: 9 },
+  { 비목: '간접비', 세세목: '회의비', 예산: 2000000, 변경예산: null, row: 12 },
+];
+const of = (hist, n) => hist.filter((h) => h.차수 === n);
+
+test('예산변경 요청: 0차 당초 + 1차 요청, 승인 전 다시 요청하면 같은 차수', () => {
+  const r = L.changeRequest([], LINES, '2026-12-08', '행사 축소');
+  assert.equal(r.차수, 1);
+  assert.equal(of(r.hist, 0).length, 3);
+  assert.deepEqual(plain(of(r.hist, 1).map((h) => [h.세세목, h.상태, h['변경 전'], h['변경 후'], h.증감, h.사유])), [
+    ['행사 대행', '요청', 50000000, 45000000, -5000000, '행사 축소'],
+    ['장소 임차', '요청', 10000000, 15000000, 5000000, '행사 축소'],
+  ]);
+  const again = [{ ...LINES[0], 변경예산: 44000000 }, { ...LINES[1], 변경예산: null }, LINES[2]];
+  const r2 = L.changeRequest(r.hist, again, '2026-12-09', '다시');
+  assert.equal(r2.차수, 1);
+  assert.deepEqual(plain(of(r2.hist, 1).map((h) => [h.세세목, h['변경 후']])), [['행사 대행', 44000000]]);
+  assert.equal(of(r2.hist, 0).length, 3);
+  assert.throws(() => L.changeRequest([], LINES.map((x) => ({ ...x, 변경예산: null })), '2026-12-08', ''), /바뀌는/);
+});
+
+test('예산변경 승인 계획: 요청과 (안) 이 같아야 함, 총액 계산', () => {
+  const r = L.changeRequest([], LINES, '2026-12-08', '');
+  const p = L.changeApprove(r.hist, LINES);
+  assert.deepEqual(plain(p), { 차수: 1, asked: { '행사 대행': 45000000, '장소 임차': 15000000 }, before: 62000000, after: 62000000 });
+  assert.throws(() => L.changeApprove(r.hist, [{ ...LINES[0], 변경예산: 44000000 }, LINES[1], LINES[2]]), /다시 요청/);
+  assert.throws(() => L.changeApprove([], LINES), /요청/);
+  const done = L.markChange(r.hist, 1, { 상태: '승인', 승인일: '2026-12-20', 문서번호: 'OO과-123' });
+  assert.ok(of(done, 1).every((h) => h.상태 === '승인' && h.승인일 === '2026-12-20'));
+  const after = [{ ...LINES[0], 예산: 45000000, 변경예산: 40000000 }, { ...LINES[1], 예산: 15000000, 변경예산: 20000000 }, LINES[2]];
+  const r3 = L.changeRequest(done, after, '2026-12-21', '');
+  assert.equal(r3.차수, 2);
+  assert.equal(of(r3.hist, 2)[0]['변경 전'], 45000000);
+});
+
+test('예산변경 반려: 상태·사유, 다음 요청은 새 차수', () => {
+  const r = L.changeRequest([], LINES, '2026-12-08', '행사 축소');
+  const j = L.changeReject(r.hist, '전담기관 반려');
+  assert.equal(j.차수, 1);
+  assert.deepEqual(plain(j.names), ['행사 대행', '장소 임차']);
+  assert.ok(of(j.hist, 1).every((h) => h.상태 === '반려' && h.사유 === '행사 축소 / 반려: 전담기관 반려'));
+  assert.equal(L.changeRequest(j.hist, LINES, '2026-12-09', '').차수, 2);
+  assert.throws(() => L.changeReject(j.hist, ''), /요청/);
+});
+
+test('예산변경 재원: 사업비 문구 읽기·쓰기, 총액이 바뀌면 재원 금액 필요', () => {
+  const t = '       - 사업비 : (국비) 60백만원, (시비) 40백만원';
+  assert.deepEqual(plain(L.fundsFromText(t)), { 국비: 60000000, 시비: 40000000 });
+  assert.equal(L.fundText(t, { 국비: 65000000, 시비: 40000000 }, 105000000), '       - 사업비 : (국비) 65백만원, (시비) 40백만원');
+  assert.equal(L.fundText('       - 사업비 : 100백만원', {}, 101500000), '       - 사업비 : 101,500,000원');
+  const f = { 국비: 60000000, 시비: 40000000 };
+  assert.equal(L.planFunds(f, 100000000, 100000000, null), null);
+  assert.throws(() => L.planFunds(f, 100000000, 105000000, null), /재원/);
+  assert.throws(() => L.planFunds(f, 100000000, 105000000, { 국비: 60000000, 시비: 40000000 }), /합/);
+  assert.throws(() => L.planFunds(f, 100000000, 105000000, { 국비: 65000000, 도비: 40000000 }), /재원/);
+  assert.deepEqual(plain(L.planFunds(f, 100000000, 105000000, { 국비: 65000000, 시비: 40000000 })), { 국비: 65000000, 시비: 40000000 });
+  assert.deepEqual(plain(L.planFunds({ 국비: 100000000 }, 100000000, 105000000, null)), { 국비: 105000000 });
+});
+
+test('예산변경 이력 표 ↔ 줄', () => {
+  const r = L.changeRequest([], LINES, '2026-12-08', '');
+  const grid = L.historyGrid(r.hist);
+  assert.deepEqual(plain(grid[0]), plain(L.CHANGE_HEAD));
+  assert.deepEqual(plain(L.readHistory(grid)), plain(r.hist));
+});
