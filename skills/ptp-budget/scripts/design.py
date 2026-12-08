@@ -260,7 +260,10 @@ class _Styles:
         self.memo: dict = {}
 
     def _find_or_add(self, tag: str, item: str) -> int:
-        st = self.ed._get("xl/styles.xml")
+        st = _open_empty(self.ed._get("xl/styles.xml"))
+        if tag == "dxf" and "<dxfs" not in st:  # 순서: … cellXfs, cellStyles, dxfs, tableStyles …
+            m = re.search(r"</cellStyles>|<cellStyles\b[^>]*/>", st) or re.search(r"</cellXfs>", st)
+            st = st[: m.end()] + '<dxfs count="0"></dxfs>' + st[m.end():]
         if tag == "xf":
             m = re.search(r"<cellXfs\b[^>]*>(.*?)</cellXfs>", st, re.S)
             items = re.findall(r"<xf\b[^>]*?/>|<xf\b[^>]*?>.*?</xf>", m.group(1), re.S)

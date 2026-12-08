@@ -123,6 +123,8 @@ def check_setup(s: dict) -> dict:
             problems.append(f"{i}번 줄: 비목·세목·세세목 중 빈 칸")
         if _breaks_sumifs(x.get("세세목")):
             problems.append(f"{i}번 줄 '{name}': {SUMIFS_NAME}")
+        if _breaks_sumifs(x.get("재단계정")):  # 재단계정별 표도 SUMIFS(계정) 로 더한다
+            problems.append(f"{i}번 줄 '{name}': 재단계정 '{x['재단계정']}': {SUMIFS_NAME}")
         if re.search(r"소계|합\s*계", str(x.get("세세목") or "")):
             problems.append(f"{i}번 줄 '{name}': 소계·합계 줄은 비목표에서 뺀다")
         if not _is_won(x.get("예산")):

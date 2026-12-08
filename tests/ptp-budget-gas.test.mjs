@@ -158,6 +158,16 @@ test('증빙 정리 계획: 비고에 링크 없이 메모만 있어도 연번�
   assert.deepEqual(p.orphans, []);
 });
 
+test('증빙 정리 계획: 붙임 10개 이상도 이미 맞으면 옮기지 않음(_10 이 _2 앞에 오지 않게)', () => {
+  const cats = L.buildCategories(CODES);
+  const folder = ['증빙', '2_간접비', '01_회의비'];
+  const base = '0003_20260301_회의비_가나_10';
+  const files = [{ id: 'm', name: base + '.pdf', path: folder }];
+  for (let i = 2; i <= 11; i++) files.push({ id: 'x' + i, name: base + '_' + i + '.pdf', path: folder });
+  const rows = [rec({ 연번: 3, 세세목: '회의비', 금액: 10, 거래일: '2026-03-01', 지급처: '가나', _link: { id: 'm' } })];
+  assert.deepEqual(plain(L.planTidy(rows, cats, files)).moves, []);
+});
+
 test('증빙 정리 계획: 이름·폴더가 다르면 옮기고, 짝 없는 파일은 _미등록으로', () => {
   const cats = L.buildCategories(CODES);
   const files = [

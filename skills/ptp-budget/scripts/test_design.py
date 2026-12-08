@@ -225,6 +225,13 @@ class ReviewFixTest(Base):
         self.assertRegex(st, r'<dxfs count="1"><dxf>')
         self.assertIn('formatCode="0.0%"', st)
 
+    def test_missing_dxfs_section_created(self):
+        x = self.tpl()  # dxfs 목록 자체가 없는 파일
+        rewrite(x, lambda p: edit_part(p, "xl/styles.xml", lambda s: re.sub(r"<dxfs\b.*?</dxfs>", "", s, flags=re.S)))
+        design.apply(x)
+        st = part(x, "xl/styles.xml")
+        self.assertRegex(st, r'</cellStyles><dxfs count="1"><dxf>')
+
     def test_active_tab_follows_dashboard(self):
         x = self.made()
         rewrite(x, lambda p: edit_part(p, "xl/workbook.xml", lambda s: re.sub(  # 사용자가 대시보드를 뒤로 옮김

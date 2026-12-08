@@ -64,6 +64,12 @@ class AccountStandardTest(unittest.TestCase):
         s["비목표"][4]["재단계정"] = "회의비"
         self.assertIn("5번 줄 '회의비': 재단계정 '회의비' 이(가) 재단 기준에 없음", check_setup(s)["problems"])
 
+    def test_account_with_wildcard_is_problem(self):
+        s = setup()
+        s["비목표"][0]["재단계정"] = "회의*"  # SUMIFS 가 '회의'로 시작하는 모든 계정을 더함
+        p = check_setup(s)["problems"]
+        self.assertTrue(any("재단계정 '회의*'" in x and "*·?·~" in x for x in p), p)
+
     def test_spacing_difference_is_same_account(self):
         s = setup(계정기준=STD)
         s["비목표"][4]["재단계정"] = "전문가활용비"

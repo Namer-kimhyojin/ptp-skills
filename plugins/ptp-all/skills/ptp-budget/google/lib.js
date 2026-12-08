@@ -215,6 +215,18 @@ function runChecks(rows, cats, files) {
   return out;
 }
 
+/** 붙임 번호: 연번_거래일_세세목_지급처_금액[_n].확장자 의 n(없으면 0). 그 꼴이 아닌 옛 이름은 끝의 _n */
+function seqOf(name) {
+  var stem = String(name).replace(/\.[^.]*$/, '');
+  var p = stem.split('_');
+  if (/^\d{4}$/.test(p[0]) && /^\d{8}$/.test(p[1] || '')) {
+    if (p.length === 5) return 0;
+    if (p.length === 6 && /^\d+$/.test(p[5])) return Number(p[5]);
+  }
+  var m = /_(\d+)$/.exec(stem);
+  return m ? Number(m[1]) : 0;
+}
+
 function samePath(a, b) {
   return a.length === b.length && a.every(function (x, i) { return x === b[i]; });
 }
@@ -237,7 +249,10 @@ function planTidy(rows, cats, files) {
     var folder = evidenceFolder(cat);
     var extra = files.filter(function (f) {
       return (!main || f.id !== main.id) && !f.trashed && !isUnregistered(f) && prefixOwner(f.name, [r]);
-    }).sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
+    }).sort(function (a, b) {  // 붙임 번호는 숫자로(_10 이 _2 뒤), 번호 없는 파일이 맨 앞
+      var d = seqOf(a.name) - seqOf(b.name);
+      return d || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+    });
     if (!main) main = extra.shift(); // 이름순 첫 파일(0003_….pdf 가 0003_…_2.pdf 보다 앞)
     if (!main) return;
     owned[main.id] = true;
