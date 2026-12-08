@@ -357,6 +357,8 @@ def _checks(layout: Layout, rows: list[dict], lines: list[dict], evidence: dict,
         desc = f"{r.get('지급처') or ''} {f'{int(amt):,}' if _is_num(amt) else (amt or 0)}원".strip()
         if amt not in (None, "") and not _is_num(amt):
             add("금액 오류", no, f"{desc} (숫자가 아닌 글자)")
+        elif amt in (None, ""):
+            add("금액 오류", no, f"{desc} (금액 빈 칸 → 집행액에 안 잡힘)")
         for k in ("전표제출", "결재일"):
             if r.get(k) not in (None, "") and not _iso(r.get(k)):
                 add("날짜 오류", no, f"{k} '{r.get(k)}'")

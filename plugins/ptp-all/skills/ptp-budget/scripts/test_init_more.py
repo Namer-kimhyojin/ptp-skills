@@ -235,6 +235,16 @@ class ReplaceTest(Tmp):
         self.assertIsInstance(v, Formula)
         self.assertEqual(v.text, 'HYPERLINK("증빙/a.pdf","영수증.pdf")')
 
+    def test_carry_materializes_cell_reference_formulas(self):
+        row = {"_row": 3, "세세목": "회의비", "금액": 1000, "내용": "코레일", "지급처": "코레일",
+               "_formulas": {"지급처": "F3", "금액": "집행내역[@금액]*1"}}
+        d = _carry_rows({"ledger_rows": [row]}, {}, {"집행내역"})[0]
+        self.assertEqual(d["지급처"], "코레일")          # 행이 옮겨지면 F3 이 빈 칸을 가리키므로 값으로
+        self.assertIsInstance(d["금액"], Formula)         # 같은 행 표 참조는 그대로
+        row2 = dict(row, 지급처=None)
+        with self.assertRaises(ValueError):
+            _carry_rows({"ledger_rows": [row2]}, {}, {"집행내역"})
+
     def test_replace_refuses_open_file(self):
         create(SETUP, self.x)
         (self.tmp / f"~${self.x.name}").write_bytes(b"")

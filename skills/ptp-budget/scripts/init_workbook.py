@@ -515,9 +515,17 @@ def _outside_refs(formula: str, sheets: set[str]) -> bool:
     return False
 
 
+_CELL_REF = re.compile(r"(?<![A-Za-z_\d.\]])\$?[A-Z]{1,3}\$?\d+(?![\d(A-Za-z_\[])")
+
+
+def _cell_refs(formula: str) -> bool:
+    """A1 같은 칸 참조가 있는가(문자열·표 참조 표[열]은 빼고) — 행이 옮겨지면 다른 칸을 가리킨다."""
+    return bool(_CELL_REF.search(re.sub(r"\[[^\]]*\]", "", re.sub(r'"[^"]*"', "", formula))))
+
+
 def _carry_rows(old: dict, rename: dict, sheets: set[str]) -> list[dict]:
     """기존 집행내역 행 → 새 표에 쓸 값(표준 열 이름). 연번·비목·세목은 새 표 수식이 채운다.
-    새 파일(sheets)에 없는 시트를 참조하는 수식은 저장된 값으로 옮기고, 값도 없으면 멈춘다."""
+    새 파일(sheets)에 없는 시트·칸(A1) 참조 수식은 저장된 값으로 옮기고, 값도 없으면 멈춘다."""
     rows = []
     for r in old["ledger_rows"]:
         if not _has_data(r):
@@ -527,9 +535,9 @@ def _carry_rows(old: dict, rename: dict, sheets: set[str]) -> list[dict]:
             if k in AUTO_COLS:
                 continue
             f = r["_formulas"].get(k)
-            if f is not None and _outside_refs(f, sheets):
+            if f is not None and (_outside_refs(f, sheets) or _cell_refs(f)):
                 if r.get(k) in (None, ""):
-                    raise ValueError(f"집행내역 {r['_row']}행 '{k}' 수식({f})이 새 파일에 없는 시트를 참조하고 "
+                    raise ValueError(f"집행내역 {r['_row']}행 '{k}' 수식({f})이 새 파일에서 옮겨지는 칸·없는 시트를 참조하고 "
                                      "저장된 값도 없어 멈춤(원래 파일 그대로) → 엑셀에서 열어 저장한 뒤 다시")
                 f = None
             v = Formula(f) if f is not None else r.get(k)

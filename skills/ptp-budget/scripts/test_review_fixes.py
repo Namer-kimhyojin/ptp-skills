@@ -111,6 +111,11 @@ class AnalyzeRobustTest(Base):
         res = analyze(self.layout(), [r], date(2026, 10, 1), None)
         self.assertIn(("금액 오류", 1), [(c["유형"], c["연번"]) for c in res["checks"]])
 
+    def test_blank_amount_is_reported(self):
+        r = {"연번": 1, "세세목": "관내출장", "금액": None, "전표제출": "2026-03-02", "지급처": "코레일", "_formulas": {}}
+        res = analyze(self.layout(), [r], date(2026, 10, 1), None)
+        self.assertIn(("금액 오류", 1), [(c["유형"], c["연번"]) for c in res["checks"]])
+
     def test_number_in_date_column_does_not_break_inspect(self):
         self.rows([{"세세목": "관내출장", "금액": 1000, "전표제출": 20260312}])
         r = inspect(self.x)

@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from budget_model import Layout, analyze  # noqa: E402
 from inspect_workbook import inspect  # noqa: E402
 from organize_evidence import plan_sync  # noqa: E402
-from xlsx_io import Editor, LockedError, backup, is_locked  # noqa: E402
+from xlsx_io import Book, Editor, LockedError, backup, is_locked  # noqa: E402
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -93,7 +93,10 @@ def write_sheets(xlsx: Path, res: dict) -> Path:
         raise LockedError("엑셀에서 파일을 닫은 뒤 다시 실행하세요")
     bak = backup(xlsx, datetime.now())
     e = Editor(xlsx)
-    for name, rows in sheets(res).items():
+    out = sheets(res)
+    if "분석_변경대비" not in out and "분석_변경대비" in Book(xlsx).sheet_names():  # 지난번 변경안 표가 남지 않게
+        out["분석_변경대비"] = [[f"기준일 {res['asof']}"], ["변경(안) 없음 — 집행현황 예산변경(안) 열이 비어 있습니다"]]
+    for name, rows in out.items():
         e.put_value_sheet(name, rows)
     e.save(xlsx)
     return bak

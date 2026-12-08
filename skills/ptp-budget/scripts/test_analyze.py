@@ -123,5 +123,18 @@ class CliTest(unittest.TestCase):
         self.assertTrue(any((self.tmp / "백업").iterdir()))
 
 
+    def test_write_sheets_invalidates_old_change_report(self):
+        e = Editor(self.x)
+        e.put_value_sheet("분석_변경대비", [["기준일 2026-03-01"], ["비목", "세세목"], ["옛 변경안"]])
+        e.save(self.x)
+        p = subprocess.run([sys.executable, str(HERE / "analyze.py"), str(self.x), "--asof", "2026-10-01",
+                            "--write-sheets"], capture_output=True, text=True, encoding="utf-8",
+                           env={**os.environ, "PYTHONUTF8": "1"})
+        self.assertEqual(p.returncode, 0, p.stderr)
+        vals = [c.value for c in Book(self.x).cells("분석_변경대비").values()]
+        self.assertNotIn("옛 변경안", vals)
+        self.assertIn("기준일 2026-10-01", vals)
+        self.assertTrue(any("변경(안) 없음" in str(v) for v in vals))
+
 if __name__ == "__main__":
     unittest.main()
