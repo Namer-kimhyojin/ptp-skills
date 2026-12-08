@@ -195,5 +195,33 @@ class ReviewRound11Test(Base):
         self.assertEqual(res["dropped_planned"], [{"세세목": "국내여비", "집행예정": 123456}])
 
 
+class ReviewRound12Test(Base):
+    def test_bad_trade_date_is_reported(self):
+        from budget_model import Layout, analyze
+        r = {"연번": 1, "세세목": MEAL, "금액": 1000, "거래일": "2026-02-30", "전표제출": "2026-03-12", "_formulas": {}}
+        res = analyze(Layout.from_dict(inspect(self.x)["layout"]), [r], date(2026, 10, 1), None)
+        self.assertIn(("날짜 오류", "거래일 '2026-02-30'"), [(c["유형"], c["내용"]) for c in res["checks"]])
+
+    def test_merged_categories_sum_planned_amounts(self):
+        import copy
+        from init_workbook import create
+        from test_init import SETUP
+        y = self.tmp / "새.xlsx"
+        create(SETUP, y)
+        L = inspect(y)["layout"]
+        row = {x["세세목"]: x["row"] for x in L["lines"]}
+        col = L["status_cols"]["집행예정"]
+        e = Editor(y)
+        e.set_cells(L["status_sheet"], {f"{col}{row['국내여비']}": 222222, f"{col}{row['회의비']}": 111111})
+        e.save(y)
+        s2 = copy.deepcopy(SETUP)
+        gone = next(x for x in s2["비목표"] if x["세세목"] == "국내여비")
+        next(x for x in s2["비목표"] if x["세세목"] == "회의비")["예산"] += gone["예산"]
+        s2["비목표"].remove(gone)
+        create(s2, y, replace=True, rename={"국내여비": "회의비"}, now=NOW)
+        line = {x["세세목"]: x for x in inspect(y)["layout"]["lines"]}["회의비"]
+        self.assertEqual(line["집행예정"], 333333)
+
+
 if __name__ == "__main__":
     unittest.main()

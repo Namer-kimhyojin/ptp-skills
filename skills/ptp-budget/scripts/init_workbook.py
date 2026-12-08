@@ -599,7 +599,11 @@ def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = 
         if writes:
             e.append_table_rows(new["layout"]["ledger_table"], writes)
         L = new["layout"]
-        planned = {rename.get(x["세세목"], x["세세목"]): x["집행예정"] for x in old["layout"]["lines"] if x["집행예정"]}
+        planned: dict[str, int] = {}  # 두 세세목을 하나로 합치면 집행예정도 더한다
+        for x in old["layout"]["lines"]:
+            if x["집행예정"]:
+                k = rename.get(x["세세목"], x["세세목"])
+                planned[k] = planned.get(k, 0) + x["집행예정"]
         col = L["status_cols"].get("집행예정")
         cells = {f"{col}{x['row']}": planned[x["세세목"]] for x in L["lines"] if col and x["세세목"] in planned}
         placed = {x["세세목"] for x in L["lines"]} if col else set()
