@@ -122,14 +122,14 @@ def check_setup(s: dict) -> dict:
             problems.append(f"비목 '{k}' 줄이 떨어져 있음 → 같은 비목끼리 붙여 적기")
     total = sum(by_cat.values())
     funds = s.get("재원") or {}
-    for k in funds:
-        if _breaks_sumifs(k):  # 재원별 집행도 SUMIFS 로 더한다
-            problems.append(f"재원 '{k}': {SUMIFS_NAME}")
     if not funds and any(x.get("재원") for x in lines):  # 재원표 없이 줄별 재원만 → 줄 합으로 재원표를 만든다
         for x in lines:
             for k, v in (x.get("재원") or {}).items():
                 if isinstance(v, int) and not isinstance(v, bool):
                     funds[k] = funds.get(k, 0) + v
+    for k in funds:  # 줄 합으로 만든 재원표도 같은 검사(재원별 집행도 SUMIFS 로 더한다)
+        if _breaks_sumifs(k):
+            problems.append(f"재원 '{k}': {SUMIFS_NAME}")
     if len(funds) > MAX_FUNDS:
         problems.append(f"재원은 {MAX_FUNDS}가지까지 ({len(funds)}가지)")
     bad = [k for k, v in funds.items() if not _is_won(v)]

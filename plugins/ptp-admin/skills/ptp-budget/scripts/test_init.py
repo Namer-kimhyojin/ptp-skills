@@ -9,7 +9,7 @@ from pathlib import Path
 
 import analyze as analyze_cli
 from append_rows import apply
-from init_workbook import check_setup, create
+from init_workbook import SUMIFS_NAME as SUMIFS, check_setup, create
 from inspect_workbook import inspect
 from xlsx_io import Book
 
@@ -59,6 +59,13 @@ class CheckSetupTest(unittest.TestCase):
         probs = [p for p in check_setup(s)["problems"] if "집행 합계" in p]
         self.assertEqual(len(probs), 1)
         self.assertIn("재원 '국비*'", probs[0])
+
+    def test_inferred_fund_names_that_break_sumifs(self):
+        # 재원표 없이 줄별 재원만 적어도(줄 합으로 재원표를 만듦) 같은 이름 검사를 한다
+        s = dict(SETUP, 재원={})
+        s["비목표"] = [dict(x, 재원={"국비*": x["예산"] // 2, "국비": x["예산"] - x["예산"] // 2}) for x in SETUP["비목표"]]
+        probs = [p for p in check_setup(s)["problems"] if "집행 합계" in p]
+        self.assertEqual(probs, [f"재원 '국비*': {SUMIFS}"])
 
     def test_period_order(self):
         probs = " / ".join(check_setup(dict(SETUP, 사업기간=["2026-12-31", "2026-03-01"]))["problems"])
