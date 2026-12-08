@@ -5,11 +5,11 @@
 /** 담당 부서가 채우는 값. 셋 다 있어야 게시판이 열린다. */
 export const FEEDBACK = {
   // 구글 폼 응답 주소 (…/viewform 으로 끝남)
-  formUrl: '',
+  formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfJzi0Nz1QGiMmBkGCzqfDtLUWzJRMX7g8XnSNtAYderUdCOQ/viewform',
   // 폼 '스킬' 질문의 칸 이름 (미리 채운 링크에서 확인, 예: entry.123456789)
-  skillEntry: '',
+  skillEntry: 'entry.419923753',
   // '공개목록' 탭을 '웹에 게시 › CSV'로 공개한 주소
-  csvUrl: '',
+  csvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSi06wv3JkohWa6z7_PuxxFE_H1NPIQSi11jBWezPfgNFvCAw3pgtmtayq9ARDo9wENTmDGYhkke77_/pub?gid=1757221936&single=true&output=csv',
 };
 
 export const STATUSES = ['접수', '검토 중', '반영', '보류'];
