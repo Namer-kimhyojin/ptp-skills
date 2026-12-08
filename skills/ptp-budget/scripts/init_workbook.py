@@ -219,7 +219,7 @@ def _check_summary(summary: list[dict], lines: list[dict], by_cat: dict) -> tupl
         if sv != lv:
             problems.append(f"요약표 '{b}' {sv:,}원 ≠ 비목표 {lv:,}원")
             continue
-        if list(s_sub[b]) != list(l_sub.get(b, {})):
+        if set(s_sub[b]) != set(l_sub.get(b, {})):  # 줄 순서만 다른 것은 같은 구분으로 보고 금액을 대조한다
             notes.append(f"요약표 '{b}' 세목 구분이 다름: 요약표 {'·'.join(s_sub[b])} / 비목표 {'·'.join(l_sub.get(b, {}))}"
                          " → 어느 쪽으로 할지 사용자 확인")
         else:
@@ -570,7 +570,7 @@ def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = 
         raise ValueError("setup.json 확인 필요:\n- " + "\n- ".join(chk["problems"]))
     ed, year = _build(setup, chk)
     res = {"path": str(out), "lines": len(chk["lines"]), "total": chk["total"], "year": year,
-           "backup": None, "map_backup": None, "carried": 0, "unmatched": [], "dropped_changes": False}
+           "backup": None, "map_backup": None, "carried": 0, "unmatched": [], "dropped_changes": False, "dropped_planned": []}
     if old is None:
         out.parent.mkdir(parents=True, exist_ok=True)
         ed.save(out)
@@ -602,6 +602,8 @@ def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = 
         planned = {rename.get(x["세세목"], x["세세목"]): x["집행예정"] for x in old["layout"]["lines"] if x["집행예정"]}
         col = L["status_cols"].get("집행예정")
         cells = {f"{col}{x['row']}": planned[x["세세목"]] for x in L["lines"] if col and x["세세목"] in planned}
+        placed = {x["세세목"] for x in L["lines"]} if col else set()
+        res["dropped_planned"] = [{"세세목": k, "집행예정": v} for k, v in planned.items() if k not in placed]
         if cells:
             e.set_cells(L["status_sheet"], cells)
         e.save(out)
@@ -751,6 +753,8 @@ def main() -> None:
         for name, n, amt, nos in group_unmatched(r["unmatched"]):
             more = f" 외 {len(nos) - 10}" if len(nos) > 10 else ""
             print(f"세세목 다시 지정 필요: '{name}' {n}건 {amt:,}원 (연번 {'·'.join(map(str, nos[:10]))}{more})")
+        for x in r["dropped_planned"]:
+            print(f"집행예정 옮기지 못함: '{x['세세목']}' {x['집행예정']:,}원 → 새 세세목에 직접 적거나 --rename 으로 짝지어 다시 실행")
         if r["dropped_changes"]:
             print("옛 예산변경(안) 값은 옮기지 않음(새 계획이 기준)")
 

@@ -12,6 +12,7 @@ import re
 import shutil
 import sys
 import zipfile
+from html import unescape
 from urllib.parse import unquote
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
@@ -557,11 +558,35 @@ class Editor:
         m = re.search(_ROW_RE % r, xml, re.S)
         return m.group(0) if m else None
 
+    @staticmethod
+    def _unshare(xml: str, refs) -> str:
+        """refs 가운데 공유 수식(shared formula)의 기준 칸이 있으면, 그 묶음의 다른 칸을 각자 수식으로 풀어 둔다.
+        기준 칸을 덮어써도 나머지 칸의 수식이 사라지지 않게."""
+        for ref in refs:
+            m = re.search(_CELL_RE % ref, xml, re.S)
+            fm = re.search(r'<f\b([^>]*)>(.*?)</f>', m.group(0), re.S) if m else None
+            if not fm or 't="shared"' not in fm.group(1):
+                continue
+            si = re.search(r'\ssi="(\d+)"', fm.group(1))
+            if not si:
+                continue
+            text, (mc, mr) = unescape(fm.group(2)), split_ref(ref)
+            pat = re.compile(r'<f\b[^>]*\bt="shared"[^>]*\bsi="%s"[^>]*?(?:/>|>.*?</f>)|'
+                             r'<f\b[^>]*\bsi="%s"[^>]*\bt="shared"[^>]*?(?:/>|>.*?</f>)' % (si.group(1), si.group(1)), re.S)
+
+            def one(cm: re.Match) -> str:
+                cc, cr = split_ref(cm.group(1))
+                f = translate_formula(text, cr - mr, col_to_idx(cc) - col_to_idx(mc))
+                return pat.sub(lambda _: f"<f>{_esc(f)}</f>", cm.group(0))
+            xml = re.sub(r'<c r="([A-Z]+\d+)"(?:\s[^>]*?)?(?:/>|>.*?</c>)',
+                         lambda cm: one(cm) if pat.search(cm.group(0)) else cm.group(0), xml, flags=re.S)
+        return xml
+
     # --- 공개
     def set_cells(self, sheet: str, values: dict) -> None:
         book = self._book()
         part = book.sheet_part(sheet)
-        xml = self._get(part)
+        xml = self._unshare(self._get(part), values)
         by_row: dict[int, list] = {}
         for ref, v in values.items():
             by_row.setdefault(split_ref(ref)[1], []).append((ref, v))
@@ -631,6 +656,8 @@ class Editor:
             new_last = t.last_row + extra
             self._extend_ranges(t, new_last)
             xml = self._extend_sqrefs(xml, t, new_last)
+        xml = self._unshare(xml, [f"{t.col_letters[c]}{r}" for r, data in zip(targets, rows) for c in data
+                                  if c in t.col_letters])
         for r, data in zip(targets, rows):
             rowxml = self._row_xml(xml, r) or f'<row r="{r}"></row>'
             for col, v in data.items():

@@ -149,5 +149,51 @@ class LongPathTest(Base):
         self.assertEqual(check(self.x, [it])[0]["상태"], "정상")
 
 
+class ReviewRound11Test(Base):
+    def test_shared_formula_survives_overwriting_its_master(self):
+        L = inspect(self.x)["layout"]
+        sheet, col = L["status_sheet"], L["status_cols"]["변경예산액"]
+        r1, r2 = L["lines"][0]["row"], L["lines"][1]["row"]
+        e = Editor(self.x)
+        part = Book(self.x).sheet_part(sheet)
+        xml = e._get(part)
+        xml = re.sub(r'<c r="%s%d"[^>]*?(?:/>|>.*?</c>)' % (col, r1),
+                     f'<c r="{col}{r1}"><f t="shared" ref="{col}{r1}:{col}{r2}" si="80">E{r1}+1000</f></c>', xml, count=1, flags=re.S)
+        xml = re.sub(r'<c r="%s%d"[^>]*?(?:/>|>.*?</c>)' % (col, r2),
+                     f'<c r="{col}{r2}"><f t="shared" si="80"/></c>', xml, count=1, flags=re.S)
+        e._put(part, xml)
+        e.save(self.x)
+        self.assertEqual(Book(self.x).cells(sheet)[f"{col}{r2}"].formula, f"E{r2}+1000")
+        set_change(self.x, {L["lines"][0]["세세목"]: 5000}, NOW)
+        self.assertEqual(Book(self.x).cells(sheet)[f"{col}{r2}"].formula, f"E{r2}+1000")
+
+    def test_summary_rows_in_other_order_still_compare_amounts(self):
+        from init_workbook import check_setup
+        from test_init import SETUP
+        summary = [{"비목": "직접비", "세목": "홍보", "예산": 15_000_000}, {"비목": "직접비", "세목": "운영", "예산": 50_000_000},
+                   {"비목": "간접비", "세목": "인건비", "예산": 30_000_000}, {"비목": "간접비", "세목": "경비", "예산": 5_000_000}]
+        probs = " / ".join(check_setup(dict(SETUP, 요약표=summary))["problems"])
+        self.assertIn("요약표 '직접비/홍보' 15,000,000원", probs)
+        ok = [summary[1] | {"예산": 60_000_000}, summary[0] | {"예산": 5_000_000}] + summary[2:]
+        self.assertEqual(check_setup(dict(SETUP, 요약표=ok))["problems"], [])
+
+    def test_replace_reports_planned_amount_it_cannot_move(self):
+        import copy
+        from init_workbook import create
+        from test_init import SETUP
+        y = self.tmp / "새.xlsx"
+        create(SETUP, y)
+        L = inspect(y)["layout"]
+        row = {x["세세목"]: x["row"] for x in L["lines"]}["국내여비"]
+        e = Editor(y)
+        e.set_cells(L["status_sheet"], {f"{L['status_cols']['집행예정']}{row}": 123456})
+        e.save(y)
+        s2 = copy.deepcopy(SETUP)
+        s2["비목표"] = [x for x in s2["비목표"] if x["세세목"] != "국내여비"]
+        s2["재원"] = {"국비": 60_000_000, "시비": 40_000_000 - next(x["예산"] for x in SETUP["비목표"] if x["세세목"] == "국내여비")}
+        res = create(s2, y, replace=True, now=NOW)
+        self.assertEqual(res["dropped_planned"], [{"세세목": "국내여비", "집행예정": 123456}])
+
+
 if __name__ == "__main__":
     unittest.main()
