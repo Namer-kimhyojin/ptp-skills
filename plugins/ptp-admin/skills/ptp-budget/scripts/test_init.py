@@ -9,7 +9,7 @@ from pathlib import Path
 
 import analyze as analyze_cli
 from append_rows import apply
-from init_workbook import check_setup, create
+from init_workbook import SUMIFS_NAME as SUMIFS, check_setup, create
 from inspect_workbook import inspect
 from xlsx_io import Book
 
@@ -44,6 +44,29 @@ class CheckSetupTest(unittest.TestCase):
         for word in ("사업명", "재원 합계", "세세목 중복", "예산"):
             self.assertIn(word, probs)
 
+    def test_names_that_break_sumifs(self):
+        # 집행 합계(SUMIFS)는 =·<·> 로 시작하면 비교 기호로, *·?·~ 는 와일드카드로 읽어 합계가 틀린다
+        bad = ["=외부 강사료", "<특별> 행사", ">초과분", "기타*", "확인?", "물결~표"]
+        ok = ["홍보·마케팅(온라인/오프라인)", "-예비비", "+보험료", "기타 & 잡비 \"예비\""]
+        s = dict(SETUP)
+        s["비목표"] = SETUP["비목표"] + [{"비목": "간접비", "세목": "경비", "세세목": n, "예산": 1000}
+                                        for n in bad + ok]
+        probs = [p for p in check_setup(s)["problems"] if "집행 합계" in p]
+        self.assertEqual(sorted(p.split("'")[1] for p in probs), sorted(bad))
+
+    def test_fund_names_that_break_sumifs(self):
+        s = dict(SETUP, 재원={"국비*": 60_000_000, "시비": 40_000_000})
+        probs = [p for p in check_setup(s)["problems"] if "집행 합계" in p]
+        self.assertEqual(len(probs), 1)
+        self.assertIn("재원 '국비*'", probs[0])
+
+    def test_inferred_fund_names_that_break_sumifs(self):
+        # 재원표 없이 줄별 재원만 적어도(줄 합으로 재원표를 만듦) 같은 이름 검사를 한다
+        s = dict(SETUP, 재원={})
+        s["비목표"] = [dict(x, 재원={"국비*": x["예산"] // 2, "국비": x["예산"] - x["예산"] // 2}) for x in SETUP["비목표"]]
+        probs = [p for p in check_setup(s)["problems"] if "집행 합계" in p]
+        self.assertEqual(probs, [f"재원 '국비*': {SUMIFS}"])
+
     def test_period_order(self):
         probs = " / ".join(check_setup(dict(SETUP, 사업기간=["2026-12-31", "2026-03-01"]))["problems"])
         self.assertIn("사업기간", probs)
@@ -70,6 +93,33 @@ class CreateTest(unittest.TestCase):
         self.assertIn("거래일", L["ledger_cols"])
         self.assertIn("재원구분", L["ledger_cols"])
 
+    def test_status_sheet_fund_table(self):
+        """재원 2가지 이상: 합계(16행) 아래 재원별 현황 — 예산(재원표)·집행(재원구분별)·잔액·집행율, 재원 미지정, 합계."""
+        create(SETUP, self.x)
+        c = Book(self.x).cells("집행현황")
+        self.assertIn("재원별 현황", c["A18"].value)
+        self.assertEqual([c[a].value for a in ("A19", "E19", "G19", "H19", "I19")], ["재원", "예산액", "집행액", "집행잔액", "집행율(%)"])
+        self.assertEqual([c["A20"].value, c["E20"].value], ["국비", 60_000_000])
+        self.assertEqual(c["G20"].formula, 'SUMIFS(집행내역[금액],집행내역[재원구분],A20,집행내역[전표제출],"<>")')
+        self.assertEqual(c["H20"].formula, "E20-G20")
+        self.assertEqual(c["I20"].formula, "IFERROR(G20/E20,0)")
+        self.assertEqual([c["A21"].value, c["E21"].value], ["시비", 40_000_000])
+        self.assertEqual(c["A22"].value, "재원 미지정")
+        self.assertEqual(c["G22"].formula, 'SUMIFS(집행내역[금액],집행내역[재원구분],"",집행내역[세세목],"<>",집행내역[전표제출],"<>")')
+        self.assertEqual([c["A23"].value, c["E23"].formula, c["G23"].formula], ["합 계", "SUM(E20:E21)", "SUM(G20:G22)"])
+        xml = zipfile.ZipFile(self.x).read("xl/worksheets/sheet1.xml").decode()
+        merges = set(re.findall(r'<mergeCell ref="([^"]+)"', xml))
+        self.assertTrue({"A19:D19", "A20:D20", "A23:D23"} <= merges)
+        self.assertIn("집행현황!$A$1:$L$23", zipfile.ZipFile(self.x).read("xl/workbook.xml").decode())  # 인쇄 범위에 포함
+        r = inspect(self.x)  # 재원 표가 세세목 줄로 읽히지 않는다
+        self.assertEqual([x["세세목"] for x in r["layout"]["lines"]], [c for _, _, c, _ in LINES])
+        self.assertEqual(r["formula_issues"], [])
+
+    def test_one_fund_no_fund_table(self):
+        create(dict(SETUP, 재원={"국비": 100_000_000}), self.x)
+        c = Book(self.x).cells("집행현황")
+        self.assertNotIn("A19", c)
+
     def test_status_sheet_formulas(self):
         create(SETUP, self.x)
         c = Book(self.x).cells("집행현황")
@@ -84,7 +134,7 @@ class CreateTest(unittest.TestCase):
         self.assertEqual(c["M17"].formula, "E16-M16")
         self.assertIn("사업기간 : 2026. 3. 1. ~ 2026. 12. 31. (10개월)", c["A3"].value)
         self.assertIn("(국비) 60백만원, (시비) 40백만원", c["A4"].value)
-        self.assertNotIn("A18", c)  # 옛 템플릿 행이 남지 않음
+        self.assertNotIn("A24", c)  # 옛 템플릿 행이 남지 않음(18~23행은 재원별 현황)
         xml = zipfile.ZipFile(self.x).read("xl/worksheets/sheet1.xml").decode()
         merges = set(re.findall(r'<mergeCell ref="([^"]+)"', xml))
         self.assertTrue({"A8:A11", "A12:A15", "B8:B9", "B13:B14", "B11:D11", "A16:C16", "A1:L1"} <= merges)
@@ -92,7 +142,7 @@ class CreateTest(unittest.TestCase):
         self.assertIn('sqref="E8:O16"', xml)
         self.assertIn("<xm:sqref>I8:I16</xm:sqref>", xml)
         wb = zipfile.ZipFile(self.x).read("xl/workbook.xml").decode()
-        self.assertIn("집행현황!$A$1:$L$16", wb)
+        self.assertIn("집행현황!$A$1:$L$23", wb)
 
     def test_many_lines_beyond_template_size(self):
         s = dict(SETUP, 재원={})

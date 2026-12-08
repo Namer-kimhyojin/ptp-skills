@@ -19,7 +19,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from budget_model import Layout, analyze  # noqa: E402
+from budget_model import UNASSIGNED, Layout, analyze  # noqa: E402
 from inspect_workbook import inspect  # noqa: E402
 from organize_evidence import plan_sync  # noqa: E402
 from xlsx_io import Book, Editor, LayoutError, LockedError, backup, is_locked, locked_message, run_cli  # noqa: E402
@@ -60,6 +60,11 @@ def sheets(res: dict) -> dict[str, list[list]]:
     if t.get("미분류"):
         s1.append(["(세세목 미분류)", "", "", 0, t["미분류"], -t["미분류"], None])
     s1.append(["합계", "", "", t["예산"], t["집행"], t["잔액"], t["집행률"], t["집행예정"], "", t["예상집행률"]])
+    if res.get("by_fund"):  # 집행 건마다 적은 재원구분으로 더함(전표제출한 건)
+        s1.append([])
+        s1.append(["재원별", "집행", "비율"])
+        for k, v in _funds(res):
+            s1.append([k, v, _rate(v, t["집행"])])
     if res["warnings"]:
         s1.append([])
         s1.append(["경고", "세세목", "내용"])
@@ -221,6 +226,16 @@ def _table(head: list[str], rows: list[list], num: set[int] = frozenset()) -> st
     return f'<table><thead><tr>{th}</tr></thead><tbody>{"".join(body)}</tbody></table>'
 
 
+def _funds(res: dict) -> list[tuple[str, int]]:
+    """재원별 집행: 재원 순서대로, '재원 미지정'은 맨 끝."""
+    f = res.get("by_fund") or {}
+    return [(k, v) for k, v in f.items() if k != UNASSIGNED] + ([(UNASSIGNED, f[UNASSIGNED])] if UNASSIGNED in f else [])
+
+
+def _rate(v: int, whole: int):
+    return v / whole if whole else None
+
+
 def render_html(res: dict) -> str:
     t = res["total"]
     e = H.escape
@@ -241,6 +256,12 @@ def render_html(res: dict) -> str:
     lines_rows.append(["<b>합계</b>", "", _money(t["예산"]), _money(t["집행"]), _money(t["잔액"]), pct(t["집행률"]),
                        _money(t["집행예정"]), pct(t["예상집행률"])])
     method = " · ".join(f"{e(k)} {_money(v)}원" for k, v in sorted(res["by_method"].items(), key=lambda kv: -kv[1])) or "-"
+    fund_html = ""
+    if res.get("by_fund"):
+        frows = [[("<span class=bad>" + e(k) + "</span>") if k == UNASSIGNED else e(k), _money(v), pct(_rate(v, t["집행"]))]
+                 for k, v in _funds(res)]
+        fund_html = ('<section><h2>재원별 집행</h2><p class="note">집행 건마다 적은 재원구분으로 더함 · '
+                     '재원 미지정은 재원구분 칸이 빈 건</p>' + _table(["재원", "집행", "비율"], frows, {1, 2}) + "</section>")
     ch_html = ""
     ch = res["change"]
     if ch:
@@ -288,6 +309,7 @@ th{{color:var(--muted);font-weight:600;background:#FAFBFD}}th.n,td.n{{text-align
 <section><h2>세세목별 집행률</h2><div class="legend"><span><i style="background:{BLUE}"></i>집행</span><span><i style="background:{BLUE2}"></i>집행예정</span><span>세로선: 기간 경과</span></div>{bars_svg(res)}</section>
 <div class="grid" style="margin-top:16px"><section><h2>월별 집행액 (전표제출 기준)</h2>{months_svg(res)}<p class="note" style="margin:8px 0 0">지급방법: {method}</p></section>
 <section><h2>경고</h2><ul class="warn">{warn_html}</ul></section></div>
+{fund_html}
 {ch_html}
 <section><h2>정산 점검 ({len(checks)}건)</h2>{ck_html}</section>
 <section><h2>세세목별 표</h2>{_table(["비목", "세세목", "예산", "집행", "잔액", "집행률", "집행예정", "예상 집행률"], lines_rows, {2, 3, 4, 5, 6, 7})}</section>

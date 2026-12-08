@@ -734,6 +734,10 @@ class Editor:
                 self._order.remove(rels)
             self._put(part, xml)
             return
+        self.add_sheet(name, xml)
+
+    def add_sheet(self, name: str, xml: str, first: bool = False) -> str:
+        """새 시트 부분을 더하고 통합문서에 등록한다. first=True 면 맨 앞(인쇄 범위 등 localSheetId 를 하나씩 민다)."""
         k = 1
         while f"xl/worksheets/sheet{k}.xml" in self._parts:
             k += 1
@@ -747,12 +751,18 @@ class Editor:
         self._put("xl/_rels/workbook.xml.rels", rels)
         wb = self._get("xl/workbook.xml")
         sid = 1 + max(int(x) for x in re.findall(r'sheetId="(\d+)"', wb))
-        wb = wb.replace("</sheets>", f'<sheet name="{_esc(name)}" sheetId="{sid}" r:id="rId{rid}"/></sheets>')
+        tag = f'<sheet name="{_esc(name)}" sheetId="{sid}" r:id="rId{rid}"/>'
+        if first:
+            wb = wb.replace("<sheets>", "<sheets>" + tag, 1)
+            wb = re.sub(r'localSheetId="(\d+)"', lambda m: f'localSheetId="{int(m.group(1)) + 1}"', wb)
+        else:
+            wb = wb.replace("</sheets>", tag + "</sheets>")
         self._put("xl/workbook.xml", wb)
         ct = self._get("[Content_Types].xml")
         ct = ct.replace("</Types>", f'<Override PartName="/{part}" ContentType="application/vnd.openxmlformats-'
                                     f'officedocument.spreadsheetml.worksheet+xml"/></Types>')
         self._put("[Content_Types].xml", ct)
+        return part
 
     def save(self, dst: Path) -> None:
         wb = self._get("xl/workbook.xml")
