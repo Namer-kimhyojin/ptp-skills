@@ -201,5 +201,69 @@ class DashboardTest(Base):
         self.assertEqual(Book(x).sheet_names().count("대시보드"), 1)
 
 
+def rewrite(path, fn):
+    with zipfile.ZipFile(path) as z:
+        parts = {n: z.read(n) for n in z.namelist()}
+    fn(parts)
+    with zipfile.ZipFile(path, "w") as z:
+        for n, v in parts.items():
+            z.writestr(n, v)
+
+
+def edit_part(parts, name, fn):
+    parts[name] = fn(parts[name].decode("utf-8")).encode("utf-8")
+
+
+class ReviewFixTest(Base):
+    def test_self_closing_dxfs_and_numfmts(self):
+        x = self.tpl()  # 엑셀은 조건부 서식 서식이 없으면 <dxfs count="0"/> 로 저장한다
+        rewrite(x, lambda p: edit_part(p, "xl/styles.xml", lambda s: re.sub(
+            r"<numFmts\b.*?</numFmts>", '<numFmts count="0"/>', re.sub(r"<dxfs\b.*?</dxfs>", '<dxfs count="0"/>', s, flags=re.S),
+            flags=re.S)))
+        design.apply(x)
+        st = part(x, "xl/styles.xml")
+        self.assertRegex(st, r'<dxfs count="1"><dxf>')
+        self.assertIn('formatCode="0.0%"', st)
+
+    def test_active_tab_follows_dashboard(self):
+        x = self.made()
+        rewrite(x, lambda p: edit_part(p, "xl/workbook.xml", lambda s: re.sub(  # 사용자가 대시보드를 뒤로 옮김
+            r'(<sheet name="대시보드"[^>]*/>)(.*?)(</sheets>)', r"\2\1\3", s, flags=re.S)))
+        design.apply(x)
+        i = Book(x).sheet_names().index("대시보드")
+        self.assertNotEqual(i, 0)
+        self.assertIn(f'activeTab="{i}"', part(x, "xl/workbook.xml"))
+
+    def test_sheet_names_that_need_quotes(self):
+        for n in ("2026집행현황", "AB12", "집행 현황", "집행현황"):
+            q = design._q(n)
+            self.assertEqual(q.startswith("'"), n != "집행현황", n)
+
+    def test_defined_names_after_external_references(self):
+        wb = ('<workbook><sheets><sheet name="a" sheetId="1" r:id="rId1"/></sheets>'
+              '<externalReferences><externalReference r:id="rId9"/></externalReferences><calcPr/></workbook>')
+        out = design._defined_name(wb, "_xlnm.Print_Titles", 0, "a!$1:$1")
+        self.assertIn("</externalReferences><definedNames>", out)
+        out2 = design._defined_name(wb.replace("<calcPr/>", "<definedNames/><calcPr/>"), "_xlnm.Print_Titles", 0, "a!$1:$1")
+        self.assertEqual(out2.count("<definedNames"), 1)
+
+    def test_light_remaps_kept_without_dark_or_total(self):
+        st = ('<styleSheet><fonts count="1"><font><sz val="10"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill>'
+              '<fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor theme="2"/></patternFill></fill>'
+              '</fills><borders count="1"><border/></borders><cellXfs count="1"><xf fillId="2" fontId="0" borderId="0"/></cellXfs></styleSheet>')
+        self.assertIn(design.SUB, design.restyle_styles(st))
+
+    def test_rebuild_drops_chart_rels(self):
+        x = self.made()
+        rewrite(x, lambda p: p.__setitem__("xl/charts/_rels/chart2.xml.rels", b'<?xml version="1.0"?><Relationships '
+                b'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>'))
+        design.apply(x)
+        self.assertNotIn("xl/charts/_rels/chart2.xml.rels", names(x))
+
+    def test_font_children_in_excel_order(self):
+        f = design._font_variant('<font><sz val="10"/><name val="X"/></font>', bold=True, color="FF112233")
+        self.assertEqual(f, '<font><b/><sz val="10"/><color rgb="FF112233"/><name val="X"/></font>')
+
+
 if __name__ == "__main__":
     unittest.main()

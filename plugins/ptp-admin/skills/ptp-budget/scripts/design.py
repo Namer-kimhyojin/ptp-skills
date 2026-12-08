@@ -81,15 +81,22 @@ def _set_attr(xml: str, name: str, v) -> str:
     return re.sub(r"^<(\w+)", rf'<\1 {name}="{v}"', xml, count=1)
 
 
+FONT_ORDER = ["b", "i", "strike", "condense", "extend", "outline", "shadow", "u", "vertAlign", "sz", "color", "name",
+              "family", "charset", "scheme"]
+
+
 def _font_variant(font: str, white=False, bold=False, color: str | None = None) -> str:
-    f = font if not font.endswith("/>") else "<font></font>"
+    """글꼴 자식을 엑셀이 저장하는 순서로 다시 쓴다(엑셀이 다시 저장해도 같은 글꼴로 찾게)."""
+    hm = re.match(r"<font\b[^>]*?/?>", font)
+    head = hm.group(0).replace("/>", ">")
+    items = [m.group(0) for m in re.finditer(r"<(\w+)\b[^>]*?/>|<(\w+)\b[^>]*?>.*?</\2>", font[hm.end():], re.S)]
+    tag = lambda x: re.match(r"<(\w+)", x).group(1)
     if white or color:
-        c = f'<color rgb="{color or WHITE}"/>'
-        f = re.sub(r"<color\b[^>]*/>", c, f, count=1) if "<color" in f else f.replace("<font>", "<font>" + c, 1)
-    if bold and "<b/>" not in f and '<b val="1"/>' not in f:
-        f = re.sub(r'<b val="0"/>', "", f).replace("<font>", "<font><b/>", 1)
-    # 자식 순서: b, i, …, sz, color, name …  → b 를 맨 앞에 둔 것은 그대로 유효
-    return f
+        items = [x for x in items if tag(x) != "color"] + [f'<color rgb="{color or WHITE}"/>']
+    if bold:
+        items = [x for x in items if tag(x) != "b"] + ["<b/>"]
+    order = lambda x: FONT_ORDER.index(tag(x)) if tag(x) in FONT_ORDER else len(FONT_ORDER)
+    return head + "".join(sorted(items, key=order)) + "</font>"
 
 
 def _top_medium(border: str) -> str:
@@ -105,19 +112,21 @@ def _top_medium(border: str) -> str:
 def restyle_styles(st: str) -> str:
     """채움 색을 팔레트로, 남색 칸 글자는 흰색, 합계(노랑이던) 칸은 굵게 + 굵은 위선."""
     _, fills = _section(st, "fill")
-    dark, total = set(), set()
+    dark, total, changed = set(), set(), False
     for i, f in enumerate(fills):
         new = FILL_MAP.get(_key(f) or ())
         if not new:
             continue
+        changed = True
         if new == NAVY:
             dark.add(i)
         if new == TOTAL:
             total.add(i)
         fills[i] = _solid(new)
+    if changed:
+        st = _put_section(st, "fill", fills)
     if not (dark or total):
         return st
-    st = _put_section(st, "fill", fills)
     _, fonts = _section(st, "font")
     _, borders = _section(st, "border")
     m = re.search(r"<cellXfs\b[^>]*>(.*?)</cellXfs>", st, re.S)
@@ -198,7 +207,9 @@ def _print_wide(xml: str) -> str:
 
 
 def _q(name: str) -> str:
-    return name if re.fullmatch(r"\w+", name) else "'" + name.replace("'", "''") + "'"
+    """수식 속 시트 이름: 숫자로 시작하거나 칸 주소(AB12·R1C1)처럼 보이면 따옴표."""
+    plain = re.fullmatch(r"[^\W\d]\w*", name) and not re.fullmatch(r"[A-Za-z]{1,3}\d+|[Rr]\d*[Cc]\d*", name)
+    return name if plain else "'" + name.replace("'", "''") + "'"
 
 
 def _defined_name(wb: str, name: str, local: int, value: str) -> str:
@@ -206,13 +217,26 @@ def _defined_name(wb: str, name: str, local: int, value: str) -> str:
     pat = rf'<definedName name="{re.escape(name)}" localSheetId="{local}">.*?</definedName>'
     if re.search(pat, wb):
         return re.sub(pat, dn, wb, count=1)
+    if re.search(r"<definedNames\s*/>", wb):
+        return re.sub(r"<definedNames\s*/>", "<definedNames>" + dn + "</definedNames>", wb, count=1)
     if "<definedNames>" in wb:
         return wb.replace("<definedNames>", "<definedNames>" + dn, 1)
-    return wb.replace("</sheets>", "</sheets><definedNames>" + dn + "</definedNames>", 1)
+    # 순서: sheets, functionGroups, externalReferences, definedNames …
+    m = None
+    for t in ("externalReferences", "functionGroups", "sheets"):
+        m = re.search(rf"</{t}>|<{t}\b[^>]*/>", wb)
+        if m:
+            break
+    return wb[: m.end()] + "<definedNames>" + dn + "</definedNames>" + wb[m.end():]
+
+
+def _open_empty(st: str) -> str:
+    """엑셀은 빈 목록을 <dxfs count="0"/> 로 저장한다 → 열고 닫는 꼴로(항목을 넣을 수 있게)."""
+    return re.sub(r"<(numFmts|fonts|fills|borders|cellXfs|dxfs)\b([^>]*?)\s*/>", r"<\1\2></\1>", st)
 
 
 def restyle(ed: Editor, layout: dict) -> None:
-    ed._put("xl/styles.xml", restyle_styles(ed._get("xl/styles.xml")))
+    ed._put("xl/styles.xml", restyle_styles(_open_empty(ed._get("xl/styles.xml"))))
     book = ed._book()
     for s in book.sheet_names():
         p = book.sheet_part(s)
@@ -262,6 +286,7 @@ class _Styles:
         ids = [int(x) for x in re.findall(r'<numFmt numFmtId="(\d+)"', st)]
         nid = max(ids + [175]) + 1
         nf = f'<numFmt numFmtId="{nid}" formatCode="{_esc(code)}"/>'
+        st = _open_empty(st)
         if "<numFmts" in st:
             st = re.sub(r'<numFmts count="(\d+)">', lambda m: f'<numFmts count="{int(m.group(1)) + 1}">', st, count=1)
             st = st.replace("</numFmts>", nf + "</numFmts>", 1)
@@ -412,6 +437,7 @@ def _drop_drawing(ed: Editor, sheet_part: str) -> None:
         if drels in ed._parts:
             for c in re.findall(r'Target="\.\./charts/([^"]+)"', ed._get(drels)):
                 _drop_part(ed, f"xl/charts/{c}")
+                _drop_part(ed, _rels_of(f"xl/charts/{c}"))
             _drop_part(ed, drels)
         _drop_part(ed, dp)
     _drop_part(ed, rels)
@@ -634,7 +660,11 @@ def add_dashboard(ed: Editor, L: dict, info: dict | None = None) -> None:
     ed._put(_rels_of(dp), '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
             f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{"".join(drels)}</Relationships>')
     wb = ed._get("xl/workbook.xml")
-    wb = re.sub(r'activeTab="\d+"', 'activeTab="0"', wb)
+    i = ed._book().sheet_names().index(SHEET)
+    if re.search(r'activeTab="\d+"', wb):
+        wb = re.sub(r'activeTab="\d+"', f'activeTab="{i}"', wb)
+    elif i:
+        wb = re.sub(r"<workbookView\b", f'<workbookView activeTab="{i}"', wb, count=1)
     ed._put("xl/workbook.xml", wb)
     for s in ed._book().sheet_names():
         p = ed._book().sheet_part(s)

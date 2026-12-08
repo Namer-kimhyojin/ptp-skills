@@ -108,8 +108,13 @@ def check_setup(s: dict) -> dict:
         problems.append("비목표 없음")
     auto_accounts = _fill_accounts(lines, s.get("계정표"))
     ledger = s.get("원장")
-    if ledger is not None and ledger not in LEDGERS:
+    if ledger is not None and not (isinstance(ledger, str) and ledger in LEDGERS):
         problems.append(f"원장은 google 또는 excel (지금: {ledger!r})")
+        ledger = None
+    info = s.get("사업정보") or {}
+    if not isinstance(info, dict):
+        problems.append(f"사업정보는 {{이름: 값}} 모양 (지금: {info!r})")
+        info = {}
     account_notes = _check_accounts(lines, s.get("계정기준"), problems)
     by_cat: dict[str, int] = {}
     for i, x in enumerate(lines, 1):
@@ -156,7 +161,7 @@ def check_setup(s: dict) -> dict:
     return {"lines": lines, "by_비목": by_cat, "total": total, "funds": funds,
             "fund_total": fund_total, "problems": problems + p2, "notes": notes,
             "auto_accounts": auto_accounts, "line_funds": any(x.get("재원") for x in lines),
-            "ledger": ledger, "info": dict(s.get("사업정보") or {}), "account_notes": account_notes}
+            "ledger": ledger, "info": dict(info), "account_notes": account_notes}
 
 
 def _check_accounts(lines: list[dict], src, problems: list[str]) -> list[str]:

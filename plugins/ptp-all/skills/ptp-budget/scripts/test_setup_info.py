@@ -45,6 +45,12 @@ class LedgerChoiceTest(unittest.TestCase):
         self.assertIn("원장: 구글 시트+드라이브", r)
         self.assertIn("사업정보: 주관부서 OO팀 · 정산시스템 e나라도움", r)
 
+    def test_bad_shapes_are_problems_not_crashes(self):
+        self.assertIn("사업정보는 {이름: 값} 모양 (지금: 'OO팀')", check_setup(setup(사업정보="OO팀"))["problems"])
+        self.assertIn("원장은 google 또는 excel (지금: ['google'])", check_setup(setup(원장=["google"]))["problems"])
+        p = check_setup(setup(계정기준=5))["problems"]
+        self.assertTrue(any(x.startswith("재단계정 기준을 읽지 못함") for x in p), p)
+
     def test_no_ledger_is_note_not_problem(self):
         s = setup()
         chk = check_setup(s)

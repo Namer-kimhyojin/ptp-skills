@@ -21,6 +21,8 @@ def load(src) -> list[dict]:
     """경로 또는 목록 → [{"이름", "설명"}]. 못 읽으면 ValueError."""
     if isinstance(src, (list, dict)):
         data = src
+    elif not isinstance(src, (str, Path)):
+        raise ValueError(f"파일 경로나 목록이 아님 ({src!r})")
     else:
         try:
             data = json.loads(Path(src).read_text(encoding="utf-8"))
