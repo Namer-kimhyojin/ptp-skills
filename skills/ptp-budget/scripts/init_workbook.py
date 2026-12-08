@@ -8,6 +8,7 @@
   python init_workbook.py diff     setup.json 사업비.xlsx [--rename r.json] [--out changes.json]
                                    # 새 계획 ↔ 현재 파일 → 예산변경(안)
   python init_workbook.py accounts 옛사업비.xlsx > 계정표.json    # 세세목 → 재단계정
+  python init_workbook.py restyle  사업비.xlsx [--info 정보.json]   # 이미 쓰는 파일에 새 디자인(백업 후)
   python init_workbook.py google   setup.json 구글폴더             # 구글 시트판: 메뉴 스크립트·설치 안내
 
 setup.json
@@ -50,6 +51,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import accounts  # noqa: E402
+import design  # noqa: E402
 from budget_model import LEDGER_KEYS, _has_data  # noqa: E402
 from inspect_workbook import DATE_KEYS, inspect  # noqa: E402
 from organize_evidence import link_formula  # noqa: E402
@@ -726,6 +728,7 @@ def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = 
     if old is None:
         out.parent.mkdir(parents=True, exist_ok=True)
         ed.save(out)
+        design.apply(out, chk["info"])
         return res
 
     now = now or datetime.now()
@@ -763,6 +766,7 @@ def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = 
         if cells:
             e.set_cells(L["status_sheet"], cells)
         e.save(out)
+        design.apply(out, chk["info"])
         res["dropped_changes"] = any(x["변경예산"] is not None for x in old["layout"]["lines"])
         after = [r for r in inspect(out, {})["ledger_rows"] if _has_data(r)]
         money = lambda rows: sum(r.get("금액") for r in rows if isinstance(r.get("금액"), (int, float)))
@@ -779,6 +783,23 @@ def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = 
         res.pop("map_backup", None)
         raise
     return res
+
+
+def restyle_file(xlsx: Path, now: datetime | None = None, info: dict | None = None) -> dict:
+    """이미 쓰는 현황 파일에 새 디자인(팔레트·대시보드)을 입힌다. 백업 후 같은 파일에 쓴다(집행내역 값은 그대로)."""
+    xlsx = Path(xlsx)
+    if is_locked(xlsx):
+        raise LockedError(locked_message(xlsx))
+    before = inspect(xlsx)["ledger_rows"]
+    bak = backup(xlsx, now or datetime.now())
+    try:
+        design.apply(xlsx, info)
+        if inspect(xlsx)["ledger_rows"] != before:
+            raise RuntimeError("디자인을 입히는 사이 집행내역이 달라졌습니다")
+    except Exception:
+        shutil.copy2(bak, xlsx)  # 실패하면 원래 파일로 되돌린다
+        raise
+    return {"path": str(xlsx), "backup": str(bak)}
 
 
 def group_unmatched(rows: list[dict]) -> list[tuple[str, int, int, list]]:
@@ -888,7 +909,18 @@ def main() -> None:
     d.add_argument("--out", help="changes.json 저장(append_rows.py set-change 입력)")
     g = sub.add_parser("accounts", help="기존 파일의 세세목 → 재단계정 표")
     g.add_argument("xlsx")
+    y = sub.add_parser("restyle", help="이미 쓰는 파일에 새 디자인(팔레트·대시보드), 백업 후")
+    y.add_argument("xlsx")
+    y.add_argument("--info", help='사업정보 JSON 파일 {"주관부서": …} (대시보드 머리에 보임)')
     a = ap.parse_args()
+    if a.cmd == "restyle":
+        try:
+            r = restyle_file(Path(a.xlsx), info=_json(a.info).get("사업정보", _json(a.info)) if a.info else None)
+        except LockedError as e:
+            print(e, file=sys.stderr)
+            sys.exit(2)
+        print(f"디자인 입힘: {r['path']} · 백업 {r['backup']}")
+        return
     if a.cmd == "accounts":
         print(json.dumps(learn_accounts(Path(a.xlsx)), ensure_ascii=False, indent=1))
         return
