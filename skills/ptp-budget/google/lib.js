@@ -207,7 +207,8 @@ function samePath(a, b) {
   return a.length === b.length && a.every(function (x, i) { return x === b[i]; });
 }
 
-/** 증빙 정리 계획: 행 정보로 만든 폴더·이름과 다른 파일은 옮기고, 짝 없는 파일은 _미등록으로(삭제 없음). */
+/** 증빙 정리 계획: 행 정보로 만든 폴더·이름과 다른 파일은 옮기고, 짝 없는 파일은 _미등록으로(삭제 없음).
+ *  본 증빙은 비고 링크 파일. 비고에 링크가 없으면(메모를 남겨 링크를 걸지 않은 행 등) 연번이 붙은 첫 파일. */
 function planTidy(rows, cats, files) {
   var used = rows.filter(hasData);
   var byName = {}, byId = {};
@@ -215,19 +216,21 @@ function planTidy(rows, cats, files) {
   files.forEach(function (f) { byId[f.id] = f; });
   var moves = [], owned = {};
   used.forEach(function (r) {
-    if (!r._link || !byId[r._link.id]) return;
-    owned[r._link.id] = true;
+    var main = r._link && byId[r._link.id] || null;
+    if (main) owned[main.id] = true;
     var cat = byName[r.세세목];
     var d = isoDate(r.거래일) || isoDate(r.전표제출);
     var n = Number(r.연번);
     if (!cat || !d || !isNum(n) || !isNum(r.금액)) return;
     var folder = evidenceFolder(cat);
-    var main = byId[r._link.id];
+    var extra = files.filter(function (f) {
+      return (!main || f.id !== main.id) && !f.trashed && !isUnregistered(f) && prefixOwner(f.name, [r]);
+    }).sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
+    if (!main) main = extra.shift(); // 이름순 첫 파일(0003_….pdf 가 0003_…_2.pdf 보다 앞)
+    if (!main) return;
+    owned[main.id] = true;
     var want = evidenceName(n, d, r.세세목, r.지급처, r.금액, extOf(main.name));
     if (!samePath(main.path, folder) || main.name !== want) moves.push({ fileId: main.id, folder: folder, name: want });
-    var extra = files.filter(function (f) {
-      return f.id !== main.id && !f.trashed && !isUnregistered(f) && prefixOwner(f.name, [r]);
-    }).sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
     extra.forEach(function (f, i) {
       owned[f.id] = true;
       var nm = evidenceName(n, d, r.세세목, r.지급처, r.금액, extOf(f.name), i + 2);

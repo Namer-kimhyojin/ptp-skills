@@ -122,6 +122,22 @@ test('점검: 유형별로 찾는다', () => {
   ].sort());
 });
 
+test('증빙 정리 계획: 비고에 링크 없이 메모만 있어도 연번이 붙은 증빙은 정리한다', () => {
+  const cats = L.buildCategories(CODES);
+  const files = [
+    { id: 'a2', name: '0003_20260301_회의비_옛곳_10_2.pdf', path: ['증빙', '1_직접비'] },
+    { id: 'a1', name: '0003_20260301_회의비_옛곳_10.pdf', path: ['증빙', '1_직접비'] },
+  ];
+  // 지급처를 고친 행 — 비고는 '현금 결제 예외' 메모라 링크가 없다
+  const rows = [rec({ 연번: 3, 세세목: '회의비', 금액: 10, 거래일: '2026-03-01', 지급처: '새곳', 비고: '현금 결제 예외', _link: null })];
+  const p = plain(L.planTidy(rows, cats, files));
+  assert.deepEqual(p.moves, [
+    { fileId: 'a1', folder: ['증빙', '2_간접비', '01_회의비'], name: '0003_20260301_회의비_새곳_10.pdf' },
+    { fileId: 'a2', folder: ['증빙', '2_간접비', '01_회의비'], name: '0003_20260301_회의비_새곳_10_2.pdf' },
+  ]);
+  assert.deepEqual(p.orphans, []);
+});
+
 test('증빙 정리 계획: 이름·폴더가 다르면 옮기고, 짝 없는 파일은 _미등록으로', () => {
   const cats = L.buildCategories(CODES);
   const files = [
