@@ -51,6 +51,9 @@ function readLedger_() {
   if (last >= 2) {
     var vals = sh.getRange(2, 1, last - 1, width).getValues();
     var fmls = sh.getRange(2, 1, last - 1, width).getFormulas();
+    var bi = cols.indexOf('비고');
+    // Ctrl+K 로 건 링크는 수식이 없고 칸에 제목만 보인다 → 서식 있는 글의 링크 주소도 읽는다
+    var rich = bi >= 0 ? sh.getRange(2, bi + 1, last - 1, 1).getRichTextValues() : [];
     vals.forEach(function (line, i) {
       var r = { _row: i + 2, _formulas: [], _link: null };
       cols.forEach(function (c, j) {
@@ -58,9 +61,9 @@ function readLedger_() {
         r[c] = cell_(line[j]);
         if (fmls[i][j]) r._formulas.push(c);
       });
-      var bi = cols.indexOf('비고');
       if (bi >= 0) {
-        var id = driveId(fmls[i][bi]) || driveId(line[bi]);
+        var url = rich[i] && rich[i][0] ? rich[i][0].getLinkUrl() : null;
+        var id = driveId(fmls[i][bi]) || driveId(url) || driveId(line[bi]);
         if (id) r._link = { id: id };
       }
       rows.push(r);
@@ -81,12 +84,22 @@ function readConfig_() {
   return { cats: cats, payMethods: list(6), funds: list(7) };
 }
 
-function root_() {
+/**
+ * 증빙 폴더. 처음 설정(create=true)에서만 새로 만든다.
+ * 못 열면(공유 안 됨·일시 오류) 새로 만들지 않는다 — 남의 내 드라이브에 따로 생겨 증빙이 둘로 갈라지므로.
+ */
+function root_(create) {
   var id = PropertiesService.getDocumentProperties().getProperty(ROOT_KEY);
-  if (id) {
-    try { return DriveApp.getFolderById(id); } catch (e) { /* 지워졌으면 다시 만든다 */ }
+  if (!id) {
+    if (create) return makeRoot_();
+    throw new Error("먼저 '사업비 > 처음 설정'을 실행해 증빙 폴더를 만드세요");
   }
-  return makeRoot_();
+  var folder;
+  try { folder = DriveApp.getFolderById(id); } catch (e) {
+    throw new Error('증빙 폴더를 열 수 없습니다. 대표 담당자에게 증빙 폴더 공유(편집자)를 요청하세요');
+  }
+  if (folder.isTrashed()) throw new Error("증빙 폴더가 휴지통에 있습니다. 드라이브 휴지통에서 '" + folder.getName() + "' 폴더를 복원하세요");
+  return folder;
 }
 
 function makeRoot_() {
@@ -149,7 +162,10 @@ function now_() {
 function setup() {
   var ss = ss_();
   ss.setSpreadsheetTimeZone('Asia/Seoul');
-  var root = root_();
+  var lock = LockService.getDocumentLock();
+  if (!lock.tryLock(30000)) throw new Error(LOCK_MSG);
+  var root;
+  try { root = root_(true); } finally { lock.releaseLock(); }
   user_();
   var cfg = ss.getSheetByName(CONFIG);
   if (cfg) cfg.hideSheet(); // 메뉴가 읽는 표 — 사람이 고칠 일 없음
@@ -239,21 +255,50 @@ function saveEntry(form) {
     var who = user_(form.userName);
     var values = { 연번: serial, 세세목: form.세세목, 금액: form.금액, 거래일: form.거래일, 내용: form.내용 || '',
       지급처: form.지급처 || '', 지급방법: form.지급방법 || '', 재원구분: form.재원구분 || '', 입력자: who, 입력시각: now_() };
-    WRITE_COLS.forEach(function (c) {
+    var root = form.files && form.files.length ? root_() : null; // 폴더를 못 열면 행도 쓰지 않는다
+    writeRow_(L, row, values);
+    SpreadsheetApp.flush();
+    var back = L.sheet.getRange(row, 1, 1, L.cols.length).getValues()[0];
+    ['연번', '세세목', '금액'].forEach(function (c) {
       var j = L.cols.indexOf(c);
-      if (j >= 0 && !(c === '재원구분' && !values[c])) L.sheet.getRange(row, j + 1).setValue(values[c]);
+      if (j >= 0 && String(back[j]) !== String(values[c])) {
+        throw new Error(row + '행: 저장하는 사이 다른 입력과 겹쳤습니다. 그 행을 확인하고 필요하면 다시 저장하세요');
+      }
     });
     var links = [];
-    if (form.files && form.files.length) {
-      var folder = ensureFolder_(root_(), evidenceFolder(cat).slice(1));
-      links = upload_(folder, form.files, serial, form, 1);
-      var bi = L.cols.indexOf('비고');
-      if (bi >= 0) L.sheet.getRange(row, bi + 1).setFormula(linkFormula(links[0].id, links[0].name));
+    if (root) {
+      // 행은 이미 저장됨 → 올리기가 실패해도 오류로 끝내지 않고 알린다(다시 저장하면 같은 건이 두 줄이 됨)
+      try {
+        links = upload_(ensureFolder_(root, evidenceFolder(cat).slice(1)), form.files, serial, form, 1);
+        var bi = L.cols.indexOf('비고');
+        if (bi >= 0) L.sheet.getRange(row, bi + 1).setFormula(linkFormula(links[0].id, links[0].name));
+      } catch (e) {
+        return { row: row, 연번: serial, links: [], uploadError: String(e && e.message || e) };
+      }
     }
-    SpreadsheetApp.flush();
     return { row: row, 연번: serial, links: links };
   } finally {
     lock.releaseLock();
+  }
+}
+
+/** 수식으로 읽힐 글(=, +, -, @ 로 시작)은 ' 를 붙여 글로 둔다 */
+function text_(v) {
+  return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v;
+}
+
+/** WRITE_COLS 중 시트에 있는 열을 이어진 묶음마다 한 번에 쓴다(사이의 비목·전표제출 등은 건드리지 않음) */
+function writeRow_(L, row, values) {
+  var idx = WRITE_COLS.map(function (c) { return L.cols.indexOf(c); }).filter(function (j) { return j >= 0; })
+    .sort(function (a, b) { return a - b; });
+  for (var k = 0; k < idx.length;) {
+    var start = idx[k], line = [];
+    while (k < idx.length && idx[k] === start + line.length) {
+      var c = L.cols[idx[k]];
+      line.push(c === '내용' || c === '지급처' ? text_(values[c]) : values[c]);
+      k++;
+    }
+    L.sheet.getRange(row, start + 1, 1, line.length).setValues([line]);
   }
 }
 
@@ -304,6 +349,13 @@ function logTidy_(entries) {
 
 /** 계획대로 옮기고 이름을 바꾼다. 남의 파일 등으로 실패하면 건너뛰고 기록만(삭제 없음). */
 function tidyEvidenceMenu() {
+  // 저장과 겹치면 막 올라온 증빙을 짝 없는 파일로 보고 _미등록으로 옮기므로 잠근다
+  var lock = LockService.getDocumentLock();
+  if (!lock.tryLock(30000)) throw new Error(LOCK_MSG);
+  try { return tidy_(); } finally { lock.releaseLock(); }
+}
+
+function tidy_() {
   var L = readLedger_();
   var cats = readConfig_().cats;
   var root = root_();

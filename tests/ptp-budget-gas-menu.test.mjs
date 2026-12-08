@@ -29,7 +29,8 @@ class FFile {
   }
 }
 class FFolder {
-  constructor(name) { this.id = `folder${++seq}`; this.name = name; this.folders = []; this.files = []; }
+  constructor(name) { this.id = `folder${++seq}`; this.name = name; this.folders = []; this.files = []; this.trashed = false; }
+  isTrashed() { return this.trashed; }
   getId() { return this.id; }
   getName() { return this.name; }
   getFoldersByName(n) { return iter(this.folders.filter((f) => f.name === n)); }
@@ -70,7 +71,8 @@ class FSheet {
       getFormulas: () => grid(sh.f, ''),
       setValue: (val) => sh.put(r, c, val),
       setFormula: (fml) => sh.put(r, c, `(계산값)`, fml),
-      setValues: (g) => g.forEach((line, i) => line.forEach((val, j) => sh.put(r + i, c + j, val))),
+      setValues: (g) => { sh.writes = (sh.writes || 0) + 1; g.forEach((line, i) => line.forEach((val, j) => (typeof val === 'string' && val[0] === '=' ? sh.put(r + i, c + j, '(계산값)', val) : sh.put(r + i, c + j, val)))); },
+      getRichTextValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => ({ getLinkUrl: () => (sh.links || {})[`${r + i},${c + j}`] || null }))),
       setNumberFormat: (fmt) => { (sh.fmt ||= {})[`${r},${c},${nr},${nc}`] = fmt; },
     };
   }
@@ -82,16 +84,16 @@ class FSheet {
 const COLS = ['연번', '비목', '세목', '세세목', '금액', '내용', '거래일', '전표제출', '결재일', '지급방법', '지급처', '재원구분', '비고', '입력자', '입력시각'];
 const c = (name) => COLS.indexOf(name) + 1;
 
-function world({ lockOk = true, email = '담당자A' } = {}) {
+function world({ lockOk = true, email = '담당자A', ready = true } = {}) {
   const drive = new FFolder('내 드라이브');
   const project = drive.createFolder('사업비');
   const ssFile = project.createFile({ name: '사업비현황' });
   const ledger = new FSheet('집행내역', [COLS]);
   // 2행: 기존 집행 1건, 3~5행: 비목·세목·연번 수식만 있는 빈 행
   for (let r = 2; r <= 5; r++) {
-    ledger.put(r, c('연번'), r - 1, 'ROW()-1');
-    ledger.put(r, c('비목'), r === 2 ? '간접비' : '', 'IFERROR(VLOOKUP(…))');
-    ledger.put(r, c('세목'), r === 2 ? '경비' : '', 'IFERROR(VLOOKUP(…))');
+    ledger.put(r, c('연번'), r - 1, '=ROW()-1');
+    ledger.put(r, c('비목'), r === 2 ? '간접비' : '', '=IFERROR(VLOOKUP(…))');
+    ledger.put(r, c('세목'), r === 2 ? '경비' : '', '=IFERROR(VLOOKUP(…))');
   }
   ledger.put(2, c('연번'), 1);
   ledger.put(2, c('세세목'), '회의비');
@@ -107,7 +109,7 @@ function world({ lockOk = true, email = '담당자A' } = {}) {
     ['경고', '건수']]);
   const sheets = [ledger, config, summary];
   const props = { doc: {}, user: {} };
-  const state = { menu: [], released: 0, sidebar: null, alerts: [] };
+  const state = { lockOk: true, menu: [], released: 0, sidebar: null, alerts: [] };
   const ss = {
     getId: () => ssFile.id,
     getSheetByName: (n) => sheets.find((s) => s.name === n) || null,
@@ -148,14 +150,17 @@ function world({ lockOk = true, email = '담당자A' } = {}) {
       base64Decode: (s) => Array.from(Buffer.from(s, 'base64')),
       newBlob: (bytes, mime, name) => ({ name, bytes, mime }),
     },
-    LockService: { getDocumentLock: () => ({ tryLock: () => lockOk, releaseLock: () => { state.released++; } }) },
+    LockService: { getDocumentLock: () => ({ tryLock: () => state.lockOk, releaseLock: () => { state.released++; } }) },
     PropertiesService: { getDocumentProperties: () => store(props.doc), getUserProperties: () => store(props.user) },
     Session: { getActiveUser: () => ({ getEmail: () => email }) },
     HtmlService: { createHtmlOutput: (s) => ({ html: s, setTitle(t) { this.title = t; return this; } }) },
   };
   vm.createContext(ctx);
   vm.runInContext(read('lib.js') + '\n' + read('gas.js') + '\nvar SIDEBAR_HTML = "<body data-mode=\\"entry\\">";', ctx);
-  return { ctx, ledger, project, state, sheets };
+  if (ready) ctx.setup();
+  state.lockOk = lockOk; // 처음 설정은 끝난 상태에서 시험
+  state.released = 0;
+  return { ctx, ledger, project, state, sheets, props, drive };
 }
 
 const FORM = { 세세목: '회의비', 거래일: '2026-03-15', 지급처: '㈜가나식당', 금액: 84000, 내용: '다과', 지급방법: '카드',
@@ -184,7 +189,7 @@ test('집행 건 저장: 빈 행·다음 연번·입력자·증빙 폴더·링�
   assert.ok(folder, '증빙 폴더');
   assert.equal(folder.files[0].name, '0002_20260315_회의비_가나식당_84000.pdf');
   assert.equal(L.f[2][c('비고') - 1], `=HYPERLINK("https://drive.google.com/file/d/${folder.files[0].id}/view","0002_20260315_회의비_가나식당_84000.pdf")`);
-  assert.equal(L.f[2][c('비목') - 1], 'IFERROR(VLOOKUP(…))'); // 자동 수식 열은 그대로
+  assert.equal(L.f[2][c('비목') - 1], '=IFERROR(VLOOKUP(…))'); // 자동 수식 열은 그대로
   assert.equal(w.state.released, 1);
 });
 
@@ -274,4 +279,65 @@ test('처음 설정: 증빙 폴더·_구성 숨김·요약 맨 앞·비목 막�
   assert.equal(sum.f[9] && sum.f[9][5], undefined); // 빈 줄에서 멈춤
   w.ctx.setup(); // 두 번 해도 폴더 하나
   assert.equal(w.project.folders.filter((f) => f.name === '증빙').length, 1);
+});
+
+test('증빙 폴더를 열 수 없으면 새로 만들지 않고 안내', () => {
+  const w = world();
+  const before = w.props.doc.evidenceRootId;
+  w.props.doc.evidenceRootId = 'folder-남의-것';
+  assert.throws(() => w.ctx.saveEntry(structuredClone(FORM)), /증빙 폴더.*공유/);
+  assert.equal(w.props.doc.evidenceRootId, 'folder-남의-것'); // 남의 내 드라이브로 바꾸지 않음
+  assert.equal(w.drive.folders.filter((f) => f.name === '증빙').length, 0);
+  assert.ok(before);
+});
+
+test('처음 설정 전에는 증빙을 올리지 않고 안내', () => {
+  const w = world({ ready: false });
+  assert.throws(() => w.ctx.saveEntry(structuredClone(FORM)), /처음 설정/);
+  assert.equal(w.project.path(['증빙']), undefined);
+});
+
+test('증빙 폴더가 휴지통에 있으면 안내', () => {
+  const w = world();
+  w.project.path(['증빙']).trashed = true;
+  assert.throws(() => w.ctx.saveEntry(structuredClone(FORM)), /휴지통/);
+});
+
+test('증빙 정리도 잠금을 잡는다', () => {
+  const w = world({ lockOk: false });
+  assert.throws(() => w.ctx.tidyEvidenceMenu(), /다른 분이 저장 중입니다/);
+});
+
+test('행은 저장됐는데 증빙 올리기가 실패하면 행 번호와 함께 알려 다시 저장하지 않게 한다', () => {
+  const w = world();
+  w.ctx.Utilities.newBlob = () => { throw new Error('용량 초과'); };
+  const res = w.ctx.saveEntry(structuredClone(FORM));
+  assert.equal(res.row, 3);
+  assert.match(res.uploadError, /용량 초과/);
+  assert.equal(w.ledger.at(3, c('세세목')), '회의비');
+  assert.equal(w.state.released, 1);
+});
+
+test('저장 직후 그 행이 다른 입력으로 바뀌면 알린다', () => {
+  const w = world();
+  w.ctx.SpreadsheetApp.flush = () => w.ledger.put(3, c('금액'), 999); // 사람이 같은 행에 Enter
+  assert.throws(() => w.ctx.saveEntry({ ...structuredClone(FORM), files: [] }), /3행.*겹쳤습니다/);
+});
+
+test('=, +, - 로 시작하는 글은 수식이 아니라 글로 저장', () => {
+  const w = world();
+  w.ctx.saveEntry({ ...structuredClone(FORM), files: [], 내용: '=1+1 다과', 지급처: '-가나' });
+  assert.equal(w.ledger.f[2][c('내용') - 1], '');
+  assert.equal(w.ledger.at(3, c('내용')), "'=1+1 다과");
+  assert.equal(w.ledger.at(3, c('지급처')), "'-가나");
+});
+
+test('Ctrl+K 로 건 증빙 링크도 링크로 본다', () => {
+  const w = world();
+  const f = w.project.path(['증빙']).createFile({ name: '0001_영수증.pdf' });
+  w.ledger.put(2, c('비고'), '영수증');
+  w.ledger.links = { [`2,${c('비고')}`]: `https://drive.google.com/file/d/${f.id}/view?usp=drive_link` };
+  w.ctx.runChecksMenu();
+  const sh = w.sheets.find((s) => s.name === '점검결과');
+  assert.ok(!sh.v.some((r) => r[0] === '증빙 링크 없음' && r[1] === 1), sh.v.map((r) => r.join('|')).join('\n'));
 });

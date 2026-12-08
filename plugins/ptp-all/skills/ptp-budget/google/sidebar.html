@@ -86,6 +86,11 @@
         else say('저장하지 않았습니다');
         return;
       }
+      if (res.uploadError) { // 행은 저장됨 → 다시 저장하면 같은 건이 두 줄이 된다
+        say(res.row + '행에 저장했지만 증빙을 못 올렸습니다(' + res.uploadError + '). 다시 저장하지 말고 집행내역에서 ' + res.row + '행을 고른 뒤 사업비 > 증빙 올리기', true);
+        $('f').reset(); preview();
+        return;
+      }
       say((res.연번 ? res.연번 + '번 ' : '') + res.row + '행에 저장했습니다' + (res.links.length ? ' · 증빙 ' + res.links.length + '개' : ''));
       $('f').reset(); preview();
     };
