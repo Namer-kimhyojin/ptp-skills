@@ -1,7 +1,8 @@
 title: 시장 보고조서 작성
 summary: 회의록·예산서 등 자료를 주면 포항시 시장 보고용 조서(본문 3쪽+붙임)를 편집 가능한 HTML과 HWPX로 작성·편집
 category: 기획·발표·보고
-version: 1.0.0
+version: 2.0.0
+former_names: [ptp-mayor]
 owner: 포항테크노파크
 outputs: [html, hwpx]
 tags: [보고조서, 시장 보고, 조서, 보고서, 포항시, 조직 신설, 사업 추진, 붙임, 한글 양식]

@@ -25,7 +25,7 @@ skills/
 | 평가위원회 안내자료 | `ptp-eval-brief` |
 | 계약 업무 안내 | `ptp-contract-guide` |
 | 사업비 관리·정산 | `ptp-budget` |
-| 시장 보고조서 작성 | `ptp-mayor` |
+| 시장 보고조서 작성 | `ptp-report` |
 | RCMS 집행 등록 | `ptp-rcms` |
 | 마크다운 한글 변환 | `ptp-md2hwp` |
 

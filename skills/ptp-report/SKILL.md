@@ -1,5 +1,5 @@
 ---
-name: ptp-mayor
+name: ptp-report
 description: "포항시 시장 보고용 조서(본문 3쪽+붙임)를 정해진 양식으로 HTML(편집모드 포함)·HWPX로 작성하거나 기존 조서를 편집할 때 사용"
 ---
 
