@@ -63,10 +63,14 @@ export function normDate(s) {
   return t;
 }
 
-/** 1행 머리글이 질문 제목(스킬·요청 종류·내용)과 맞는지. 이메일 수집으로 열이 밀렸거나 CSV가 아닌 응답이면 false. */
+/**
+ * 1행 머리글이 질문 순서(스킬·요청 종류·내용)와 맞는지. 이메일 수집으로 열이 밀렸거나 CSV가 아닌 응답이면 false.
+ * B열 '스킬'은 그대로 확인하고(이메일 열 끼어듦 방지), C·D열은 '종류'·'내용'이 들어 있으면 된다
+ * (폼에서 질문 제목을 '요청 내용'처럼 바꿔도 목록이 뜨도록).
+ */
 export function validHeader(rows) {
-  const h = (rows[0] ?? []).map(c => String(c).trim());
-  return h[1] === '스킬' && h[2] === '요청 종류' && h[3] === '내용';
+  const h = (rows[0] ?? []).map(c => String(c).replace(/^\uFEFF/, '').trim());
+  return h[1] === '스킬' && (h[2] ?? '').includes('종류') && (h[3] ?? '').includes('내용');
 }
 
 /** 공개목록 CSV 행 → 카드 항목. 열 순서: 시각, 스킬, 요청 종류, 내용, 상태, 답변. 1행은 머리글. */

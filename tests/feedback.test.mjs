@@ -62,6 +62,8 @@ test('메일 알림 스크립트: 받는 주소를 코드에 적지 않고 폼 �
 
 test('머리글 확인: 열이 밀리거나(이메일 수집) HTML이 오면 목록을 그리지 않음', () => {
   assert.equal(validHeader([['타임스탬프', '스킬', '요청 종류', '내용', '상태', '답변']]), true);
+  assert.equal(validHeader([['타임스탬프', '스킬', '요청 종류', '요청 내용', '상태', '답변']]), true, '질문 제목을 바꿔도 통과');
+  assert.equal(validHeader([['\uFEFF타임스탬프', '스킬', '종류', '내용']]), true);
   assert.equal(validHeader([['타임스탬프', '이메일 주소', '스킬', '요청 종류', '상태', '답변']]), false);
   assert.equal(validHeader(parseCsv('<!DOCTYPE html><html><body>로그인</body></html>')), false);
   assert.equal(validHeader([]), false);
