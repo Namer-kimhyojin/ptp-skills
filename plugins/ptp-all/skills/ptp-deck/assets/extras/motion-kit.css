@@ -24,10 +24,14 @@
 .mo-run [data-mo=type]{animation-name:moType;animation-timing-function:steps(var(--mo-steps,26),end);--mo-dur:1.4s}[data-mo=type]{display:inline-block;vertical-align:bottom}@keyframes moType{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 .mo-run [data-mo=glow]{animation-name:moGlow;animation-timing-function:var(--ease-io);animation-iteration-count:2;animation-fill-mode:none;--mo-dur:1.4s}@keyframes moGlow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent),transparent 100%)}50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--accent),transparent 72%)}}
 .mo-run [data-mo=orbit]{animation-name:moOrbit;animation-timing-function:linear;animation-iteration-count:infinite;animation-fill-mode:none;--mo-dur:24s}@keyframes moOrbit{to{rotate:360deg}}
+/* 표지 배경 움직임 data-bg: drift(빛이 천천히 떠다님, 그림 없는 배경) · ken(배경 그림 has-art가 천천히 다가옴) — 발표 보기에서만, 쪽당 하나 */
+.sheet[data-bg=drift]::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(30% 36% at 50% 50%,color-mix(in srgb,var(--accent),transparent 80%),transparent 70%),radial-gradient(34% 40% at 50% 50%,color-mix(in srgb,#fff,transparent 88%),transparent 72%);background-size:180% 180%,170% 170%;background-position:20% 28%,78% 72%;background-repeat:no-repeat}
+.mo-run[data-bg=drift]::after{animation:moBgDrift calc(26s*var(--mo-tempo,1)) ease-in-out infinite alternate}@keyframes moBgDrift{0%{background-position:12% 20%,84% 80%}50%{background-position:42% 46%,62% 58%}100%{background-position:70% 26%,30% 76%}}
+.mo-run[data-bg=ken].has-art::before{animation:moBgKen calc(30s*var(--mo-tempo,1)) ease-in-out infinite alternate;transform-origin:var(--mo-x,60%) var(--mo-y,40%)}@keyframes moBgKen{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
 .mo-flood{position:fixed;inset:0;z-index:2147483000;pointer-events:none}
 ::view-transition-group(*){animation-duration:.75s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
-@media (prefers-reduced-motion:reduce){.mo-run [data-mo],.mo-run [data-mo] *{animation:none!important}}
-@media print{.mo-run [data-mo],.mo-run [data-mo] *{animation:none!important}[data-mo=fill]{background:none;color:var(--mo-c,var(--blue));-webkit-text-fill-color:currentcolor}.mo-flood{display:none}}
+@media (prefers-reduced-motion:reduce){.mo-run [data-mo],.mo-run [data-mo] *,.mo-run[data-bg]::before,.mo-run[data-bg]::after{animation:none!important}}
+@media print{.mo-run [data-mo],.mo-run [data-mo] *,.mo-run[data-bg]::before,.mo-run[data-bg]::after{animation:none!important}[data-mo=fill]{background:none;color:var(--mo-c,var(--blue));-webkit-text-fill-color:currentcolor}.mo-flood{display:none}}
 /* 클릭마다 순차 등장(data-step)과 함께 쓰면: 나타날 차례 전에는 연출을 멈춰 숨김을 지키고, 나타날 때 바로 연출한다 */
 body.present .mo-run [data-step]:not(.is-on)[data-mo],body.present .mo-run [data-step]:not(.is-on) [data-mo]{animation:none}.mo-run [data-step].is-on[data-mo],.mo-run [data-step].is-on [data-mo]{animation-delay:0ms}

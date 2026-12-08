@@ -119,6 +119,7 @@
 | 입력하다 | `type` (+ 끝에 `glow`) | build (화면 모형) |
 | 넘어가다 | 전환 `flood` | turn |
 | 돌다 | `orbit` | build (순환 고리) |
+| 감돌다 | 표지 배경 `data-bg`(`drift`·`ken`), 배경 루프 `data-loop` | open·turn·close (표지·간지·마무리) |
 
 | 원하는 느낌 | 움직임 | 빠르기 |
 |---|---|---|

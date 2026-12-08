@@ -2,7 +2,7 @@
 // 스킬은 코드 실행이 되면 이 파일을 넣고, 안 되면 SKILL.md 블록을 옮겨 적으므로 둘이 어긋나면 안 된다.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 const dir = new URL('../skills/ptp-deck/', import.meta.url);
 const read = (p) => readFileSync(new URL(p, dir), 'utf8').replace(/\r\n/g, '\n');
@@ -127,6 +127,23 @@ test('자체 검수·진행 막대·간지 쪽 목록·선 물결 장면이 있�
   assert.ok(css.includes('@media print{#prog,#crumb,#ckp{display:none!important}'), '인쇄에서 숨김');
 });
 
+test('배경 루프(data-loop) 11종이 있고, 저장 때 빠지며, 보일 때만 돈다', () => {
+  const js = read('assets/extras/bg-loop.js'), css = read('assets/extras/bg-loop.css'), mo = read('references/motion.md');
+  assert.ok(!/<\/script/i.test(js), 'bg-loop.js에 </script가 있으면 HTML 안에서 스크립트가 끊깁니다');
+  assert.doesNotThrow(() => new Function(js), 'bg-loop.js 문법');
+  const names = ['constellation', 'starfield', 'waves', 'orbits', 'dust', 'grid', 'flow', 'ripple', 'aurora', 'rain', 'bokeh'];
+  for (const n of names) { assert.ok(js.includes(` ${n}:{`), `효과 ${n}`); assert.ok(mo.includes(`\`${n}\``), `motion.md에 ${n}`); }
+  assert.ok(js.includes('IntersectionObserver') && js.includes('beforeprint') && js.includes('prefers-reduced-motion'), '보일 때만 그리고 인쇄·움직임 줄이기에서는 멈춘 장면');
+  assert.ok(js.includes("querySelectorAll('canvas.bg-loop')") && js.includes('p.prepend(n)'), '저장할 때 캔버스를 빼고 되돌린다');
+  assert.ok(css.includes('z-index:-1') && css.includes('data-loop-side=right'), '글자 뒤 층, 글자 쪽 비우기');
+  assert.ok(skill.includes('bg-loop.js') && skill.includes('examples/bg-loop-gallery.html'), 'SKILL.md 안내와 효과 모음');
+  assert.ok(existsSync(new URL('examples/bg-loop-gallery.html', dir)), '효과 모음 파일');
+});
+
+test('저장할 때 이웃한 도구 버튼을 빼고 되돌려도 오류가 나지 않는다(역순 복원)', () => {
+  assert.ok(read('assets/extras/presenter.js').includes('out.reverse().forEach'), '이웃한 버튼을 순서대로 되돌리면 insertBefore 오류로 저장이 멈춥니다');
+});
+
 test('기획·스크립트·발표자 도구 부품이 있고 인라인 스크립트를 끊지 않는다', () => {
   const pres = read('assets/extras/presenter.js'), story = read('assets/extras/story-kit.js'), scenes = read('assets/extras/scenes.css'), mk = read('assets/extras/motion-kit.css');
   for (const [n, js] of [['presenter.js', pres], ['story-kit.js', story], ['motion-kit.js', read('assets/extras/motion-kit.js')]]) {
@@ -139,6 +156,8 @@ test('기획·스크립트·발표자 도구 부품이 있고 인라인 스크�
   assert.ok(pres.includes('#ptp-script,#scriptBtn,#notesBtn,#stageBtn'), '저장 때 패널·버튼 제외');
   assert.ok(story.includes('window.deckPlan=deckPlan') && /\[\?&\]plan\b/.test(story) && story.includes("--mo-tempo"), '?plan 점검과 빠르기');
   assert.ok(mk.includes('*var(--mo-tempo,1)'), '모션 길이에 빠르기 곱하기');
+  assert.ok(mk.includes('[data-bg=drift]') && mk.includes('[data-bg=ken]') && /print\{[^}]*\[data-bg\]/.test(mk), '표지 배경 움직임(drift·ken)과 인쇄 때 멈춤');
+  assert.ok(!/\.sc-loop \.ring,\.sc-loop \.orb\{[^}]*transform:/.test(scenes), '궤도 점은 transform 대신 translate로 가운데 맞춤(rotate와 섞이면 중심이 어긋남)');
   for (const c of ['.sc-vs', '.sc-route', '.sc-app', '.sc-term', '.sc-chat', '.sc-anno', '.sc-loop', '.sc-ver', '.sc-board', '.sc-evo', '.sc-todo', '.sc-ways', '.sc-num']) assert.ok(scenes.includes(c), c);
   for (const bad of ['.sc-app .side', '.sc-term .bar', '.ai.ask', '>div.next']) assert.ok(!scenes.includes(bad), `덱 CSS와 겹치는 이름 ${bad}`);
   for (const f of ['references/planning.md', 'references/presenter.md', 'references/scenes.md']) assert.ok(skill.includes(f), `SKILL.md가 ${f}를 가리켜야 합니다`);

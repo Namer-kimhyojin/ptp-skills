@@ -23,7 +23,7 @@
 ## 구성
 - SKILL.md: 스킬 본문(CSS·JS·쪽 유형·밀도 기준·검수 절차)
 - assets/: 재단 CI 로고(가로형 한글·한영·영문 약식, 세로형 한영 공식, 심볼, 각 흰색판). 압축을 풀 때 SKILL.md와 같은 폴더 구조를 유지해야 로고가 들어간다. assets/vendor/qrcode.js는 QR 코드 도구(qrcode-generator, MIT)
-- assets/extras/: 디자인 언어 CSS 팩(languages.css, 7종), 모션 키트(motion-kit.css·js: 개체 연출·격자 재배치·이어지는 쪽 전환·빠르기), 장면 부품(scenes.css: 비교·계단 길·화면 모형·터미널·대화·문서 해부·순환·버전·게시판 등), 스토리 키트(story-kit.js: 컨셉 카드·이야기 역할·`?plan` 기획 점검), 발표 스크립트·발표자 도구(presenter.js), 표지 배경 효과 모음(cover-motifs, 보관용)
+- assets/extras/: 디자인 언어 CSS 팩(languages.css, 7종), 모션 키트(motion-kit.css·js: 개체 연출·격자 재배치·이어지는 쪽 전환·빠르기), 장면 부품(scenes.css: 비교·계단 길·화면 모형·터미널·대화·문서 해부·순환·버전·게시판 등), 스토리 키트(story-kit.js: 컨셉 카드·이야기 역할·`?plan` 기획 점검), 발표 스크립트·발표자 도구(presenter.js), 배경 루프(bg-loop.css·js: 연결망·별 비행·물결선·궤도·빛 먼지·원근 격자·데이터 흐름·파문·오로라·코드 비·빛망울 11종, 효과 전체는 examples/bg-loop-gallery.html), 표지 배경 효과 모음(cover-motifs, 보관용)
 - references/: 기획 사전(planning.md: 컨셉 카드·이야기 곡선·기획 설계표·구성 원리·색 역할·모티프·움직임 동사), 장면 부품(scenes.md), 발표 스크립트와 발표자 도구(presenter.md), 디자인 언어 카탈로그(design-languages.md), 모션 사전(motion.md). 디자인 언어·기획 규칙은 noneppt 포트폴리오·prompt-motion·lewislulu/html-ppt-skill(MIT)·zarazhangrui/frontend-slides를 참고해 이 스킬에 맞게 새로 썼다
 - examples/: 샘플 덱(5쪽, 간결형 표지)과 쪽 유형 예시(15쪽, 표지 3종·목차·P~Z), 디자인 시안 예시(3안), 발표 효과 예시, Chart.js 차트 예시, ECharts·QR 코드 예시
 
