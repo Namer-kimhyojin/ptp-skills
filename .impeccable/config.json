@@ -29,6 +29,15 @@
         ],
         "createdAt": "2026-11-26T06:09:20.323Z",
         "reason": "Claude judged false positive: .metric is #ffad4d at 102px/900 on rgba(6,30,51,.6) over #18364f navy, about 8:1, above the 3:1 large-text bar; the checker cannot resolve the translucent layer. File is the user's imported skill template."
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "skills/ptp-deck/assets/extras/motion-kit.css"
+        ],
+        "createdAt": "2026-12-08T18:58:44.390Z",
+        "reason": "Claude: hard-stop two-color sweep that animates a solid color fill; resting state is one solid color"
       }
     ]
   }
