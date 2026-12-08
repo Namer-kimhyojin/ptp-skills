@@ -24,6 +24,7 @@ class GoogleProjectTest(unittest.TestCase):
         self.assertIn("사업기간 : 2026. 3. 1. ~ 2026. 12. 31. (10개월)", p["기간문구"])
         self.assertIn("(국비) 60백만원", p["사업비문구"])
         self.assertEqual(p["재원"], ["국비", "시비"])
+        self.assertEqual(p["재원예산"], {"국비": 60_000_000, "시비": 40_000_000})  # 요약 시트 재원별 표의 예산
         self.assertEqual(p["지급방법"], ["세금계산서", "계좌이체", "카드", "지로"])  # 양식의 지급방법 목록
         self.assertEqual([x["세세목"] for x in p["lines"]][:2], ["행사 대행", "장소 임차"])
         self.assertEqual(p["lines"][0]["예산"], 50_000_000)

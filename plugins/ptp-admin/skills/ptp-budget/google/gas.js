@@ -229,13 +229,18 @@ function build_() {
     s.warn.forEach(function (a) { sh.getRange(a).protect().setWarningOnly(true); });
     if (s.red.length) { // 계획의 규칙으로 바꿔 둔다(다시 만들어도 겹치지 않게)
       sh.setConditionalFormatRules(s.red.map(function (x) {
-        return SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(x.formula).setFontColor('#c5221f')
-          .setRanges([sh.getRange(x.range)]).build();
+        var rule = SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(x.formula).setFontColor(THEME.bad);
+        if (x.bg) rule = rule.setBackground(x.bg);
+        return rule.setRanges([sh.getRange(x.range)]).build();
       }));
     }
     if (s.banding) {
-      try { sh.getRange(s.banding).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY); } catch (e) { /* 이미 줄무늬 */ }
+      try {
+        sh.getRange(s.banding).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY)
+          .setHeaderRowColor(THEME.head).setFirstRowColor('#ffffff').setSecondRowColor(THEME.band);
+      } catch (e) { /* 이미 줄무늬 */ }
     }
+    paint_(sh, s);
   });
   var names = specs.map(function (s) { return s.name; });
   specs.forEach(function (s, i) { ss.setActiveSheet(ss.getSheetByName(s.name)); ss.moveActiveSheet(i + 1); });
@@ -245,6 +250,32 @@ function build_() {
   specs.forEach(function (s) { if (s.hidden) ss.getSheetByName(s.name).hideSheet(); }); // 순서를 바꾼 뒤 숨긴다(활성화하면 다시 보임)
   ss.setActiveSheet(ss.getSheetByName(names[0]));
   props.setProperty(BUILD_KEY, 'done');
+}
+
+/** 디자인: 칸 모양·열 너비·줄 높이·탭 색·격자 */
+function paint_(sh, s) {
+  (s.styles || []).forEach(function (x) {
+    var g = sh.getRange(x.range);
+    if (x.bg) g.setBackground(x.bg);
+    if (x.color) g.setFontColor(x.color);
+    if (x.bold) g.setFontWeight('bold');
+    if (x.size) g.setFontSize(x.size);
+    if (x.align) g.setHorizontalAlignment(x.align);
+    if (x.valign) g.setVerticalAlignment(x.valign);
+    if (x.wrap) g.setWrap(true);
+    var B = SpreadsheetApp.BorderStyle;
+    if (x.border === 'grid') g.setBorder(true, true, true, true, null, true, THEME.line, B.SOLID); // 가로줄만 안쪽에
+    else if (x.border === 'box') g.setBorder(true, true, true, true, null, null, THEME.line, B.SOLID);
+    else if (x.border === 'top') g.setBorder(true, null, null, null, null, null, THEME.ink, B.SOLID_MEDIUM);
+  });
+  Object.keys(s.widths || {}).forEach(function (c) { sh.setColumnWidth(colIndex_(c), s.widths[c]); });
+  Object.keys(s.heights || {}).forEach(function (r) { sh.setRowHeight(Number(r), s.heights[r]); });
+  if (s.tab) sh.setTabColor(s.tab);
+  if (s.grid === false) sh.setHiddenGridlines(true);
+}
+
+function colIndex_(c) {
+  return c.split('').reduce(function (n, ch) { return n * 26 + ch.charCodeAt(0) - 64; }, 0);
 }
 
 function showEntryForm() {

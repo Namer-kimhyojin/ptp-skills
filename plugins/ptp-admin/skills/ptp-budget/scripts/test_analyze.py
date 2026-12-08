@@ -94,6 +94,38 @@ class AnalyzeTest(unittest.TestCase):
         self.assertTrue(all(c["고칠 방법"] for c in res["checks"]))
 
 
+    def test_by_fund_and_unassigned_check(self):
+        L = layout()
+        L.ledger_cols["재원구분"] = "재원구분"  # 재원 2가지 이상으로 만든 파일
+        rows = [dict(row("관내출장", 84000, no=1), 재원구분="국비"),
+                dict(row("관내출장", 16000, no=2), 재원구분="시비"),
+                dict(row("관내출장", 5000, no=3), 재원구분=None),
+                dict(row("관내출장", 7000, sub=None, no=4), 재원구분="국비")]  # 전표 미제출: 집행 아님
+        res = analyze(L, rows, D, None)
+        self.assertEqual(res["by_fund"], {"국비": 84000, "시비": 16000, "재원 미지정": 5000})
+        self.assertIn(("재원 미지정", 3), [(c["유형"], c["연번"]) for c in res["checks"]])
+        self.assertNotIn(("재원 미지정", 1), [(c["유형"], c["연번"]) for c in res["checks"]])
+
+    def test_fund_table_in_sheet_and_html(self):
+        import analyze as A
+        L = layout()
+        L.ledger_cols["재원구분"] = "재원구분"
+        rows = [dict(row("관내출장", 84000, no=1), 재원구분="국비"), dict(row("관내출장", 5000, no=2), 재원구분="")]
+        res = analyze(L, rows, D, None)
+        s1 = A.sheets(res)["분석_집행현황"]
+        at = [r[0] if r else None for r in s1].index("재원별")
+        self.assertEqual(s1[at + 1][:2], ["국비", 84000])
+        self.assertEqual(s1[at + 2][:2], ["재원 미지정", 5000])
+        html = A.render_html(res)
+        self.assertIn("재원별 집행", html)
+        self.assertIn("재원 미지정", html)
+
+    def test_no_fund_column_no_fund_table(self):
+        res = analyze(layout(), [row("관내출장", 84000)], D, None)
+        self.assertEqual(res["by_fund"], {})
+        self.assertNotIn("재원 미지정", [c["유형"] for c in res["checks"]])
+
+
 class CliTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())

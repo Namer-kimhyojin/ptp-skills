@@ -179,6 +179,8 @@ function runChecks(rows, cats, files) {
     if (!r._link) add('증빙 링크 없음', no, desc);
     else if (!live[r._link.id]) add('증빙 누락', no, desc);
     else if (linkCount[r._link.id] > 1) add('링크 중복', no, desc + ' → 다른 행과 같은 파일');
+    // 재원구분 열은 재원이 2가지 이상인 사업에만 있다. 빈 칸이면 재원별 집행에 안 잡힌다
+    if ('재원구분' in r && blank(r.재원구분)) add('재원 미지정', no, desc + ' → 국비·시비 등 재원을 적기');
     if (blank(r.세세목)) add('세세목 미분류', no, desc + ' (세세목 빈 칸)');
     else if (!byName[r.세세목]) add('세세목 미분류', no, "'" + r.세세목 + "'");
     var key = payeeKey(r.지급처);

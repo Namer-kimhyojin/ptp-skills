@@ -60,6 +60,16 @@ TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "template.xlsx"
 STATUS, LEDGER, CODES, SPEND, BASIS = "집행현황", "집행내역", "비고", "지출분석", "예산근거"
 AUTO_COLS = ("연번", "비목", "세목")  # 새 표 수식이 채우는 열
 FIRST = 8          # 집행현황 첫 세세목 줄
+SUMIFS_NAME = "집행 합계가 틀리게 잡히는 이름(=·<·> 로 시작, *·?·~ 포함) → 그 글자를 빼거나 바꾸기"
+
+
+def _breaks_sumifs(v) -> bool:
+    """집행 합계 SUMIFS(엑셀·구글 모두)가 =·<·> 를 비교 기호로, *·?·~ 를 와일드카드로 읽는 이름."""
+    t = str(v or "")
+    return bool(re.match(r"\s*[=<>]", t) or re.search(r"[*?~]", t))
+
+
+UNASSIGNED_FUND = "재원 미지정"  # budget_model.UNASSIGNED 와 같은 말
 MAX_FUNDS = 4      # 비고 시트 재원 표 자리(F4:F7)
 
 
@@ -94,9 +104,8 @@ def check_setup(s: dict) -> dict:
         name = x.get("세세목") or f"{i}번 줄"
         if not all(str(x.get(k) or "").strip() for k in ("비목", "세목", "세세목")):
             problems.append(f"{i}번 줄: 비목·세목·세세목 중 빈 칸")
-        if re.match(r"\s*[=<>]", str(x.get("세세목") or "")) or re.search(r"[*?~]", str(x.get("세세목") or "")):
-            # 집행현황 SUMIFS(엑셀·구글 모두)가 =·<·> 를 비교 기호로, *·?·~ 를 와일드카드로 읽는다
-            problems.append(f"{i}번 줄 '{name}': 집행 합계가 틀리게 잡히는 이름(=·<·> 로 시작, *·?·~ 포함) → 그 글자를 빼거나 바꾸기")
+        if _breaks_sumifs(x.get("세세목")):
+            problems.append(f"{i}번 줄 '{name}': {SUMIFS_NAME}")
         if re.search(r"소계|합\s*계", str(x.get("세세목") or "")):
             problems.append(f"{i}번 줄 '{name}': 소계·합계 줄은 비목표에서 뺀다")
         if not _is_won(x.get("예산")):
@@ -113,6 +122,9 @@ def check_setup(s: dict) -> dict:
             problems.append(f"비목 '{k}' 줄이 떨어져 있음 → 같은 비목끼리 붙여 적기")
     total = sum(by_cat.values())
     funds = s.get("재원") or {}
+    for k in funds:
+        if _breaks_sumifs(k):  # 재원별 집행도 SUMIFS 로 더한다
+            problems.append(f"재원 '{k}': {SUMIFS_NAME}")
     if not funds and any(x.get("재원") for x in lines):  # 재원표 없이 줄별 재원만 → 줄 합으로 재원표를 만든다
         for x in lines:
             for k, v in (x.get("재원") or {}).items():
@@ -377,6 +389,51 @@ def _status_rows(lines: list[dict], xml: str) -> tuple[str, list[str], int]:
     return "".join(rows), merges, t
 
 
+def _fund_rows(chk: dict, xml: str, t: int) -> tuple[str, list[str], int]:
+    """재원 2가지 이상: 합계(t행) 아래 재원별 현황. 집행 = 집행 건마다 적은 재원구분으로 더함(전표제출한 건).
+    모양은 양식의 머리글(7행)·세세목 줄(9행)·합계 줄(24행)을 따른다. 반환 = 행 XML, 병합, 마지막 행(없으면 t)."""
+    funds = chk["funds"]
+    if len(funds) < 2:
+        return "", [], t
+    head, line, tot = _row_styles(xml, 7), _row_styles(xml, 9), _row_styles(xml, 24)
+    attrs = ' spans="1:15" ht="21.75" customHeight="1"'
+    label, h = t + 2, t + 3
+    rows = [f'<row r="{label}"{attrs}>{_cell(f"A{label}", None, "■ 재원별 현황 (집행 건마다 적은 재원구분 기준)")}</row>']
+    names = {"A": "재원", "E": "예산액", "F": "비율(%)", "G": "집행액", "H": "집행잔액", "I": "집행율(%)"}
+    # A:D 는 한 칸으로 합친다 → 네 칸 모두 A 모양(테두리가 끊기지 않게)
+    sty = lambda st, c: st.get("A") if c in "BCD" else st.get(c)
+    rows.append(f'<row r="{h}"{attrs}>' + "".join(_cell(f"{c}{h}", sty(head, c), names.get(c)) for c in "ABCDEFGHI") + "</row>")
+    merges = [f"A{h}:D{h}"]
+    sumifs = lambda crit: f'SUMIFS(집행내역[금액],집행내역[재원구분],{crit},집행내역[전표제출],"<>")'
+    z = h + len(funds) + 2  # 합계 행
+    r = h + 1
+    for k, v in funds.items():
+        cells = [_cell(f"A{r}", line.get("A"), k), *(_cell(f"{c}{r}", sty(line, c)) for c in "BCD"),
+                 _cell(f"E{r}", line.get("E"), v), _cell(f"F{r}", line.get("F"), formula=f"E{r}/$E${z}"),
+                 _cell(f"G{r}", line.get("G"), formula=sumifs(f"A{r}")),
+                 _cell(f"H{r}", line.get("H"), formula=f"E{r}-G{r}"),
+                 _cell(f"I{r}", line.get("I"), formula=f"IFERROR(G{r}/E{r},0)")]
+        rows.append(f'<row r="{r}"{attrs}>{"".join(cells)}</row>')
+        merges.append(f"A{r}:D{r}")
+        r += 1
+    last_fund, u = r - 1, r
+    cells = [_cell(f"A{u}", line.get("A"), UNASSIGNED_FUND), *(_cell(f"{c}{u}", sty(line, c)) for c in "BCDEF"),
+             _cell(f"G{u}", line.get("G"),
+                   formula='SUMIFS(집행내역[금액],집행내역[재원구분],"",집행내역[세세목],"<>",집행내역[전표제출],"<>")'),
+             _cell(f"H{u}", line.get("H")), _cell(f"I{u}", line.get("I"))]
+    rows.append(f'<row r="{u}"{attrs}>{"".join(cells)}</row>')
+    merges.append(f"A{u}:D{u}")
+    cells = [_cell(f"A{z}", tot.get("A"), "합 계"), *(_cell(f"{c}{z}", sty(tot, c)) for c in "BCD"),
+             _cell(f"E{z}", tot.get("E"), formula=f"SUM(E{h + 1}:E{last_fund})"),
+             _cell(f"F{z}", tot.get("F"), formula=f"E{z}/$E${z}"),
+             _cell(f"G{z}", tot.get("G"), formula=f"SUM(G{h + 1}:G{u})"),
+             _cell(f"H{z}", tot.get("H"), formula=f"E{z}-G{z}"),
+             _cell(f"I{z}", tot.get("I"), formula=f"IFERROR(G{z}/E{z},0)")]
+    rows.append(f'<row r="{z}"{attrs}>{"".join(cells)}</row>')
+    merges.append(f"A{z}:D{z}")
+    return "".join(rows), merges, z
+
+
 def _header_texts(setup: dict, chk: dict) -> dict:
     """집행현황 맨 위 제목·사업기간·사업비 문구(inspect 가 사업기간 문구를 읽는다)."""
     start, end = _date(setup["사업기간"][0]), _date(setup["사업기간"][1])
@@ -393,6 +450,8 @@ def _write_status(ed: Editor, setup: dict, chk: dict) -> int:
     part = ed._book().sheet_part(STATUS)
     xml = ed._get(part)
     rows, merges, t = _status_rows(chk["lines"], xml)
+    frows, fmerges, end = _fund_rows(chk, xml, t)
+    rows, merges = rows + frows, merges + fmerges
     i, j = xml.index("<sheetData>"), xml.index("</sheetData>")
     keep = [m.group(0) for m in re.finditer(r'<row r="(\d+)"(?:\s[^>]*?)?(?:/>|>.*?</row>)', xml[i:j], re.S)
             if int(m.group(1)) < FIRST]
@@ -406,15 +465,23 @@ def _write_status(ed: Editor, setup: dict, chk: dict) -> int:
     tail = re.sub(r"\b([A-O])8:([A-O])24\b", lambda m: f"{m.group(1)}8:{m.group(2)}{t}", xml[k:])
     tail = re.sub(r"<ignoredErrors>.*?</ignoredErrors>",
                   '<ignoredErrors><ignoredError sqref="A5:L7" formula="1"/>'
-                  f'<ignoredError sqref="A{FIRST}:O{t}" formula="1" evalError="1"/></ignoredErrors>', tail, flags=re.S)
+                  f'<ignoredError sqref="A{FIRST}:O{end}" formula="1" evalError="1"/></ignoredErrors>', tail, flags=re.S)
     xml = xml[:k] + tail
+    if end > t:  # 인쇄할 때 재원 표가 두 쪽에 걸치지 않게 그 앞에서 쪽을 나눈다
+        brk = f'<rowBreaks count="1" manualBreakCount="1"><brk id="{t + 1}" max="16383" man="1"/></rowBreaks>'
+        xml = re.sub(r"<rowBreaks\b.*?</rowBreaks>|<rowBreaks\b[^>]*/>", "", xml, flags=re.S)
+        # 자리: pageSetup·headerFooter 바로 뒤(그 뒤 drawing·tableParts·extLst 보다 앞)
+        at = max((x.end() for x in re.finditer(r"</headerFooter>|<headerFooter\b[^>]*/>|<pageSetup\b[^>]*/>|<pageMargins\b[^>]*/>", xml)),
+                 default=None)
+        if at is not None:
+            xml = xml[:at] + brk + xml[at:]
     ed._put(part, Editor._fix_dimension(xml))
 
     head = _header_texts(setup, chk)
     ed.set_cells(STATUS, {"A1": head["제목"], "A3": head["기간문구"], "A4": head["사업비문구"]})
     year = head["연도"]
     wb = ed._get("xl/workbook.xml")
-    ed._put("xl/workbook.xml", re.sub(r"(집행현황!\$A\$1:\$L\$)\d+", rf"\g<1>{t}", wb))
+    ed._put("xl/workbook.xml", re.sub(r"(집행현황!\$A\$1:\$L\$)\d+", rf"\g<1>{end}", wb))  # 인쇄 범위: 재원 표까지
     return year
 
 
@@ -524,7 +591,7 @@ def google_project(setup: dict, chk: dict) -> dict:
            if f"F{r}" in codes and codes[f"F{r}"].value not in (None, "")]
     return {"사업명": setup["사업명"].strip(), "연도": head["연도"], "기간": [str(x) for x in setup["사업기간"]],
             "제목": head["제목"], "기간문구": head["기간문구"], "사업비문구": head["사업비문구"],
-            "재원": list(chk["funds"]), "지급방법": pay, "출처": setup.get("출처") or "", "줄재원": bool(chk["line_funds"]),
+            "재원": list(chk["funds"]), "재원예산": dict(chk["funds"]), "지급방법": pay, "출처": setup.get("출처") or "", "줄재원": bool(chk["line_funds"]),
             "lines": [{"비목": x["비목"], "세목": x["세목"], "세세목": x["세세목"], "재단계정": x.get("재단계정") or "",
                        "예산": x["예산"], "재원": x.get("재원") or {}, "근거": x.get("근거") or ""} for x in chk["lines"]]}
 

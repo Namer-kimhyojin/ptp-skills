@@ -15,7 +15,7 @@ const PROJECT = {
   사업명: 'OO 지원 사업', 연도: 2026, 기간: ['2026-03-01', '2026-12-31'],
   제목: '■ OO 지원 사업 (2026년도)', 기간문구: '       - 사업기간 : 2026. 3. 1. ~ 2026. 12. 31. (10개월)',
   사업비문구: '       - 사업비 : (국비) 60백만원, (시비) 40백만원',
-  재원: ['국비', '시비'], 지급방법: ['세금계산서', '계좌이체', '카드', '지로'], 출처: '계획서.pdf', 줄재원: false,
+  재원: ['국비', '시비'], 재원예산: { 국비: 60000000, 시비: 40000000 }, 지급방법: ['세금계산서', '계좌이체', '카드', '지로'], 출처: '계획서.pdf', 줄재원: false,
   lines: LINES.map(([a, b, c, d]) => ({ 비목: a, 세목: b, 세세목: c, 재단계정: '', 예산: d, 재원: {}, 근거: '계획서 예산표' })),
 };
 
@@ -97,10 +97,58 @@ test('요약: 합계·비목 소계를 가리키고 막대·경고 수식', () =
   assert.equal(cell(s, 'C5'), '=집행현황!G16');
   assert.match(cell(s, 'F5'), /DATE\(2026,3,1\)/);
   assert.deepEqual([cell(s, 'A8'), cell(s, 'B8'), cell(s, 'C9')], ['직접비', '=집행현황!M11', '=집행현황!G15']);
-  assert.equal(cell(s, 'F8'), '=SPARKLINE(E8,{"charttype","bar";"max",1})');
+  assert.match(cell(s, 'F8'), /^=SPARKLINE\(E8,\{"charttype","bar";"max",1;"color1","#[0-9a-f]{6}"\}\)$/);
   const flat = s.rows.flat().map((v) => (v && typeof v === 'object' ? v.f : String(v))).join(' ');
   assert.match(flat, /COUNTIFS\(집행내역!D:D,"<>",집행내역!H:H,""\)/);
   assert.ok(s.formats.some(([r, f]) => r === 'E5:F' && /%/.test(f)));
+});
+
+const rowOf = (s, label) => s.rows.findIndex((r) => r[0] === label) + 1;
+
+test('요약: 재원이 2가지 이상이면 재원별 예산·집행·잔액, 재원 미지정, 합계', () => {
+  const s = sheet(plan(), '요약');
+  const h = rowOf(s, '재원');
+  assert.ok(h > 0, '재원 표 머리글');
+  assert.deepEqual(s.rows[h - 1], ['재원', '예산', '집행', '잔액', '집행률', '막대']);
+  const g = h + 1, c = h + 2, u = h + 3, t = h + 4;
+  assert.deepEqual([cell(s, `A${g}`), cell(s, `B${g}`)], ['국비', 60000000]);
+  assert.equal(cell(s, `C${g}`), `=SUMIFS(집행내역!$E:$E,집행내역!$L:$L,$A${g},집행내역!$H:$H,"<>")`);
+  assert.equal(cell(s, `D${g}`), `=B${g}-C${g}`);
+  assert.deepEqual([cell(s, `A${c}`), cell(s, `B${c}`)], ['시비', 40000000]);
+  assert.equal(cell(s, `A${u}`), '재원 미지정');
+  assert.equal(cell(s, `C${u}`), '=SUMIFS(집행내역!$E:$E,집행내역!$L:$L,"",집행내역!$D:$D,"<>",집행내역!$H:$H,"<>")');
+  assert.deepEqual([cell(s, `A${t}`), cell(s, `B${t}`), cell(s, `C${t}`)], ['합계', `=SUM(B${g}:B${c})`, `=SUM(C${g}:C${u})`]);
+  const w = rowOf(s, '재원 미지정 건');
+  assert.equal(cell(s, `B${w}`), '=COUNTIFS(집행내역!D:D,"<>",집행내역!L:L,"")');
+});
+
+test('요약: 재원이 1가지면 재원 표 없음', () => {
+  const s = sheet(plan({ ...PROJECT, 재원: ['국비'], 재원예산: { 국비: 100000000 } }), '요약');
+  assert.equal(rowOf(s, '재원'), 0);
+  assert.equal(rowOf(s, '재원 미지정 건'), 0);
+});
+
+test('디자인: 탭 색·격자·머리글·소계·합계·입력 칸·열 너비', () => {
+  const pl = plan();
+  const by = Object.fromEntries(pl.map((s) => [s.name, s]));
+  for (const n of ['요약', '집행현황', '집행내역', '예산근거']) assert.match(by[n].tab || '', /^#[0-9a-f]{6}$/, n + ' 탭 색');
+  assert.equal(by['요약'].grid, false);
+  assert.equal(by['집행현황'].grid, false);
+  assert.notEqual(by['집행내역'].grid, false, '입력 시트는 격자 유지');
+  const style = (s, range) => s.styles.find((x) => x.range === range) || {};
+  const L = by['집행내역'];
+  assert.ok(style(L, 'A1:O1').bg && style(L, 'A1:O1').color, '집행내역 머리글 색');
+  assert.ok(style(L, 'B2:C').color, '자동으로 채워지는 열은 흐린 글자');
+  assert.ok(L.widths.D >= 140 && L.widths.M >= 180, '세세목·비고 열은 넓게');
+  const S = by['집행현황'];
+  assert.ok(style(S, 'A6:O7').bg, '집행현황 머리글');
+  assert.ok(style(S, 'A11:O11').bg && style(S, 'A15:O15').bg, '소계 줄');
+  assert.ok(style(S, 'A16:O16').bg, '합계 줄');
+  assert.notEqual(style(S, 'A16:O16').bg, style(S, 'A11:O11').bg, '합계는 소계보다 진하게');
+  assert.ok(style(S, 'J8:J10').bg && style(S, 'M8:M10').bg, '직접 적는 칸(집행예정·변경안)은 표시');
+  const Y = by['요약'];
+  assert.ok(style(Y, 'A1').size >= 14, '제목 크게');
+  assert.ok(Y.red.some((r) => r.range.startsWith('B') && /0/.test(r.formula)), '경고 건수가 0보다 크면 표시');
 });
 
 test('예산근거: 줄마다 예산·근거, 합계', () => {
@@ -118,7 +166,7 @@ function blankWorld() {
   const sheets = [];
   const mk = (name) => {
     const sh = {
-      name, v: {}, f: {}, hidden: false, prot: [], dv: {}, fmt: {}, merges: [], frozen: 0, cf: [],
+      name, v: {}, f: {}, hidden: false, prot: [], dv: {}, fmt: {}, merges: [], frozen: 0, cf: [], style: {}, widths: {}, heights: {}, tab: null, noGrid: false,
       getName: () => name,
       getLastRow: () => Math.max(0, ...Object.keys(sh.v).map((k) => Number(k.split(',')[0]))),
       getLastColumn: () => Math.max(0, ...Object.keys(sh.v).map((k) => Number(k.split(',')[1]))),
@@ -141,15 +189,25 @@ function blankWorld() {
           setNumberFormat: (f) => { sh.fmt[key] = f; return this; },
           merge: () => { sh.merges.push(key); },
           setFontWeight: () => {},
-          setBackground: () => {},
+          setBackground: (c) => { (sh.style[key] ||= {}).bg = c; },
           setDataValidation: (rule) => { sh.dv[key] = rule; },
           protect: () => { const p = { range: key, warn: false, setWarningOnly(w) { this.warn = w; return this; } }; sh.prot.push(p); return p; },
-          applyRowBanding: () => {},
+          applyRowBanding: () => { const bd = {}; sh.banding = bd; const self = { setHeaderRowColor: (c) => { bd.head = c; return self; }, setFirstRowColor: (c) => { bd.first = c; return self; }, setSecondRowColor: (c) => { bd.second = c; return self; } }; return self; },
+          setFontColor: (c) => { (sh.style[key] ||= {}).color = c; },
+          setFontSize: (n) => { (sh.style[key] ||= {}).size = n; },
+          setHorizontalAlignment: (a) => { (sh.style[key] ||= {}).align = a; },
+          setVerticalAlignment: (a) => { (sh.style[key] ||= {}).valign = a; },
+          setWrap: (x) => { (sh.style[key] ||= {}).wrap = x; },
+          setBorder: (...a) => { (sh.style[key] ||= {}).border = a; },
         };
       },
       setFrozenRows: (n) => { sh.frozen = n; },
       hideSheet: () => { sh.hidden = true; },
-      setColumnWidth: () => {},
+      setColumnWidth: (c, w) => { sh.widths[c] = w; },
+      setRowHeight: (r, h) => { sh.heights[r] = h; },
+      setTabColor: (c) => { sh.tab = c; },
+      setHiddenGridlines: (x) => { sh.noGrid = x; },
+      setFrozenColumns: (n) => { sh.frozenCols = n; },
       getConditionalFormatRules: () => sh.cf.slice(),
       setConditionalFormatRules: (r) => { sh.cf = r; },
     };
@@ -168,6 +226,7 @@ function blankWorld() {
       setHelpText: () => b,
       whenFormulaSatisfied: (f) => { rule.formula = f; return b; },
       setFontColor: () => b,
+      setBackground: () => b,
       setRanges: (r) => { rule.ranges = r; return b; },
       build: () => rule,
     };
@@ -195,7 +254,7 @@ function blankWorld() {
     SpreadsheetApp: {
       getActiveSpreadsheet: () => ss, flush: () => {},
       newDataValidation: builder, newConditionalFormatRule: builder,
-      BandingTheme: { LIGHT_GREY: 'g' },
+      BandingTheme: { LIGHT_GREY: 'g' }, BorderStyle: { SOLID: 'solid', SOLID_MEDIUM: 'medium' },
       getUi: () => ({ alert: (t) => state.alerts.push(t) }),
     },
     DriveApp: { getFolderById: () => evid, getFileById: () => ({ getParents: () => ({ hasNext: () => true, next: () => folder }) }), getRootFolder: () => folder },
@@ -233,6 +292,20 @@ test('처음 설정: 빈 시트에 시트를 만들고 빈 시트1은 지우고 
   assert.ok(by['집행현황'].merges.includes('A8:A11'));
   assert.equal(by['집행현황'].cf.length, 2);
   assert.match(w.state.alerts[0], /설정 완료/);
+});
+
+test('처음 설정: 디자인(탭 색·격자 숨김·머리글 색·열 너비)을 시트에 입힌다', () => {
+  const w = blankWorld();
+  run(w, PROJECT);
+  w.ctx.setup();
+  const by = Object.fromEntries(w.sheets.map((s) => [s.name, s]));
+  assert.ok(by['요약'].tab && by['집행내역'].tab);
+  assert.equal(by['요약'].noGrid, true);
+  assert.equal(by['집행내역'].noGrid, false);
+  assert.ok(by['집행내역'].style['A1:O1'].bg);
+  assert.ok(by['집행내역'].widths[4] >= 140); // 세세목(D)
+  assert.ok(by['집행내역'].banding && by['집행내역'].banding.second);
+  assert.ok(by['집행현황'].style['A16:O16'].bg);
 });
 
 test('처음 설정을 다시 눌러도 만든 시트를 덮어쓰지 않는다', () => {

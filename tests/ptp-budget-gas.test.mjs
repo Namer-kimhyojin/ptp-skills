@@ -122,6 +122,16 @@ test('점검: 유형별로 찾는다', () => {
   ].sort());
 });
 
+test('점검: 재원구분 열이 있으면 빈 칸을 재원 미지정으로 알린다', () => {
+  const cats = L.buildCategories(CODES);
+  const base = { 세세목: '회의비', 금액: 1000, 전표제출: '2026-03-02', 지급처: '가나', _link: null };
+  const rows = [rec({ ...base, 연번: 1, 재원구분: '국비' }), rec({ ...base, 연번: 2, 지급처: '다라', 재원구분: '' })];
+  const got = plain(L.runChecks(rows, cats, [])).filter((c) => c.유형 === '재원 미지정').map((c) => c.연번);
+  assert.deepEqual(got, [2]);
+  const noCol = [rec({ ...base, 연번: 3 })]; // 재원 1가지 사업: 재원구분 열 없음
+  assert.equal(plain(L.runChecks(noCol, cats, [])).filter((c) => c.유형 === '재원 미지정').length, 0);
+});
+
 test('증빙 정리 계획: 비고에 링크 없이 메모만 있어도 연번이 붙은 증빙은 정리한다', () => {
   const cats = L.buildCategories(CODES);
   const files = [

@@ -6,6 +6,17 @@
 
 var STATUS_FIRST = 8; // 집행현황 첫 세세목 줄
 
+// 디자인: 색은 이 표에서만 고른다. 남색 하나를 중심으로, 빨강은 문제(초과·경고)에만 쓴다.
+var THEME = {
+  ink: '#1f2933', muted: '#6b7785', line: '#d5dbe3',
+  head: '#1f3a5f', headText: '#ffffff',     // 표 머리글
+  sub: '#eef2f7', total: '#d6e0ec',          // 소계·합계 줄
+  auto: '#f5f6f8',                           // 자동으로 채워지는 칸(손대지 않음)
+  input: '#fff8e1',                          // 직접 적는 칸(집행예정·예산변경안)
+  band: '#f7f9fc', bar: '#3b6ea5', bad: '#c5221f', badBg: '#fdecea',
+  tab: { 요약: '#1f3a5f', 집행현황: '#3b6ea5', 집행내역: '#2e7d5b', 예산근거: '#9aa5b1' },
+};
+
 function colLetter(n) {
   var s = '';
   while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
@@ -20,7 +31,16 @@ function ledgerHead(P) {
 
 function newSpec_(name) {
   return { name: name, rows: [], formats: [], merges: [], bold: [], freeze: 0, hidden: false,
-    validations: [], warn: [], red: [], banding: null };
+    validations: [], warn: [], red: [], banding: null,
+    styles: [], widths: {}, heights: {}, tab: THEME.tab[name] || null, grid: true };
+}
+
+/** 칸 모양: {bg, color, bold, size, align, valign, wrap, border('box'|'top'|'grid')} */
+function style_(s, range, o) { o.range = range; s.styles.push(o); }
+
+/** 표 머리글 줄 */
+function headStyle_(s, range) {
+  style_(s, range, { bg: THEME.head, color: THEME.headText, bold: true, align: 'center', valign: 'middle', wrap: true });
 }
 
 function put_(rows, r, c, v) {
@@ -47,6 +67,14 @@ function statusPlan_(P, L) {
   s.merges = ['A6:A7', 'B6:B7', 'C6:C7', 'D6:D7', 'E6:F6', 'G6:I6', 'J6:L6', 'M6:O6'];
   s.bold = ['A1', 'A6:O7'];
   s.freeze = 7;
+  s.grid = false;
+  style_(s, 'A1', { size: 15, bold: true, color: THEME.ink });
+  style_(s, 'A3:A4', { color: THEME.muted });
+  style_(s, 'L5', { color: THEME.muted, align: 'right' });
+  headStyle_(s, 'A6:O7');
+  s.heights = { 6: 26, 7: 26 };
+  s.widths = { A: 90, B: 110, C: 210, D: 90 };
+  'EFGHIJKLMNO'.split('').forEach(function (c) { s.widths[c] = /[FILO]/.test(c) ? 72 : 108; });
 
   var groups = [];
   P.lines.forEach(function (x) {
@@ -88,6 +116,13 @@ function statusPlan_(P, L) {
       .forEach(function (v, j) { put_(R, t, j + 1, v); });
     s.merges.push('A' + a + ':A' + t, 'B' + t + ':D' + t);
     s.bold.push('A' + t + ':O' + t);
+    style_(s, 'A' + a + ':A' + b, { bold: true, align: 'center', valign: 'middle', color: THEME.ink });
+    style_(s, 'B' + a + ':B' + b, { valign: 'middle' });
+    if (b >= a) { // 직접 적는 칸: 집행예정(J)·예산변경안(M)
+      style_(s, 'J' + a + ':J' + b, { bg: THEME.input });
+      style_(s, 'M' + a + ':M' + b, { bg: THEME.input });
+    }
+    style_(s, 'A' + t + ':O' + t, { bg: THEME.sub, bold: true });
     subRow[g[0].비목] = t;
     subs.push(t);
     r = t + 1;
@@ -101,6 +136,10 @@ function statusPlan_(P, L) {
   put_(R, T + 1, 13, f_('=E' + T + '-M' + T)); // 변경안 합계와 원래 예산의 차이(0 이어야 함)
   s.merges.push('A' + T + ':C' + T);
   s.bold.push('A' + T + ':O' + T);
+  style_(s, 'A' + T + ':O' + T, { bg: THEME.total, bold: true, border: 'top' });
+  style_(s, 'A' + T, { align: 'center' });
+  style_(s, 'A6:O' + T, { border: 'grid' });
+  style_(s, 'M' + (T + 1), { color: THEME.muted });
   ['E', 'G', 'H', 'J', 'K', 'M', 'N'].forEach(function (c) { s.formats.push([c + STATUS_FIRST + ':' + c + (T + 1), '#,##0']); });
   ['F', 'I', 'L', 'O'].forEach(function (c) { s.formats.push([c + STATUS_FIRST + ':' + c + T, '0.0%']); });
   s.red = [{ range: 'H' + STATUS_FIRST + ':H' + T, formula: '=$H' + STATUS_FIRST + '<0' },
@@ -117,8 +156,18 @@ function ledgerPlan_(P, head, L) {
   }
   s.rows = [head.map(function (h) { return h === '비목' ? arr('비목', 2) : h === '세목' ? arr('세목', 3) : h; })];
   s.freeze = 1;
-  s.bold = ['A1:' + colLetter(head.length) + '1'];
-  s.banding = 'A1:' + colLetter(head.length);
+  var last = colLetter(head.length);
+  s.bold = ['A1:' + last + '1'];
+  s.banding = 'A1:' + last;
+  headStyle_(s, 'A1:' + last + '1');
+  s.heights = { 1: 30 };
+  // 자동으로 채워지는 열(비목·세목 배열 수식, 입력자·입력시각)은 흐리게 — 손으로 적지 않는 칸
+  style_(s, L['비목'] + '2:' + L['세목'], { color: THEME.muted, bg: THEME.auto });
+  style_(s, L['입력자'] + '2:' + L['입력시각'], { color: THEME.muted });
+  style_(s, L['연번'] + '2:' + L['연번'], { align: 'center', color: THEME.muted });
+  var W = { 연번: 52, 비목: 90, 세목: 100, 세세목: 160, 금액: 110, 내용: 220, 거래일: 96, 전표제출: 96, 결재일: 96,
+    지급방법: 92, 지급처: 150, 재원구분: 92, 비고: 240, 입력자: 96, 입력시각: 130 };
+  head.forEach(function (h) { s.widths[L[h]] = W[h] || 100; });
   s.warn = [L['비목'] + '2:' + L['세목']]; // 머리글 배열 수식이 채우는 열: 손으로 쓰면 수식이 깨진다
   var col = function (k) { return L[k] + '2:' + L[k]; };
   s.validations.push({ range: col('세세목'), ref: "'_구성'!$C$2:$C$" + (1 + P.lines.length) });
@@ -145,6 +194,19 @@ function configPlan_(P, st) {
   return s;
 }
 
+/** 집행률 막대(0~100%) */
+function bar_(cell) {
+  return f_('=SPARKLINE(' + cell + ',{"charttype","bar";"max",1;"color1","' + THEME.bar + '"})');
+}
+
+/** 재원별 예산: 사업 정보의 재원표, 없으면 줄별 재원의 합 */
+function fundBudgets_(P) {
+  if (P.재원예산) return P.재원예산;
+  var out = {};
+  P.lines.forEach(function (x) { Object.keys(x.재원 || {}).forEach(function (k) { out[k] = (out[k] || 0) + x.재원[k]; }); });
+  return out;
+}
+
 function summaryPlan_(P, st, L) {
   var s = newSpec_('요약');
   var T = st.total, p0 = P.기간[0].split('-').map(Number), p1 = P.기간[1].split('-').map(Number);
@@ -158,17 +220,63 @@ function summaryPlan_(P, st, L) {
   Object.keys(st.subRow).forEach(function (b) {
     var r = s.rows.length + 1, sr = st.subRow[b];
     s.rows.push([b, f_('=집행현황!M' + sr), f_('=집행현황!G' + sr), f_('=B' + r + '-C' + r), f_('=IFERROR(C' + r + '/B' + r + ',0)'),
-      f_('=SPARKLINE(E' + r + ',{"charttype","bar";"max",1})')]);
+      bar_('E' + r)]);
   });
+  var bEnd = s.rows.length;
+  var D = L['세세목'], H = L['전표제출'], E = L['금액'], F = L['재원구분'];
+  var fundHead = 0, fundTotal = 0;
+  if (F) { // 재원별: 집행 건마다 적은 재원구분으로 더한다(전표제출한 건만 = 집행현황과 같은 기준)
+    s.rows.push([], ['재원', '예산', '집행', '잔액', '집행률', '막대']);
+    fundHead = s.rows.length;
+    var plan = fundBudgets_(P);
+    var sumif = function (crit) {
+      return '=SUMIFS(집행내역!$' + E + ':$' + E + ',집행내역!$' + F + ':$' + F + ',' + crit + ',집행내역!$' + H + ':$' + H + ',"<>")';
+    };
+    P.재원.forEach(function (k) {
+      var r = s.rows.length + 1;
+      s.rows.push([k, plan[k] === undefined ? '' : plan[k], f_(sumif('$A' + r)), f_('=B' + r + '-C' + r),
+        f_('=IFERROR(C' + r + '/B' + r + ',0)'), bar_('E' + r)]);
+    });
+    var g = fundHead + 1, c = s.rows.length;
+    s.rows.push(['재원 미지정', '', f_('=SUMIFS(집행내역!$' + E + ':$' + E + ',집행내역!$' + F + ':$' + F + ',"",집행내역!$' + D + ':$' + D +
+      ',"<>",집행내역!$' + H + ':$' + H + ',"<>")'), '', '', '']);
+    var u = s.rows.length, t = u + 1;
+    s.rows.push(['합계', f_('=SUM(B' + g + ':B' + c + ')'), f_('=SUM(C' + g + ':C' + u + ')'), f_('=B' + t + '-C' + t),
+      f_('=IFERROR(C' + t + '/B' + t + ',0)'), bar_('E' + t)]);
+    fundTotal = t;
+  }
   var rows = P.lines.map(function (x) { return st.lineRow[x.세세목]; });
   var budget = function (r) { return 'IF(집행현황!M' + r + '="",집행현황!E' + r + ',집행현황!M' + r + ')'; };
   var over = rows.map(function (r) { return '(집행현황!G' + r + '>' + budget(r) + ')'; }).join('+');
   var short = rows.map(function (r) { return '((' + budget(r) + ')-집행현황!G' + r + '-N(집행현황!J' + r + ')<0)'; }).join('+');
-  var D = L['세세목'], H = L['전표제출'];
-  s.rows.push([], ['경고', '건수'], ['예산 초과 세세목', f_('=' + over)], ['부족 예상 세세목(집행예정 포함)', f_('=' + short)],
+  s.rows.push([], ['경고', '건수']);
+  var warnHead = s.rows.length;
+  s.rows.push(['예산 초과 세세목', f_('=' + over)], ['부족 예상 세세목(집행예정 포함)', f_('=' + short)],
     ['전표 미제출 건', f_('=COUNTIFS(집행내역!' + D + ':' + D + ',"<>",집행내역!' + H + ':' + H + ',"")')]);
+  if (F) s.rows.push(['재원 미지정 건', f_('=COUNTIFS(집행내역!' + D + ':' + D + ',"<>",집행내역!' + F + ':' + F + ',"")')]);
   s.formats = [['B5:D', '#,##0'], ['E5:F', '0.0%']];
   s.bold = ['A1', 'A4:F4', 'A7:F7'];
+  s.grid = false;
+  s.widths = { A: 230, B: 130, C: 130, D: 130, E: 80, F: 180 };
+  style_(s, 'A1', { size: 16, bold: true, color: THEME.ink });
+  style_(s, 'A2:B2', { color: THEME.muted });
+  s.heights = { 1: 34, 5: 30 };
+  headStyle_(s, 'A4:F4');
+  style_(s, 'A5:F5', { bg: THEME.total, bold: true, size: 12, border: 'box' });
+  headStyle_(s, 'A7:F7');
+  style_(s, 'A8:F' + bEnd, { border: 'grid' });
+  if (fundHead) {
+    headStyle_(s, 'A' + fundHead + ':F' + fundHead);
+    style_(s, 'A' + (fundHead + 1) + ':F' + fundTotal, { border: 'grid' });
+    style_(s, 'A' + (fundTotal - 1) + ':F' + (fundTotal - 1), { color: THEME.muted }); // 재원 미지정
+    style_(s, 'A' + fundTotal + ':F' + fundTotal, { bg: THEME.sub, bold: true });
+    s.red.push({ range: 'C' + (fundTotal - 1), formula: '=$C' + (fundTotal - 1) + '>0', bg: THEME.badBg });
+  }
+  headStyle_(s, 'A' + warnHead + ':B' + warnHead);
+  style_(s, 'A' + (warnHead + 1) + ':B' + s.rows.length, { border: 'grid' });
+  style_(s, 'B' + (warnHead + 1) + ':B' + s.rows.length, { align: 'center', bold: true });
+  s.red.push({ range: 'B' + (warnHead + 1) + ':B' + s.rows.length, formula: '=B' + (warnHead + 1) + '>0', bg: THEME.badBg });
+  s.red.push({ range: 'E8:E' + s.rows.length, formula: '=AND(ISNUMBER(E8),E8>1)' }); // 집행률 100% 넘음
   return s;
 }
 
@@ -185,8 +293,19 @@ function basisPlan_(P) {
   });
   s.rows.push(['합계', '', '', '', total].concat(sums));
   s.formats = [['E4:' + colLetter(5 + keys.length), '#,##0']];
-  s.bold = ['A3:' + colLetter(7 + keys.length) + '3'];
+  var last = colLetter(7 + keys.length), n = s.rows.length;
+  s.bold = ['A3:' + last + '3'];
   s.freeze = 3;
+  s.grid = false;
+  style_(s, 'A1', { bold: true, color: THEME.muted });
+  headStyle_(s, 'A3:' + last + '3');
+  style_(s, 'A3:' + last + n, { border: 'grid' });
+  style_(s, 'A' + n + ':' + last + n, { bg: THEME.total, bold: true });
+  style_(s, 'A4:A' + n, { align: 'center' });
+  s.widths = { A: 56, B: 100, C: 110, D: 200, E: 120 };
+  keys.forEach(function (k, j) { s.widths[colLetter(6 + j)] = 110; });
+  s.widths[colLetter(6 + keys.length)] = 100;
+  s.widths[last] = 260;
   return s;
 }
 
