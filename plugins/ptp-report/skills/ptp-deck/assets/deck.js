@@ -38,7 +38,7 @@ document.addEventListener('pointerup',()=>{drag=null});
 document.addEventListener('dblclick',e=>{if(!editing)return;const sheet=e.target.closest&&e.target.closest('.sheet');if(!sheet)return;const el=pick(e.target,sheet);if(el){select(el);startTyping(el,e)}});
 document.addEventListener('focusout',e=>{if(typing&&e.target===typing)endTyping()});document.addEventListener('input',()=>placeBox());
 addEventListener('keydown',e=>{if(!editing||/^(SELECT|OPTION)$/.test(e.target.tagName))return;const k=e.key,mod=e.ctrlKey||e.metaKey,stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
-if(mod&&k.toLowerCase()==='s'){stop();saveHtml();return}if(k==='Escape'){stop();if(typing)endTyping();else if(sel){sel=null;placeBox()}else setEditing(false);return}if(typing)return;
+if(mod&&k.toLowerCase()==='s'){stop();saveHtml();return}if(k==='Escape'){stop();if(typeof fxOpen==='function'&&fxOpen())fxPop(null);else if(typing)endTyping();else if(sel){sel=null;placeBox()}else setEditing(false);return}if(typing)return;
 if(mod&&k.toLowerCase()==='z'){stop();doUndo();return}if(mod&&k.toLowerCase()==='v'&&clip){stop();pasteClip();return}if(!sel)return;if(mod&&k.toLowerCase()==='c'){stop();copySel();return}if(mod&&k.toLowerCase()==='d'){stop();dupSel();return}const st=e.shiftKey?10:1,M={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]};
 if(M[k]){stop();undoStack.push(snap(sel));setT(sel,(+sel.dataset.tx||0)+M[k][0],(+sel.dataset.ty||0)+M[k][1]);placeBox();return}
 if(k==='Delete'||k==='Backspace'){stop();delSel();return}if(k==='Enter'){stop();startTyping(sel)}},true);
@@ -60,7 +60,7 @@ $('up').onclick=upSel;$('dup').onclick=dupSel;$('del').onclick=delSel;
 $('editbar').addEventListener('mousedown',e=>{if(!/^(INPUT|SELECT|OPTION)$/.test(e.target.tagName))e.preventDefault()});
 $('help').onclick=()=>$('editbar').classList.toggle('help-on');
 /* ===== 보기·발표 조작: 도구 · 쪽 넘김 · Esc를 한곳에서 관리 =====
- 도구는 한 번에 하나: 없음 / 레이저 포인터(L, 발표 중) / 펜(P, 보기·발표).
+ 도구는 한 번에 하나: 없음 / 레이저 포인터(L, 보기·발표) / 펜(P, 보기·발표).
  쪽 넘김 — 키보드는 언제나 같다(← → PageUp/Down, 발표 중 Space·↑·↓, 숫자+Enter, Home/End, [ ], G 목차).
    마우스는 도구에 따라: 도구 없음 = 클릭(왼쪽 1/3 이전)·휠·드래그 / 포인터 = 더블클릭만(누른 채 움직이면 잔상 궤적) / 펜 = 필기 전용(펜 막대 ◀ ▶ 사용).
  Esc — 도움말·목차 닫기 → 도구 끄기 → 발표 종료, 한 번에 한 단계. 전체 화면에서는 Esc 키 잠금으로 브라우저가 먼저 가로채지 않게 한다. */
@@ -99,8 +99,8 @@ $('mode').addEventListener('click',()=>{[60,200,500,1000].forEach(ms=>setTimeout
 const busy=tool!=='none'||ol.classList.contains('open')||ky.classList.contains('open')||Date.now()-toolOff<600;
 if(busy){setTool('none',true);toc(false);ky.classList.remove('open');refs=true;flash('도구를 껐습니다 · 화면을 한 번 클릭하면 전체 화면으로 돌아갑니다',3500)}else setPresent(false)}));
 /* 도구 전환 */
-function setTool(t,quiet){if(editing||(t==='laser'&&!presenting))t='none';if(t===tool)return;if(tool!=='none')toolOff=Date.now();tool=t;cs=null;BC.toggle('laser',t==='laser');BC.toggle('pen',t==='pen');$('lz').classList.toggle('on',t==='laser');$('pn').classList.toggle('on',t==='pen');updPen();if(t==='pen')pbShow(2500);
-if(!quiet)flash(t==='laser'?'레이저 포인터 · 누른 채 움직이면 궤적 · 더블클릭·← →로 쪽 이동 · Esc 해제':t==='pen'?'펜 · 화면 아래로 마우스를 가져가면 펜 막대':'일반 모드 · 클릭·휠·드래그로 쪽 이동',t==='none'?1200:2000)}
+function setTool(t,quiet){if(editing)t='none';if(t===tool)return;if(tool!=='none')toolOff=Date.now();tool=t;cs=null;BC.toggle('laser',t==='laser');BC.toggle('pen',t==='pen');$('lz').classList.toggle('on',t==='laser');$('pn').classList.toggle('on',t==='pen');updPen();if(t==='pen')pbShow(2500);
+if(!quiet)flash(t==='laser'?'레이저 포인터 · 누른 채 움직이면 궤적'+(presenting?' · 더블클릭·← →로 쪽 이동':'')+' · Esc 해제':t==='pen'?'펜 · 화면 아래로 마우스를 가져가면 펜 막대':'일반 모드 · 클릭·휠·드래그로 쪽 이동',t==='none'?1200:2000)}
 const toggleTool=t=>setTool(tool===t?'none':t);
 $('lz').onclick=()=>toggleTool('laser');
 /* 클릭으로 넘기기 켜기·끄기(K, 상단 ‘클릭 넘김’) — 이 브라우저에 기억 */
@@ -123,11 +123,11 @@ document.addEventListener('pointerup',()=>{if(editing)setTimeout(densUpdate,0)})
 /* 목차 쪽 항목: 누르면 그 쪽으로 */
 $('deck').addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.agenda a,.div-list a');if(!a||editing)return;e.preventDefault();e.stopPropagation();const m=/#p(\d+)/.exec(a.getAttribute('href')||'');if(m)show(+m[1]-1,true)},true);addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});$('pn').onclick=()=>toggleTool('pen');
 const lz=document.createElement('div');lz.id='laser';document.body.appendChild(lz);addEventListener('mousemove',e=>{lz.style.left=e.clientX+'px';lz.style.top=e.clientY+'px'});
-/* 레이저 잔상: 포인터 모드에서 누른 채 움직이면 붉은 궤적이 0.7초 남았다 사라진다(쪽은 넘어가지 않음). 포인터 모드의 쪽 넘김은 더블클릭(왼쪽 1/3 이전)과 키보드 */
-const tr=document.createElement('canvas');tr.id='trail';document.body.appendChild(tr);const tx=tr.getContext('2d');let trail=[],trOn=false,trRaf=0,trS=0;
-function trDraw(){const d=devicePixelRatio||1,W=innerWidth,H=innerHeight;if(tr.width!==Math.round(W*d)||tr.height!==Math.round(H*d)){tr.width=Math.round(W*d);tr.height=Math.round(H*d)}tx.setTransform(d,0,0,d,0,0);tx.clearRect(0,0,W,H);const now=performance.now();trail=trail.filter(p=>now-p.t<700);tx.lineCap=tx.lineJoin='round';for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i];if(a.s!==b.s)continue;const k=1-(now-b.t)/700;tx.strokeStyle='rgba(255,42,31,'+(.85*k).toFixed(3)+')';tx.lineWidth=2+5*k;tx.beginPath();tx.moveTo(a.x,a.y);tx.lineTo(b.x,b.y);tx.stroke()}trRaf=trail.length?requestAnimationFrame(trDraw):0}
+/* 레이저 잔상: 포인터 모드(보기·발표)에서 누른 채 움직이면 붉은 궤적이 부드러운 곡선으로 따라오다 꼬리부터 가늘어지며 사라진다(쪽은 넘어가지 않음). 발표 중 포인터 모드의 쪽 넘김은 더블클릭(왼쪽 1/3 이전)과 키보드 */
+const tr=document.createElement('canvas');tr.id='trail';document.body.appendChild(tr);const tx=tr.getContext('2d'),to=document.createElement('canvas'),ox=to.getContext('2d');let trail=[],trOn=false,trRaf=0,trS=0;
+function trDraw(){const d=devicePixelRatio||1,cw=Math.round(innerWidth*d),ch=Math.round(innerHeight*d),L=650;if(tr.width!==cw||tr.height!==ch){tr.width=to.width=cw;tr.height=to.height=ch}tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,cw,ch);const now=performance.now();trail=trail.filter(p=>now-p.t<L);for(let i=0;i<trail.length;){let j=i;while(j<trail.length&&trail[j].s===trail[i].s)j++;const g=trail.slice(i,j);i=j;if(g.length<2)continue;ox.setTransform(1,0,0,1,0,0);ox.clearRect(0,0,cw,ch);ox.setTransform(d,0,0,d,0,0);ox.lineCap=ox.lineJoin='round';ox.strokeStyle='#ff2a1f';let s=g[0];for(let k=1;k<g.length;k++){const c=g[k],e=k<g.length-1?{x:(c.x+g[k+1].x)/2,y:(c.y+g[k+1].y)/2}:c;ox.lineWidth=.6+6*Math.max(0,1-(now-c.t)/L);ox.beginPath();ox.moveTo(s.x,s.y);ox.quadraticCurveTo(c.x,c.y,e.x,e.y);ox.stroke();s=e}const h=g[g.length-1],life=Math.max(0,1-Math.max(0,now-h.t-120)/(L-120));tx.globalAlpha=.85*life;tx.shadowColor='rgba(255,42,31,.55)';tx.shadowBlur=10*d;tx.drawImage(to,0,0);tx.globalAlpha=1;tx.shadowBlur=0}trRaf=trail.length?requestAnimationFrame(trDraw):0}
 document.addEventListener('pointerdown',e=>{if(tool!=='laser'||e.button!==0||inUI(e.target))return;trOn=true;trS++;trail.push({x:e.clientX,y:e.clientY,t:performance.now(),s:trS})},true);
-addEventListener('pointermove',e=>{if(!trOn)return;trail.push({x:e.clientX,y:e.clientY,t:performance.now(),s:trS});if(!trRaf)trRaf=requestAnimationFrame(trDraw)});addEventListener('pointerup',()=>{trOn=false});
+addEventListener('pointermove',e=>{if(!trOn)return;const l=trail[trail.length-1];let x=e.clientX,y=e.clientY;if(l&&l.s===trS){x=l.x+(x-l.x)*.55;y=l.y+(y-l.y)*.55;if(Math.hypot(x-l.x,y-l.y)<1.5)return}trail.push({x,y,t:performance.now(),s:trS});if(!trRaf)trRaf=requestAnimationFrame(trDraw)});addEventListener('pointerup',()=>{trOn=false});
 $('deck').addEventListener('dblclick',e=>{if(!presenting||editing||tool!=='laser')return;show(current+(e.clientX<innerWidth/3?-1:1))});
 /* 펜: 쪽별 캔버스에 쪽 좌표 비율로 저장(창 크기가 바뀌어도 위치 유지, 인쇄 제외) */
 const strokes={},PEN={r:['#e11d1d',.0042],u:['#1a56db',.0042],y:['rgba(255,214,0,.42)',.022]};let pc='r',cs=null,csI=0;
@@ -195,9 +195,10 @@ if(nx||pv){stop();show(current+(nx?1:-1));return}if(editing)return;
 if(k==='Home'||k==='End'){stop();show(k==='Home'?0:wraps.length-1);return}
 if(k==='?'||c==='h'){ky.classList.toggle('open');return}if(c==='g'){toc();return}if(k==='['||k===']'){secMove(k===']'?1:-1);return}
 if(c==='f'){if(presenting&&refs){refs=false;goFull()}else setPresent(!presenting);return}if(c==='e'){if(!presenting)setEditing(true);return}
+if(c==='l'){toggleTool('laser');return}
 if(c==='p'){if(e.shiftKey&&tool==='pen'){penClear(true);setTool('none');flash('필기를 지우고 펜을 껐습니다',1400);return}toggleTool('pen');return}
 if(tool==='pen'&&'ruyzx'.includes(c))pbShow(1500);if(tool==='pen'){if(PEN[c]){pc=c;updPen();flash({r:'빨간 펜',u:'파란 펜',y:'형광펜'}[c],1000);return}if(c==='z'){penUndo();return}if(c==='x'){penClear(e.shiftKey);return}}
-if(!presenting)return;if(c==='b'||k==='.'){blank('#000');return}if(c==='w'||k===','){blank('#fff');return}if(c==='k'){setClickNav(!clickNav,true);return}if(c==='l'){toggleTool('laser');return}if(c==='m'){barShow(3000);return}
+if(!presenting)return;if(c==='b'||k==='.'){blank('#000');return}if(c==='w'||k===','){blank('#fff');return}if(c==='k'){setClickNav(!clickNav,true);return}if(c==='m'){barShow(3000);return}
 if(/^\d$/.test(k)){nb=(nb.length>=3?'':nb)+k;flash('→ '+nb+'쪽  (Enter 이동 · Esc 취소)',2500);clearTimeout(nt);nt=setTimeout(()=>nb='',2500);return}
 if(k==='Enter'&&nb){stop();const n=Math.max(1,Math.min(wraps.length,+nb));nb='';show(n-1,true);flash(n+' / '+wraps.length+'쪽')}},true);
 /* 단축키 도움말(?) */
@@ -256,19 +257,30 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ===== 개체 효과·쪽 전환(사용자 지정) =====
  개체: data-anim="fade|up|left|right|zoom|blur|wipe|pulse" (+ data-delay·data-dur, 밀리초). data-step이 있으면 그 클릭 순서에, 없으면 쪽이 나타날 때 실행한다.
  쪽: section.sheet의 data-transition="none|fade|slide|zoom|up|wipe"가 덱 기본(#deck의 data-transition)보다 우선한다.
- 편집 모드 아래 막대의 '효과·순서·전환'으로 고른다. 고르면 바로 미리 보여 주고, 되돌리기·저장에 남는다. */
+ 편집 모드 아래 막대의 '개체 효과'(효과·나타나는 때) 창과 '쪽 전환' 창에서 따로 고른다. 고르면 바로 미리 보여 주고, 되돌리기·저장에 남는다. */
 const RMa=matchMedia('(prefers-reduced-motion: reduce)');
 function animTime(e){e.style.animationDelay=(+e.dataset.delay||0)+'ms';e.style.animationDuration=(+e.dataset.dur||(e.dataset.anim==='pulse'?700:650))+'ms'}
 function animRun(root){if(RMa.matches||!root)return;const els=root.matches&&root.matches('[data-anim]')?[root,...root.querySelectorAll('[data-anim]')]:[...root.querySelectorAll('[data-anim]')];els.forEach(e=>{if(e!==root&&hidden(e))return;e.classList.remove('a-run');animTime(e);void e.offsetWidth;e.classList.add('a-run')})}
 function animPage(w,back){w.querySelectorAll('.a-run').forEach(e=>e.classList.remove('a-run'));if(!back)animRun(w)}
 function animPreview(e){if(RMa.matches)return;e.classList.remove('a-prev');animTime(e);e.style.animationDelay='0ms';void e.offsetWidth;e.classList.add('a-prev');clearTimeout(e._ap);e._ap=setTimeout(()=>{e.classList.remove('a-prev');e.style.removeProperty('animation-delay');e.style.removeProperty('animation-duration')},1700)}
 const fxPage=()=>(sel&&sel.closest('.sheet'))||wraps[current].firstElementChild;
-function fxSync(){const a=$('anim'),o=$('order'),t=$('trans');if(!a||!o||!t)return;a.value=sel&&sel.dataset.anim||'';o.value=sel&&sel.dataset.step||'';a.disabled=o.disabled=!sel;t.value=fxPage().dataset.transition||''}
+const FXN={anim:{'':'없음',fade:'나타나기',up:'올라오기',left:'왼쪽에서',right:'오른쪽에서',zoom:'확대',blur:'흐림→선명',wipe:'닦아내기',pulse:'강조: 두근'},trans:{'':'덱 기본',none:'전환 없음',fade:'서서히',slide:'밀기',zoom:'확대',up:'위로',wipe:'닦아내기'}};
+const chipOn=(box,v)=>box&&box.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===(v||''));b.setAttribute('aria-pressed',b.dataset.v===(v||''))});
+function fxSync(){const a=$('anim'),o=$('order'),t=$('trans');if(!a||!o||!t)return;const pg=fxPage(),dt=$('deck').dataset.transition||'fade';
+ chipOn(a,sel&&sel.dataset.anim);chipOn(o,sel&&sel.dataset.step);[a,o].forEach(x=>x.querySelectorAll('button').forEach(b=>b.disabled=!sel));chipOn(t,pg.dataset.transition);
+ const dflt=t.querySelector('[data-v=""]');if(dflt)dflt.textContent='덱 기본 ('+(FXN.trans[dt]||dt)+')';
+ $('fxwho').textContent=sel?'고른 개체 · '+((sel.textContent||'').replace(/\s+/g,' ').trim().slice(0,16)||sel.tagName.toLowerCase()):'쪽에서 개체를 먼저 클릭해 고르세요';
+ $('trwho').textContent=(wraps.findIndex(w=>w.firstElementChild===pg)+1)+'쪽';
+ $('fxbtn').classList.toggle('has',!!(sel&&(sel.dataset.anim||sel.dataset.step)));$('trbtn').classList.toggle('has',!!pg.dataset.transition)}
 function fxSet(el,k,v){const old=el.getAttribute(k);if(v)el.setAttribute(k,v);else el.removeAttribute(k);undoStack.push({fn:()=>{if(old===null)el.removeAttribute(k);else el.setAttribute(k,old);fxSync()}});fxSync()}
-if($('anim')){$('anim').onchange=e=>{if(!sel)return;fxSet(sel,'data-anim',e.target.value);if(e.target.value)animPreview(sel)};
-$('order').onchange=e=>{if(!sel)return;fxSet(sel,'data-step',e.target.value)};
-$('trans').onchange=e=>{fxSet(fxPage(),'data-transition',e.target.value);flash('이 쪽 전환: '+e.target.selectedOptions[0].text,1200)};
-$('transall').onclick=()=>{const v=$('trans').value||'fade',d=$('deck'),old=d.dataset.transition,prev=[...document.querySelectorAll('.sheet[data-transition]')].map(s=>[s,s.dataset.transition]);d.dataset.transition=v;prev.forEach(([s])=>s.removeAttribute('data-transition'));undoStack.push({fn:()=>{old===undefined?delete d.dataset.transition:d.dataset.transition=old;prev.forEach(([s,t])=>s.dataset.transition=t);fxSync()}});fxSync();flash('모든 쪽 전환: '+$('trans').selectedOptions[0].text,1400)}}
+/* 개체 효과 창과 쪽 전환 창은 따로 연다(한 번에 하나). Esc로 닫는다 */
+const fxOpen=()=>!!document.querySelector('.fx-pop:not([hidden])');
+function fxPop(id){['fxpop','trpop'].forEach(p=>{const el=$(p);if(!el)return;const on=p===id&&el.hidden;el.hidden=!on;$(p==='fxpop'?'fxbtn':'trbtn').setAttribute('aria-expanded',on)});$('editbar').classList.remove('help-on');fxSync()}
+if($('anim')){$('fxbtn').onclick=()=>fxPop('fxpop');$('trbtn').onclick=()=>fxPop('trpop');document.querySelectorAll('.fx-x').forEach(b=>b.onclick=()=>fxPop(null));
+$('anim').onclick=e=>{const b=e.target.closest('button');if(!b||!sel)return;fxSet(sel,'data-anim',b.dataset.v);if(b.dataset.v)animPreview(sel)};
+$('order').onclick=e=>{const b=e.target.closest('button');if(!b||!sel)return;const v=b.dataset.v;fxSet(sel,'data-step',v);flash(v?'발표 중 이 쪽에서 '+v+'번째로 넘길 때(→·Space·클릭) 나타납니다':'쪽이 열릴 때 함께 나타납니다',2200)};
+$('trans').onclick=e=>{const b=e.target.closest('button');if(!b)return;fxSet(fxPage(),'data-transition',b.dataset.v);flash('이 쪽 전환: '+(b.dataset.v?FXN.trans[b.dataset.v]:'덱 기본'),1200)};
+$('transall').onclick=()=>{const d=$('deck'),v=fxPage().dataset.transition||d.dataset.transition||'fade',old=d.dataset.transition,prev=[...document.querySelectorAll('.sheet[data-transition]')].map(s=>[s,s.dataset.transition]);d.dataset.transition=v;prev.forEach(([s])=>s.removeAttribute('data-transition'));undoStack.push({fn:()=>{old===undefined?delete d.dataset.transition:d.dataset.transition=old;prev.forEach(([s,t])=>s.dataset.transition=t);fxSync()}});fxSync();flash('모든 쪽 전환: '+(FXN.trans[v]||v),1400)}}
 /* ===== 차트(Chart.js, 선택) =====
  figure.cjs 안의 <script type="application/json">에 Chart.js 설정({type,data,options,ptp})을 쓴다. 색·글꼴은 그 쪽의 CSS 변수(--blue·--slate·--red·--font)에서 가져온다.
  ptp: unit(단위) · labels(값 표시) · target({value,label} 목표선) · horizontal(가로 막대) · focus(강조할 항목 번호). 데이터셋 ptp:"forecast"는 빨강 점선(예상).
