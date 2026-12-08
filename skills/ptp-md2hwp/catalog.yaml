@@ -1,0 +1,20 @@
+title: 마크다운 한글 변환
+summary: 마크다운(.md) 파일을 주면 공문서 서식·번호 체계를 적용한 한글(HWPX) 파일 변환 명령을 안내·실행
+category: 기획·발표·보고
+version: 1.0.0
+owner: 포항테크노파크
+outputs: [hwpx]
+tags: [마크다운, md, 한글 변환, hwpx, 공문서 서식, 일괄 변환, 문서 합치기]
+examples:
+  - "이 마크다운 파일 한글로 변환해줘"
+  - "보고서 폴더 안 md 파일을 전부 hwpx로 바꿔줘"
+  - "md 여러 개를 하나의 한글 파일로 합쳐줘"
+process:
+  - { title: 파일 확인, desc: "MD 파일 경로·인코딩(UTF-8) 확인" }
+  - { title: 옵션 선택, desc: "스타일(formal 등)·번호 체계 선택" }
+  - { title: 변환 실행, desc: "convert·batch·merge 명령 안내·실행" }
+  - { title: 오류 대응, desc: "실행 로그를 받아 원인 찾기" }
+compat:
+  claude:  { level: partial, note: "변환 명령 안내까지. 실행은 PC에 설치한 md2hwp 도구로 (Python 필요)" }
+  chatgpt: { level: partial, note: "변환 명령 안내까지. Codex 화면에서는 직접 실행 가능 (md2hwp 설치 필요)" }
+  gemini:  { level: partial, note: 변환 명령 안내까지 }
