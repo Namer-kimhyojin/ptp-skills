@@ -178,7 +178,11 @@ function blankWorld() {
     getSheets: () => sheets.slice(),
     insertSheet: (n) => { const s = mk(n); sheets.push(s); return s; },
     deleteSheet: (s) => { sheets.splice(sheets.indexOf(s), 1); log.push(['delete', s.name]); },
-    getRange: (a1) => ({ a1 }),
+    getRange: (a1) => { // 실제처럼: 없는 시트를 가리키면 '범위를 찾을 수 없습니다'
+      const m = /^'?([^'!]+)'?!/.exec(a1);
+      if (m && !sheets.some((s) => s.name === m[1])) throw new Error('범위를 찾을 수 없습니다.');
+      return { a1 };
+    },
     setSpreadsheetTimeZone: () => {},
     getSpreadsheetTimeZone: () => 'Asia/Seoul',
     setActiveSheet: (s) => { state.active = s; return s; },
@@ -237,6 +241,26 @@ test('처음 설정을 다시 눌러도 만든 시트를 덮어쓰지 않는다'
   w.ctx.setup();
   assert.equal(L.v['2,4'], '회의비');
   assert.equal(w.sheets.length, 5);
+});
+
+test('처음 설정이 중간에 실패하면 다시 눌렀을 때 마저 만든다', () => {
+  const w = blankWorld();
+  run(w, PROJECT);
+  const real = w.ctx.SpreadsheetApp.newConditionalFormatRule;
+  w.ctx.SpreadsheetApp.newConditionalFormatRule = () => { throw new Error('일시 오류'); }; // 집행현황 도중 실패
+  assert.throws(() => w.ctx.setup(), /일시 오류/);
+  assert.ok(w.sheets.some((s) => s.name === '집행내역')); // 시트는 이미 생겼다
+  w.ctx.SpreadsheetApp.newConditionalFormatRule = real;
+  w.ctx.setup();
+  assert.deepEqual(w.sheets.map((s) => s.name), ['요약', '집행현황', '집행내역', '예산근거', '_구성']);
+  const st = w.sheets.find((s) => s.name === '집행현황');
+  assert.equal(st.cf.length, 2); // 다시 만들어도 규칙이 겹치지 않는다
+  assert.equal(w.sheets.find((s) => s.name === '_구성').hidden, true);
+  // 다 만든 뒤에는 다시 눌러도 건드리지 않는다
+  const L = w.sheets.find((s) => s.name === '집행내역');
+  L.v['1,1'] = '바꾼 머리글';
+  w.ctx.setup();
+  assert.equal(L.v['1,1'], '바꾼 머리글');
 });
 
 test('글로 들어갈 칸이 =, +, - 로 시작하면 글로 둔다', () => {

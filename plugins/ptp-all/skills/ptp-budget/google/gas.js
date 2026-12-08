@@ -166,7 +166,9 @@ function setup() {
   if (!lock.tryLock(30000)) throw new Error(LOCK_MSG);
   var root;
   try {
-    if (!ss.getSheetByName(LEDGER)) build_(); // 이미 만든 시트는 다시 눌러도 건드리지 않는다
+    // 이미 다 만든 시트는 다시 눌러도 건드리지 않는다. 만들다 멈췄으면(BUILD_KEY = started) 마저 만든다
+    var building = PropertiesService.getDocumentProperties().getProperty(BUILD_KEY) === 'started';
+    if (!ss.getSheetByName(LEDGER) || building) build_();
     root = root_(true);
   } finally { lock.releaseLock(); }
   user_();
@@ -181,15 +183,21 @@ function planValue_(v) {
   return v === undefined || v === null ? '' : text_(v);
 }
 
+var BUILD_KEY = 'ptpBuild';
+
 /** 빈 스프레드시트에 시트를 만든다(PROJECT = 스킬이 스크립트에 넣은 사업 정보) */
 function build_() {
   if (typeof PROJECT === 'undefined') {
     throw new Error('이 스크립트에는 사업 정보가 없습니다. 스킬에서 만든 사업비메뉴.gs 를 붙여넣으세요(init_workbook.py google)');
   }
   var ss = ss_();
+  var props = PropertiesService.getDocumentProperties();
+  props.setProperty(BUILD_KEY, 'started');
   var specs = sheetPlan(PROJECT);
+  // 시트를 먼저 다 만든다: 집행내역 세세목 목록이 뒤에 오는 _구성을 가리킨다(없으면 '범위를 찾을 수 없습니다')
+  specs.forEach(function (s) { if (!ss.getSheetByName(s.name)) ss.insertSheet(s.name); });
   specs.forEach(function (s) {
-    var sh = ss.getSheetByName(s.name) || ss.insertSheet(s.name);
+    var sh = ss.getSheetByName(s.name);
     var w = Math.max.apply(null, s.rows.map(function (r) { return r.length; }).concat([1]));
     var grid = s.rows.map(function (r) {
       var line = [];
@@ -210,13 +218,11 @@ function build_() {
       sh.getRange(v.range).setDataValidation(b.setAllowInvalid(!!v.allowInvalid).build());
     });
     s.warn.forEach(function (a) { sh.getRange(a).protect().setWarningOnly(true); });
-    if (s.red.length) {
-      var rules = sh.getConditionalFormatRules();
-      s.red.forEach(function (x) {
-        rules.push(SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(x.formula).setFontColor('#c5221f')
-          .setRanges([sh.getRange(x.range)]).build());
-      });
-      sh.setConditionalFormatRules(rules);
+    if (s.red.length) { // 계획의 규칙으로 바꿔 둔다(다시 만들어도 겹치지 않게)
+      sh.setConditionalFormatRules(s.red.map(function (x) {
+        return SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(x.formula).setFontColor('#c5221f')
+          .setRanges([sh.getRange(x.range)]).build();
+      }));
     }
     if (s.banding) {
       try { sh.getRange(s.banding).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY); } catch (e) { /* 이미 줄무늬 */ }
@@ -229,6 +235,7 @@ function build_() {
   });
   specs.forEach(function (s) { if (s.hidden) ss.getSheetByName(s.name).hideSheet(); }); // 순서를 바꾼 뒤 숨긴다(활성화하면 다시 보임)
   ss.setActiveSheet(ss.getSheetByName(names[0]));
+  props.setProperty(BUILD_KEY, 'done');
 }
 
 function showEntryForm() {
