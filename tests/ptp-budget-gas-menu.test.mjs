@@ -71,9 +71,11 @@ class FSheet {
       setValue: (val) => sh.put(r, c, val),
       setFormula: (fml) => sh.put(r, c, `(계산값)`, fml),
       setValues: (g) => g.forEach((line, i) => line.forEach((val, j) => sh.put(r + i, c + j, val))),
+      setNumberFormat: (fmt) => { (sh.fmt ||= {})[`${r},${c},${nr},${nc}`] = fmt; },
     };
   }
   clearContents() { this.v = []; this.f = []; }
+  hideSheet() { this.hidden = true; }
   getActiveRange() { return this.active; }
 }
 
@@ -100,7 +102,10 @@ function world({ lockOk = true, email = '담당자A' } = {}) {
     ['직접비', '운영', '행사 대행', 50000000, '', '', '카드', '국비'],
     ['간접비', '경비', '회의비', 2000000, '', '', '계좌이체', '시비'],
   ]);
-  const sheets = [ledger, config];
+  const summary = new FSheet('요약', [['OO 지원 사업'], ['기준일'], [], ['구분', '예산', '집행', '잔액', '집행률', '기간 경과율'],
+    ['전체', 1, 0, 1, 0, 0], [], ['비목', '예산', '집행', '잔액', '집행률', '막대'], ['직접비', 1, 0, 1, 0], ['간접비', 1, 0, 1, 0], [],
+    ['경고', '건수']]);
+  const sheets = [ledger, config, summary];
   const props = { doc: {}, user: {} };
   const state = { menu: [], released: 0, sidebar: null, alerts: [] };
   const ss = {
@@ -110,6 +115,9 @@ function world({ lockOk = true, email = '담당자A' } = {}) {
     getSpreadsheetTimeZone: () => 'Asia/Seoul',
     setSpreadsheetTimeZone: () => {},
     getActiveSheet: () => ledger,
+    getSheets: () => sheets,
+    setActiveSheet: (sh) => { state.activeSheet = sh; return sh; },
+    moveActiveSheet: (pos) => { const i = sheets.indexOf(state.activeSheet); sheets.splice(i, 1); sheets.splice(pos - 1, 0, state.activeSheet); },
   };
   const store = (o) => ({ getProperty: (k) => o[k] ?? null, setProperty: (k, v) => { o[k] = v; } });
   const ctx = {
@@ -252,4 +260,18 @@ test('점검: 점검결과 시트에 기록', () => {
   assert.equal(sh.v[1].join('|'), '유형|연번|내용');
   assert.equal(sh.v.length, 2 + n);
   assert.ok(n >= 2); // 2행: 전표제출 없음·증빙 링크 없음
+});
+
+test('처음 설정: 증빙 폴더·_구성 숨김·요약 맨 앞·비목 막대', () => {
+  const w = world();
+  w.ctx.setup();
+  assert.ok(w.project.path(['증빙']));
+  assert.equal(w.sheets[0].name, '요약');
+  assert.equal(w.sheets.find((x) => x.name === '_구성').hidden, true);
+  const sum = w.sheets[0];
+  assert.equal(sum.f[7][5], '=SPARKLINE(E8,{"charttype","bar";"max",1})');
+  assert.equal(sum.f[8][5], '=SPARKLINE(E9,{"charttype","bar";"max",1})');
+  assert.equal(sum.f[9] && sum.f[9][5], undefined); // 빈 줄에서 멈춤
+  w.ctx.setup(); // 두 번 해도 폴더 하나
+  assert.equal(w.project.folders.filter((f) => f.name === '증빙').length, 1);
 });

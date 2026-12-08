@@ -632,15 +632,25 @@ class Editor:
             return re.sub(r'<dimension ref="[^"]*"/>', f'<dimension ref="{dim}"/>', xml, count=1)
         return xml
 
-    def put_value_sheet(self, name: str, rows: list[list], money_cols: tuple[int, ...] = ()) -> None:
-        """값만 있는 시트. money_cols(1부터 센 열)의 숫자는 천 단위 쉼표(#,##0)."""
-        money = self._add_xf(None, 3) if money_cols else None
+    def put_value_sheet(self, name: str, rows: list[list], money_cols: tuple[int, ...] = (),
+                        pct_cols: tuple[int, ...] = ()) -> None:
+        """값만 있는 시트(수식도 됨). money_cols(1부터 센 열)의 숫자·수식은 #,##0, pct_cols 는 0.00%."""
+        styles = {}
+        if money_cols:
+            m = self._add_xf(None, 3)
+            styles.update({j: m for j in money_cols})
+        if pct_cols:
+            p = self._add_xf(None, 10)
+            styles.update({j: p for j in pct_cols})
         book = self._book()
         body = []
+
+        def style(j, v):
+            num = isinstance(v, (int, float, Formula)) and not isinstance(v, bool)
+            return styles.get(j) if num else None
+
         for i, row in enumerate(rows, 1):
-            cells = "".join(self._cell_xml(f"{idx_to_col(j)}{i}",
-                                           money if j in money_cols and isinstance(v, (int, float))
-                                           and not isinstance(v, bool) else None, v, book)
+            cells = "".join(self._cell_xml(f"{idx_to_col(j)}{i}", style(j, v), v, book)
                             for j, v in enumerate(row, 1) if v not in (None, ""))
             body.append(f'<row r="{i}">{cells}</row>')
         width = max((len(r) for r in rows), default=1)

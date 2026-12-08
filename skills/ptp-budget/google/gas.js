@@ -5,6 +5,7 @@
 
 var LEDGER = '집행내역';
 var CONFIG = '_구성';
+var SUMMARY = '요약';
 var CHECKS = '점검결과';
 var TIDY_LOG = '정리기록';
 var ROOT_KEY = 'evidenceRootId';
@@ -146,9 +147,21 @@ function now_() {
 // ---------- 메뉴 ----------
 
 function setup() {
-  ss_().setSpreadsheetTimeZone('Asia/Seoul');
+  var ss = ss_();
+  ss.setSpreadsheetTimeZone('Asia/Seoul');
   var root = root_();
   user_();
+  var cfg = ss.getSheetByName(CONFIG);
+  if (cfg) cfg.hideSheet(); // 메뉴가 읽는 표 — 사람이 고칠 일 없음
+  var sum = ss.getSheetByName(SUMMARY);
+  if (sum) {
+    ss.setActiveSheet(sum);
+    ss.moveActiveSheet(1);
+    // 비목 줄(8행부터 빈 줄 전까지) 막대 = 집행률
+    for (var r = 8; String(sum.getRange(r, 1).getValues()[0][0] || '') !== ''; r++) {
+      sum.getRange(r, 6).setFormula('=SPARKLINE(E' + r + ',{"charttype","bar";"max",1})');
+    }
+  }
   SpreadsheetApp.getUi().alert('설정 완료: 증빙 폴더 = ' + root.getName() + '\n증빙 폴더는 담당자·팀장에게만 공유하세요(링크 공개 금지).');
 }
 
