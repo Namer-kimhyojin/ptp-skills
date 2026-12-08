@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const HTML = fs.readFileSync(new URL('../skills/ptp-budget/google/sidebar.html', import.meta.url), 'utf8');
 const SCRIPT = /<script>([\s\S]*)<\/script>/.exec(HTML)[1];
 
-function world() {
+function world(attrs = { 'data-mode': 'entry' }) {
   const els = {};
   const el = (id) => els[id] || (els[id] = {
     id, value: '', textContent: '', className: '', hidden: /id="(재원칸|이름칸)" hidden/.test(HTML) && (id === '재원칸' || id === '이름칸'),
@@ -32,13 +32,14 @@ function world() {
   };
   const ctx = {
     document: {
-      body: { getAttribute: (a) => (a === 'data-mode' ? 'entry' : null) },
+      body: { getAttribute: (a) => attrs[a] ?? null },
       getElementById: el,
       createElement: () => ({}),
       querySelectorAll: () => [],
     },
     google: { script: { get run() { return run(); } } },
-    Number, String, Promise, Array, confirm: () => false,
+    Number, String, Promise, Array, confirm: () => false, decodeURIComponent,
+    FileReader: class { readAsDataURL() { this.result = 'data:text/plain;base64,QQ=='; this.onload(); } },
   };
   vm.createContext(ctx);
   vm.runInContext(SCRIPT, ctx);
@@ -88,4 +89,14 @@ test('세세목을 고르면 그 잔액이 보인다', () => {
   sel.value = '회의비'; sel.fire('change');
   w.calls.filter((c) => c.fn === 'previewBalance').at(-1).ok(bal('회의비'));
   assert.match(w.el('bal').textContent, /^예산 2,000,000 · 입력됨 0 · 이 건 후 잔액 2,000,000$/);
+});
+
+test('증빙 올리기 창은 고른 집행 건 표시(key)를 함께 보낸다', async () => {
+  const key = '["1","회의비"]';
+  const w = world({ 'data-mode': 'attach', 'data-row': '2', 'data-key': encodeURIComponent(key) });
+  w.el('files').files = [{ name: 'a.pdf', type: 'application/pdf', size: 1 }];
+  w.el('f').fire('submit');
+  await new Promise((r) => setTimeout(r, 0));
+  const call = w.calls.find((x) => x.fn === 'attachToRow');
+  assert.deepEqual([call.args[0], call.args[2]], [2, key]);
 });

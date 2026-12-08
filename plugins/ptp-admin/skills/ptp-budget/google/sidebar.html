@@ -35,6 +35,7 @@
 <script>
   var mode = document.body.getAttribute('data-mode');
   var row = Number(document.body.getAttribute('data-row') || 0);
+  var key = decodeURIComponent(document.body.getAttribute('data-key') || ''); // 고른 집행 건(행이 밀려도 찾게)
   var $ = function (id) { return document.getElementById(id); };
   function say(t, err) { $('msg').textContent = t; $('msg').className = err ? 'err' : ''; }
   function fill(sel, items) { sel.innerHTML = ''; items.forEach(function (x) { var o = document.createElement('option'); o.value = o.textContent = x; sel.appendChild(o); }); }
@@ -101,7 +102,7 @@
       $('f').reset(); preview();
     };
     var fail = function (e) { idle(); say(e.message, true); };
-    if (mode === 'attach') google.script.run.withSuccessHandler(done).withFailureHandler(fail).attachToRow(row, form.files);
+    if (mode === 'attach') google.script.run.withSuccessHandler(done).withFailureHandler(fail).attachToRow(row, form.files, key);
     else google.script.run.withSuccessHandler(done).withFailureHandler(fail).saveEntry(form);
   }
 

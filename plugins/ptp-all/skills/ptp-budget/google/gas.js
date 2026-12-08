@@ -151,6 +151,8 @@ function writeSheet_(name, rows) {
   sh.clearContents();
   var w = Math.max.apply(null, rows.map(function (r) { return r.length; }));
   var grid = rows.map(function (r) { var x = r.slice(); while (x.length < w) x.push(''); return x; });
+  var max = sh.getMaxRows(); // 결과가 시트 행보다 많으면 늘린다(격자 밖은 못 씀)
+  if (grid.length > max) sh.insertRowsAfter(max, grid.length - max);
   sh.getRange(1, 1, grid.length, w).setValues(grid);
   return sh;
 }
@@ -251,7 +253,9 @@ function attachEvidence() {
     SpreadsheetApp.getUi().alert("'" + LEDGER + "' 시트에서 증빙을 붙일 행을 먼저 선택하세요");
     return;
   }
-  var html = HtmlService.createHtmlOutput(SIDEBAR_HTML.replace('data-mode="entry"', 'data-mode="attach" data-row="' + row + '"'))
+  var r = readLedger_().rows.filter(function (x) { return x._row === row; })[0];
+  var key = r ? encodeURIComponent(rowKey_(r)) : ''; // 창이 열린 사이 정렬·행 추가로 행 번호가 바뀌어도 같은 건을 찾는다
+  var html = HtmlService.createHtmlOutput(SIDEBAR_HTML.replace('data-mode="entry"', 'data-mode="attach" data-row="' + row + '" data-key="' + key + '"'))
     .setTitle('증빙 올리기 (' + row + '행)');
   SpreadsheetApp.getUi().showSidebar(html);
 }
@@ -375,14 +379,28 @@ function writeRow_(L, row, values) {
   }
 }
 
-/** 이미 있는 행에 증빙 추가(교체하지 않음). 비고가 비었으면 첫 파일을 링크한다. */
-function attachToRow(row, files) {
+/** 집행 건을 알아보는 표시: 행 번호 대신 연번·세세목·날짜·지급처·금액 */
+function rowKey_(r) {
+  return JSON.stringify(['연번', '세세목', '거래일', '전표제출', '지급처', '금액'].map(function (k) {
+    var v = r[k];
+    return v === null || v === undefined ? '' : String(v); // 날짜는 readLedger_ 가 이미 글로 바꿈
+  }));
+}
+
+/** 이미 있는 행에 증빙 추가(교체하지 않음). 비고가 비었으면 첫 파일을 링크한다.
+ *  key(창을 열 때 고른 건)가 있으면 잠금 안에서 그 건을 다시 찾는다 — 행이 밀렸으면 옮겨 간 행으로. */
+function attachToRow(row, files, key) {
   checkFiles_(files);
   var lock = LockService.getDocumentLock();
   if (!lock.tryLock(30000)) throw new Error(LOCK_MSG);
   try {
     var L = readLedger_();
     var r = L.rows.filter(function (x) { return x._row === row; })[0];
+    if (key && (!r || rowKey_(r) !== key)) {
+      var same = L.rows.filter(function (x) { return rowKey_(x) === key; });
+      if (same.length !== 1) throw new Error('창을 연 뒤 집행내역이 바뀌어 고른 건을 찾지 못했습니다. 행을 다시 고른 뒤 사업비 > 증빙 올리기');
+      r = same[0]; row = r._row;
+    }
     var cat = r && readConfig_().cats.filter(function (x) { return x.세세목 === r.세세목; })[0];
     if (!r || !cat || !isoDate(r.거래일 || r.전표제출) || !isNum(r.금액)) {
       throw new Error(row + '행: 세세목·거래일·금액을 먼저 채워 주세요');

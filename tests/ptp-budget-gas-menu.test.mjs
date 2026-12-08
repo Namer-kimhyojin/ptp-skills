@@ -312,6 +312,14 @@ test('점검: 점검결과 시트에 기록', () => {
   assert.ok(sh.v.some((r) => r[0] === '증빙 링크 없음' && r[2] === 2), sh.v.map((r) => r.join('|')).join('\n'));
 });
 
+test('점검: 결과가 점검결과 시트 행보다 많으면 늘려서 적는다', () => {
+  const w = world();
+  w.sheets.push(Object.assign(new FSheet('점검결과'), { maxRows: 2 }));
+  const n = w.ctx.runChecksMenu();
+  const sh = w.sheets.find((s) => s.name === '점검결과');
+  assert.equal(sh.v.length, 2 + n);
+});
+
 test('점검: 연번 없이 직접 적은 행도 몇 행인지 보인다', () => {
   const w = world();
   w.ledger.put(60, c('세세목'), '회의비');
@@ -374,6 +382,23 @@ test('증빙 올리기: 직접 적어 연번이 빈 행은 연번을 새로 매�
   assert.equal(w.ledger.at(6, c('연번')), 2);
   assert.deepEqual(res.links.map((x) => x.name.slice(0, 5)), ['0002_', '0002_']);
   assert.equal(w.ctx.saveEntry({ ...structuredClone(FORM), files: [] }).연번, 3); // 매긴 번호는 다시 안 씀
+});
+
+test('증빙 올리기: 창을 연 뒤 행이 밀려도 처음 고른 집행 건에 올린다', () => {
+  const w = world();
+  w.ledger.put(2, c('거래일'), '2026-03-15');
+  w.ledger.active = w.ledger.getRange(2, 1);
+  w.ctx.attachEvidence();
+  const key = decodeURIComponent(/data-key="([^"]*)"/.exec(w.state.sidebar.html)[1]);
+  // 창이 열린 사이 누가 정렬해 고른 건은 6행으로, 2행엔 다른 건이 들어옴
+  const row2 = COLS.map((_, i) => w.ledger.at(2, i + 1));
+  row2.forEach((v, i) => w.ledger.put(6, i + 1, v));
+  w.ledger.put(2, c('연번'), 9); w.ledger.put(2, c('지급처'), '마바식당'); w.ledger.put(2, c('금액'), 5000);
+  const res = w.ctx.attachToRow(2, structuredClone(FORM.files), key);
+  assert.equal(res.row, 6);
+  assert.equal(res.links[0].name, '0001_20260315_회의비_가나식당_1000000.pdf');
+  w.ledger.put(6, c('지급처'), '다른곳'); // 그 건이 아예 없으면 안내
+  assert.throws(() => w.ctx.attachToRow(6, structuredClone(FORM.files), key), /다시 고른/);
 });
 
 test('증빙 올리기: 연번이 숫자가 아니면 안내', () => {
