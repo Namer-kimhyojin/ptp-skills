@@ -6,9 +6,12 @@
   python append_rows.py set-change 사업비.xlsx changes.json          예산변경(안) 열 기록
 
 items.json 항목(파일 1개 = 1행):
-  {"file","거래일","지급처","공급가","부가세","합계","적요","지급방법","세세목","재원","근거","확신","force"}
+  {"file","거래일","지급처","공급가","부가세","합계","적요","지급방법","세세목","재원","근거","확신","force",
+   "접수번호","폼"}
+  - 접수번호·폼: 구글폼 접수분(form_intake.py items). 폼 = 제출자가 적은 값 → 증빙에서 읽은 값과 다르면 확인 필요,
+    접수번호는 내용 열에 [접수 R0001]로 남아 같은 접수를 두 번 등록하지 않는다
   - 재원: 양식에 재원구분 열이 있을 때(예: 국비·시비). 빠지면 확인 필요
-  - 지급방법: 세금계산서·계좌이체·카드·지로 / 확신: 높음·낮음 / force: 중복 의심을 그대로 등록
+  - 지급방법: 세금계산서·계좌이체·카드·지로 / 확신: 높음·낮음 / force: 중복 의심을 그대로 등록(같은 접수번호 중복은 force로도 막음)
   - file 이 상대 경로면 items.json 이 있는 폴더 기준
 새 행: 금액=합계, 전표제출=결재일=등록일(기본 오늘), 거래일(사용일자) 열=거래일, 재원구분 열=재원,
       내용='적요 [거래 날짜] (공급가 n / 부가세 m)' (거래일 열이 있으면 [거래 날짜]는 생략),
@@ -25,7 +28,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from budget_model import PAY_METHODS, Layout, evidence_relpath, find_duplicates  # noqa: E402
+from budget_model import PAY_METHODS, Layout, evidence_relpath, find_duplicates, payee_key, receipt_nos  # noqa: E402
 from inspect_workbook import inspect  # noqa: E402
 from organize_evidence import LONG_PATH, link_formula, path_problem, register  # noqa: E402
 from xlsx_io import Book, Editor, LayoutError, LockedError, backup, is_locked, locked_message, run_cli  # noqa: E402
@@ -59,13 +62,42 @@ def _problems(it: dict) -> list[str]:
         if isinstance(it.get(a), int) and isinstance(it.get(b), int) and isinstance(it.get("합계"), int) \
                 and it[a] + it[b] != it["합계"]:
             p.append("공급가+부가세≠합계")
+    diff = _form_diff(it)
+    if diff:
+        p.append("폼 입력과 다름(" + "·".join(diff) + ")")
     return p
+
+
+def _form_diff(it: dict) -> list[str]:
+    """구글폼에 제출자가 적은 값(it['폼'])과 증빙에서 읽은 값이 다른 칸."""
+    f = it.get("폼")
+    if not isinstance(f, dict):
+        return []
+    out = []
+    for k in ("거래일", "합계", "세세목", "지급방법"):
+        if f.get(k) not in (None, "") and it.get(k) not in (None, "") and f[k] != it[k]:
+            out.append(k)
+    if f.get("지급처") and it.get("지급처") and payee_key(f["지급처"]) != payee_key(it["지급처"]):
+        out.append("지급처")
+    return out
 
 
 def check(xlsx: Path, items: list[dict]) -> list[dict]:
     r = inspect(xlsx)
     layout = Layout.from_dict(r["layout"])
     dups = find_duplicates(r["ledger_rows"], items)
+    done = receipt_nos(r["ledger_rows"])
+    seen: dict[str, int] = {}
+    for i, it in enumerate(items):
+        no = it.get("접수번호")
+        if not no:
+            continue
+        if no in done:
+            dups[i] = f"중복 의심(기존 #{done[no] or '?'} 접수 {no})"
+        elif no in seen:
+            dups[i] = f"중복 의심(이번 #{seen[no] + 1} 접수 {no})"
+        else:
+            seen[no] = i
     out = []
     for i, it in enumerate(items):
         probs = _problems(it)
@@ -96,7 +128,9 @@ def _content(it: dict, tag: bool = True) -> str:
     s = s.strip()
     if isinstance(it.get("공급가"), int) and isinstance(it.get("부가세"), int):
         s += f" (공급가 {it['공급가']} / 부가세 {it['부가세']})"
-    return s
+    if it.get("접수번호"):
+        s += f" [접수 {it['접수번호']}]"
+    return s.strip()
 
 
 def apply(xlsx: Path, items: list[dict], on: date, now: datetime) -> dict:
@@ -105,7 +139,7 @@ def apply(xlsx: Path, items: list[dict], on: date, now: datetime) -> dict:
         raise LockedError(locked_message(xlsx))
     checked = check(xlsx, items)
     blocked = [f"#{i + 1} {c['상태']}" for i, c in enumerate(checked)
-               if c["상태"] == "세세목 없음" or (c["상태"].startswith("중복") and not c.get("force"))]
+               if c["상태"] == "세세목 없음" or (c["상태"].startswith("중복") and (not c.get("force") or "접수 R" in c["상태"]))]
     hard = [f"#{i + 1} {c['사유']}" for i, c in enumerate(checked)
             if set(c["사유"].split(", ")) & HARD]
     if blocked or hard:

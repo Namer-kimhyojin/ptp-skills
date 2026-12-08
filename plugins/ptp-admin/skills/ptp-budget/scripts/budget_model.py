@@ -116,6 +116,16 @@ def evidence_relpath(cat: Category, 연번: int, 거래일: date, 지급처: str
 
 
 _TAG = re.compile(r"\[거래 (\d{4}-\d{2}-\d{2})\]")
+RECEIPT_TAG = re.compile(r"\[접수 (R\d{4,})\]")  # 구글폼 접수번호(내용 열에 남겨 두 번 등록을 막는다)
+
+
+def receipt_nos(rows: list[dict]) -> dict[str, int | None]:
+    """집행내역 내용 열의 [접수 R0001] → 그 행의 연번."""
+    out = {}
+    for r in rows:
+        for m in RECEIPT_TAG.finditer(str(r.get("내용") or "")):
+            out[m.group(1)] = r.get("연번")
+    return out
 _LINK = re.compile(r'HYPERLINK\(\s*"([^"]*)"', re.I)
 _LINK_DATE = re.compile(r"(?:^|/)\d{4}_(\d{8})_")
 
