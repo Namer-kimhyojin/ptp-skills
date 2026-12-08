@@ -5,7 +5,7 @@
   python append_rows.py apply      사업비.xlsx items.json [--date YYYY-MM-DD]
   python append_rows.py set-change 사업비.xlsx changes.json          예산변경(안) 열 기록
 
-items.json 항목(파일 1개 = 1행):
+items.json 항목(받는 주체 1곳 = 1행 = 증빙 파일 1개, 한 PDF 를 나눌 때는 split_evidence.py 먼저):
   {"file","거래일","지급처","공급가","부가세","합계","적요","지급방법","세세목","재원","근거","확신","force"}
   - 재원: 양식에 재원구분 열이 있을 때(예: 국비·시비). 빠지면 확인 필요
   - 지급방법: 세금계산서·계좌이체·카드·지로 / 확신: 높음·낮음 / force: 중복 의심을 그대로 등록
@@ -67,9 +67,17 @@ def check(xlsx: Path, items: list[dict]) -> list[dict]:
     r = inspect(xlsx)
     layout = Layout.from_dict(r["layout"])
     dups = find_duplicates(r["ledger_rows"], items)
+    by_file: dict[str, list[int]] = {}  # 입금 주체마다 증빙도 따로: 한 파일을 여러 행이 쓰면 쪽을 나누라고 알린다
+    for i, it in enumerate(items):
+        if it.get("file"):
+            by_file.setdefault(str(Path(it["file"]).resolve()).lower(), []).append(i)
     out = []
     for i, it in enumerate(items):
         probs = _problems(it)
+        if it.get("file"):
+            others = [j + 1 for j in by_file[str(Path(it["file"]).resolve()).lower()] if j != i]
+            if others:
+                probs.append("증빙 파일을 " + "·".join(f"#{j}" for j in others) + " 와 같이 씀 → pages 로 나누기")
         if "전표제출" not in layout.ledger_cols:
             probs.append(NO_SUBMIT)
         if "재원구분" in layout.ledger_cols and not it.get("재원"):
@@ -88,7 +96,7 @@ def check(xlsx: Path, items: list[dict]) -> list[dict]:
             state = "확인 필요"
         else:
             state = "정상"
-        reason = ", ".join(probs) if probs else ("분류 확신 낮음" if it.get("확신") != "높음" else "")
+        reason = ", ".join(probs) if probs else ("확신 낮음(근거 확인)" if it.get("확신") != "높음" else "")
         out.append({**it, "상태": state, "사유": reason})
     return out
 

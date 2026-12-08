@@ -97,7 +97,12 @@ python scripts/inspect_workbook.py 사업비.xlsx --summary
 - "찾지 못했습니다"가 나오면 양식 머리글이 다른 것 → [references/workbook-format.md](references/workbook-format.md)대로 엑셀 옆 `<파일명>.map.json`을 만들어 사용자에게 한 번 확인받고 다시 실행
 
 ## 3. 증빙 읽기 → items.json
-증빙 **파일 1개 = 집행내역 1행**. 종류별 읽을 값과 함정은 [references/evidence-reading.md](references/evidence-reading.md).
+**입금 받는 주체 1곳 = 집행내역 1행 = 증빙 파일 1개**. 종류별 읽을 값과 함정은 [references/evidence-reading.md](references/evidence-reading.md).
+- 한 증빙에 지급처가 여럿이면(위원 수당 7명, 수당과 원천징수 기관 입금 등) 받는 주체마다 행을 나눈다
+  - 예: 수당 300,000원 → 위원 실지급 273,600원 1행 + 원천징수 26,400원(우리 기관 계좌 입금) 1행
+- 나눈 행마다 증빙도 따로: 항목에 `"pages": [3, 1]`(그 행의 쪽, 1부터)을 적고 `python scripts/split_evidence.py items.json` → `분리/`에 행별 PDF, `file`이 그 파일로 바뀐다(원본 그대로)
+  - 쪽 고르기 예: 위원 행 = [지급 결재문, 본인 계좌이체 승낙서], 원천징수 행 = [지급 결재문, 공통 근거(평가표·결과보고)]
+  - 한 파일을 여러 행이 쓰면 확인표에 `증빙 파일을 #n 와 같이 씀`으로 걸린다
 
 ```json
 [{"file": "받은증빙/카드전표_0312.jpg", "거래일": "2026-03-12", "지급처": "가나식당",
@@ -111,6 +116,7 @@ python scripts/inspect_workbook.py 사업비.xlsx --summary
 - **값을 지어내지 않는다.** 안 보이는 칸은 비우고(`null`) `확신: "낮음"`
 - 확신 낮음: 글씨가 흐림, 세세목이 둘 이상 섞임(금액 큰 쪽으로 두고 근거에 적음), 지급처·금액이 증빙끼리 어긋남
 - `file`이 상대 경로면 items.json이 있는 폴더 기준
+- 원천징수 세액·실지급액이 증빙에 없으면 계산값을 넣되 `확신: "낮음"`, 근거에 계산식(예 `300,000×40%×22%=26,400`)을 적고 확인표에서 묻는다
 
 ## 4. 확인표 → 승인
 ```
