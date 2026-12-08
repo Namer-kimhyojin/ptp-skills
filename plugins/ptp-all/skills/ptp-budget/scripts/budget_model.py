@@ -116,6 +116,16 @@ def evidence_relpath(cat: Category, 연번: int, 거래일: date, 지급처: str
 
 
 _TAG = re.compile(r"\[거래 (\d{4}-\d{2}-\d{2})\]")
+RECEIPT_TAG = re.compile(r"\[접수 (R\d{4,})\]")  # 구글폼 접수번호(내용 열에 남겨 두 번 등록을 막는다)
+
+
+def receipt_nos(rows: list[dict]) -> dict[str, int | None]:
+    """집행내역 내용 열의 [접수 R0001] → 그 행의 연번."""
+    out = {}
+    for r in rows:
+        for m in RECEIPT_TAG.finditer(str(r.get("내용") or "")):
+            out[m.group(1)] = r.get("연번")
+    return out
 _LINK = re.compile(r'HYPERLINK\(\s*"([^"]*)"', re.I)
 _LINK_DATE = re.compile(r"(?:^|/)\d{4}_(\d{8})_")
 
@@ -242,7 +252,14 @@ _DATA_KEYS = ("세세목", "금액", "내용", "거래일", "전표제출", "결
 
 def _has_data(r: dict) -> bool:
     """빈 양식 행(수식 열만 있는 행)이 아닌 실제 집행 행."""
-    return any(r.get(k) not in (None, "") for k in _DATA_KEYS) or bool(link_of(r))  # 값 없는 증빙 링크 수식도
+    return any(r.get(k) not in (None, "") for k in _DATA_KEYS) or bool(link_of(r))  # 캐시 값 없는 HYPERLINK 수식 행도 포함
+
+
+def counts_as_spent(r: dict, asof: date) -> bool:
+    """기준일 집행액에 들어가는 행: 금액이 숫자이고, 전표를 냈고, 기준일 뒤에 낸 전표가 아님."""
+    if not _is_num(r.get("금액")) or not _is_submitted(r.get("전표제출")):
+        return False
+    return not (_iso(r["전표제출"]) and str(r["전표제출"]) > asof.isoformat())
 
 
 def analyze(layout: Layout, rows: list[dict], asof: date, move_limit: float | None,
@@ -255,10 +272,8 @@ def analyze(layout: Layout, rows: list[dict], asof: date, move_limit: float | No
     by_fund: dict[str, int] = {}
     for r in rows:
         amt = r.get("금액")
-        if not _is_num(amt) or not _is_submitted(r.get("전표제출")):
+        if not counts_as_spent(r, asof):
             continue  # 세세목이 빈 집행도 넣는다(총괄에서 미분류로 잡힘)
-        if _iso(r["전표제출"]) and str(r["전표제출"]) > asof.isoformat():
-            continue  # 기준일 뒤에 제출한 전표는 그 시점 집행이 아님
         key = r.get("세세목") or ""
         spent[key] = spent.get(key, 0) + int(amt)
         sub = str(r["전표제출"])
