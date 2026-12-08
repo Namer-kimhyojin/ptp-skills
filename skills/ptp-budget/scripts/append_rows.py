@@ -5,13 +5,14 @@
   python append_rows.py apply      사업비.xlsx items.json [--date YYYY-MM-DD]
   python append_rows.py set-change 사업비.xlsx changes.json          예산변경(안) 열 기록
 
-items.json 항목(파일 1개 = 1행):
-  {"file","거래일","지급처","공급가","부가세","합계","적요","지급방법","세세목","재원","근거","확신","force",
+items.json 항목(받는 주체 1곳 = 1행 = 증빙 파일 1개, 한 PDF 를 나눌 때는 split_evidence.py 먼저):
+  {"file","거래일","지급처","공급가","부가세","합계","적요","지급방법","세세목","재원","예산과목","근거","확신","force",
    "접수번호","폼"}
   - 접수번호·폼: 구글폼 접수분(form_intake.py items). 폼 = 제출자가 적은 값 → 증빙에서 읽은 값과 다르면 확인 필요,
     접수번호는 내용 열에 [접수 R0001]로 남아 같은 접수를 두 번 등록하지 않는다
   - 재원: 양식에 재원구분 열이 있을 때(예: 국비·시비). 빠지면 확인 필요
   - 지급방법: 세금계산서·계좌이체·카드·지로 / 확신: 높음·낮음 / force: 중복 의심을 그대로 등록(같은 접수번호 중복은 force로도 막음)
+  - 예산과목: 지출결의서에 찍힌 재단 계정(있으면). 집행현황 재단계정과 다르면 확인 필요
   - file 이 상대 경로면 items.json 이 있는 폴더 기준
 새 행: 금액=합계, 전표제출=결재일=등록일(기본 오늘), 거래일(사용일자) 열=거래일, 재원구분 열=재원,
       내용='적요 [거래 날짜] (공급가 n / 부가세 m)' (거래일 열이 있으면 [거래 날짜]는 생략),
@@ -28,6 +29,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import accounts  # noqa: E402
 from budget_model import PAY_METHODS, Layout, evidence_relpath, find_duplicates, payee_key, receipt_nos  # noqa: E402
 from inspect_workbook import inspect  # noqa: E402
 from organize_evidence import LONG_PATH, link_formula, path_problem, register  # noqa: E402
@@ -41,7 +43,8 @@ for _s in (sys.stdout, sys.stderr):
 
 
 
-HARD = {"합계(원 단위 정수)", "거래일(YYYY-MM-DD)", "증빙 파일", LONG_PATH}  # 이 사유가 있으면 쓰지 않는다(나머지는 확인 필요 표시만)
+NO_SUBMIT = "전표제출 열 없음(열을 추가하거나 .map.json 에 대응을 적어 주세요)"  # 없으면 등록해도 집행액에 안 잡힌다
+HARD = {"합계(원 단위 정수)", "거래일(YYYY-MM-DD)", "증빙 파일", LONG_PATH, NO_SUBMIT}  # 이 사유가 있으면 쓰지 않는다(나머지는 확인 필요 표시만)
 
 
 def _problems(it: dict) -> list[str]:
@@ -98,11 +101,24 @@ def check(xlsx: Path, items: list[dict]) -> list[dict]:
             dups[i] = f"중복 의심(이번 #{seen[no] + 1} 접수 {no})"
         else:
             seen[no] = i
+    by_file: dict[str, list[int]] = {}  # 입금 주체마다 증빙도 따로: 한 파일을 여러 행이 쓰면 쪽을 나누라고 알린다
+    for i, it in enumerate(items):
+        if it.get("file"):
+            by_file.setdefault(str(Path(it["file"]).resolve()).lower(), []).append(i)
     out = []
     for i, it in enumerate(items):
         probs = _problems(it)
+        if it.get("file"):
+            others = [j + 1 for j in by_file[str(Path(it["file"]).resolve()).lower()] if j != i]
+            if others:
+                probs.append("증빙 파일을 " + "·".join(f"#{j}" for j in others) + " 와 같이 씀 → pages 로 나누기")
+        if "전표제출" not in layout.ledger_cols:
+            probs.append(NO_SUBMIT)
         if "재원구분" in layout.ledger_cols and not it.get("재원"):
             probs.append("재원(국비·시비 등)")
+        acc = next((x.계정 for x in layout.lines if x.세세목 == it.get("세세목")), "")
+        if it.get("예산과목") and acc and accounts.norm(it["예산과목"]) != accounts.norm(acc):
+            probs.append(f"증빙 예산과목 '{it['예산과목']}' ≠ 재단계정 '{acc}'")
         cat = layout.category(it.get("세세목") or "")
         if cat and "합계(원 단위 정수)" not in probs and "거래일(YYYY-MM-DD)" not in probs and it.get("file"):
             rel = evidence_relpath(cat, 9999, date.fromisoformat(it["거래일"]), it.get("지급처") or "", it["합계"],
@@ -117,7 +133,7 @@ def check(xlsx: Path, items: list[dict]) -> list[dict]:
             state = "확인 필요"
         else:
             state = "정상"
-        reason = ", ".join(probs) if probs else ("분류 확신 낮음" if it.get("확신") != "높음" else "")
+        reason = ", ".join(probs) if probs else ("확신 낮음(근거 확인)" if it.get("확신") != "높음" else "")
         out.append({**it, "상태": state, "사유": reason})
     return out
 

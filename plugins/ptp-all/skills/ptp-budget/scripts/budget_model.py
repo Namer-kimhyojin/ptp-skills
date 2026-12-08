@@ -212,6 +212,7 @@ def find_duplicates(existing: list[dict], new: list[dict]) -> dict[int, str]:
 
 # ---------- 분석 ----------
 
+UNASSIGNED = "재원 미지정"
 SLOW_GAP = 0.2  # 집행률이 사업기간 경과율보다 20%p 이상 낮으면 '집행 부진'
 
 FIXES = {
@@ -223,6 +224,7 @@ FIXES = {
     "중복 의심": "같은 지출을 두 번 넣었는지 확인하고 하나를 지운다",
     "세세목 미분류": "비고 시트 비목표에 있는 세세목으로 고친다",
     "예산 초과": "예산 변경(안)을 만들거나 다른 세세목으로 옮긴다",
+    "재원 미지정": "이 건을 쓴 재원(국비·시비 등)을 재원구분 칸에 적는다(비면 재원별 집행에 안 잡힘)",
     "금액 오류": "금액 칸을 숫자로 고친다(쉼표·'원'이 든 글자는 집행액에 잡히지 않음)",
     "날짜 오류": "날짜 칸을 엑셀 날짜(예: 2026-03-12)로 고친다",
     "양식 수식 오류": "수식을 고친다(점검 내용 참고). 고치기 전 집계는 틀릴 수 있다",
@@ -266,6 +268,8 @@ def analyze(layout: Layout, rows: list[dict], asof: date, move_limit: float | No
     spent: dict[str, int] = {}
     monthly: dict[str, int] = {}
     by_method: dict[str, int] = {}
+    has_fund = "재원구분" in layout.ledger_cols  # 재원이 2가지 이상인 파일만 재원구분 열이 있다
+    by_fund: dict[str, int] = {}
     for r in rows:
         amt = r.get("금액")
         if not counts_as_spent(r, asof):
@@ -277,6 +281,9 @@ def analyze(layout: Layout, rows: list[dict], asof: date, move_limit: float | No
             monthly[sub[:7]] = monthly.get(sub[:7], 0) + int(amt)
         if r.get("지급방법"):
             by_method[r["지급방법"]] = by_method.get(r["지급방법"], 0) + int(amt)
+        if has_fund:  # 집행 건마다 적은 재원으로 더한다(빈 칸은 '재원 미지정')
+            f = str(r.get("재원구분") or "").strip() or UNASSIGNED
+            by_fund[f] = by_fund.get(f, 0) + int(amt)
 
     elapsed = None
     if layout.period:
@@ -327,7 +334,7 @@ def analyze(layout: Layout, rows: list[dict], asof: date, move_limit: float | No
         "asof": asof.isoformat(), "elapsed": elapsed, "title": layout.title,
         "period": [d.isoformat() for d in layout.period] if layout.period else None,
         "lines": lines, "by_세목": roll("세목"), "by_비목": roll("비목"), "total": total,
-        "monthly": dict(sorted(monthly.items())), "by_method": by_method, "warnings": warnings,
+        "monthly": dict(sorted(monthly.items())), "by_method": by_method, "by_fund": by_fund, "warnings": warnings,
         "change": _change(layout, lines, move_limit),
         "checks": _checks(layout, rows, lines, evidence or {}, formula_issues or []),
     }
@@ -388,6 +395,8 @@ def _checks(layout: Layout, rows: list[dict], lines: list[dict], evidence: dict,
             add("증빙 링크 없음", no, desc)
         elif no in missing:
             add("증빙 누락", no, f"{desc} → {link_of(r)}")
+        if "재원구분" in layout.ledger_cols and not str(r.get("재원구분") or "").strip():
+            add("재원 미지정", no, desc)
         if not r.get("세세목"):
             add("세세목 미분류", no, f"{desc} (세세목 빈 칸)")
         elif r["세세목"] not in {c.세세목 for c in layout.categories}:

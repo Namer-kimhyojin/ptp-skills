@@ -139,7 +139,10 @@ class LongPathTest(Base):
         f = self.tmp / "a.pdf"
         f.write_bytes(b"a")
         deep = self.tmp / ("d" * 120) / ("e" * 120)
-        deep.mkdir(parents=True)
+        try:
+            deep.mkdir(parents=True)
+        except OSError:  # 윈도 긴 경로가 꺼져 있으면 폴더 자체를 못 만든다(검사할 파일을 둘 수 없음)
+            self.skipTest("이 PC 는 260자 넘는 폴더를 만들 수 없음")
         y = deep / "사업비.xlsx"
         shutil.copy(self.x, y)
         it = {"file": str(f), "거래일": "2026-03-12", "지급처": "가나식당", "합계": 84000, "적요": "식대",
