@@ -66,3 +66,12 @@ test('머리글 확인: 열이 밀리거나(이메일 수집) HTML이 오면 목
   assert.equal(validHeader(parseCsv('<!DOCTYPE html><html><body>로그인</body></html>')), false);
   assert.equal(validHeader([]), false);
 });
+
+test('한 번에 만들기 스크립트: 이메일 주소 없음, 폼·시트·트리거·메일 모두 포함', async () => {
+  const { readFileSync } = await import('node:fs');
+  const gs = readFileSync(new URL('../docs/feedback-board/create.gs', import.meta.url), 'utf8');
+  assert.doesNotMatch(gs, /[\w.+-]+@[\w-]+\.[\w.]+/, '이메일 주소가 들어 있으면 안 됩니다');
+  for (const s of ['function createBoard()', 'function onFormSubmit(e)', "setTitle('스킬')", "setTitle('요청 종류')", "setTitle('내용')", 'setCollectEmail(false)', 'requireCheckbox()', 'select A,B,C,D,G,H where F = TRUE', 'MailApp.sendEmail', 'Session.getEffectiveUser()']) {
+    assert.ok(gs.includes(s), `${s} 없음`);
+  }
+});
