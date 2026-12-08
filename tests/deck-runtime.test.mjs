@@ -126,3 +126,22 @@ test('자체 검수·진행 막대·간지 쪽 목록·선 물결 장면이 있�
   assert.ok(js.includes("#prog,#crumb,#ckp"), '저장본에서는 검수·막대를 뺀다');
   assert.ok(css.includes('@media print{#prog,#crumb,#ckp{display:none!important}'), '인쇄에서 숨김');
 });
+
+test('기획·스크립트·발표자 도구 부품이 있고 인라인 스크립트를 끊지 않는다', () => {
+  const pres = read('assets/extras/presenter.js'), story = read('assets/extras/story-kit.js'), scenes = read('assets/extras/scenes.css'), mk = read('assets/extras/motion-kit.css');
+  for (const [n, js] of [['presenter.js', pres], ['story-kit.js', story], ['motion-kit.js', read('assets/extras/motion-kit.js')]]) {
+    assert.ok(!/<\/script/i.test(js), `${n}에 </script가 있으면 HTML 안에서 스크립트가 끊깁니다`);
+    assert.doesNotThrow(() => new Function(js), `${n} 문법`);
+  }
+  assert.ok(pres.includes('screen.isExtended===false') && pres.includes("openWin(auto){if(SINGLE())"), '화면이 하나면 발표자 도구를 열지 않는다');
+  assert.ok(pres.includes('getScreenDetails') && pres.includes('o.screen=s') && pres.includes("c==='d'"), '여러 화면: 발표 화면 바꾸기(D)');
+  assert.ok(pres.includes('function breathe(') && pres.includes('--ptp-breath'), '숨 단위 줄바꿈');
+  assert.ok(pres.includes('#ptp-script,#scriptBtn,#notesBtn,#stageBtn'), '저장 때 패널·버튼 제외');
+  assert.ok(story.includes('window.deckPlan=deckPlan') && /\[\?&\]plan\b/.test(story) && story.includes("--mo-tempo"), '?plan 점검과 빠르기');
+  assert.ok(mk.includes('*var(--mo-tempo,1)'), '모션 길이에 빠르기 곱하기');
+  for (const c of ['.sc-vs', '.sc-route', '.sc-app', '.sc-term', '.sc-chat', '.sc-anno', '.sc-loop', '.sc-ver', '.sc-board', '.sc-evo', '.sc-todo', '.sc-ways', '.sc-num']) assert.ok(scenes.includes(c), c);
+  for (const bad of ['.sc-app .side', '.sc-term .bar', '.ai.ask', '>div.next']) assert.ok(!scenes.includes(bad), `덱 CSS와 겹치는 이름 ${bad}`);
+  for (const f of ['references/planning.md', 'references/presenter.md', 'references/scenes.md']) assert.ok(skill.includes(f), `SKILL.md가 ${f}를 가리켜야 합니다`);
+  const ref = read('references/presenter.md');
+  assert.ok(ref.includes('이름표') && ref.includes('교양 있는 구어체') && ref.includes('보조 모니터'), '스크립트 규칙·발표자 도구 안내');
+});

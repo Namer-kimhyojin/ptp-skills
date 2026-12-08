@@ -1,10 +1,10 @@
 /* ===== 모션 키트 (references/motion.md) — 기본은 최종 모습, .mo-run이 붙은 쪽에서만 움직인다 ===== */
 @property --p{syntax:'<number>';inherits:true;initial-value:1}
 :root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-io:cubic-bezier(.65,0,.35,1);--ease-spring:linear(0,.18 6%,.6 14%,.95 22%,1.08 30%,1.1 35%,1.04 46%,.99 58%,1)}
-.mo-run [data-mo]{animation-duration:var(--mo-dur,.9s);animation-timing-function:var(--ease-out);animation-fill-mode:both;animation-delay:calc(var(--i,0)*var(--mo-gap,110ms) + var(--mo-d,0ms))}
+.mo-run [data-mo]{animation-duration:calc(var(--mo-dur,.9s)*var(--mo-tempo,1));animation-timing-function:var(--ease-out);animation-fill-mode:both;animation-delay:calc((var(--i,0)*var(--mo-gap,110ms) + var(--mo-d,0ms))*var(--mo-tempo,1))}
 .mo-run [data-mo=rise]{animation-name:moRise}@keyframes moRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .mo-run [data-mo=mask]{animation-name:moMask}@keyframes moMask{from{clip-path:inset(0 0 100% 0);transform:translateY(42%)}to{clip-path:inset(-12% -6% -18% -2%);transform:none}}
-[data-mo=fill]{background:linear-gradient(90deg,var(--mo-c,var(--blue)) 0 50%,var(--mo-c0,var(--line-card,#d0d7e2)) 50% 100%);background-size:200% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-mo=fill]{background:linear-gradient(90deg,var(--mo-c,var(--blue)) 0 50%,var(--mo-c0,var(--line-card,#d0d7e2)) 50% 100%);background-size:200% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .mo-run [data-mo=fill]{animation-name:moFill;animation-timing-function:var(--ease-io);--mo-dur:1.1s}@keyframes moFill{from{background-position:100% 0}to{background-position:0 0}}
 [data-mo=draw] :is(path,line,polyline,polygon,circle,rect,ellipse,text),svg[data-mo=draw] text{stroke-dasharray:var(--len,1400);stroke-dashoffset:0}
 .mo-run [data-mo=draw] :is(path,line,polyline,polygon,circle,rect,ellipse,text){animation:moDraw var(--mo-dur,1.8s) var(--ease-io) both;animation-delay:calc(var(--i,0)*var(--mo-gap,110ms) + var(--mo-d,0ms))}
@@ -21,8 +21,13 @@
 .mo-run [data-mo=lift]{animation-name:moLift;--mo-dur:1.1s}@keyframes moLift{from{transform:translateZ(0) rotateX(0);box-shadow:0 2px 4px #0003}to{transform:var(--mo-end,none)}}
 .mo-run [data-mo=iris]{animation-name:moIris;animation-timing-function:var(--ease-io);--mo-dur:1s}@keyframes moIris{from{clip-path:circle(0% at var(--mo-x,50%) var(--mo-y,50%))}to{clip-path:circle(150% at var(--mo-x,50%) var(--mo-y,50%))}}
 .mo-run [data-mo=wipe]{animation-name:moWipe;animation-timing-function:var(--ease-io);--mo-dur:1.2s}@keyframes moWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.mo-run [data-mo=type]{animation-name:moType;animation-timing-function:steps(var(--mo-steps,26),end);--mo-dur:1.4s}[data-mo=type]{display:inline-block;vertical-align:bottom}@keyframes moType{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.mo-run [data-mo=glow]{animation-name:moGlow;animation-timing-function:var(--ease-io);animation-iteration-count:2;animation-fill-mode:none;--mo-dur:1.4s}@keyframes moGlow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent),transparent 100%)}50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--accent),transparent 72%)}}
+.mo-run [data-mo=orbit]{animation-name:moOrbit;animation-timing-function:linear;animation-iteration-count:infinite;animation-fill-mode:none;--mo-dur:24s}@keyframes moOrbit{to{rotate:360deg}}
 .mo-flood{position:fixed;inset:0;z-index:2147483000;pointer-events:none}
 ::view-transition-group(*){animation-duration:.75s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 @media (prefers-reduced-motion:reduce){.mo-run [data-mo],.mo-run [data-mo] *{animation:none!important}}
-@media print{.mo-run [data-mo],.mo-run [data-mo] *{animation:none!important}[data-mo=fill]{background:none;color:var(--mo-c,var(--blue))}.mo-flood{display:none}}
+@media print{.mo-run [data-mo],.mo-run [data-mo] *{animation:none!important}[data-mo=fill]{background:none;color:var(--mo-c,var(--blue));-webkit-text-fill-color:currentcolor}.mo-flood{display:none}}
+/* 클릭마다 순차 등장(data-step)과 함께 쓰면: 나타날 차례 전에는 연출을 멈춰 숨김을 지키고, 나타날 때 바로 연출한다 */
+body.present .mo-run [data-step]:not(.is-on)[data-mo],body.present .mo-run [data-step]:not(.is-on) [data-mo]{animation:none}.mo-run [data-step].is-on[data-mo],.mo-run [data-step].is-on [data-mo]{animation-delay:0ms}

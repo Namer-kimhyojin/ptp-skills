@@ -1,9 +1,10 @@
 /* ptp-deck 선택: 모션 키트 (references/motion.md)
    쓰는 법: motion-kit.css는 <style> 안 DECK_CSS 자리표시 뒤에, 이 파일은 DECK_JS 자리표시 뒤에 덧붙인다.
    시안 파일(덱 JS가 없는 compare 화면)에서는 시안 JS 뒤에 이 파일만 넣으면 된다.
-   - [data-mo="rise|mask|fill|draw|rule|rule-y|pop|focus|gauge|bar|bar-y|dolly|lift|iris|wipe"]: 쪽이 나타날 때 실행되는 개체 연출.
+   - [data-mo="rise|mask|fill|draw|rule|rule-y|pop|focus|gauge|bar|bar-y|dolly|lift|iris|wipe|type|glow|orbit"]: 쪽이 나타날 때 실행되는 개체 연출.
      순서는 문서 순서대로 --i가 자동으로 붙는다(style에 --i를 직접 쓰면 그 값). 시작 지연은 --mo-d, 길이는 --mo-dur.
    - [data-regrid="f1 f2 f3"]: 격자 상태 클래스를 차례로 바꾸며 FLIP으로 타일이 미끄러지듯 재배치된다. [data-focus="f1"] 자식이 그 상태에서 .on.
+   - 빠르기: --mo-tempo(기본 1)가 길이·지연에 곱해진다. story-kit.js가 쪽의 data-beat에 맞춰 넣는다(정점 1.35·근거 .85 등).
    - 쪽 전환: section.sheet의 data-transition="morph|flood|iris". morph는 앞뒤 쪽의 같은 data-morph 개체가 이어서 변한다(View Transitions API).
    인쇄·편집 모드·움직임 줄이기 설정에서는 연출 없이 마지막 모습이다. 연출이 없는 브라우저에서도 내용은 그대로 보인다. */
 (()=>{
@@ -39,7 +40,7 @@ if(deckOK){
   if(m==='iris'){tw.classList.remove('tp-fade','tp-zoom','tp-up','tp-wipe','tp-next','tp-prev');tw.animate([{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(75% at 50% 50%)'}],{duration:800,easing:'cubic-bezier(.65,0,.35,1)'})}
   moPlay(tw.firstElementChild);moPlay(fw.firstElementChild,false)};
  /* 발표를 시작할 때 첫 쪽도 연출 */
- let wasP=false;new MutationObserver(()=>{const p=document.body.classList.contains('present');if(p&&!wasP)moPlay(wraps[current].firstElementChild);wasP=p}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ let wasP=false;new MutationObserver(()=>{const p=document.body.classList.contains('present');if(p&&!wasP)moPlay(wraps[current].firstElementChild);if(!p&&wasP)wraps.forEach(w=>moPlay(w.firstElementChild,false));wasP=p}).observe(document.body,{attributes:true,attributeFilter:['class']});
 }
 
 /* ===== 시안 화면(body.compare): 안마다 '연출 미리보기' 버튼과 처음 자동 재생 ===== */
