@@ -261,7 +261,8 @@ function summaryPlan_(P, st, L) {
     accHead = s.rows.length;
     accs.forEach(function (k) {
       var r = s.rows.length + 1;
-      s.rows.push([k, f_('=SUMIFS(' + rng('E') + ',' + rng('D') + ',$A' + r + ')'), f_('=SUMIFS(' + rng('G') + ',' + rng('D') + ',$A' + r + ')'),
+      var by = rng('D') + ',$A' + r; // 예산 = 변경(안) M열을 적은 줄은 M, 아니면 E(전체·비목 요약과 같은 기준)
+      s.rows.push([k, f_('=SUMIFS(' + rng('E') + ',' + by + ',' + rng('M') + ',"")+SUMIFS(' + rng('M') + ',' + by + ',' + rng('M') + ',"<>")'), f_('=SUMIFS(' + rng('G') + ',' + rng('D') + ',$A' + r + ')'),
         f_('=B' + r + '-C' + r), f_('=IFERROR(C' + r + '/B' + r + ',0)'), bar_('E' + r)]);
     });
   }
