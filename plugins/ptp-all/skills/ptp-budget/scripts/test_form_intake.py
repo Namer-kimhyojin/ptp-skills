@@ -161,6 +161,17 @@ class FormIntakeTest(unittest.TestCase):
         self.assertTrue(_has_data({"_formulas": {"비고": 'HYPERLINK("증빙/a.jpg","a.jpg")'}}))
         self.assertFalse(_has_data({"_formulas": {"연번": "ROW()-1"}}))
 
+    def test_receipt_needs_content_column(self):
+        """내용 열이 없는 양식이면 접수번호를 남길 수 없어 폼 접수분 등록을 막는다."""
+        from unittest import mock
+        import append_rows
+        real = append_rows.inspect(self.x)
+        real["layout"]["ledger_cols"].pop("내용")
+        with mock.patch.object(append_rows, "inspect", return_value=real):
+            c = append_rows.check(self.x, [self._item()])[0]
+            self.assertIn(append_rows.NO_NOTE, c["사유"])
+            with self.assertRaises(ValueError):
+                append_rows.apply(self.x, [self._item()], date(2026, 3, 31), NOW)
 
 
 if __name__ == "__main__":

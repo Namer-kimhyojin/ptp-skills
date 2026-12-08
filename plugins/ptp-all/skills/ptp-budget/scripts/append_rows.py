@@ -43,8 +43,9 @@ for _s in (sys.stdout, sys.stderr):
 
 
 
+NO_NOTE = "내용 열 없음 — 접수번호를 남길 곳이 없어 같은 접수를 두 번 등록할 수 있음(열을 추가하거나 .map.json 에 대응을 적어 주세요)"
 NO_SUBMIT = "전표제출 열 없음(열을 추가하거나 .map.json 에 대응을 적어 주세요)"  # 없으면 등록해도 집행액에 안 잡힌다
-HARD = {"합계(원 단위 정수)", "거래일(YYYY-MM-DD)", "증빙 파일", LONG_PATH, NO_SUBMIT}  # 이 사유가 있으면 쓰지 않는다(나머지는 확인 필요 표시만)
+HARD = {"합계(원 단위 정수)", "거래일(YYYY-MM-DD)", "증빙 파일", LONG_PATH, NO_SUBMIT, NO_NOTE}  # 이 사유가 있으면 쓰지 않는다(나머지는 확인 필요 표시만)
 
 
 def _problems(it: dict) -> list[str]:
@@ -114,6 +115,8 @@ def check(xlsx: Path, items: list[dict]) -> list[dict]:
                 probs.append("증빙 파일을 " + "·".join(f"#{j}" for j in others) + " 와 같이 씀 → pages 로 나누기")
         if "전표제출" not in layout.ledger_cols:
             probs.append(NO_SUBMIT)
+        if it.get("접수번호") and "내용" not in layout.ledger_cols:
+            probs.append(NO_NOTE)
         if "재원구분" in layout.ledger_cols and not it.get("재원"):
             probs.append("재원(국비·시비 등)")
         acc = next((x.계정 for x in layout.lines if x.세세목 == it.get("세세목")), "")
