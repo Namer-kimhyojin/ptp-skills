@@ -47,7 +47,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from budget_model import LEDGER_KEYS, _has_data  # noqa: E402
 from inspect_workbook import DATE_KEYS, inspect  # noqa: E402
 from organize_evidence import link_formula  # noqa: E402
-from xlsx_io import Editor, Formula, LockedError, _esc, backup, col_to_idx, idx_to_col, is_locked, split_ref  # noqa: E402
+from xlsx_io import Book, Editor, Formula, LockedError, _esc, backup, col_to_idx, idx_to_col, is_locked, split_ref  # noqa: E402
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -110,6 +110,11 @@ def check_setup(s: dict) -> dict:
             problems.append(f"비목 '{k}' 줄이 떨어져 있음 → 같은 비목끼리 붙여 적기")
     total = sum(by_cat.values())
     funds = s.get("재원") or {}
+    if not funds and any(x.get("재원") for x in lines):  # 재원표 없이 줄별 재원만 → 줄 합으로 재원표를 만든다
+        for x in lines:
+            for k, v in (x.get("재원") or {}).items():
+                if isinstance(v, int) and not isinstance(v, bool):
+                    funds[k] = funds.get(k, 0) + v
     if len(funds) > MAX_FUNDS:
         problems.append(f"재원은 {MAX_FUNDS}가지까지 ({len(funds)}가지)")
     bad = [k for k, v in funds.items() if not _is_won(v)]
@@ -499,8 +504,20 @@ def _build(setup: dict, chk: dict) -> tuple[Editor, int]:
     return ed, year
 
 
-def _carry_rows(old: dict, rename: dict) -> list[dict]:
-    """기존 집행내역 행 → 새 표에 쓸 값(표준 열 이름). 연번·비목·세목은 새 표 수식이 채운다."""
+def _outside_refs(formula: str, sheets: set[str]) -> bool:
+    """수식이 새 파일에 없는 시트나 다른 통합문서를 참조하는가(문자열 안은 보지 않는다)."""
+    f = re.sub(r'"[^"]*"', "", formula)
+    if re.search(r"\[[^\]]*\][^\s'!(),=+\-*/&<>:;{}\[\]^%]*!", f):  # [1]Sheet!A1 (표 열 참조 표[열]은 제외)
+        return True
+    for quoted, bare in re.findall(r"'((?:[^']|'')+)'!|([^\s'!(),=+\-*/&<>:;{}\[\]^%]+)!", f):
+        if (quoted.replace("''", "'") if quoted else bare) not in sheets:
+            return True
+    return False
+
+
+def _carry_rows(old: dict, rename: dict, sheets: set[str]) -> list[dict]:
+    """기존 집행내역 행 → 새 표에 쓸 값(표준 열 이름). 연번·비목·세목은 새 표 수식이 채운다.
+    새 파일(sheets)에 없는 시트를 참조하는 수식은 저장된 값으로 옮기고, 값도 없으면 멈춘다."""
     rows = []
     for r in old["ledger_rows"]:
         if not _has_data(r):
@@ -509,7 +526,13 @@ def _carry_rows(old: dict, rename: dict) -> list[dict]:
         for k in LEDGER_KEYS:
             if k in AUTO_COLS:
                 continue
-            v = Formula(r["_formulas"][k]) if k in r["_formulas"] else r.get(k)
+            f = r["_formulas"].get(k)
+            if f is not None and _outside_refs(f, sheets):
+                if r.get(k) in (None, ""):
+                    raise ValueError(f"집행내역 {r['_row']}행 '{k}' 수식({f})이 새 파일에 없는 시트를 참조하고 "
+                                     "저장된 값도 없어 멈춤(원래 파일 그대로) → 엑셀에서 열어 저장한 뒤 다시")
+                f = None
+            v = Formula(f) if f is not None else r.get(k)
             if k == "세세목" and isinstance(v, str):
                 v = rename.get(v, v)
             if k in DATE_KEYS and isinstance(v, str) and _date(v):
@@ -559,7 +582,7 @@ def create(setup: dict, out: Path, replace: bool = False, rename: dict | None = 
         ed.save(out)
         new = inspect(out, {})
         cols = new["layout"]["ledger_cols"]
-        carry = _carry_rows(old, rename)
+        carry = _carry_rows(old, rename, set(Book(out).sheet_names()))
         lost = sorted({k for d in carry for k in d if k not in cols})
         if lost:
             hint = " → setup 재원을 2가지 이상 적으면 재원구분 열이 생긴다" if "재원구분" in lost else ""

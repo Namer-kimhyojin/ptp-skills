@@ -1,5 +1,6 @@
 """0단계 고도화: 줄별 재원·검산·요약표 대조·예산근거 시트·계정표·다시 만들기·계획 비교·계획서 글 읽기. 값은 모두 가짜."""
 import copy
+import re
 import shutil
 import tempfile
 import unittest
@@ -11,7 +12,7 @@ from append_rows import apply
 from init_workbook import check_setup, create, group_unmatched, learn_accounts, plan_diff, report
 from inspect_workbook import inspect
 from read_plan import budget_pages, extract_text
-from xlsx_io import Book, Editor, LockedError, _parse_styles
+from xlsx_io import Book, Editor, Formula, LockedError, _parse_styles
 
 from test_init import SETUP
 from test_inspect import rewrite_xlsx
@@ -30,6 +31,13 @@ def with_funds(s):
 class LineFundTest(unittest.TestCase):
     def test_consistent_line_funds_pass(self):
         self.assertEqual(check_setup(with_funds(SETUP))["problems"], [])
+
+    def test_line_funds_without_fund_table_make_the_table(self):
+        s = with_funds(SETUP)
+        del s["재원"]
+        r = check_setup(s)
+        self.assertEqual(r["problems"], [])
+        self.assertEqual(r["funds"], {"국비": 60_000_000, "시비": 40_000_000})
 
     def test_line_sum_mismatch(self):
         s = with_funds(SETUP)
@@ -183,6 +191,42 @@ class ReplaceTest(Tmp):
         self.assertIn("HYPERLINK", rows[0]["_formulas"]["비고"])
         line = {x["세세목"]: x for x in r["layout"]["lines"]}["회의 경비"]
         self.assertEqual((line["예산"], line["집행예정"]), (5_000_000, 300000))
+
+    def _payee_formula(self, cached):
+        """첫 집행 행 지급처 = 입력!A1 (cached 가 있으면 저장값도)."""
+        self._register()
+        r = inspect(self.x)
+        L = r["layout"]
+        col = Book(self.x).tables()[L["ledger_table"]].col_letters[L["ledger_cols"]["지급처"]]
+        ref = f"{col}{r['ledger_rows'][0]['_row']}"
+        e = Editor(self.x)
+        e.put_value_sheet("입력", [["코레일"]])
+        e.set_cells("집행내역", {ref: Formula("입력!A1")})
+        e.save(self.x)
+        if cached:
+            with zipfile.ZipFile(self.x) as z:
+                parts = {n: z.read(n) for n in z.namelist()}
+            for n, b in parts.items():
+                if n.startswith("xl/worksheets/"):
+                    parts[n] = re.sub(r'(<c r="%s"[^>]*)><f>입력!A1</f></c>' % ref,
+                                      r'\1 t="str"><f>입력!A1</f><v>코레일</v></c>', b.decode("utf-8")).encode("utf-8")
+            with zipfile.ZipFile(self.x, "w") as z:
+                for n, b in parts.items():
+                    z.writestr(n, b)
+
+    def test_replace_keeps_value_of_formula_on_dropped_sheet(self):
+        self._payee_formula(cached=True)
+        create(SETUP, self.x, replace=True, now=NOW)
+        row = [x for x in inspect(self.x)["ledger_rows"] if x.get("세세목")][0]
+        self.assertEqual(row["지급처"], "코레일")
+        self.assertNotIn("지급처", row["_formulas"])
+
+    def test_replace_refuses_formula_on_dropped_sheet_without_value(self):
+        self._payee_formula(cached=False)
+        before = self.x.read_bytes()
+        with self.assertRaises(ValueError):
+            create(SETUP, self.x, replace=True, now=NOW)
+        self.assertEqual(self.x.read_bytes(), before)
 
     def test_replace_refuses_open_file(self):
         create(SETUP, self.x)
