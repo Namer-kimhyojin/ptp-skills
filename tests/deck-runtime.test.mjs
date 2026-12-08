@@ -167,7 +167,8 @@ test('기획·스크립트·발표자 도구 부품이 있고 인라인 스크�
   assert.ok(pres.includes('screen.isExtended===false') && pres.includes("openWin(auto){if(SINGLE())"), '화면이 하나면 발표자 도구를 열지 않는다');
   assert.ok(pres.includes('getScreenDetails') && !pres.includes('switchStage') && !pres.includes('stageBtn'), '여러 화면: 발표자 도구를 다른 화면에 두고, 발표 화면 바꾸기(D)는 없다');
   assert.ok(!pres.includes("id='ptp-script'") && !pres.includes('scriptBtn'), '발표 화면에는 스크립트 패널이 없다(스크립트는 발표자 도구에서만)');
-  for (const id of ['id="ed"', 'id="sv"', 'id="ps"', 'pv-keys']) assert.ok(pres.includes(id), `발표자 도구: ${id}(스크립트 고치기·저장·발표 시작/종료·단축키 묶음)`);
+  for (const id of ['id="ed"', 'id="sv"', 'pv-keys']) assert.ok(pres.includes(id), `발표자 도구: ${id}(스크립트 고치기·저장·단축키 묶음)`);
+  assert.ok(!pres.includes('id="ps"') && !/function present\(/.test(pres), '발표자 도구: 시작·종료 버튼 없음(전체 화면은 덱 창에서만)');
   assert.ok(pres.includes('function breathe(') && pres.includes('--ptp-breath'), '숨 단위 줄바꿈');
   assert.ok(pres.includes("querySelectorAll('#notesBtn')"), '저장 때 발표자 도구 버튼 제외');
   assert.ok(story.includes('window.deckPlan=deckPlan') && /\[\?&\]plan\b/.test(story) && story.includes("--mo-tempo"), '?plan 점검과 빠르기');
@@ -179,4 +180,18 @@ test('기획·스크립트·발표자 도구 부품이 있고 인라인 스크�
   for (const f of ['references/planning.md', 'references/presenter.md', 'references/scenes.md']) assert.ok(skill.includes(f), `SKILL.md가 ${f}를 가리켜야 합니다`);
   const ref = read('references/presenter.md');
   assert.ok(ref.includes('이름표') && ref.includes('교양 있는 구어체') && ref.includes('보조 모니터'), '스크립트 규칙·발표자 도구 안내');
+});
+
+test('목차·진행 막대는 디자인 언어의 표지·간지·섹션 표시도 읽고, 표시 없는 쪽을 도입·마무리로 나눈다', () => {
+  const js = read('assets/deck.js');
+  for (const k of ['.cn-cover', '.cn-div', '.cn-sec', '.cn-end', "'도입'"]) assert.ok(js.includes(k), `섹션 판별: ${k}`);
+  assert.ok(js.includes('function sheetSec(') && /function progKey\(s\)\{const f=sheetSec\(s\)/.test(js), '목차와 진행 막대가 같은 판별을 쓴다');
+  assert.ok(js.includes('function fitCrumb('), '경로 표시는 툴바 왼쪽 남은 폭에 맞춘다');
+});
+
+test('파란 주 버튼은 마우스를 올려도 흐려지지 않고, 편집 막대는 한 줄로 저장이 맨 오른쪽에 온다', () => {
+  const css = read('assets/deck.css');
+  assert.ok(css.includes('.toolbar .primary:hover{background:var(--blue)'), '툴바 주 버튼 hover 배경');
+  assert.ok(css.includes('.edit-bar .primary:hover{background:var(--blue)'), '편집 막대 저장 hover 배경');
+  assert.ok(css.includes('.edit-bar{width:max-content;flex-wrap:nowrap}'), '편집 막대 한 줄');
 });

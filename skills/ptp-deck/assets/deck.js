@@ -146,7 +146,18 @@ let pbT;function pbShow(ms){pb.classList.remove('hide');clearTimeout(pbT);pbT=se
 addEventListener('mousemove',e=>{if(tool==='pen'&&!cs&&e.clientY>innerHeight-80)pbShow(1500)});
 function updPen(){pb.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===pc));$('pbcount').textContent=(current+1)+' / '+wraps.length}
 /* 목차 · 섹션 */
-const info=wraps.map((w,i)=>{const s=w.firstElementChild,n=s.querySelector('.section-number')||s.querySelector('.div-num'),nm=s.querySelector('.section-name')||s.querySelector('.divider h2'),h=s.querySelector('h2')||s.querySelector('h1');return{i,sec:n?n.textContent.trim():(s.classList.contains('cover')?'표지':s.classList.contains('agenda-page')?'목차':'마무리'),name:nm?nm.textContent.trim():'',t:(h?h.innerText:s.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim()}});
+/* 쪽의 섹션: 기본 틀(머리글 section-number·간지 divider)과 디자인 언어의 표지·간지·섹션 표시(cn-sec 등)를 함께 읽는다.
+   표시가 없는 쪽은 앞뒤가 같은 섹션이면 그 섹션, 첫 섹션 앞이면 '도입', 마지막 섹션 뒤면 '마무리' */
+const SEC_COVER='.cover,.bn-cover,.cn-cover,.ed-cover,.jr-cover,.pl-cover,.sw-cover';
+function sheetSec(s){const tx=e=>e?e.textContent.replace(/\s+/g,' ').trim():'';if(s.matches(SEC_COVER))return{sec:'표지',name:''};if(s.matches('.agenda-page'))return{sec:'목차',name:''};if(s.matches('.thanks')||s.querySelector('.cn-end'))return{sec:'마무리',name:''};
+ if(s.matches('.divider,.cn-div'))return{sec:tx(s.querySelector('.div-num,.num')),name:tx(s.querySelector('.div-body h2')||s.querySelector('h2'))};
+ const n=s.querySelector('.section-number'),m=s.querySelector('.section-name');if(n||m)return{sec:tx(n),name:tx(m)};
+ const c=s.querySelector('.cn-sec');if(c){const b=tx(c.querySelector('b'));return{sec:b,name:tx(c).replace(b,'').trim()}}return null}
+const isSecNo=v=>/^\d+$|^부록$/.test(v);
+const info=(()=>{const raw=wraps.map(w=>sheetSec(w.firstElementChild));return wraps.map((w,i)=>{const s=w.firstElementChild,h=s.querySelector('h2')||s.querySelector('h1');let r=raw[i];
+ if(!r){let p=i-1,q=i+1;while(p>=0&&!raw[p])p--;while(q<raw.length&&!raw[q])q++;const P=raw[p],Q=raw[q],seen=raw.slice(0,i).some(x=>x&&isSecNo(x.sec));
+  r=P&&Q&&isSecNo(P.sec)&&P.sec===Q.sec&&P.name===Q.name?P:seen?{sec:'마무리',name:''}:{sec:'도입',name:''}}
+ return{i,sec:r.sec,name:r.name,t:(h?h.innerText:s.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim()}})})();
 const ol=document.createElement('aside');ol.id='outline';ol.setAttribute('aria-label','목차');
 /* 목차 패널: 섹션(번호·이름·쪽 범위) 아래에 쪽을 들여 쓰고, 표지·목차·마무리는 따로 한 줄. 긴 제목은 한 줄로 줄이고(…) 마우스를 올리면 전체 제목 */
 {const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e},clean=t=>t.replace(/^\d+쪽:\s*/,''),
@@ -351,13 +362,14 @@ divLists();
 
 /* ===== 진행 막대(섹션별 칸)와 현재 위치 =====
  화면 아래 얇은 막대가 섹션마다 칸으로 나뉘어 지금 어느 섹션의 몇 번째인지 보여 준다. 칸을 누르면 그 섹션 첫 쪽으로. 툴바 왼쪽에는 "자료 제목 › 섹션 › 쪽 제목". */
-function progKey(s){if(s.matches('.cover,.agenda-page'))return['시작','표지·목차'];if(s.matches('.thanks'))return['끝','마무리'];if(s.matches('.divider')){const n=(s.querySelector('.div-num')||{}).textContent||'',t=(s.querySelector('.div-body h2')||{}).textContent||'';return[n.trim()||t.trim(),(n.trim()+' '+t.trim()).trim()]}const n=s.querySelector('header .section-number'),m=s.querySelector('header .section-name'),a=n?n.textContent.trim():'',b=m?m.textContent.trim():'';return[a||b||'·',(a+' '+b).trim()]}
+function progKey(s){const f=sheetSec(s)||info[wraps.findIndex(w=>w.firstElementChild===s)]||{sec:'',name:''};if(f.sec==='표지'||f.sec==='목차')return['시작','표지·목차'];if(f.sec==='마무리')return['끝','마무리'];if(f.sec==='도입')return['도입','도입'];return[f.sec||f.name||'·',(f.sec+' '+f.name).trim()]}
 const progSegs=[];(()=>{let last=null;wraps.forEach((w,i)=>{const [k,name]=progKey(w.firstElementChild);if(!last||last.k!==k){last={k,name,start:i,n:0};progSegs.push(last)}last.n++})})();
 const prog=document.createElement('div');prog.id='prog';prog.setAttribute('aria-hidden','true');prog.innerHTML=progSegs.map((g,i)=>'<a data-g="'+i+'" title="'+cjsEsc(g.name)+' ('+(g.start+1)+'–'+(g.start+g.n)+'쪽)" style="flex:'+g.n+'"><i></i></a>').join('');document.body.appendChild(prog);
 prog.addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if(a)show(progSegs[+a.dataset.g].start,true)});
 const crumb=document.createElement('span');crumb.id='crumb';{const tb=document.querySelector('.toolbar');tb&&tb.prepend(crumb)}
 function chrome(){progSegs.forEach((g,i)=>{const a=prog.children[i],f=Math.max(0,Math.min(1,(current-g.start+1)/g.n));a.firstChild.style.width=(f*100)+'%';a.classList.toggle('cur',current>=g.start&&current<g.start+g.n)});
- const s=wraps[current]&&wraps[current].firstElementChild;if(!s)return;const [,sec]=progKey(s),h=s.querySelector('h2,h1');crumb.innerHTML='<b>'+cjsEsc((document.title||'').split(/ — | · /)[0])+'</b>'+(sec?' › '+cjsEsc(sec):'')+(h&&!s.matches('.cover')?' › '+cjsEsc(h.textContent.trim()):'')}
+ const s=wraps[current]&&wraps[current].firstElementChild;if(!s)return;const [,sec]=progKey(s),h=s.querySelector('h2,h1');crumb.innerHTML='<b>'+cjsEsc((document.title||'').split(/ — | · /)[0])+'</b>'+(sec?' › '+cjsEsc(sec):'')+(h&&!s.matches(SEC_COVER)?' › '+cjsEsc(h.textContent.trim()):'');fitCrumb()}
+function fitCrumb(){const pv=document.getElementById('prev');if(!pv)return;const x=pv.getBoundingClientRect().left-32;crumb.style.maxWidth=Math.max(0,x)+'px';crumb.style.visibility=x<160?'hidden':''}addEventListener('resize',fitCrumb);
 new MutationObserver(chrome).observe($('count'),{childList:true,characterData:true,subtree:true});chrome();
 $('count').title='목차 열기 (G) · 숫자를 치고 Enter로 그 쪽으로 이동';
 
