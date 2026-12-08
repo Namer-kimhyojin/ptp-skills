@@ -237,6 +237,24 @@ test('예산변경 총액이 바뀌면 재원별 금액을 묻고 요약·사업
   assert.equal(st.at(8, 5), 55000000);
 });
 
+test('예산변경 승인 중 요청이 바뀌면(총액은 같아도) 반영하지 않음', () => {
+  const w = world();
+  const st = withStatus(w, 45000000, 7000000);
+  w.state.answers = ['행사 축소'];
+  w.ctx.requestChangeMenu();
+  w.state.answers = ['2026-12-20', ''];
+  w.state.onLock = () => { // 잠그는 사이 남이 같은 총액으로 나눔만 바꿔 다시 요청
+    st.put(8, 13, 46000000); st.put(9, 13, 6000000);
+    hist(w).v.forEach((r) => {
+      if (r[0] !== 1) return;
+      r[9] = r[7] === '행사 대행' ? 46000000 : 6000000;
+      r[10] = r[9] - r[8];
+    });
+  };
+  assert.throws(() => w.ctx.approveChangeMenu(), /바뀌었/);
+  assert.deepEqual([st.at(8, 5), st.at(9, 5)], [50000000, 2000000]);
+});
+
 test('예산변경 반려: (안) 비우고 예산은 그대로, 취소하면 아무것도 안 함', () => {
   const w = world();
   const st = withStatus(w, 45000000, 7000000);

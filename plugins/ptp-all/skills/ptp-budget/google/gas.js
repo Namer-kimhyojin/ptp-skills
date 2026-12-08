@@ -649,7 +649,7 @@ function approveChangeMenu() {
   var nf = planFunds(funds, p.before, p.after, given);
   return locked_(function () {
     var s2 = statusLines_(), h2 = readHistory_(), p2 = changeApprove(h2, s2.lines); // 잠금 안에서 다시 읽는다
-    if (p2.차수 !== p.차수 || p2.after !== p.after) throw new Error('그 사이 집행현황이 바뀌었습니다. 다시 실행해 주세요');
+    if (changeKey(p2) !== changeKey(p)) throw new Error('그 사이 집행현황이 바뀌었습니다. 다시 실행해 주세요');
     s2.lines.forEach(function (x) {
       if (!Object.prototype.hasOwnProperty.call(p2.asked, x.세세목)) return;
       s2.sheet.getRange(x.row, 5).setValue(p2.asked[x.세세목]);

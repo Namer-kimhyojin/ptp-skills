@@ -28,7 +28,7 @@ from xlsx_io import Book, Editor, LayoutError, LockedError, backup, is_locked, l
 SHEET = "예산변경이력"
 HEAD = ["차수", "상태", "요청일", "승인일", "문서번호", "사유", "비목", "세세목", "변경 전", "변경 후", "증감"]
 MONEY = (9, 10, 11)
-FUND_TEXT = re.compile(r"\(([^)]+)\)\s*([\d,.]+)\s*(백만원|천원|원)")
+FUND_TEXT = re.compile(r"\(((?:[^()]|\([^()]*\))+)\)\s*([\d,.]+)\s*(백만원|천원|원)")  # (국비(산업부)) 처럼 괄호 한 겹까지
 UNIT = {"백만원": 1_000_000, "천원": 1_000, "원": 1}
 
 
@@ -89,6 +89,24 @@ def _cats(L: dict) -> dict:
     return {c["세세목"]: c["비목"] for c in L["categories"]}
 
 
+def _column(xlsx: Path, L: dict, skip=()) -> dict:
+    """예산변경(안) 열의 원래 값 {세세목: 원 | None}. 손으로 적은 음수·소수·글자는 거절(inspect 는 소수를 잘라 읽음)."""
+    cells = Book(xlsx).cells(L["status_sheet"])
+    col = L["status_cols"]["변경예산액"]
+    out, bad = {}, []
+    for x in L["lines"]:
+        c = cells.get(f"{col}{x['row']}")
+        v = c.value if c else None
+        if x["세세목"] in skip:
+            continue
+        if v is not None and not _won(v):
+            bad.append(f"{x['세세목']}({v!r})")
+        out[x["세세목"]] = None if v is None or not _won(v) else int(v)
+    if bad:
+        raise ValueError("예산변경(안) 칸은 0 이상의 원 단위 정수: " + ", ".join(bad))
+    return out
+
+
 def _save(xlsx: Path, now: datetime, cells: dict, sheet: str, hist: list[dict]) -> str:
     bak = backup(xlsx, now)
     e = Editor(xlsx)
@@ -113,7 +131,7 @@ def request(xlsx: Path, changes: dict | None, now: datetime, 사유: str = "", �
     bad = [k for k, v in changes.items() if v is not None and not _won(v)]
     if bad:
         raise ValueError("변경 후 금액은 0 이상의 원 단위 정수(지우려면 null): " + ", ".join(bad))
-    plan = {x["세세목"]: x["변경예산"] for x in lines}
+    plan = _column(xlsx, L, skip=changes)
     plan.update({k: None if v is None else int(v) for k, v in changes.items()})
     want = {k: v for k, v in plan.items() if v is not None and v != by[k]["예산"]}
     if not want:
@@ -176,7 +194,7 @@ def approve(xlsx: Path, now: datetime, 승인일: str, 문서: str = "", 재원:
     req = {h["세세목"]: h for h in hist if h["차수"] == n and h["상태"] == "요청"}
     lines = L["lines"]
     by = {x["세세목"]: x for x in lines}
-    now_plan = {x["세세목"]: x["변경예산"] for x in lines if x["변경예산"] is not None and x["변경예산"] != x["예산"]}
+    now_plan = {k: v for k, v in _column(xlsx, L).items() if v is not None and v != by[k]["예산"]}
     asked = {k: h["변경 후"] for k, h in req.items()}
     stale = [k for k, h in req.items() if k not in by or by[k]["예산"] != h["변경 전"]]
     if now_plan != asked or stale:

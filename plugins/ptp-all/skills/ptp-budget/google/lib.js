@@ -303,7 +303,14 @@ function pendingChange_(hist) {
 }
 
 /** 요청 기록: (안) 열에서 예산과 다른 줄을 n차 '요청'으로. 처음이면 0차(당초)도. 승인 전 다시 부르면 같은 차수를 바꿔 쓴다. */
+function badPlan_(lines) {
+  var bad = lines.filter(function (x) { return isNum(x.변경예산) && (x.변경예산 < 0 || x.변경예산 !== Math.round(x.변경예산)); });
+  if (bad.length) throw new Error('예산변경(안) 칸은 0 이상의 원 단위 정수로 적어 주세요: ' +
+    bad.map(function (x) { return x.세세목 + '(' + x.변경예산 + ')'; }).join(', '));
+}
+
 function changeRequest(hist, lines, day, reason) {
+  badPlan_(lines);
   var want = lines.filter(function (x) { return isNum(x.변경예산) && x.변경예산 !== x.예산; });
   if (!want.length) throw new Error('예산이 바뀌는 세세목이 없습니다(예산변경(안) 열이 비었거나 예산액과 같음)');
   var out = hist.slice();
@@ -326,7 +333,8 @@ function changeRequest(hist, lines, day, reason) {
 function changeApprove(hist, lines) {
   var n = pendingChange_(hist);
   if (n === null) throw new Error('승인할 변경 요청이 없습니다 → 먼저 예산변경 요청 기록');
-  var by = {}, asked = {}, now = {}, stale = false;
+  badPlan_(lines);
+  var by = {}, asked = {}, base = {}, now = {}, stale = false;
   lines.forEach(function (x) {
     by[x.세세목] = x;
     if (isNum(x.변경예산) && x.변경예산 !== x.예산) now[x.세세목] = x.변경예산;
@@ -334,6 +342,7 @@ function changeApprove(hist, lines) {
   hist.forEach(function (h) {
     if (h.차수 !== n || h.상태 !== '요청') return;
     asked[h.세세목] = h['변경 후'];
+    base[h.세세목] = h['변경 전'];
     if (!by[h.세세목] || by[h.세세목].예산 !== h['변경 전']) stale = true;
   });
   var same = Object.keys(now).length === Object.keys(asked).length &&
@@ -341,7 +350,13 @@ function changeApprove(hist, lines) {
   if (!same || stale) throw new Error('예산변경(안)·예산액 열이 ' + n + '차 요청 기록과 다릅니다 → [예산변경 요청 기록]으로 다시 요청한 뒤 승인');
   var before = lines.reduce(function (s, x) { return s + x.예산; }, 0);
   var after = before + Object.keys(asked).reduce(function (s, k) { return s + asked[k] - by[k].예산; }, 0);
-  return { 차수: n, asked: asked, before: before, after: after };
+  return { 차수: n, asked: asked, base: base, before: before, after: after };
+}
+
+/** 승인 계획을 비교할 열쇠: 차수·세세목별 변경 전/후·총액이 하나라도 다르면 다른 요청 */
+function changeKey(p) {
+  var pairs = Object.keys(p.asked).sort().map(function (k) { return [k, p.base[k], p.asked[k]]; });
+  return JSON.stringify([p.차수, pairs, p.before, p.after]);
 }
 
 function markChange(hist, n, fields) {
@@ -368,7 +383,7 @@ function changeReject(hist, reason) {
   return { 차수: n, hist: out, names: names };
 }
 
-var FUND_RE = /\(([^)]+)\)\s*([\d,.]+)\s*(백만원|천원|원)/g;
+var FUND_RE = /\(((?:[^()]|\([^()]*\))+)\)\s*([\d,.]+)\s*(백만원|천원|원)/g; // (국비(산업부)) 처럼 괄호 한 겹까지
 
 function fundsFromText(text) {
   var unit = { '백만원': 1000000, '천원': 1000, '원': 1 }, out = {}, m;

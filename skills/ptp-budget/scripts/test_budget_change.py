@@ -81,6 +81,15 @@ class RequestTest(Base):
         with self.assertRaises(ValueError):
             bc.request(x, {}, NOW)  # 바뀌는 줄이 없음
 
+    def test_column_values_are_validated(self):
+        x = self.made()
+        for bad in (-500, 1500.5):
+            e = Editor(x)
+            e.set_cells("집행현황", {"M13": bad})  # 회의비 줄 (안) 칸에 손으로 적은 값
+            e.save(x)
+            with self.assertRaisesRegex(ValueError, "회의비"):
+                bc.request(x, None, NOW)
+
     def test_locked_file_refused(self):
         x = self.made()
         (self.tmp / f"~${x.name}").write_bytes(b"")
@@ -143,6 +152,15 @@ class ApproveTest(Base):
         bc.request(x, {"행사 대행": 55_000_000}, NOW)
         bc.approve(x, NOW, 승인일="2026-12-20")
         self.assertIn("(국비) 105백만원", self.cell(x, "A4"))
+
+    def test_fund_names_with_parentheses(self):
+        x = self.made(재원={"국비(산업부)": 60_000_000, "시비": 40_000_000})
+        bc.request(x, {"행사 대행": 55_000_000}, NOW)
+        with self.assertRaisesRegex(ValueError, "재원"):
+            bc.approve(x, NOW, 승인일="2026-12-20")  # 재원 2가지 → 금액 필요(하나로 잘못 읽어 자동 배정하면 안 됨)
+        bc.approve(x, NOW, 승인일="2026-12-20", 재원={"국비(산업부)": 65_000_000, "시비": 40_000_000})
+        self.assertEqual(self.cell(x, "E20"), 65_000_000)
+        self.assertIn("(국비(산업부)) 65백만원, (시비) 40백만원", self.cell(x, "A4"))
 
     def test_unknown_fund_refused(self):
         x = self.made()

@@ -216,7 +216,8 @@ test('예산변경 요청: 0차 당초 + 1차 요청, 승인 전 다시 요청�
 test('예산변경 승인 계획: 요청과 (안) 이 같아야 함, 총액 계산', () => {
   const r = L.changeRequest([], LINES, '2026-12-08', '');
   const p = L.changeApprove(r.hist, LINES);
-  assert.deepEqual(plain(p), { 차수: 1, asked: { '행사 대행': 45000000, '장소 임차': 15000000 }, before: 62000000, after: 62000000 });
+  assert.deepEqual(plain(p), { 차수: 1, asked: { '행사 대행': 45000000, '장소 임차': 15000000 },
+    base: { '행사 대행': 50000000, '장소 임차': 10000000 }, before: 62000000, after: 62000000 });
   assert.throws(() => L.changeApprove(r.hist, [{ ...LINES[0], 변경예산: 44000000 }, LINES[1], LINES[2]]), /다시 요청/);
   assert.throws(() => L.changeApprove([], LINES), /요청/);
   const done = L.markChange(r.hist, 1, { 상태: '승인', 승인일: '2026-12-20', 문서번호: 'OO과-123' });
@@ -249,6 +250,15 @@ test('예산변경 재원: 사업비 문구 읽기·쓰기, 총액이 바뀌면 
   assert.throws(() => L.planFunds(f, 100000000, 105000000, { 국비: 65000000, 도비: 40000000 }), /재원/);
   assert.deepEqual(plain(L.planFunds(f, 100000000, 105000000, { 국비: 65000000, 시비: 40000000 })), { 국비: 65000000, 시비: 40000000 });
   assert.deepEqual(plain(L.planFunds({ 국비: 100000000 }, 100000000, 105000000, null)), { 국비: 105000000 });
+});
+
+test('예산변경 (안) 값은 0 이상 원 단위 정수, 재원 이름에 괄호가 있어도 읽음', () => {
+  for (const bad of [-500, 1500.5]) {
+    assert.throws(() => L.changeRequest([], [LINES[0], LINES[1], { ...LINES[2], 변경예산: bad }], '2026-12-08', ''), /회의비/);
+  }
+  const t = '       - 사업비 : (국비(산업부)) 60백만원, (시비) 40백만원';
+  assert.deepEqual(plain(L.fundsFromText(t)), { '국비(산업부)': 60000000, 시비: 40000000 });
+  assert.equal(L.fundText(t, { '국비(산업부)': 65000000, 시비: 40000000 }, 105000000), '       - 사업비 : (국비(산업부)) 65백만원, (시비) 40백만원');
 });
 
 test('예산변경 이력 표 ↔ 줄', () => {
