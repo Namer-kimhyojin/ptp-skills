@@ -23,6 +23,10 @@ function onOpen() {
     .addItem('증빙 올리기(선택한 행)', 'attachEvidence')
     .addItem('점검', 'runChecksMenu')
     .addItem('증빙 정리', 'tidyEvidenceMenu')
+    .addSeparator()
+    .addItem('예산변경 요청 기록', 'requestChangeMenu')
+    .addItem('예산변경 승인 반영', 'approveChangeMenu')
+    .addItem('예산변경 반려', 'rejectChangeMenu')
     .addToUi();
 }
 
@@ -544,4 +548,132 @@ function tidy_() {
   plan.orphans.forEach(function (id) { apply(byId[id], [EVIDENCE_ROOT, UNREGISTERED], byId[id].name); });
   logTidy_(log);
   return { moved: ok, failed: fail };
+}
+
+// ---------- 예산변경(요청 기록 · 승인 반영 · 반려) ----------
+// 이력 = '예산변경이력' 시트(lib.js CHANGE_HEAD). 승인 = 집행현황 예산액(E) ← 변경 후, 예산변경(안)(M) 비움.
+var STATUS_SHEET = '집행현황';
+var CHANGE_SHEET = '예산변경이력';
+
+function ask_(title, msg) {
+  var ui = SpreadsheetApp.getUi();
+  var r = ui.prompt(title, msg, ui.ButtonSet.OK_CANCEL);
+  return r.getSelectedButton() === ui.Button.OK ? String(r.getResponseText()).trim() : null;
+}
+
+function locked_(fn) {
+  var lock = LockService.getDocumentLock();
+  if (!lock.tryLock(30000)) throw new Error(LOCK_MSG);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+function today_() {
+  return Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd');
+}
+
+/** 집행현황 세세목 줄(C열 = 비목표 세세목) → {sheet, lines, text(사업비 문구), textRow} */
+function statusLines_() {
+  var sh = ss_().getSheetByName(STATUS_SHEET);
+  if (!sh) throw new Error("'" + STATUS_SHEET + "' 시트가 없습니다");
+  var bm = {};
+  readConfig_().cats.forEach(function (c) { bm[c.세세목] = c.비목; });
+  var vals = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), 15).getValues();
+  var out = { sheet: sh, lines: [], text: '', textRow: 0 }, seen = {};
+  vals.forEach(function (v, i) {
+    if (!out.textRow && typeof v[0] === 'string' && /사업비\s*:/.test(v[0])) { out.text = v[0]; out.textRow = i + 1; }
+    var name = String(v[2]);
+    if (Object.prototype.hasOwnProperty.call(bm, name) && !seen[name] && isNum(v[4])) {
+      seen[name] = true;
+      out.lines.push({ 비목: bm[name], 세세목: name, 예산: v[4], 변경예산: isNum(v[12]) ? v[12] : null, row: i + 1 });
+    }
+  });
+  return out;
+}
+
+function readHistory_() {
+  var sh = ss_().getSheetByName(CHANGE_SHEET);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return readHistory(sh.getRange(1, 1, sh.getLastRow(), CHANGE_HEAD.length).getValues());
+}
+
+function writeHistory_(hist) {
+  var sh = writeSheet_(CHANGE_SHEET, historyGrid(hist));
+  if (hist.length) sh.getRange(2, 9, hist.length, 3).setNumberFormat('#,##0');
+}
+
+/** 요약 시트 재원 표('재원 | 예산' 머리글 아래)의 예산 칸을 고친다. */
+function setSummaryFunds_(funds) {
+  var sh = ss_().getSheetByName(SUMMARY);
+  if (!sh) return;
+  var vals = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), 2).getValues();
+  var head = -1;
+  vals.forEach(function (v, i) { if (head < 0 && v[0] === '재원' && v[1] === '예산') head = i; });
+  if (head < 0) return;
+  for (var i = head + 1; i < vals.length && !blank(vals[i][0]); i++) {
+    if (Object.prototype.hasOwnProperty.call(funds, vals[i][0])) sh.getRange(i + 1, 2).setValue(funds[vals[i][0]]);
+  }
+}
+
+function requestChangeMenu() {
+  var reason = ask_('예산변경 요청 기록', '집행현황 예산변경(안) 열에 적은 금액을 요청으로 기록합니다.\n변경 사유(예: 행사 축소에 따른 비목 조정)');
+  if (reason === null) return null;
+  return locked_(function () {
+    var st = statusLines_();
+    var r = changeRequest(readHistory_(), st.lines, today_(), reason);
+    writeHistory_(r.hist);
+    SpreadsheetApp.getUi().alert(r.차수 + '차 예산변경 요청을 기록했습니다(세세목 ' + r.want.length + '개). 승인되면 [예산변경 승인 반영]');
+    return { 차수: r.차수, 세세목: r.want.length };
+  });
+}
+
+function approveChangeMenu() {
+  var day = ask_('예산변경 승인 반영', '승인일(예: 2026-12-20)');
+  if (day === null) return null;
+  if (!isoDate(day)) throw new Error('승인일은 YYYY-MM-DD 로 적어 주세요 (' + day + ')');
+  var doc = ask_('예산변경 승인 반영', '승인 문서번호(없으면 빈칸으로 확인)');
+  if (doc === null) return null;
+  var st = statusLines_();
+  var p = changeApprove(readHistory_(), st.lines);
+  var funds = fundsFromText(st.text), given = null;
+  if (p.after !== p.before && Object.keys(funds).length > 1) {
+    given = {};
+    var keys = Object.keys(funds);
+    for (var i = 0; i < keys.length; i++) {
+      var a = ask_('재원별 금액', '총액이 ' + money(p.before) + '원 → ' + money(p.after) + '원으로 바뀝니다.\n' + keys[i] + ' 금액(원)');
+      if (a === null) return null;
+      var v = Number(String(a).replace(/[,\s원]/g, ''));
+      if (!isNum(v) || v < 0 || v !== Math.round(v)) throw new Error(keys[i] + ' 금액은 원 단위 숫자로 적어 주세요 (' + a + ')');
+      given[keys[i]] = v;
+    }
+  }
+  var nf = planFunds(funds, p.before, p.after, given);
+  return locked_(function () {
+    var s2 = statusLines_(), h2 = readHistory_(), p2 = changeApprove(h2, s2.lines); // 잠금 안에서 다시 읽는다
+    if (p2.차수 !== p.차수 || p2.after !== p.after) throw new Error('그 사이 집행현황이 바뀌었습니다. 다시 실행해 주세요');
+    s2.lines.forEach(function (x) {
+      if (!Object.prototype.hasOwnProperty.call(p2.asked, x.세세목)) return;
+      s2.sheet.getRange(x.row, 5).setValue(p2.asked[x.세세목]);
+      s2.sheet.getRange(x.row, 13).setValue('');
+    });
+    if (nf !== null) {
+      if (s2.textRow) s2.sheet.getRange(s2.textRow, 1).setValue(fundText(s2.text, nf, p2.after));
+      setSummaryFunds_(nf);
+    }
+    writeHistory_(markChange(h2, p2.차수, { 상태: '승인', 승인일: day, 문서번호: doc || null }));
+    SpreadsheetApp.getUi().alert(p2.차수 + '차 예산변경을 반영했습니다(총액 ' + money(p2.before) + ' → ' + money(p2.after) + '원)');
+    return { 차수: p2.차수, before: p2.before, after: p2.after, 재원: nf };
+  });
+}
+
+function rejectChangeMenu() {
+  var reason = ask_('예산변경 반려', '반려 사유(없으면 빈칸으로 확인)');
+  if (reason === null) return null;
+  return locked_(function () {
+    var st = statusLines_();
+    var j = changeReject(readHistory_(), reason);
+    st.lines.forEach(function (x) { if (j.names.indexOf(x.세세목) >= 0) st.sheet.getRange(x.row, 13).setValue(''); });
+    writeHistory_(j.hist);
+    SpreadsheetApp.getUi().alert(j.차수 + '차 예산변경 요청을 반려로 기록했습니다(예산액은 그대로)');
+    return { 차수: j.차수, 세세목: j.names.length };
+  });
 }
