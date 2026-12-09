@@ -18,6 +18,8 @@
 글꼴은 무료 웹폰트(프리텐다드 기본, SUIT·G마켓 산스·페이퍼로지·본고딕·명조·IBM Plex)를 쓰고, 인터넷이 없으면 맑은 고딕으로 보인다.
 `examples/charts-demo.html`은 Chart.js 차트 12종 예시다(인터넷 연결 필요, 없으면 표로 표시).
 `examples/echarts-qr-demo.html`은 ECharts 차트(생키·게이지·트리맵·히트맵·깔때기·관계도)와 QR 코드 예시다(차트는 인터넷 연결 필요, QR 코드는 인터넷 없이도 그려짐).
+`examples/motion-demo.html`은 대본에서 연출을 자동으로 붙인 모션 예시다(12쪽, 수치는 가상). 대본은 `examples/motion-demo-script.md`.
+`examples/style-gallery.html`은 getdesign.md 스타일 85종을 한눈에 보는 갤러리다(검색·성격별 보기, 수치는 가상, 글꼴은 인터넷 연결 필요).
 `examples/layout-catalog.html`은 표지 3종(기본형·간결형·띠형), 목차 쪽, 추가 쪽 유형(P~Z), 밀도 단계 표시 예시다(수치는 가상).
 
 ## 구성
@@ -25,6 +27,11 @@
 - assets/: 재단 CI 로고(가로형 한글·한영·영문 약식, 세로형 한영 공식, 심볼, 각 흰색판). 압축을 풀 때 SKILL.md와 같은 폴더 구조를 유지해야 로고가 들어간다. assets/vendor/qrcode.js는 QR 코드 도구(qrcode-generator, MIT)
 - assets/extras/: 디자인 언어 CSS 팩(languages.css, 7종), 모션 키트(motion-kit.css·js: 개체 연출·격자 재배치·이어지는 쪽 전환·빠르기), 장면 부품(scenes.css: 비교·계단 길·화면 모형·터미널·대화·문서 해부·순환·버전·게시판 등), 스토리 키트(story-kit.js: 컨셉 카드·이야기 역할·`?plan` 기획 점검), 발표 스크립트·발표자 도구(presenter.js), 배경 루프(bg-loop.css·js: 연결망·별 비행·물결선·궤도·빛 먼지·원근 격자·데이터 흐름·파문·오로라·코드 비·빛망울 11종, 효과 전체는 examples/bg-loop-gallery.html), 표지 배경 효과 모음(cover-motifs, 보관용)
 - references/: 기획 사전(planning.md: 컨셉 카드·이야기 곡선·기획 설계표·구성 원리·색 역할·모티프·움직임 동사), 장면 부품(scenes.md), 발표 스크립트와 발표자 도구(presenter.md), 디자인 언어 카탈로그(design-languages.md), 모션 사전(motion.md). 디자인 언어·기획 규칙은 noneppt 포트폴리오·prompt-motion·lewislulu/html-ppt-skill(MIT)·zarazhangrui/frontend-slides를 참고해 이 스킬에 맞게 새로 썼다
+- assets/styles/: getdesign.md 스타일 85종(themes.json), 공통 CSS(style-layer.css), 변환 기준표(curation.tsv), 원본 라이선스(MIT)
+- assets/motion/: 모션 엔진(motion.js·motion.css)
+- scripts/deck_motion.py: 모션 넣기·빼기 도구
+- scripts/deck_direct.py: 대본을 읽어 쪽·개체에 연출을 자동으로 붙이는 도구
+- scripts/deck_style.py: 스타일 찾기·입히기·변환 도구(Python 표준 기능만 사용)
 - examples/: 샘플 덱(5쪽, 간결형 표지)과 쪽 유형 예시(15쪽, 표지 3종·목차·P~Z), 디자인 시안 예시(3안), 발표 효과 예시, Chart.js 차트 예시, ECharts·QR 코드 예시
 
 ## 요청 양식 (복사해서 쓰기)
