@@ -151,6 +151,13 @@ test('레이저 포인터는 보기·발표 모두에서 켜지고 궤적은 부
   assert.ok(js.includes('quadraticCurveTo') && js.includes('shadowBlur'), '꺾임 없이 곡선으로 잇고 번지듯 사라짐');
 });
 
+test('레이저 궤적 캔버스는 화면 크기로 표시된다(화면 배율 125%·150%에서도 마우스 위치에 그려짐)', () => {
+  // trDraw는 캔버스를 innerWidth×devicePixelRatio 화소로 만든다. CSS 크기가 없으면 캔버스가 그 화소 수만큼 CSS px로 늘어나 궤적이 배율만큼 바깥에 그려진다.
+  const css = read('assets/deck.css');
+  const rule = css.match(/#trail\{[^}]*\}/)?.[0] || '';
+  assert.ok(rule.includes('width:100vw') && rule.includes('height:100vh'), '#trail에 화면 크기 지정');
+});
+
 test('개체 효과와 쪽 전환은 따로 여는 창이다', () => {
   for (const id of ['id="fxbtn"', 'id="trbtn"', 'id="fxpop"', 'id="trpop"', '1번째 넘김', '모든 쪽에 적용']) assert.ok(skill.includes(id), id);
   assert.ok(!skill.includes('<select id="anim"') && !skill.includes('<select id="trans"'), '한 막대에 섞인 선택 상자는 없어야 합니다');
