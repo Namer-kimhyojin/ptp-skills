@@ -202,6 +202,15 @@ main.v-center{display:flex;flex-direction:column;justify-content:center}main.v-s
 .div-body{flex:1;padding:0 18mm}.div-body>span{font-size:max(9pt,calc(15pt*var(--k,1)));font-weight:700;color:var(--slate)}.divider h2{margin:8px 0 20px;font-size:max(9pt,calc(40pt*var(--k,1)));color:var(--blue)}.div-body ul{margin:0;padding-left:22px;font-size:max(9pt,calc(17pt*var(--k,1)));line-height:1.85}
 .statement{display:flex;flex-direction:column;justify-content:center;height:100%;padding:0 5%}
 .statement blockquote{margin:0;padding-left:28px;border-left:8px solid var(--blue);font-size:max(9pt,calc(31pt*var(--k,1)));line-height:1.45;font-weight:800;letter-spacing:-.6px}.statement blockquote em{font-style:normal;color:var(--blue)}.statement p{margin:22px 0 0 36px;font-size:max(9pt,calc(16pt*var(--k,1)));color:var(--muted)}
+/* 무대 쪽(stage): 머리글·카드 없이 큰 숫자 하나·낱말 하나가 주인공. 위계는 크기·굵기·색·여백으로만(테두리·채운 상자 없음) */
+.sheet.stage{justify-content:center;padding:16mm 24mm 18mm}.sheet.stage>*{max-width:100%}
+.stage-kicker{display:block;font-size:max(9pt,calc(15pt*var(--k,1)));font-weight:700;line-height:1.3;color:var(--slate)}
+.stage-num{display:block;margin-top:1mm;font-family:var(--font-head);font-size:max(9pt,calc(150pt*var(--k,1)));line-height:.95;font-weight:800;letter-spacing:-.04em;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}.stage-num small{margin-left:.06em;font-size:.34em;font-weight:700;letter-spacing:-.02em}
+.stage-word{display:block;margin-top:2mm;font-family:var(--font-head);font-size:max(9pt,calc(64pt*var(--k,1)));line-height:1.14;font-weight:800;letter-spacing:-.035em;color:var(--ink)}.stage-word em{font-style:normal;color:var(--blue)}
+.stage-pair{display:flex;align-items:flex-end;gap:16mm;margin-top:2mm}.stage-pair>div{display:flex;flex-direction:column}.stage-pair strong{font-family:var(--font-head);font-size:max(9pt,calc(150pt*var(--r,1)*var(--k,1)));line-height:.95;font-weight:800;letter-spacing:-.04em;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}.stage-pair strong small{margin-left:.06em;font-size:.34em;font-weight:700}.stage-pair .mute strong{color:var(--slate);opacity:.55}.stage-pair span{margin-top:3mm;font-size:max(9pt,calc(14pt*var(--k,1)));font-weight:700;color:var(--slate)}
+.sheet.stage>h2{margin:8mm 0 0;max-width:82%;font-size:max(9pt,calc(25pt*var(--k,1)));line-height:1.38;font-weight:700;letter-spacing:-.4px;color:var(--ink)}.sheet.stage>h2 b,.sheet.stage>h2 em{font-style:normal;font-weight:800;color:var(--blue)}
+.stage-src{position:absolute;left:24mm;bottom:11mm;font-size:max(9pt,calc(10.5pt*var(--k,1)));color:var(--muted)}
+.sheet.stage.dark{background:var(--blue)}.sheet.stage.dark :is(.stage-num,.stage-word em,.stage-pair strong,h2,h2 b,h2 em){color:#fff}.sheet.stage.dark .stage-word{color:#ffffffa6}.sheet.stage.dark :is(.stage-kicker,.stage-src,.stage-pair span){color:#ffffffc7}.sheet.stage.dark .stage-pair .mute strong{color:#fff;opacity:.45}
 .press{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:22px;align-items:start}
 .clip{padding:16px 22px 20px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px #1523351a}.clip.lead{border-top:4px solid var(--blue)}
 .clip-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;padding:6px 0;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink);font-size:max(9pt,calc(13pt*var(--k,1)))}.clip-head b{font-size:max(9pt,calc(14.5pt*var(--k,1)))}.clip-head time{color:var(--muted);white-space:nowrap}
@@ -241,16 +250,16 @@ body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:no
 /* 밀도와 글자 크기: 쪽의 data-density(또는 #deck의 data-density)로 본문 글자 배율(--k)을 정한다. 머리글·바닥글은 쪽마다 같게 둔다.
  1 여유(크게·적게) 1.15 · 2 표준 1 · 3 상세 .88 · 4 밀집(작게·많이) .78. 제목(h2)은 덜 줄이고 덜 키운다. 9pt 아래로는 줄이지 않는다.
  세밀하게 바꿀 때는 쪽이나 #deck에 style="--k:1.05"처럼 직접 준다. */
-:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)){--k:1.15}
-:is(.sheet[data-density="3"],#deck[data-density="3"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)){--k:.88}
-:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)){--k:.78}
-:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page))>h2{--k:1.1}
-:is(.sheet[data-density="3"],#deck[data-density="3"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page))>h2{--k:.9}
-:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page))>h2{--k:.82}
-:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page))>h2{margin:2.5mm 0 4mm}
-:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)) td{padding-top:13px;padding-bottom:13px}
-:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)) td{padding-top:5px;padding-bottom:5px}
-:is(.cover,.thanks,.divider,.agenda-page),.sheet>header,.sheet>footer,.dens{--k:1}
+:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage)){--k:1.15}
+:is(.sheet[data-density="3"],#deck[data-density="3"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage)){--k:.88}
+:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage)){--k:.78}
+:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage))>h2{--k:1.1}
+:is(.sheet[data-density="3"],#deck[data-density="3"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage))>h2{--k:.9}
+:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage))>h2{--k:.82}
+:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage))>h2{margin:2.5mm 0 4mm}
+:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage)) td{padding-top:13px;padding-bottom:13px}
+:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage)) td{padding-top:5px;padding-bottom:5px}
+:is(.cover,.thanks,.divider,.agenda-page,.stage),.sheet>header,.sheet>footer,.dens{--k:1}
 /* 표지 장면(선택): .cover[data-scene="sea|rise|geo"] — 상징 하나를 담은 배경 그림 + 느린 움직임 하나. 그림은 JS가 넣는다(sceneInit). 감사 쪽에 같은 장면을 쓰면 멈춘 채로 보인다 */
 .cover[data-scene],.thanks[data-scene]{background:#fff}.sheet>.scene-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
 .cover[data-scene] .cover-top span{color:var(--slate)}
@@ -3355,12 +3364,12 @@ g.textContent='밀도 '+lv+' '+nm+' · 글자 '+pc+'% · '+ch+'자'+(over?' · �
 document.addEventListener('pointerup',()=>{if(editing)setTimeout(densUpdate,0)});document.addEventListener('keyup',()=>{if(editing)densUpdate()});
 /* 목차 쪽 항목: 누르면 그 쪽으로 */
 $('deck').addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.agenda a,.div-list a');if(!a||editing)return;e.preventDefault();e.stopPropagation();const m=/#p(\d+)/.exec(a.getAttribute('href')||'');if(m)show(+m[1]-1,true)},true);addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});$('pn').onclick=()=>toggleTool('pen');
-const lz=document.createElement('div');lz.id='laser';document.body.appendChild(lz);addEventListener('mousemove',e=>{lz.style.left=e.clientX+'px';lz.style.top=e.clientY+'px'});
+const lz=document.createElement('div');lz.id='laser';document.body.appendChild(lz);/* 마우스·터치·펜을 모두 따라간다. 로고·링크를 누른 채 끌어도 브라우저의 끌어 놓기가 포인터를 멈추지 않게 막는다 */['pointermove','pointerdown','mousemove'].forEach(t=>addEventListener(t,e=>{lz.style.left=e.clientX+'px';lz.style.top=e.clientY+'px'},{capture:true,passive:true}));addEventListener('dragstart',e=>{if(presenting)e.preventDefault()},true);
 /* 레이저 잔상: 포인터 모드(보기·발표)에서 누른 채 움직이면 붉은 궤적이 부드러운 곡선으로 따라오다 꼬리부터 가늘어지며 사라진다(쪽은 넘어가지 않음). 발표 중 포인터 모드의 쪽 넘김은 더블클릭(왼쪽 1/3 이전)과 키보드 */
 const tr=document.createElement('canvas');tr.id='trail';document.body.appendChild(tr);const tx=tr.getContext('2d'),to=document.createElement('canvas'),ox=to.getContext('2d');let trail=[],trOn=false,trRaf=0,trS=0;
 function trDraw(){const d=devicePixelRatio||1,cw=Math.round(innerWidth*d),ch=Math.round(innerHeight*d),L=650;if(tr.width!==cw||tr.height!==ch){tr.width=to.width=cw;tr.height=to.height=ch}tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,cw,ch);const now=performance.now();trail=trail.filter(p=>now-p.t<L);for(let i=0;i<trail.length;){let j=i;while(j<trail.length&&trail[j].s===trail[i].s)j++;const g=trail.slice(i,j);i=j;if(g.length<2)continue;ox.setTransform(1,0,0,1,0,0);ox.clearRect(0,0,cw,ch);ox.setTransform(d,0,0,d,0,0);ox.lineCap=ox.lineJoin='round';ox.strokeStyle='#ff2a1f';let s=g[0];for(let k=1;k<g.length;k++){const c=g[k],e=k<g.length-1?{x:(c.x+g[k+1].x)/2,y:(c.y+g[k+1].y)/2}:c;ox.lineWidth=.6+6*Math.max(0,1-(now-c.t)/L);ox.beginPath();ox.moveTo(s.x,s.y);ox.quadraticCurveTo(c.x,c.y,e.x,e.y);ox.stroke();s=e}const h=g[g.length-1],life=Math.max(0,1-Math.max(0,now-h.t-120)/(L-120));tx.globalAlpha=.85*life;tx.shadowColor='rgba(255,42,31,.55)';tx.shadowBlur=10*d;tx.drawImage(to,0,0);tx.globalAlpha=1;tx.shadowBlur=0}trRaf=trail.length?requestAnimationFrame(trDraw):0}
 document.addEventListener('pointerdown',e=>{if(tool!=='laser'||e.button!==0||inUI(e.target))return;trOn=true;trS++;trail.push({x:e.clientX,y:e.clientY,t:performance.now(),s:trS})},true);
-addEventListener('pointermove',e=>{if(!trOn)return;const l=trail[trail.length-1];let x=e.clientX,y=e.clientY;if(l&&l.s===trS){x=l.x+(x-l.x)*.55;y=l.y+(y-l.y)*.55;if(Math.hypot(x-l.x,y-l.y)<1.5)return}trail.push({x,y,t:performance.now(),s:trS});if(!trRaf)trRaf=requestAnimationFrame(trDraw)});addEventListener('pointerup',()=>{trOn=false});
+addEventListener('pointermove',e=>{if(!trOn)return;const l=trail[trail.length-1];let x=e.clientX,y=e.clientY;if(l&&l.s===trS){x=l.x+(x-l.x)*.55;y=l.y+(y-l.y)*.55;if(Math.hypot(x-l.x,y-l.y)<1.5)return}trail.push({x,y,t:performance.now(),s:trS});if(!trRaf)trRaf=requestAnimationFrame(trDraw)});['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{trOn=false}));
 $('deck').addEventListener('dblclick',e=>{if(!presenting||editing||tool!=='laser')return;show(current+(e.clientX<innerWidth/3?-1:1))});
 /* 펜: 쪽별 캔버스에 쪽 좌표 비율로 저장(창 크기가 바뀌어도 위치 유지, 인쇄 제외) */
 const strokes={},PEN={r:['#e11d1d',.0042],u:['#1a56db',.0042],y:['rgba(255,214,0,.42)',.022]};let pc='r',cs=null,csI=0;
@@ -3826,6 +3835,9 @@ function deckPlan(open){const S=sheets(),C=concept(),out=[],add=(i,m)=>out.push(
  if(beats.length&&beats[beats.length-1]&&beats[beats.length-1]!=='close')add(S.length-1,'마지막 쪽은 close(닫기)가 자연스럽습니다');
  const pk=beats.filter(b=>b==='peak').length;if(beats.some(Boolean)&&(pk<1||pk>2))add(-1,'정점(peak) 쪽은 1~2개가 알맞습니다(지금 '+pk+'개)');
  let run=1;S.forEach((s,i)=>{if(i&&sig(s)===sig(S[i-1])){run++;if(run===3)add(i,'같은 구성이 세 쪽 이어집니다 — 구성을 바꾸거나 쪽을 합친다')}else run=1});
+ const st=S.map(s=>s.matches('.stage')),ns=st.filter(Boolean).length;if(ns>3)add(-1,'무대 쪽이 '+ns+'쪽입니다 — 덱당 2~3쪽만(나머지는 근거 쪽으로)');
+ st.forEach((v,i)=>{if(!v)return;if(st[i-1])add(i,'무대 쪽이 이어집니다 — 사이에 근거 쪽을 둔다');const b=beats[i];if(BEAT[b]&&!['open','turn','peak','act','close'].includes(b))add(i,'무대 쪽은 열기·전환·정점·행동·닫기 쪽에 쓴다(지금 '+BEAT[b].n+')');
+  const hero=s=>s.querySelector('.stage-num,.stage-word,.stage-pair');if(!hero(S[i]))add(i,'무대 쪽에 주인공(.stage-num·.stage-word·.stage-pair)이 없습니다');if(S[i].querySelectorAll('.stage-num,.stage-word,.stage-pair').length>1)add(i,'무대 쪽의 주인공은 하나만')});
  S.forEach((s,i)=>{const h=s.querySelector('h2');if(h&&h.querySelectorAll('em').length>1)add(i,'제목 강조(em)는 한 곳만');
   const b=beats[i];if(b==='peak'&&!s.querySelector('[data-mo]')&&!s.dataset.transition)add(i,'정점 쪽에 연출(data-mo·전환)이 없습니다');
   const n=s.querySelector('.notes');if(document.querySelector('.sheet .notes')){if(!n)add(i,'발표 스크립트가 없습니다');else if(i<S.length-1&&n.querySelectorAll('p').length<2)add(i,'스크립트가 한 문단뿐입니다 — 다음 쪽으로 건너가는 문장을 끝에 둔다')}});
