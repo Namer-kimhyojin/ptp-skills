@@ -238,6 +238,8 @@ def clear(h, secs):
         for n in [s] + list(s.walk()):
             if 'data-dir' in n.a: ed.append((n.start, n.end, set_attrs(h, n, [], n.a['data-dir'].split() + ['data-dir'])))
     for a, b, r in sorted(ed, reverse=True): h = h[:a] + r + h[b:]
+    h = re.sub(r'<aside class="notes" data-by="deck_direct">.*?</aside>', '', h, flags=re.S)
+    h = re.sub(r'\n?<!--pv-->.*?<!--/pv-->\n?', '', h, flags=re.S)
     return re.sub(r'\n?<!--dir-->.*?<!--/dir-->\n?', '', h, flags=re.S)
 def mod(name):
     sp = importlib.util.spec_from_file_location(name, HERE / (name + '.py')); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
@@ -275,6 +277,16 @@ def apply(deck, script, notes=True, dry=False):
     for k in sorted(add, reverse=True):
         n, d = add[k]; h2 = h2[:n.start] + set_attrs(h2, n, list(d.items()) + [('data-dir', ' '.join(d))], [x for x in d if x in n.a]) + h2[n.end:]
     if notes:
+        # 발표자 도구(N, 듀얼 모니터)용 쪽별 스크립트: 사람이 쓴 aside.notes가 있는 쪽은 그대로 둔다
+        for sx, p in sorted(zip(sections(h2), pl['pages']), key=lambda t: -t[0].start):  # 속성을 붙인 뒤 위치를 다시 읽는다
+            lines = [c['say'] for c in p['cues'] if c['say'] and not c['say'].startswith('(')]
+            if not lines: continue
+            e = h2.find('</section>', sx.end)
+            if e < 0 or '<aside class="notes"' in h2[sx.end:e]: continue
+            h2 = h2[:e] + '<aside class="notes" data-by="deck_direct">' + ''.join('<p>%s</p>' % H.escape(t, quote=False) for t in lines) + '</aside>' + h2[e:]
+        if 'ptp-deck 선택: 발표 스크립트 · 발표자 도구' not in h2:
+            pv = (HERE.parent / 'assets' / 'extras' / 'presenter.js').read_text(encoding='utf-8')
+            j = h2.rindex('</body>'); h2 = h2[:j] + '\n<!--pv--><script>' + pv + '</script><!--/pv-->\n' + h2[j:]
         J = {'mood': pl['mood'], 'sec': sec, 'pages': [{'t': p['title'], 's': round(p['chars'] / CPM * 60), 'l': [[c['click'], c['say']] for c in p['cues']]} for p in pl['pages']]}
         j = h2.rindex('</body>'); h2 = h2[:j] + '\n<!--dir--><script type="application/json" id="deck-script">' + json.dumps(J, ensure_ascii=False).replace('<', '\\u003c') + '</script><!--/dir-->\n' + h2[j:]
     f.write_bytes(h2.encode('utf-8'))
