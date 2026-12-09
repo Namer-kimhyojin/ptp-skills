@@ -24,7 +24,7 @@ function thread(i){const s=wraps[i].firstElementChild;let t=s.querySelector(':sc
  else if((e=s.querySelector(':scope>header'))){const r=rel(e);set(r.x,r.y+r.h-3,Math.max(24,r.w*(i+1)/wraps.length),4)}
  else{t.remove();return null}return t}
 /* ----- 앞뒤 쪽에서 이어질 개체 찾기 ----- */
-const NUM='.metric strong,.outcome-num strong,.year-count strong,.target h3 strong,.total-band>b,.funnel .st strong,.target-band>strong,.trend-x b,.colchart b';
+const NUM='.stage-num,.stage-pair strong,.metric strong,.outcome-num strong,.year-count strong,.target h3 strong,.total-band>b,.funnel .st strong,.target-band>strong,.trend-x b,.colchart b';
 const tx=e=>(e.textContent||'').replace(/\s+/g,' ').trim(),digits=e=>{const m=tx(e).match(/\d[\d,.]*/);return m?m[0]:''};
 function uniq(root,sel,f){const m=new Map(),bad=new Set();root.querySelectorAll(sel).forEach(e=>{if(!e.offsetWidth||hidden(e))return;const k=f(e);if(!k)return;m.has(k)?bad.add(k):m.set(k,e)});bad.forEach(k=>m.delete(k));return m}
 function keysOf(w,m){const s=w.firstElementChild,o=new Map(),add=(k,e,c)=>{if(e&&e.offsetWidth&&!o.has(k))o.set(k,[e,c])};
@@ -46,8 +46,8 @@ function words(e,base){const h=e.innerHTML;splits.push([e,h]);let n=0;const walk
  const last=anims[anims.length-1];last&&last.finished.then(()=>{if(e.querySelector('.mo-w')){e.innerHTML=h;splits=splits.filter(x=>x[0]!==e)}}).catch(()=>{})}
 function enter(w,skip,mx,my,base){const s=w.firstElementChild,lv=level(),amp=lv==='calm'?.5:lv==='bold'?1.35:1,used=new Set(skip),busy=e=>hidden(e)||e.closest('[data-anim],[data-step]:not(.is-on)')||[...used].some(u=>u===e||u.contains(e)),free=q=>[...s.querySelectorAll(q)].filter(e=>e.offsetWidth&&!busy(e));
  const pan=(d,sc)=>'translate('+(mx*d*amp).toFixed(1)+'px,'+(my*d*amp+(mx||my?0:d*amp)).toFixed(1)+'px) scale('+sc+')';
- free(':scope>h2,.cover h1,.statement blockquote,.thanks-main h2,.divider h2').forEach(e=>{if(e.closest('.cover')||lv!=='calm')words(e,base);else an(e,[{opacity:0,transform:pan(26,1)},{opacity:1,transform:'none'}],{delay:base})});
- free('.cover-label,.cover-sub,.cover-top>*,.cover-bottom>*,.thanks-main>p,.div-body>span').forEach((e,i)=>an(e,[{opacity:0,transform:pan(18,1)},{opacity:1,transform:'none'}],{delay:base+160+60*i}));
+ free(':scope>h2,.cover h1,.statement blockquote,.stage-word,.thanks-main h2,.divider h2').forEach(e=>{if(e.closest('.cover')||lv!=='calm')words(e,base);else an(e,[{opacity:0,transform:pan(26,1)},{opacity:1,transform:'none'}],{delay:base})});
+ free('.cover-label,.cover-sub,.cover-top>*,.cover-bottom>*,.thanks-main>p,.div-body>span,.stage-kicker,.stage-pair span,.stage-src').forEach((e,i)=>an(e,[{opacity:0,transform:pan(18,1)},{opacity:1,transform:'none'}],{delay:base+160+60*i}));
  /* 카드·줄: 차례로 */
  const groups=['.metrics>*','.improve-grid>*','.summary-key','.summary-why>*','.outcomes>*','.options>*','.years>*','.closing-grid>*','.three-cols>*','.two-cols>*','.facts>*','.target-grid>*','.demand-inputs>*','.curriculum-result','.ba>*','.press>*','.agenda>a','.div-list>li','.timeline>*','.org-top','.org-row>*','.org-base','.milestones>*','.day-flow>*','.funnel>*','.experiment-grid>*','.side','.intro','.banner','.partners','.callout','.tour>*','.trend-x>*','.col-x>*','.qr-panel'];
  let n=0;free(groups.join(',')).forEach(e=>{if(e.parentElement.closest&&groups.some(g=>{const p=e.parentElement.closest(g.replace(/>\*$/,''));return false}))return;an(e,[{opacity:0,transform:pan(54,.97)},{opacity:1,transform:'none'}],{delay:base+140+68*Math.min(n++,9)})});
@@ -62,7 +62,7 @@ function enter(w,skip,mx,my,base){const s=w.firstElementChild,lv=level(),amp=lv=
  free('.org-line').forEach(e=>an(e,[{transform:'scaleY(0)',transformOrigin:'top'},{transform:'none',transformOrigin:'top'}],{delay:base+200,duration:400}));
  free('.curriculum-simple .demand-arrow,.ba>b,.milestones i').forEach((e,i)=>an(e,[{opacity:0,transform:'translateX(-22px)'},{opacity:1,transform:'none'}],{delay:base+360+80*i}));
  free('figure img,.cjs,.ec').forEach(e=>an(e,[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],{delay:base+200,duration:820}));
- if(!s.querySelector('[data-count]'))free('.metric strong,.outcome-num strong,.year-count strong').slice(0,3).forEach(e=>setTimeout(()=>presenting&&wraps[current]===w&&countUp(e),base+160));}
+ if(!s.querySelector('[data-count]'))free('.stage-num,.stage-pair strong,.metric strong,.outcome-num strong,.year-count strong').slice(0,3).forEach(e=>setTimeout(()=>presenting&&wraps[current]===w&&countUp(e),base+160));}
 const resetNums=()=>document.querySelectorAll(NUM).forEach(e=>{if(e._fin===undefined)return;cancelAnimationFrame(e._raf);const t=[...e.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.textContent));if(t)t.textContent=e._fin});
 /* ----- 장면 전환 ----- */
 const _show=show,_animIn=animIn,_fxEnter=fxEnter,_stepGo=stepGo,_setPresent=setPresent,_fit=fit,_clean=cleanHtml;
