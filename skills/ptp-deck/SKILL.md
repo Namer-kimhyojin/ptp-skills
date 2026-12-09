@@ -842,7 +842,10 @@ def logo(name): return 'data:image/png;base64,'+base64.b64encode((SKILL_DIR/'ass
 - **기본(필수):** `<head>`의 `<title>` 바로 뒤에 프리텐다드 링크를 넣는다(필요한 글자만 내려받는 방식이라 가볍다).
   ```html
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
   ```
+- **코드·명령어 글씨(`--font-mono`):** `code`·`kbd`·`pre`와 코드 장면은 `var(--font-mono)`(영문 Consolas, 한글 본고딕 Noto Sans KR, 없으면 맑은 고딕)로 쓴다. `font-family:Consolas,monospace`처럼 한글 서체 없이 쓰지 않는다. Consolas에 한글이 없어 코드 속 한글이 브라우저 기본 고정폭 서체인 굴림체로 보인다. 덱 단위 CSS에서 고정폭 글씨를 새로 만들 때도 `var(--font-mono)`를 쓴다.
 - **Google 글꼴(본고딕·명조·IBM Plex를 쓸 때):** 그 조합의 `family=`만 넣는다.
   ```html
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -954,15 +957,15 @@ pathlib.Path('deck.html').write_text(html,encoding='utf-8')
 ### CSS (`assets/deck.css`와 같음 — 코드 실행이 안 될 때만 옮겨 적는다)
 
 ```css
-:root{--k:1;--accent:#F5821E;--accent-ink:#B85A06;--font:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
+:root{--k:1;--accent:#F5821E;--accent-ink:#B85A06;--font:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--font-mono:Consolas,"D2Coding","Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",monospace;--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:#e8edf3;color:var(--ink);font-family:var(--font);font-size:max(9pt,calc(15pt*var(--k,1)));font-weight:400;line-height:1.5;word-break:keep-all}
-button,a{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer}
+button,a{font:inherit}code,kbd,pre,samp{font-family:var(--font-mono)}a{color:inherit;text-decoration:none}button{cursor:pointer}
 .toolbar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);font-size:max(9pt,calc(12.5pt*var(--k,1)))}
 .toolbar .grp{display:flex;align-items:center;gap:2px}.toolbar .sep{width:1px;height:22px;margin:0 6px;background:var(--line)}
 .toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:#2b3a4f;white-space:nowrap}.toolbar button:hover{background:#eef3f9}.toolbar button.ic{width:36px;padding:0;font-weight:700}
 .toolbar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.toolbar .i-play path{fill:currentColor}.toolbar .counter{min-width:76px;font-weight:700;color:var(--blue);background:var(--pale)}
-.toolbar .primary{margin-left:8px;padding:0 18px;background:var(--blue);color:#fff;font-weight:700}.toolbar .primary:hover{background:var(--blue);filter:brightness(.88)}.toolbar .i-stop{display:none}body.present .toolbar .i-play{display:none}body.present .toolbar .i-stop{display:inline}
+.toolbar .primary{margin-left:8px;padding:0 18px;background:var(--blue);color:#fff;font-weight:700}.toolbar .primary:hover{background:var(--red);filter:none}.toolbar .i-stop{display:none}body.present .toolbar .i-play{display:none}body.present .toolbar .i-stop{display:inline}
 .toolbar button.on{background:#e6effa;color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}body.editing .toolbar .tools,body.editing .toolbar .sep-t{display:none}
 #deck{padding:14px 16px 45px}.sheet-wrap{width:var(--sw);height:var(--sh);margin:0 auto 16px;position:relative;scroll-snap-align:start;scroll-margin-top:calc(var(--tbh,56px) + 14px)}html{scroll-snap-type:y mandatory}body.present,body.editing{scroll-snap-type:none}html:has(body.editing){scroll-snap-type:none}
 .sheet{position:absolute;top:0;left:0;width:var(--sw);height:var(--sh);padding:12mm 14mm 10mm;background:#fff;display:flex;flex-direction:column;transform-origin:top left;box-shadow:0 4px 20px #15233518;overflow:hidden;border-top:2mm solid var(--blue);isolation:isolate}

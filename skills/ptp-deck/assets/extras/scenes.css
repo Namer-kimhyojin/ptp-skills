@@ -4,7 +4,7 @@
 .sheet{--sc-ink:var(--ink,#1b2433);--sc-sub:var(--muted,#5b6577);--sc-line:var(--line-card,#c9d9e9);--sc-card:#fff;--sc-soft:var(--pale,#edf4fb)}
 .lg-cine{--sc-ink:#fff;--sc-sub:#c9cfdf;--sc-line:#ffffff2e;--sc-card:#ffffff0d;--sc-soft:#ffffff12}
 .sheet .notes{display:none!important}
-.sc-mono,.sc-term,.sc-code,.sc-app .field{font-family:Consolas,'D2Coding',ui-monospace,monospace;letter-spacing:0}
+.sc-mono,.sc-term,.sc-code,.sc-app .field{font-family:var(--font-mono);letter-spacing:0}
 
 /* --- 1. 같은 요청 두 결과 sc-vs : 왼쪽 ✕(없을 때) · 오른쪽 ✓(있을 때) --- */
 .sc-vs{display:grid;grid-template-columns:1fr 1fr;gap:9mm;width:100%}
@@ -41,7 +41,7 @@
 .sc-app .field{display:flex;align-items:center;justify-content:space-between;gap:4mm;padding:3mm 3mm 3mm 5mm;border:1.5px solid #1b2433;border-radius:10px;font-size:13.5pt}
 .sc-app .field .btn{padding:1.6mm 5mm;border-radius:7px;background:#1b2433;color:#fff;font-family:var(--font);font-size:12pt;font-weight:700}
 .sc-app .list{display:flex;flex-direction:column;gap:2mm}
-.sc-app .list>div{display:flex;align-items:baseline;gap:4mm;padding:2.6mm 4mm;border-radius:9px;border:1px solid #0000001a;color:#5b6577}.sc-app .list b{min-width:28mm;font-family:Consolas,ui-monospace,monospace;color:#1b2433}
+.sc-app .list>div{display:flex;align-items:baseline;gap:4mm;padding:2.6mm 4mm;border-radius:9px;border:1px solid #0000001a;color:#5b6577}.sc-app .list b{min-width:28mm;font-family:var(--font-mono);color:#1b2433}
 .sc-app .list .pick{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent),#fff 88%);color:#1b2433}
 
 /* --- 4. 터미널 모형 sc-term : .top(창 제목) · .c # 설명 · .p > 명령 · .ok ✓ 결과 --- */
@@ -62,7 +62,7 @@
 .sc-chat .who{align-self:flex-start;margin-bottom:-2mm;font-size:11.5pt;font-weight:800;color:#5b6577}
 .sc-chat .input{margin-top:.5mm;padding:2.4mm 5mm;border-radius:12px;background:#fff;border:1px solid #0000001f;color:#9aa3b3;font-size:12.5pt}
 .sc-chat ol{margin:1.5mm 0 0;padding-left:6mm}
-.sc-chat code,.sc-vs code{font-family:Consolas,ui-monospace,monospace;font-size:.92em;letter-spacing:0}
+.sc-chat code,.sc-vs code{font-family:var(--font-mono);font-size:.92em;letter-spacing:0}
 
 /* --- 6. 글 해부 sc-anno : 코드·문서 한 장을 구역(data-n)으로 칠하고 오른쪽에 같은 번호 설명 --- */
 .sc-anno{display:grid;grid-template-columns:1.25fr 1fr;gap:10mm;align-items:center;width:100%}
@@ -90,14 +90,14 @@
 .sc-loop .n{left:50%;top:0;transform:translate(-50%,-30%)}.sc-loop .s{left:50%;bottom:0;transform:translate(-50%,30%)}
 .sc-loop .e,.sc-loop .w{top:50%;width:calc(var(--d,104mm) * .33)}.sc-loop .e{right:0;transform:translateY(-50%);text-align:left}.sc-loop .w{left:0;transform:translateY(-50%);text-align:right}
 .sc-loop .mid{position:absolute;left:50%;top:50%;width:calc(var(--d,104mm) * .44);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;text-align:center}
-.sc-loop .mid small{font-family:Consolas,ui-monospace,monospace;font-size:11.5pt;color:var(--accent)}.sc-loop .mid strong{margin-top:1.5mm;font-family:var(--font-head);font-size:19pt;line-height:1.25;color:var(--sc-ink)}
+.sc-loop .mid small{font-family:var(--font-mono);font-size:11.5pt;color:var(--accent)}.sc-loop .mid strong{margin-top:1.5mm;font-family:var(--font-head);font-size:19pt;line-height:1.25;color:var(--sc-ink)}
 
 /* --- 8. 버전 이력 sc-ver : 왼쪽에서 오른쪽으로 자라는 기록, 지금(.now)만 진하게 --- */
 .sc-ver{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:0;width:100%}
 .sc-ver>div{position:relative;padding:10mm 7mm 0 0;border-top:2px solid var(--sc-line)}
 .sc-ver>div::before{content:"";position:absolute;left:0;top:-2.4mm;width:4.4mm;height:4.4mm;border-radius:50%;background:var(--sc-line)}
 .sc-ver>div.now{border-top-color:var(--accent)}.sc-ver>div.now::before{background:var(--accent);box-shadow:0 0 0 2mm color-mix(in srgb,var(--accent),transparent 75%)}
-.sc-ver b{display:inline-block;padding:1mm 4mm;border-radius:999px;border:1.5px solid var(--sc-line);font-family:Consolas,ui-monospace,monospace;font-size:14pt;color:var(--sc-ink)}.sc-ver .now b{background:var(--accent);border-color:var(--accent);color:var(--blue)}
+.sc-ver b{display:inline-block;padding:1mm 4mm;border-radius:999px;border:1.5px solid var(--sc-line);font-family:var(--font-mono);font-size:14pt;color:var(--sc-ink)}.sc-ver .now b{background:var(--accent);border-color:var(--accent);color:var(--blue)}
 .sc-ver strong{display:block;margin-top:5mm;font-size:18pt;line-height:1.35;color:var(--sc-ink)}
 .sc-ver p{margin:2.5mm 0 0;font-size:13.5pt;line-height:1.5;color:var(--sc-sub)}
 .sc-ver>div:not(.now){opacity:.72}
@@ -145,7 +145,7 @@
 .sc-num{display:flex;flex-direction:column;gap:4.5mm;margin:0;padding:0;list-style:none;counter-reset:scn}
 .sc-num li{counter-increment:scn;position:relative;padding-left:13mm;font-size:16pt;line-height:1.45;color:var(--sc-ink)}
 .sc-num li::before{content:counter(scn,decimal-leading-zero);position:absolute;left:0;top:.08em;font-family:var(--font-head);font-size:15pt;font-weight:800;color:var(--accent)}
-.sc-num small{display:block;margin-top:1mm;font-size:13pt;color:var(--sc-sub)}.sc-num code{font-family:Consolas,ui-monospace,monospace;font-size:.88em;letter-spacing:0;padding:.3mm 2mm;border-radius:5px;background:var(--sc-soft)}
+.sc-num small{display:block;margin-top:1mm;font-size:13pt;color:var(--sc-sub)}.sc-num code{font-family:var(--font-mono);font-size:.88em;letter-spacing:0;padding:.3mm 2mm;border-radius:5px;background:var(--sc-soft)}
 .sc-num li.key{color:var(--accent)}
 
 @media print{.sc-app,.sc-term,.sc-chat,.sc-code,.sc-vs .yes,.sc-evo .key,.sc-ways .key{box-shadow:none}}

@@ -191,7 +191,18 @@ test('목차·진행 막대는 디자인 언어의 표지·간지·섹션 표시
 
 test('파란 주 버튼은 마우스를 올려도 흐려지지 않고, 편집 막대는 한 줄로 저장이 맨 오른쪽에 온다', () => {
   const css = read('assets/deck.css');
-  assert.ok(css.includes('.toolbar .primary:hover{background:var(--blue)'), '툴바 주 버튼 hover 배경');
+  assert.ok(css.includes('.toolbar .primary:hover{background:var(--red)'), '툴바 발표 시작 hover는 빨강');
   assert.ok(css.includes('.edit-bar .primary:hover{background:var(--blue)'), '편집 막대 저장 hover 배경');
   assert.ok(css.includes('.edit-bar{width:max-content;flex-wrap:nowrap}'), '편집 막대 한 줄');
+});
+
+test('코드·키 글씨는 한글 서체가 있는 고정폭 묶음을 써서 굴림체로 대체되지 않는다', () => {
+  const css = read('assets/deck.css');
+  assert.ok(/--font-mono:Consolas,[^;]*"Noto Sans KR"[^;]*,monospace;/.test(css), '--font-mono에 Noto Sans KR');
+  assert.ok(css.includes('code,kbd,pre,samp{font-family:var(--font-mono)}'), 'code·kbd·pre 기본 서체');
+  for (const f of ['assets/extras/languages.css', 'assets/extras/scenes.css', 'assets/extras/presenter.js', 'assets/extras/bg-loop.js']) {
+    const t = read(f);
+    assert.ok(!/Consolas,(?:'D2Coding',)?(?:ui-)?monospace|Consolas,monospace/.test(t), `${f}: 한글 서체 없는 고정폭 묶음`);
+  }
+  assert.ok(read('SKILL.md').includes('family=Noto+Sans+KR:wght@400;700'), '기본 글꼴 링크에 Noto Sans KR');
 });
