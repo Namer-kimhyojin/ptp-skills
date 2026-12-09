@@ -24,6 +24,9 @@ function deckPlan(open){const S=sheets(),C=concept(),out=[],add=(i,m)=>out.push(
  if(beats.length&&beats[beats.length-1]&&beats[beats.length-1]!=='close')add(S.length-1,'마지막 쪽은 close(닫기)가 자연스럽습니다');
  const pk=beats.filter(b=>b==='peak').length;if(beats.some(Boolean)&&(pk<1||pk>2))add(-1,'정점(peak) 쪽은 1~2개가 알맞습니다(지금 '+pk+'개)');
  let run=1;S.forEach((s,i)=>{if(i&&sig(s)===sig(S[i-1])){run++;if(run===3)add(i,'같은 구성이 세 쪽 이어집니다 — 구성을 바꾸거나 쪽을 합친다')}else run=1});
+ const st=S.map(s=>s.matches('.stage')),ns=st.filter(Boolean).length;if(ns>3)add(-1,'무대 쪽이 '+ns+'쪽입니다 — 덱당 2~3쪽만(나머지는 근거 쪽으로)');
+ st.forEach((v,i)=>{if(!v)return;if(st[i-1])add(i,'무대 쪽이 이어집니다 — 사이에 근거 쪽을 둔다');const b=beats[i];if(BEAT[b]&&!['open','turn','peak','act','close'].includes(b))add(i,'무대 쪽은 열기·전환·정점·행동·닫기 쪽에 쓴다(지금 '+BEAT[b].n+')');
+  const hero=s=>s.querySelector('.stage-num,.stage-word,.stage-pair');if(!hero(S[i]))add(i,'무대 쪽에 주인공(.stage-num·.stage-word·.stage-pair)이 없습니다');if(S[i].querySelectorAll('.stage-num,.stage-word,.stage-pair').length>1)add(i,'무대 쪽의 주인공은 하나만')});
  S.forEach((s,i)=>{const h=s.querySelector('h2');if(h&&h.querySelectorAll('em').length>1)add(i,'제목 강조(em)는 한 곳만');
   const b=beats[i];if(b==='peak'&&!s.querySelector('[data-mo]')&&!s.dataset.transition)add(i,'정점 쪽에 연출(data-mo·전환)이 없습니다');
   const n=s.querySelector('.notes');if(document.querySelector('.sheet .notes')){if(!n)add(i,'발표 스크립트가 없습니다');else if(i<S.length-1&&n.querySelectorAll('p').length<2)add(i,'스크립트가 한 문단뿐입니다 — 다음 쪽으로 건너가는 문장을 끝에 둔다')}});

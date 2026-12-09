@@ -72,10 +72,10 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 1. **발표 설계.** 발표 목적을 한 문장으로, 청중(역할·사전 지식·궁금해할 것·결정 권한)과 핵심 메시지(청중이 기억할 것과 발표 후 판단·행동), 범위(대상 사업·지역·기관, 집계 기간·기준일, 비교 대상)를 정한다. 여러 목적이 섞이면 발표 직후 청중이 해야 할 판단·행동을 기준으로 하나를 고른다. 보여 주고 싶은 것을 나열하지 말고 청중이 얻고 싶은 결과에서 출발한다. 설득이 필요한 발표(기획·제안·협력·모집)는 아래 "설득형 발표의 여섯 요소"를 쪽 구성표에 대응시킨다. 이어서 `references/planning.md` 1의 **컨셉 카드**를 채운다. 컨셉 한 줄은 대비(이전 → 이후)나 여정(출발 → 도착)으로 쓴다(예: "매번 설명하는 AI에서, 우리 일을 아는 AI로 — 네 정거장의 여정").
 2. **자료 읽기와 사실 정리.** 첨부 파일을 형식에 맞는 방법으로 끝까지 읽고 "자료 정리와 수치 기준"에 따라 핵심 사실과 지표를 뽑는다. 숫자는 원문에서 다시 확인한다.
 3. **흐름과 쪽 구성표.** (모션·대본을 쓰면 "대본과 연출"대로 할 말부터 쓴다.) "발표 유형별 흐름"에서 흐름을 고르고, 섹션 3~4개(01~04)로 묶는다. 표지 형태·목차 여부를 정하고, 쪽마다 "결론 문장(h2) + 쪽 유형 + 밀도 단계"를 먼저 쓴 뒤, 제목만 이어 읽어도 발표가 되는지 확인한다. 쪽당 주장은 하나. 같은 표에 쪽마다 이야기 역할(`data-beat`: open·frame·turn·build·proof·peak·act·close), 색 역할, 모티프, 연출(동사 하나), 전환, 스크립트 요점을 적는다(`references/planning.md` 3 기획 설계표). `open` 하나로 열고 `close` 하나로 닫고, `peak`는 1~2쪽, 같은 구성은 두 쪽 연속까지.
-4. **디자인 시안.** 지정하지 않은 항목이 있으면 "디자인 시안"대로 **디자인 언어가 서로 다른** 3~4안(안마다 대표 쪽 3장)을 담은 시안 파일을 만들어 보여 주고, 사용자가 고르면 그 언어와 값으로 확정한다. 시안을 건너뛰는 경우는 "시작 전 확인 질문"을 본다.
+4. **디자인 시안.** 지정하지 않은 항목이 있으면 "디자인 시안"대로 **디자인 언어가 서로 다른** 3~4안(안마다 대표 쪽 3장)을 담은 시안 파일을 만들어 보여 주고, 사용자가 고르면 그 언어와 값으로 확정한다. 시안을 건너뛰는 경우는 "시작 전 확인 질문"을 본다. 확정 뒤 **섹션마다 대표 쪽 한 장**(정점·무대 쪽이 있으면 그 쪽)을 먼저 완성해 기준을 세우고 나머지 쪽을 같은 기준으로 만든다(`references/planning.md` 11).
 5. **HTML 작성.** 아래 "파일 구성"의 틀에 쪽을 채운다. 파일은 작업 폴더에 내용을 나타내는 영문 파일명(예 `site-visit-2026.html`)으로 저장한다. 긴 파일이므로 틀(head, 툴바, CSS, JS)을 먼저 쓰고 쪽을 나눠 추가해도 된다. 컨셉 카드를 `<head>`의 `<script type="application/json" id="deck-concept">`에, 쪽 역할을 `section.sheet`의 `data-beat`에, 모티프 개체에 `data-motif`를 넣는다. 발표형(말로 진행하는) 덱은 쪽마다 발표 스크립트를 `<aside class="notes">`로 함께 쓴다(`references/presenter.md`: 붙잡는 첫 문단 · 내용 · 다음 쪽으로 건너가는 끝 문장, 공식 행사의 교양 있는 구어체, 이름표 없이). 배포·보고서형처럼 읽는 자료이거나 사용자가 원하지 않으면 스크립트를 넣지 않는다.
 6. **넘침 검사.** "검수"의 스크립트를 실행해 넘친 쪽을 고친다. 넘침이 없을 때까지 반복한다. 겹침(`overlap`)과, 스토리 키트를 썼으면 `?plan` 점검(`deckPlan()`)도 `[]`가 되게 한다.
-7. **눈으로 확인과 원자료 대조.** 쪽별 화면 이미지를 실제 발표 순서로 보며 정렬·겹침·빈 쪽을 확인하고, 표시한 수치·날짜·명칭을 원자료와 다시 대조한다(검수 체크리스트).
+7. **눈으로 확인과 원자료 대조.** 쪽별 화면 이미지를 실제 발표 순서로 보며 정렬·겹침·빈 쪽을 확인하고, 연출·그래픽·움직임 세 가지 미적 점검(`references/planning.md` 11)을 하고, 표시한 수치·날짜·명칭을 원자료와 다시 대조한다(검수 체크리스트).
 8. **전달.** 완성한 `.html` 파일을 사용자에게 전달한다. 파일 전달 도구가 있으면 그것으로 보내고, 없으면 저장 경로를 알려 준다. 사용자가 PDF를 요청하거나 실행 환경에서 만들 수 있으면 PDF도 같이 만들고, 여러 형식이면 서로 같은 최종 내용인지 대조한다. 답변은 다음 순서로 짧게 쓴다.
    - 컨셉 한 줄(컨셉 카드의 `concept`)
    - 무엇을 어떤 유형·흐름으로 몇 쪽(예상 발표 시간)으로 만들었는지 한두 문장
@@ -356,7 +356,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 
 | 같은 무게의 항목 수 | 배치 | 유형 |
 |---|---|---|
-| 1개(핵심 문장·결론) | 한 덩어리 크게 | X, R |
+| 1개(핵심 문장·결론) | 한 덩어리 크게 | X, R, 무대 쪽 |
 | 2개 | 2단 비교 | G, H, V, `two-cols` |
 | 3개 | 3단 | D의 `three-cols`, M, L |
 | 4개 | 2×2 | C |
@@ -376,7 +376,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 - 색을 채운 강조 블록(`metric primary`, `summary-key`, `band`, `total-band`)은 쪽당 두 개까지. 초점이 여럿이면 아무것도 강조되지 않는다.
 - 같은 쪽의 카드는 크기·글자 크기·정렬을 맞춘다(격자 배치는 높이가 자동으로 맞는다).
 - 강조를 빨강으로 하지 않는다. 빨강은 진행 중·예상 상태 표시에만 쓴다. 글 속 강조는 굵게(`<b>`), 주색 글자(`<em>`은 표지·핵심 메시지에서), 연한 바탕 표시(`<mark>`) 중 하나만 쓰고 쪽당 두세 곳까지. 강조할 곳이 많으면 강조를 늘리지 말고 나머지를 덜어낸다(설명 줄이기, `note`로 내리기).
-- 색 면적은 흰 바탕·여백 6 : 주색(파랑) 3 : 강조색 1을 넘지 않게 본다. 파란 면이 쪽의 절반을 넘으면 강조 블록을 하나 줄인다(간지·띠형 표지 제외).
+- 색 면적은 흰 바탕·여백 6 : 주색(파랑) 3 : 강조색 1을 넘지 않게 본다. 파란 면이 쪽의 절반을 넘으면 강조 블록을 하나 줄인다(간지·띠형 표지·진한 무대 쪽 제외).
 
 **4. 여백 균형(채움률)**
 
@@ -405,6 +405,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 | 바뀌는 점 | V 전후 비교 |
 | 선택지 | S 대안 비교 |
 | 결론·요청 | R 핵심 요약, X 핵심 메시지 |
+| 정점의 숫자 하나·말 하나, 두 값의 크기 차이 | 무대 쪽(`stage`) |
 | 여러 조건의 정확한 대조 | 표 |
 | 현장·사례 | E 사진 |
 | 연혁·주요 이력 | N 일정표(6행 이하), L 연도별 카드(3개 이하) |
@@ -685,6 +686,23 @@ pts=[(round((i+.5)*1000/n),round(290-(v-lo)/(hi-lo)*250)) for i,v in enumerate(v
 <div class="statement"><blockquote>핵심 문장 앞부분<br><em>강조할 뒷부분</em></blockquote><p>뒷받침 한 줄</p></div>
 ```
 
+**무대 쪽** (`sheet stage`, 틀 없이) — 머리글·카드·표 없이 **큰 숫자 하나나 말 하나가 주인공**인 쪽. 발표의 정점·전환·열기·닫기에서 청중이 기억할 한 가지를 남긴다. 덱당 2~3쪽, 이어 붙이지 않는다(사이에 근거 쪽). 위계는 크기·굵기·색·여백으로만 만들고 테두리·채운 상자·아이콘을 넣지 않는다. h2는 다른 쪽처럼 결론 한 문장이다(목차·간지 목록·발표자 도구에 그대로 쓰인다). 주인공은 아래 셋 중 하나만.
+
+```html
+<!-- 숫자형: 숫자는 쉼표 포함 6자 이내(넘으면 단위를 키운다: 12,400,000원 → 1,240만 원) -->
+<div class="sheet-wrap"><section class="sheet stage" id="p7" data-beat="peak" aria-label="7쪽: 수료 261명으로 목표 넘어"><span class="stage-kicker">올해 수료 인원</span><strong class="stage-num">261<small>명</small></strong><h2>목표 240명보다 <b>21명</b> 더 수료</h2><span class="stage-src">2026. 11. 4. 기준 · 교육 운영 실적</span></section></div>
+<!-- 말형: 한 줄 10자 안팎, 두 줄까지 -->
+<div class="sheet-wrap"><section class="sheet stage dark" id="p11" data-beat="turn" aria-label="11쪽: 내년에는 정규 과정으로"><span class="stage-kicker">그래서 내년에는</span><strong class="stage-word">맞춤 과정을<br><em>정규 과정으로</em></strong><h2>3년 운영 실적을 근거로 상시 과정 전환</h2></section></div>
+<!-- 크기 비교형: 작은 쪽 --r = 작은 값 ÷ 큰 값(0.15보다 작으면 0.15). 글자 높이로 차이를 보인다 -->
+<div class="sheet-wrap"><section class="sheet stage" id="p9" data-beat="peak" aria-label="9쪽: 수료율 3년 만에 두 배"><span class="stage-kicker">참여자 중 수료까지 간 비율</span><div class="stage-pair"><div class="mute" style="--r:.49"><strong>45<small>%</small></strong><span>2023년</span></div><div><strong>93<small>%</small></strong><span>2026년</span></div></div><h2>수료율 <b>45% → 93%</b>, 3년 만에 두 배</h2><span class="stage-src">연도별 운영 결과 보고</span></section></div>
+```
+
+- `dark`는 주색 면 위에 흰 글자(전환·닫기에 한 번). 덱에 한 쪽만.
+- **시험:** 모션을 끈 화면(인쇄 미리보기)에서도 숫자·말 하나가 먼저 눈에 들어오고, 보통 쪽과 확연히 달라 보여야 한다. 상자·목록이 보이면 보통 쪽 유형으로 돌린다.
+- 모션을 쓰면 숫자는 올라가고(숫자형·크기 비교형) 말은 낱말씩 올라온다. 무대 쪽은 이미 커서 줌은 붙지 않고, 대본의 `강조`는 조명으로 바뀐다.
+- 넘침 검사의 채움률·밀도 측정에서 빠지고, 밀도 단계와 상관없이 같은 크기다. `?plan`이 무대 쪽 수(3쪽 초과)·연속·역할(open·turn·peak·act·close 밖)·주인공 개수를 점검한다.
+- 예시: `examples/stage-demo.html`(세 형태가 든 13쪽 덱, 대본 `examples/stage-demo-script.md`). 기획 방법은 `references/planning.md` 11.
+
 **Z. 언론 보도** — 보도 1~3건을 기사 스크랩처럼. 사용자가 준 기사(파일·본문·주소)만 쓴다. 언론사명·보도일·제목은 원문 그대로, 본문은 핵심 문장만 두세 줄 발췌하고 따옴표 안 글자를 고치지 않는다. 대표 기사 하나는 `lead`. 언론사 로고는 사용자가 준 파일만 쓰고 없으면 글자로 둔다. 기사 화면 캡처 이미지는 붙이지 않는다
 
 ```html
@@ -799,7 +817,7 @@ python scripts/deck_motion.py apply deck.html none
 | `data-portal` | 다음 쪽으로 갈 때 이 개체가 커져 다음 쪽이 된다 | 덱에 1~2곳 |
 | 쪽의 `data-transition` | `track`·`dolly`·`orbit`·`canvas`·`none` 중 그 쪽만 다른 카메라 | 덱에 1~2쪽 |
 
-발표 중 **Ctrl+클릭**은 누른 개체로 줌(다시 누르거나 Esc로 복귀), **O**는 전체 지도(쪽을 누르면 이동), **V**는 대본 창, **N**은 모션 켜기·끄기다. 대본이 있으면 이 속성들은 손으로 붙이지 않고 "대본과 연출"로 붙인다.
+발표 중 **Ctrl+클릭**은 누른 개체로 줌(다시 누르거나 Esc로 복귀), **O**는 전체 지도(쪽을 누르면 이동), **V**는 대본 창(창 하나로 볼 때), **N**은 발표자 도구(듀얼 모니터), **J**는 모션 켜기·끄기다. 대본이 있으면 이 속성들은 손으로 붙이지 않고 "대본과 연출"로 붙인다.
 
 **함께 쓰지 않는 것** — `data-fx`(자동 연출)는 모션이 대신하므로 넣지 않는다. `data-anim`은 그대로 되지만 쪽당 하나로 줄인다.
 
@@ -847,7 +865,7 @@ python scripts/deck_motion.py apply deck.html none
 
 **한도(분위기별, 도구가 지킨다)** — 쪽당 클릭 4~6번, 쪽당 줌 1~3번, 줌을 쓰는 쪽 25~50%, 다른 카메라 1~2쪽. 넘으면 줌은 조명으로, 클릭은 앞 클릭과 함께로 낮추고 연출표에 이유를 남긴다. 표지·목차·간지·감사 쪽은 자동 등장만 쓴다. 표의 줄은 감추지 않고 조명·줌만 쓴다.
 
-**대본 창** — 발표 중 **V**를 누르면 발표자용 새 창에 지금 할 말·다음 쪽·지난 시간이 나오고 클릭에 맞춰 넘어간다. 새 창이 전체 화면을 풀 수 있으니 발표 시작 전에 열어 두 번째 화면에 놓으라고 안내한다.
+**발표자 도구와 대본 창** — `apply`는 대본을 쪽마다 `aside.notes`로도 넣고 발표자 도구(`presenter.js`)를 함께 붙인다. 보조 모니터가 있으면 **N**(또는 툴바 '발표자 도구')으로 지금 쪽·다음 쪽·스크립트·시간을 보고, 사람이 이미 쓴 `aside.notes`는 그대로 둔다. 창 하나로 볼 때는 발표 중 **V**를 누르면 발표자용 새 창에 지금 할 말·다음 쪽·지난 시간이 나오고 클릭에 맞춰 넘어간다. 새 창이 전체 화면을 풀 수 있으니 발표 시작 전에 열어 두 번째 화면에 놓으라고 안내한다.
 
 **공개 범위** — 대본은 덱 파일 안에 들어간다. 외부 공유본이면 `--no-notes`로 붙이고, 대본·연출표 파일은 보내지 않는다. 대본을 걷어내려면 `deck_direct.py clear`.
 
@@ -1296,6 +1314,15 @@ main.v-center{display:flex;flex-direction:column;justify-content:center}main.v-s
 .div-body{flex:1;padding:0 18mm}.div-body>span{font-size:max(9pt,calc(15pt*var(--k,1)));font-weight:700;color:var(--slate)}.divider h2{margin:8px 0 20px;font-size:max(9pt,calc(40pt*var(--k,1)));color:var(--blue)}.div-body ul{margin:0;padding-left:22px;font-size:max(9pt,calc(17pt*var(--k,1)));line-height:1.85}
 .statement{display:flex;flex-direction:column;justify-content:center;height:100%;padding:0 5%}
 .statement blockquote{margin:0;padding-left:28px;border-left:8px solid var(--blue);font-size:max(9pt,calc(31pt*var(--k,1)));line-height:1.45;font-weight:800;letter-spacing:-.6px}.statement blockquote em{font-style:normal;color:var(--blue)}.statement p{margin:22px 0 0 36px;font-size:max(9pt,calc(16pt*var(--k,1)));color:var(--muted)}
+/* 무대 쪽(stage): 머리글·카드 없이 큰 숫자 하나·낱말 하나가 주인공. 위계는 크기·굵기·색·여백으로만(테두리·채운 상자 없음) */
+.sheet.stage{justify-content:center;padding:16mm 24mm 18mm}.sheet.stage>*{max-width:100%}
+.stage-kicker{display:block;font-size:max(9pt,calc(15pt*var(--k,1)));font-weight:700;line-height:1.3;color:var(--slate)}
+.stage-num{display:block;margin-top:1mm;font-family:var(--font-head);font-size:max(9pt,calc(150pt*var(--k,1)));line-height:.95;font-weight:800;letter-spacing:-.04em;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}.stage-num small{margin-left:.06em;font-size:.34em;font-weight:700;letter-spacing:-.02em}
+.stage-word{display:block;margin-top:2mm;font-family:var(--font-head);font-size:max(9pt,calc(64pt*var(--k,1)));line-height:1.14;font-weight:800;letter-spacing:-.035em;color:var(--ink)}.stage-word em{font-style:normal;color:var(--blue)}
+.stage-pair{display:flex;align-items:flex-end;gap:16mm;margin-top:2mm}.stage-pair>div{display:flex;flex-direction:column}.stage-pair strong{font-family:var(--font-head);font-size:max(9pt,calc(150pt*var(--r,1)*var(--k,1)));line-height:.95;font-weight:800;letter-spacing:-.04em;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}.stage-pair strong small{margin-left:.06em;font-size:.34em;font-weight:700}.stage-pair .mute strong{color:var(--slate);opacity:.55}.stage-pair span{margin-top:3mm;font-size:max(9pt,calc(14pt*var(--k,1)));font-weight:700;color:var(--slate)}
+.sheet.stage>h2{margin:8mm 0 0;max-width:82%;font-size:max(9pt,calc(25pt*var(--k,1)));line-height:1.38;font-weight:700;letter-spacing:-.4px;color:var(--ink)}.sheet.stage>h2 b,.sheet.stage>h2 em{font-style:normal;font-weight:800;color:var(--blue)}
+.stage-src{position:absolute;left:24mm;bottom:11mm;font-size:max(9pt,calc(10.5pt*var(--k,1)));color:var(--muted)}
+.sheet.stage.dark{background:var(--blue)}.sheet.stage.dark :is(.stage-num,.stage-word em,.stage-pair strong,h2,h2 b,h2 em){color:#fff}.sheet.stage.dark .stage-word{color:#ffffffa6}.sheet.stage.dark :is(.stage-kicker,.stage-src,.stage-pair span){color:#ffffffc7}.sheet.stage.dark .stage-pair .mute strong{color:#fff;opacity:.45}
 .press{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:22px;align-items:start}
 .clip{padding:16px 22px 20px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px #1523351a}.clip.lead{border-top:4px solid var(--blue)}
 .clip-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;padding:6px 0;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink);font-size:max(9pt,calc(13pt*var(--k,1)))}.clip-head b{font-size:max(9pt,calc(14.5pt*var(--k,1)))}.clip-head time{color:var(--muted);white-space:nowrap}
@@ -1335,16 +1362,16 @@ body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:no
 /* 밀도와 글자 크기: 쪽의 data-density(또는 #deck의 data-density)로 본문 글자 배율(--k)을 정한다. 머리글·바닥글은 쪽마다 같게 둔다.
  1 여유(크게·적게) 1.15 · 2 표준 1 · 3 상세 .88 · 4 밀집(작게·많이) .78. 제목(h2)은 덜 줄이고 덜 키운다. 9pt 아래로는 줄이지 않는다.
  세밀하게 바꿀 때는 쪽이나 #deck에 style="--k:1.05"처럼 직접 준다. */
-:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)){--k:1.15}
-:is(.sheet[data-density="3"],#deck[data-density="3"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)){--k:.88}
-:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)){--k:.78}
-:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page))>h2{--k:1.1}
-:is(.sheet[data-density="3"],#deck[data-density="3"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page))>h2{--k:.9}
-:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page))>h2{--k:.82}
-:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page))>h2{margin:2.5mm 0 4mm}
-:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)) td{padding-top:13px;padding-bottom:13px}
-:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)) td{padding-top:5px;padding-bottom:5px}
-:is(.cover,.thanks,.divider,.agenda-page),.sheet>header,.sheet>footer,.dens{--k:1}
+:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage)){--k:1.15}
+:is(.sheet[data-density="3"],#deck[data-density="3"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage)){--k:.88}
+:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage)){--k:.78}
+:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage))>h2{--k:1.1}
+:is(.sheet[data-density="3"],#deck[data-density="3"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage))>h2{--k:.9}
+:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage))>h2{--k:.82}
+:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage))>h2{margin:2.5mm 0 4mm}
+:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage)) td{padding-top:13px;padding-bottom:13px}
+:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage)) td{padding-top:5px;padding-bottom:5px}
+:is(.cover,.thanks,.divider,.agenda-page,.stage),.sheet>header,.sheet>footer,.dens{--k:1}
 /* 표지 장면(선택): .cover[data-scene="sea|rise|geo"] — 상징 하나를 담은 배경 그림 + 느린 움직임 하나. 그림은 JS가 넣는다(sceneInit). 감사 쪽에 같은 장면을 쓰면 멈춘 채로 보인다 */
 .cover[data-scene],.thanks[data-scene]{background:#fff}.sheet>.scene-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
 .cover[data-scene] .cover-top span{color:var(--slate)}
@@ -1892,7 +1919,7 @@ with sync_playwright() as p:
     b.close()
 ```
 
-- `fill(60~95% 밖):` 항목은 "레이아웃 설계 4"대로 고친다(60% 미만: `v-center`·`v-spread` → 더 큰 유형 → 쪽 합치기). `[]`가 목표다. 표지·목차·간지·감사 쪽, 핵심 메시지 쪽, `v-center`·`v-spread`로 여백을 고르게 나눈 쪽은 측정에서 빠진다.
+- `fill(60~95% 밖):` 항목은 "레이아웃 설계 4"대로 고친다(60% 미만: `v-center`·`v-spread` → 더 큰 유형 → 쪽 합치기). `[]`가 목표다. 표지·목차·간지·감사 쪽, 핵심 메시지 쪽, 무대 쪽, `v-center`·`v-spread`로 여백을 고르게 나눈 쪽은 측정에서 빠진다.
 - `density(권장 분량보다 많음, 참고):` 항목은 고칠 의무가 없다. `overflow`가 `[]`이면 그대로 두고, 사용자가 크게 보이기를 원한 덱이면 "콘텐츠 밀도"대로 단계를 올리거나 문장을 정리한다.
 - `overlap(나란한 개체 겹침):`이 `[]`이면 통과. 항목이 있으면 두 개체가 같은 자리를 차지한 것이다(덱 CSS와 같은 클래스 이름을 부품 안에 쓴 경우가 흔하다 — `.side`·`.bar`·`.ask`·`.next`). 클래스 이름을 바꾸거나 배치를 고친다.
 - `overflow:`가 `[]`이면 통과. 항목이 있으면 그 쪽을 줄인다: 문장 줄이기 → 항목 수 줄이기 → 표 행 줄이기 → 주석 삭제 → 쪽 나누기 순. 글자 크기·여백을 임의로 줄이지 않는다.
@@ -1912,6 +1939,7 @@ with sync_playwright() as p:
 - [ ] 쪽별 밀도(글자 크기)가 사용자가 고른 쓰임과 맞고, 내용이 쪽을 넘치지 않는다(권장 분량 초과는 참고)
 - [ ] 쪽 번호 `NN / 총쪽수`, 섹션 번호 순서, 표지 `cover-route`·목차 쪽의 섹션 이름과 쪽 범위가 맞고, 마무리가 발표 목적과 맞는다
 - [ ] 강조가 쪽당 두세 곳 이내이고 빨강을 강조에 쓰지 않았다. 나란한 카드의 글 분량이 비슷하다
+- [ ] 무대 쪽은 덱당 3쪽 이내이고 주인공(숫자·말·크기 비교)이 하나이며, 미적 점검 세 항목이 모두 3점 이상이다
 - [ ] 발표 효과·Chart.js·ECharts 차트·QR 코드는 사용자가 고르거나 요청한 것만 들어갔고, 차트 값·계산기 산식이 자료와 맞다
 - [ ] QR 코드를 휴대폰으로 찍어 사용자가 준 주소가 열리는지 확인했고, QR 옆에 같은 주소 글자가 있다
 - [ ] 자료에 없는 기관명·수치·날짜가 들어가지 않았다

@@ -30,9 +30,9 @@ CPM = 260  # 분당 글자 수(공백 제외)
 # 분위기 → (세기, 쪽당 클릭, 쪽당 줌, 줌을 쓰는 쪽 비율, 다른 카메라 쪽 수)
 MOOD = {'심사': ('calm', 4, 1, .25, 1), '공식 보고': ('standard', 4, 1, .3, 1), '보고': ('standard', 4, 1, .3, 1), '설명': ('standard', 5, 2, .4, 2), '교육': ('standard', 6, 3, .5, 2),
         '설득': ('standard', 5, 2, .45, 2), '제안': ('standard', 5, 2, .45, 2), '홍보': ('bold', 5, 3, .5, 2), '행사': ('bold', 5, 3, .5, 2)}
-CARD = set('metric improve option outcome target year action plain fact clip summary-key curriculum-result side org-top org-base st before after'.split())
+CARD = set('stage-num stage-word metric improve option outcome target year action plain fact clip summary-key curriculum-result side org-top org-base st before after'.split())
 WIDE = set('trend colchart funnel band total-band target-band feedback ask note intro callout partners qr-panel list-box org ba learning next banner board statement cjs ec bottom-line'.split())
-CHILD = {'summary-why': 'article', 'org-row': 'div', 'demand-inputs': 'article', 'timeline': 'article', 'tour-list': 'article', 'milestones': 'div', 'experiment-grid': 'div', 'day-flow': 'div', 'ba': 'div', 'trend-x': 'div', 'colchart': 'div', 'agenda': 'a', 'two-cols': None, 'three-cols': None}
+CHILD = {'summary-why': 'article', 'org-row': 'div', 'demand-inputs': 'article', 'timeline': 'article', 'tour-list': 'article', 'milestones': 'div', 'experiment-grid': 'div', 'day-flow': 'div', 'ba': 'div', 'trend-x': 'div', 'colchart': 'div', 'agenda': 'a', 'stage-pair': 'div', 'two-cols': None, 'three-cols': None}
 
 # ---------- 덱 읽기(시작 태그 위치를 기억하는 작은 파서) ----------
 class Node:
@@ -195,10 +195,11 @@ def plan(secs, meta, pages):
             step = first and not linked(o['n']) and it in ('차례', '숫자', '비교', '흐름') and o['kind'] in ('card', 'wide') and not any(sub(o['n'], x['n']) or sub(x['n'], o['n']) for x in objs if x['id'] in seen and x['id'] != o['id'])
             if step: c['fx'].append(('개체', 'data-step', str(click)))
             if it == '숫자':
-                st = next((k for k in o['n'].walk() if k.tag == 'strong' and nums(k.text())), None)
+                st = next((k for k in [o['n'], *o['n'].walk()] if k.tag == 'strong' and nums(k.text())), None)
                 if st is not None: c['fx'].append(('숫자', 'data-count', '', st))
             want = it == '강조'
             if over and it != '강조': want = False
+            if want and 'stage' in s.cls: want = False; c['why'] = c['why'] or '무대 쪽은 이미 크게 보여 줌 대신 조명'
             if want and o['kind'] in ('card', 'row') and z < mz and (z > 0 or zpages < zlimit):
                 if z == 0: zpages += 1
                 z += 1; c['fx'].append(('개체', 'data-zoom', str(click))); c['why'] = c['why'] or '핵심을 말할 때 카메라가 다가감'
@@ -237,6 +238,8 @@ def clear(h, secs):
         for n in [s] + list(s.walk()):
             if 'data-dir' in n.a: ed.append((n.start, n.end, set_attrs(h, n, [], n.a['data-dir'].split() + ['data-dir'])))
     for a, b, r in sorted(ed, reverse=True): h = h[:a] + r + h[b:]
+    h = re.sub(r'<aside class="notes" data-by="deck_direct">.*?</aside>', '', h, flags=re.S)
+    h = re.sub(r'\n?<!--pv-->.*?<!--/pv-->\n?', '', h, flags=re.S)
     return re.sub(r'\n?<!--dir-->.*?<!--/dir-->\n?', '', h, flags=re.S)
 def mod(name):
     sp = importlib.util.spec_from_file_location(name, HERE / (name + '.py')); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
@@ -274,6 +277,16 @@ def apply(deck, script, notes=True, dry=False):
     for k in sorted(add, reverse=True):
         n, d = add[k]; h2 = h2[:n.start] + set_attrs(h2, n, list(d.items()) + [('data-dir', ' '.join(d))], [x for x in d if x in n.a]) + h2[n.end:]
     if notes:
+        # 발표자 도구(N, 듀얼 모니터)용 쪽별 스크립트: 사람이 쓴 aside.notes가 있는 쪽은 그대로 둔다
+        for sx, p in sorted(zip(sections(h2), pl['pages']), key=lambda t: -t[0].start):  # 속성을 붙인 뒤 위치를 다시 읽는다
+            lines = [c['say'] for c in p['cues'] if c['say'] and not c['say'].startswith('(')]
+            if not lines: continue
+            e = h2.find('</section>', sx.end)
+            if e < 0 or '<aside class="notes"' in h2[sx.end:e]: continue
+            h2 = h2[:e] + '<aside class="notes" data-by="deck_direct">' + ''.join('<p>%s</p>' % H.escape(t, quote=False) for t in lines) + '</aside>' + h2[e:]
+        if 'ptp-deck 선택: 발표 스크립트 · 발표자 도구' not in h2:
+            pv = (HERE.parent / 'assets' / 'extras' / 'presenter.js').read_text(encoding='utf-8')
+            j = h2.rindex('</body>'); h2 = h2[:j] + '\n<!--pv--><script>' + pv + '</script><!--/pv-->\n' + h2[j:]
         J = {'mood': pl['mood'], 'sec': sec, 'pages': [{'t': p['title'], 's': round(p['chars'] / CPM * 60), 'l': [[c['click'], c['say']] for c in p['cues']]} for p in pl['pages']]}
         j = h2.rindex('</body>'); h2 = h2[:j] + '\n<!--dir--><script type="application/json" id="deck-script">' + json.dumps(J, ensure_ascii=False).replace('<', '\\u003c') + '</script><!--/dir-->\n' + h2[j:]
     f.write_bytes(h2.encode('utf-8'))

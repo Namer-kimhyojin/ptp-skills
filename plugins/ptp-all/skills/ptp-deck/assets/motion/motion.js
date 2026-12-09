@@ -5,7 +5,7 @@
  data-zoom="1"     그 클릭 순서에 카메라가 그 개체로 다가간다(다음 클릭에 물러남). 발표 중 Ctrl+클릭으로도 아무 개체나 확대
  data-spot="1"     그 클릭에 그 개체만 밝히고 나머지를 흐린다(카메라는 그대로). 쪽의 data-cues="4"는 클릭 수(대본의 신호 수)
  data-portal       그 쪽의 이 개체가 커져 다음 쪽이 된다. 목차·간지 목록은 누르면 자동
- O 전체 지도 · N 모션 켜기/끄기. 움직임 줄이기 설정·지원하지 않는 브라우저에서는 기존 전환으로 동작한다. */
+ O 전체 지도 · J 모션 켜기/끄기(N은 발표자 도구). 움직임 줄이기 설정·지원하지 않는 브라우저에서는 기존 전환으로 동작한다. */
 (()=>{const DK=$('deck'),H=document.documentElement,RM2=matchMedia('(prefers-reduced-motion: reduce)'),can=!!document.startViewTransition;
 let on=true,vt=null,target=-1,gen=0,mapOn=false,zoomEl=null,portalEl=null,portalAt=0,slow=0;const cams=['track','dolly','orbit','canvas'];
 const live=()=>on&&presenting&&!editing&&!RM2.matches&&!!DK.dataset.motion,level=()=>DK.dataset.motionLevel||'standard';
@@ -24,7 +24,7 @@ function thread(i){const s=wraps[i].firstElementChild;let t=s.querySelector(':sc
  else if((e=s.querySelector(':scope>header'))){const r=rel(e);set(r.x,r.y+r.h-3,Math.max(24,r.w*(i+1)/wraps.length),4)}
  else{t.remove();return null}return t}
 /* ----- 앞뒤 쪽에서 이어질 개체 찾기 ----- */
-const NUM='.metric strong,.outcome-num strong,.year-count strong,.target h3 strong,.total-band>b,.funnel .st strong,.target-band>strong,.trend-x b,.colchart b';
+const NUM='.stage-num,.stage-pair strong,.metric strong,.outcome-num strong,.year-count strong,.target h3 strong,.total-band>b,.funnel .st strong,.target-band>strong,.trend-x b,.colchart b';
 const tx=e=>(e.textContent||'').replace(/\s+/g,' ').trim(),digits=e=>{const m=tx(e).match(/\d[\d,.]*/);return m?m[0]:''};
 function uniq(root,sel,f){const m=new Map(),bad=new Set();root.querySelectorAll(sel).forEach(e=>{if(!e.offsetWidth||hidden(e))return;const k=f(e);if(!k)return;m.has(k)?bad.add(k):m.set(k,e)});bad.forEach(k=>m.delete(k));return m}
 function keysOf(w,m){const s=w.firstElementChild,o=new Map(),add=(k,e,c)=>{if(e&&e.offsetWidth&&!o.has(k))o.set(k,[e,c])};
@@ -46,8 +46,8 @@ function words(e,base){const h=e.innerHTML;splits.push([e,h]);let n=0;const walk
  const last=anims[anims.length-1];last&&last.finished.then(()=>{if(e.querySelector('.mo-w')){e.innerHTML=h;splits=splits.filter(x=>x[0]!==e)}}).catch(()=>{})}
 function enter(w,skip,mx,my,base){const s=w.firstElementChild,lv=level(),amp=lv==='calm'?.5:lv==='bold'?1.35:1,used=new Set(skip),busy=e=>hidden(e)||e.closest('[data-anim],[data-step]:not(.is-on)')||[...used].some(u=>u===e||u.contains(e)),free=q=>[...s.querySelectorAll(q)].filter(e=>e.offsetWidth&&!busy(e));
  const pan=(d,sc)=>'translate('+(mx*d*amp).toFixed(1)+'px,'+(my*d*amp+(mx||my?0:d*amp)).toFixed(1)+'px) scale('+sc+')';
- free(':scope>h2,.cover h1,.statement blockquote,.thanks-main h2,.divider h2').forEach(e=>{if(e.closest('.cover')||lv!=='calm')words(e,base);else an(e,[{opacity:0,transform:pan(26,1)},{opacity:1,transform:'none'}],{delay:base})});
- free('.cover-label,.cover-sub,.cover-top>*,.cover-bottom>*,.thanks-main>p,.div-body>span').forEach((e,i)=>an(e,[{opacity:0,transform:pan(18,1)},{opacity:1,transform:'none'}],{delay:base+160+60*i}));
+ free(':scope>h2,.cover h1,.statement blockquote,.stage-word,.thanks-main h2,.divider h2').forEach(e=>{if(e.closest('.cover')||lv!=='calm')words(e,base);else an(e,[{opacity:0,transform:pan(26,1)},{opacity:1,transform:'none'}],{delay:base})});
+ free('.cover-label,.cover-sub,.cover-top>*,.cover-bottom>*,.thanks-main>p,.div-body>span,.stage-kicker,.stage-pair span,.stage-src').forEach((e,i)=>an(e,[{opacity:0,transform:pan(18,1)},{opacity:1,transform:'none'}],{delay:base+160+60*i}));
  /* 카드·줄: 차례로 */
  const groups=['.metrics>*','.improve-grid>*','.summary-key','.summary-why>*','.outcomes>*','.options>*','.years>*','.closing-grid>*','.three-cols>*','.two-cols>*','.facts>*','.target-grid>*','.demand-inputs>*','.curriculum-result','.ba>*','.press>*','.agenda>a','.div-list>li','.timeline>*','.org-top','.org-row>*','.org-base','.milestones>*','.day-flow>*','.funnel>*','.experiment-grid>*','.side','.intro','.banner','.partners','.callout','.tour>*','.trend-x>*','.col-x>*','.qr-panel'];
  let n=0;free(groups.join(',')).forEach(e=>{if(e.parentElement.closest&&groups.some(g=>{const p=e.parentElement.closest(g.replace(/>\*$/,''));return false}))return;an(e,[{opacity:0,transform:pan(54,.97)},{opacity:1,transform:'none'}],{delay:base+140+68*Math.min(n++,9)})});
@@ -62,7 +62,7 @@ function enter(w,skip,mx,my,base){const s=w.firstElementChild,lv=level(),amp=lv=
  free('.org-line').forEach(e=>an(e,[{transform:'scaleY(0)',transformOrigin:'top'},{transform:'none',transformOrigin:'top'}],{delay:base+200,duration:400}));
  free('.curriculum-simple .demand-arrow,.ba>b,.milestones i').forEach((e,i)=>an(e,[{opacity:0,transform:'translateX(-22px)'},{opacity:1,transform:'none'}],{delay:base+360+80*i}));
  free('figure img,.cjs,.ec').forEach(e=>an(e,[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],{delay:base+200,duration:820}));
- if(!s.querySelector('[data-count]'))free('.metric strong,.outcome-num strong,.year-count strong').slice(0,3).forEach(e=>setTimeout(()=>presenting&&wraps[current]===w&&countUp(e),base+160));}
+ if(!s.querySelector('[data-count]'))free('.stage-num,.stage-pair strong,.metric strong,.outcome-num strong,.year-count strong').slice(0,3).forEach(e=>setTimeout(()=>presenting&&wraps[current]===w&&countUp(e),base+160));}
 const resetNums=()=>document.querySelectorAll(NUM).forEach(e=>{if(e._fin===undefined)return;cancelAnimationFrame(e._raf);const t=[...e.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.textContent));if(t)t.textContent=e._fin});
 /* ----- 장면 전환 ----- */
 const _show=show,_animIn=animIn,_fxEnter=fxEnter,_stepGo=stepGo,_setPresent=setPresent,_fit=fit,_clean=cleanHtml;
@@ -120,12 +120,12 @@ addEventListener('pointerdown',e=>{const a=e.target.closest&&e.target.closest('.
 addEventListener('click',e=>{if(!presenting||editing||!live())return;const a=e.target.closest&&e.target.closest('.agenda a,.div-list a');if(a){portalEl=a;portalAt=Date.now()}
  if(mapOn){const w=e.target.closest&&e.target.closest('.sheet-wrap');if(w){e.preventDefault();e.stopPropagation();const i=wraps.indexOf(w);if(i===current)map(false);else{H.dataset.mo='map';H.classList.add('mo-run');const t=can?document.startViewTransition(()=>{mapOn=false;BC.remove('mo-map');_show(i,true);thread(i)}):null;if(t)t.finished.catch(()=>{}).then(()=>{H.classList.remove('mo-run');delete H.dataset.mo});else{map(false);_show(i,true)}}}return}
  if((e.ctrlKey||e.metaKey)&&tool==='none'){const s=e.target.closest&&e.target.closest('.sheet');if(!s)return;e.preventDefault();e.stopPropagation();if(zoomEl){unzoom();return}const c=e.target.closest('article,figure,table,.metric,.option,.summary-key,.side,.trend,.colchart,.funnel,.org,.band,main>*')||e.target;zoomTo(c)}},true);
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!presenting||editing||(e.target.closest&&e.target.closest('input')))return;const c=e.key.toLowerCase();if(c==='o'){e.preventDefault();map(!mapOn)}else if(c==='n'&&DK.dataset.motion){on=!on;slow=0;if(!on){unzoom(true);stopIn();tidy()}BC.toggle('mo',on);if(on)thread(current);flash(on?'모션 켜짐':'모션 꺼짐 · 기본 전환',1400)}});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!presenting||editing||(e.target.closest&&e.target.closest('input')))return;const c=e.key.toLowerCase();if(c==='o'){e.preventDefault();map(!mapOn)}else if(c==='j'&&DK.dataset.motion){on=!on;slow=0;if(!on){unzoom(true);stopIn();tidy()}BC.toggle('mo',on);if(on)thread(current);flash(on?'모션 켜짐':'모션 꺼짐 · 기본 전환',1400)}});
 /* ----- 편집 막대: 카메라·줌·이어짐 ----- */
 {const t=$('trans');if(t){[['track','카메라: 이동'],['dolly','카메라: 다가감'],['orbit','카메라: 회전'],['canvas','카메라: 지도 이동']].forEach(([v,n])=>{if(![...t.options].some(o=>o.value===v))t.add(new Option(n,v))});
  const g=document.createElement('div');g.className='grp mo-ed';g.innerHTML='<select id="mozoom" title="이 개체로 카메라가 다가가는 클릭 순서" aria-label="카메라 줌 순서"><option value="">줌 없음</option><option value="1">줌: 클릭 1</option><option value="2">줌: 클릭 2</option><option value="3">줌: 클릭 3</option><option value="4">줌: 클릭 4</option></select><input id="mokey" placeholder="이어짐 이름" title="앞뒤 쪽 개체에 같은 이름을 주면 이어져 움직입니다" aria-label="이어짐 이름" style="width:104px;height:34px;padding:0 8px;border:1px solid #e3e9f0;border-radius:9px;font:inherit;font-size:15px">';
  document.querySelectorAll('.mo-ed').forEach(x=>x.remove());t.parentElement.after(g);const z=$('mozoom'),k=$('mokey'),_sync=fxSync;fxSync=function(){_sync();z.disabled=k.disabled=!sel;z.value=sel&&sel.dataset.zoom||'';if(document.activeElement!==k)k.value=sel&&sel.dataset.key||''};/* 사람이 편집 막대에서 고친 효과는 연출 도구가 다시 붙일 때 덮어쓰지 않게 표시를 뗀다 */const _set=fxSet;fxSet=function(el,k,v){_set(el,k,v);const d=(el.dataset.dir||'').split(' ').filter(x=>x&&x!==k);if(el.dataset.dir!==undefined){if(d.length)el.dataset.dir=d.join(' ');else delete el.dataset.dir}};z.onchange=()=>sel&&fxSet(sel,'data-zoom',z.value);k.onchange=()=>sel&&fxSet(sel,'data-key',k.value.trim());k.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){k.onchange();k.blur()}});fxSync()}}
-{const ks=$('keys');if(ks){const c=ks.querySelector('.cols');if(c&&!c.querySelector('.mo-keys'))c.insertAdjacentHTML('beforeend','<section class="mo-keys"><div class="sub">모션</div><dl><dt><kbd>O</kbd></dt><dd>전체 지도</dd><dt><kbd>Ctrl</kbd> 클릭</dt><dd>그 개체로 줌 · 다시 누르면 복귀</dd><dt><kbd>V</kbd></dt><dd>발표 대본 창</dd><dt><kbd>N</kbd></dt><dd>모션 켜기 · 끄기</dd></dl></section>')}}
+{const ks=$('keys');if(ks){const c=ks.querySelector('.cols');if(c&&!c.querySelector('.mo-keys'))c.insertAdjacentHTML('beforeend','<section class="mo-keys"><div class="sub">모션</div><dl><dt><kbd>O</kbd></dt><dd>전체 지도</dd><dt><kbd>Ctrl</kbd> 클릭</dt><dd>그 개체로 줌 · 다시 누르면 복귀</dd><dt><kbd>V</kbd></dt><dd>발표 대본 창</dd><dt><kbd>J</kbd></dt><dd>모션 켜기 · 끄기</dd></dl></section>')}}
 if(presenting&&live()){BC.add('mo');thread(current)}
 window.deckMotion={state:()=>({on,can,mapOn,zoom:!!zoomEl,running:!!vt,current,motion:DK.dataset.motion}),keys:i=>[...keysOf(wraps[i]).keys()],cue:()=>({page:current+1,at:wraps[current]._zi||0,of:valsOf(wraps[current]).length,lit:zoomEl?(zoomEl.textContent||'').trim().slice(0,12):''})};
 })();
