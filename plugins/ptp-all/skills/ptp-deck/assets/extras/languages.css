@@ -3,7 +3,7 @@
    lg-policy 공공 정책형 · lg-edit 에디토리얼 · lg-cine 시네마틱 다크 · lg-bento 벤토 카드 · lg-dash 대시보드 · lg-swiss 스위스 타이포 · lg-journey 여정형
    한 덱에는 언어 하나만 쓴다. 색은 모두 그 쪽의 --blue·--accent·--accent-ink·--sky에서 오므로 "디자인 보기"의 색 표 값만 넣으면 된다.
    움직임은 motion-kit의 data-mo로 붙인다(이 파일에는 움직임이 없다). */
-.lg-mono{font-family:Consolas,'D2Coding',ui-monospace,monospace;letter-spacing:0}
+.lg-mono{font-family:var(--font-mono);letter-spacing:0}
 .sheet[class*=lg-] h1,.sheet[class*=lg-] h2,.sheet[class*=lg-] h3{font-family:var(--font-head)}
 .sheet[class*=lg-] em{font-style:normal}
 
@@ -90,7 +90,7 @@
 .cn-cover .bottom{display:flex;justify-content:space-between;align-items:flex-end;font-size:12pt;color:#ffffffb3}.cn-cover .logo{height:11mm}
 .cn-stage{perspective:1300px;perspective-origin:50% 0%}
 .cn-folder{position:relative;width:210mm;padding:15mm 12mm 11mm;border-radius:6px 16px 16px 16px;background:#ffffff12;border:1px solid #ffffff26;box-shadow:0 30px 60px #00000059;transform-style:preserve-3d;--mo-end:rotateX(24deg);transform:var(--mo-end)}
-.cn-folder::before{content:attr(data-tab);position:absolute;left:-1px;top:-9.5mm;padding:2mm 7mm 2mm 5mm;border-radius:10px 10px 0 0;background:#ffffff14;border:1px solid #ffffff26;border-bottom:0;font-family:Consolas,ui-monospace,monospace;font-size:13pt;color:#c9cfdf}
+.cn-folder::before{content:attr(data-tab);position:absolute;left:-1px;top:-9.5mm;padding:2mm 7mm 2mm 5mm;border-radius:10px 10px 0 0;background:#ffffff14;border:1px solid #ffffff26;border-bottom:0;font-family:var(--font-mono);font-size:13pt;color:#c9cfdf}
 .cn-files{display:grid;grid-template-columns:1fr 1fr;gap:9mm;transform-style:preserve-3d}
 .cn-file{padding:8mm 9mm;border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 12px 28px #0000004d;transform-origin:bottom center;--mo-end:translateZ(34px) rotateX(-10deg);transform:var(--mo-end)}
 .cn-file code{display:block;font-size:23pt;font-weight:700;color:var(--blue)}.cn-file p{margin:3mm 0 0;font-size:16pt;line-height:1.45;color:var(--muted)}

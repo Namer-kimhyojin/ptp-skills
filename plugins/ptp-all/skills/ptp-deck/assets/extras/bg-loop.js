@@ -45,7 +45,7 @@ const FX={
    const g=x.createLinearGradient(0,base-amp*1.5,0,base+th+amp*1.5);g.addColorStop(0,rgba(c,0));g.addColorStop(.45,rgba(c,.26));g.addColorStop(1,rgba(c,0));
    x.beginPath();for(let X=0;X<=W+12;X+=12)X?x.lineTo(X,top(X)):x.moveTo(X,top(X));for(let X=Math.ceil(W/12)*12;X>=0;X-=12)x.lineTo(X,bot(X));x.closePath();x.fillStyle=g;x.fill()})}},
  rain:{init(W,H,u){const fs=14*u,set='0101100111010<>/{}=+';const ch=()=>set[Math.random()*set.length|0];return{fs,ch,c:Array.from({length:Math.floor(W/(fs*1.7))},(_,i)=>{const len=R(8,22)|0;return{X:(i+.5)*fs*1.7,y:R(-H*.5,H*1.2),sp:R(.5,1.6)*u,s:Array.from({length:len},ch)}})}},
-  frame(x,s,W,H,u,k,t,A,B){x.font=`${s.fs}px ui-monospace,Consolas,monospace`;x.textAlign='center';for(const c of s.c){c.y+=c.sp*k;if(c.y-c.s.length*s.fs>H)c.y=-R(0,H*.4);if(Math.random()<.03*k)c.s[Math.random()*c.s.length|0]=s.ch();
+  frame(x,s,W,H,u,k,t,A,B){x.font=`${s.fs}px ui-monospace,Consolas,"Noto Sans KR","Malgun Gothic",monospace`;x.textAlign='center';for(const c of s.c){c.y+=c.sp*k;if(c.y-c.s.length*s.fs>H)c.y=-R(0,H*.4);if(Math.random()<.03*k)c.s[Math.random()*c.s.length|0]=s.ch();
    c.s.forEach((g,j)=>{const Y=c.y-j*s.fs;if(Y<-s.fs||Y>H+s.fs)return;x.fillStyle=j?rgba(A,(1-j/c.s.length)*.5):rgba(B,.95);x.fillText(g,c.X,Y)})}}},
  bokeh:{init(W,H,u){return{p:Array.from({length:16},()=>({x:R(0,W),y:R(0,H),r:R(24,90)*u,vx:R(-.15,.15)*u,vy:R(-.12,.12)*u,a:R(.12,.3),b:Math.random()<.35,ph:R(0,TAU)}))}},
   frame(x,s,W,H,u,k,t,A,B){for(const p of s.p){p.x+=p.vx*k;p.y+=p.vy*k;if(p.x<-p.r)p.x=W+p.r;if(p.x>W+p.r)p.x=-p.r;if(p.y<-p.r)p.y=H+p.r;if(p.y>H+p.r)p.y=-p.r;
