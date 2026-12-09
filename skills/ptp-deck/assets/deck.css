@@ -198,6 +198,15 @@ main.v-center{display:flex;flex-direction:column;justify-content:center}main.v-s
 .div-body{flex:1;padding:0 18mm}.div-body>span{font-size:max(9pt,calc(15pt*var(--k,1)));font-weight:700;color:var(--slate)}.divider h2{margin:8px 0 20px;font-size:max(9pt,calc(40pt*var(--k,1)));color:var(--blue)}.div-body ul{margin:0;padding-left:22px;font-size:max(9pt,calc(17pt*var(--k,1)));line-height:1.85}
 .statement{display:flex;flex-direction:column;justify-content:center;height:100%;padding:0 5%}
 .statement blockquote{margin:0;padding-left:28px;border-left:8px solid var(--blue);font-size:max(9pt,calc(31pt*var(--k,1)));line-height:1.45;font-weight:800;letter-spacing:-.6px}.statement blockquote em{font-style:normal;color:var(--blue)}.statement p{margin:22px 0 0 36px;font-size:max(9pt,calc(16pt*var(--k,1)));color:var(--muted)}
+/* 무대 쪽(stage): 머리글·카드 없이 큰 숫자 하나·낱말 하나가 주인공. 위계는 크기·굵기·색·여백으로만(테두리·채운 상자 없음) */
+.sheet.stage{justify-content:center;padding:16mm 24mm 18mm}.sheet.stage>*{max-width:100%}
+.stage-kicker{display:block;font-size:max(9pt,calc(15pt*var(--k,1)));font-weight:700;line-height:1.3;color:var(--slate)}
+.stage-num{display:block;margin-top:1mm;font-family:var(--font-head);font-size:max(9pt,calc(150pt*var(--k,1)));line-height:.95;font-weight:800;letter-spacing:-.04em;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}.stage-num small{margin-left:.06em;font-size:.34em;font-weight:700;letter-spacing:-.02em}
+.stage-word{display:block;margin-top:2mm;font-family:var(--font-head);font-size:max(9pt,calc(64pt*var(--k,1)));line-height:1.14;font-weight:800;letter-spacing:-.035em;color:var(--ink)}.stage-word em{font-style:normal;color:var(--blue)}
+.stage-pair{display:flex;align-items:flex-end;gap:16mm;margin-top:2mm}.stage-pair>div{display:flex;flex-direction:column}.stage-pair strong{font-family:var(--font-head);font-size:max(9pt,calc(150pt*var(--r,1)*var(--k,1)));line-height:.95;font-weight:800;letter-spacing:-.04em;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}.stage-pair strong small{margin-left:.06em;font-size:.34em;font-weight:700}.stage-pair .mute strong{color:var(--slate);opacity:.55}.stage-pair span{margin-top:3mm;font-size:max(9pt,calc(14pt*var(--k,1)));font-weight:700;color:var(--slate)}
+.sheet.stage>h2{margin:8mm 0 0;max-width:82%;font-size:max(9pt,calc(25pt*var(--k,1)));line-height:1.38;font-weight:700;letter-spacing:-.4px;color:var(--ink)}.sheet.stage>h2 b,.sheet.stage>h2 em{font-style:normal;font-weight:800;color:var(--blue)}
+.stage-src{position:absolute;left:24mm;bottom:11mm;font-size:max(9pt,calc(10.5pt*var(--k,1)));color:var(--muted)}
+.sheet.stage.dark{background:var(--blue)}.sheet.stage.dark :is(.stage-num,.stage-word em,.stage-pair strong,h2,h2 b,h2 em){color:#fff}.sheet.stage.dark .stage-word{color:#ffffffa6}.sheet.stage.dark :is(.stage-kicker,.stage-src,.stage-pair span){color:#ffffffc7}.sheet.stage.dark .stage-pair .mute strong{color:#fff;opacity:.45}
 .press{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:22px;align-items:start}
 .clip{padding:16px 22px 20px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px #1523351a}.clip.lead{border-top:4px solid var(--blue)}
 .clip-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;padding:6px 0;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink);font-size:max(9pt,calc(13pt*var(--k,1)))}.clip-head b{font-size:max(9pt,calc(14.5pt*var(--k,1)))}.clip-head time{color:var(--muted);white-space:nowrap}
@@ -237,16 +246,16 @@ body:not(.editing) .hover-focus>*{transition:opacity .25s,transform .25s}body:no
 /* 밀도와 글자 크기: 쪽의 data-density(또는 #deck의 data-density)로 본문 글자 배율(--k)을 정한다. 머리글·바닥글은 쪽마다 같게 둔다.
  1 여유(크게·적게) 1.15 · 2 표준 1 · 3 상세 .88 · 4 밀집(작게·많이) .78. 제목(h2)은 덜 줄이고 덜 키운다. 9pt 아래로는 줄이지 않는다.
  세밀하게 바꿀 때는 쪽이나 #deck에 style="--k:1.05"처럼 직접 준다. */
-:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)){--k:1.15}
-:is(.sheet[data-density="3"],#deck[data-density="3"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)){--k:.88}
-:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)){--k:.78}
-:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page))>h2{--k:1.1}
-:is(.sheet[data-density="3"],#deck[data-density="3"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page))>h2{--k:.9}
-:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page))>h2{--k:.82}
-:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page))>h2{margin:2.5mm 0 4mm}
-:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)) td{padding-top:13px;padding-bottom:13px}
-:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page)) td{padding-top:5px;padding-bottom:5px}
-:is(.cover,.thanks,.divider,.agenda-page),.sheet>header,.sheet>footer,.dens{--k:1}
+:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage)){--k:1.15}
+:is(.sheet[data-density="3"],#deck[data-density="3"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage)){--k:.88}
+:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage)){--k:.78}
+:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage))>h2{--k:1.1}
+:is(.sheet[data-density="3"],#deck[data-density="3"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage))>h2{--k:.9}
+:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage))>h2{--k:.82}
+:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage))>h2{margin:2.5mm 0 4mm}
+:is(.sheet[data-density="1"],#deck[data-density="1"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage)) td{padding-top:13px;padding-bottom:13px}
+:is(.sheet[data-density="4"],#deck[data-density="4"] .sheet:not([data-density]):not(.cover):not(.thanks):not(.divider):not(.agenda-page):not(.stage)) td{padding-top:5px;padding-bottom:5px}
+:is(.cover,.thanks,.divider,.agenda-page,.stage),.sheet>header,.sheet>footer,.dens{--k:1}
 /* 표지 장면(선택): .cover[data-scene="sea|rise|geo"] — 상징 하나를 담은 배경 그림 + 느린 움직임 하나. 그림은 JS가 넣는다(sceneInit). 감사 쪽에 같은 장면을 쓰면 멈춘 채로 보인다 */
 .cover[data-scene],.thanks[data-scene]{background:#fff}.sheet>.scene-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
 .cover[data-scene] .cover-top span{color:var(--slate)}

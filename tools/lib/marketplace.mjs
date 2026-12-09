@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { distributable } from './packages.mjs';
 
@@ -47,18 +48,37 @@ export function serializeMarketplace(obj) {
   return JSON.stringify(obj, null, 2) + '\n';
 }
 
+// 스킬 하나짜리 플러그인의 버전: catalog 버전 + 내용 해시 8자리 (예: 1.15.3+a1b2c3d4).
+// 설치 화면에 스킬 버전이 보이고, 버전을 안 올리고 고쳐도 해시가 바뀌어 업데이트가 잡힌다.
+// 묶음(ptp-all)은 버전을 적지 않는다 → Claude Code가 커밋마다 새 버전으로 본다.
+export function pluginVersion(id, picked, body) {
+  if (picked.length !== 1 || picked[0].name !== id) return null;
+  const v = picked[0].catalog?.version;
+  if (!v) return null;
+  const h = crypto.createHash('sha256');
+  for (const rel of [...body.keys()].sort()) {
+    h.update(rel); h.update('\0'); h.update(body.get(rel)); h.update('\0');
+  }
+  return `${v}+${h.digest('hex').slice(0, 8)}`;
+}
+
 // 플러그인 폴더에 들어갈 파일: 저장소 기준 경로 → 내용(Buffer)
 export function buildPluginFiles(bundles, skills) {
   const files = new Map();
   for (const { id, description, skills: picked } of pluginEntries(bundles, skills)) {
     const base = `${PLUGINS_DIR}/${id}`;
-    const manifest = { name: id, description, author: { name: '포항테크노파크' } };
-    files.set(`${base}/.claude-plugin/plugin.json`, Buffer.from(serializeMarketplace(manifest)));
+    const body = new Map();
     for (const s of picked) {
       for (const f of distributable(s)) {
-        files.set(`${base}/skills/${s.name}/${f}`, fs.readFileSync(path.join(s.dir, f)));
+        body.set(`${base}/skills/${s.name}/${f}`, fs.readFileSync(path.join(s.dir, f)));
       }
     }
+    const manifest = { name: id };
+    const version = pluginVersion(id, picked, body);
+    if (version) manifest.version = version;
+    Object.assign(manifest, { description, author: { name: '포항테크노파크' } });
+    files.set(`${base}/.claude-plugin/plugin.json`, Buffer.from(serializeMarketplace(manifest)));
+    for (const [rel, data] of body) files.set(rel, data);
   }
   return files;
 }

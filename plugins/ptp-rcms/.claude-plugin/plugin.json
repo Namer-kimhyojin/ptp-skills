@@ -1,5 +1,6 @@
 {
   "name": "ptp-rcms",
+  "version": "1.1.0+813bf347",
   "description": "RCMS 집행 등록: 집행 증빙 PDF를 주면 내역을 뽑아 확인받고 RCMS 연구비 사용 등록·증빙 첨부(이체 실행은 직접) 후 엑셀이나 ptp-budget 원장에 누적",
   "author": {
     "name": "포항테크노파크"

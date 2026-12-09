@@ -1,0 +1,76 @@
+/* ptp-deck 스타일 층: assets/deck.css 뒤에 온다. <body>(시안은 section.variant)의 data-gd·data-cover·data-card·data-table과 --g-* 변수로 모양을 정한다.
+ 빨강(--red·--red-ink, 진행·예상 상태)과 상태의 선 모양(실선·점선·점점선·빗금)은 어떤 스타일에서도 바꾸지 않는다. */
+[data-gd]{color:var(--ink);font-family:var(--font)}
+[data-gd] .sheet{color:var(--ink);font-family:var(--font)}
+[data-gd] :is(h2,.statement blockquote){font-weight:var(--g-hw);letter-spacing:var(--g-hls)}
+[data-gd][data-gd] .cover h1{font-weight:var(--g-hw);letter-spacing:var(--g-hls)}
+[data-gd] :is(.metric strong,.outcome-num strong,.year-count strong,.target h3 strong,.funnel .st strong,.sim-result strong,.div-num,.agenda a>b){font-weight:var(--g-nw)}
+[data-gd] .divider h2,[data-gd] .thanks-main h2{font-weight:var(--g-hw)}
+/* 머리글 */
+[data-gd] .sheet:not(.cover){border-top-color:var(--g-top)}
+[data-gd] .sheet>header{border-bottom:1px solid var(--g-rule)}
+[data-gd] .section-number{background:var(--g-num-bg);color:var(--g-num-ink);border-radius:var(--g-chip);box-shadow:none}
+[data-gd] .section-name{color:var(--ink);font-weight:700}
+[data-gd] .page-context{border-radius:var(--g-chip);background:none;padding:0;font-weight:500}
+/* 모서리 */
+[data-gd] :is(.metric,.outcome,.target,.board,.improve,.summary-key,.summary-why article,.option,.year,.curriculum-result,.demand-inputs article,.ba>div,.org-row>div,.org-top,.org-base,.clip,.sim,.qr-panel,.list-box){border-radius:var(--g-card)}
+[data-gd] :is(.band,.total-band,.target-band,.feedback,.ask,.banner,.note,.intro,.side,.learning,.next,.day-flow>div){border-radius:var(--g-ctl)}
+[data-gd] :is(.status,.state,.cover-tag,.more){border-radius:var(--g-chip)}
+[data-gd] .colchart i,[data-gd] .funnel .bx i{border-radius:min(var(--g-card),8px) min(var(--g-card),8px) 0 0}
+/* 왼쪽 굵은 줄 대신 면·선으로 구분 */
+[data-gd] :is(.note,.intro,.side,.learning,.banner){border-left:0;background:var(--pale)}
+[data-gd] .note{color:var(--g-note)}
+/* 카드: line = 흰 바탕과 가는 선, fill = 옅은 면 */
+[data-gd][data-card=line] :is(.metric:not(.primary):not(.forecast),.target:not(.focus),.summary-why article,.improve:not(.future),.option:not(.rec),.demand-inputs article,.org-row>div,.clip){border:1px solid var(--line-card);background:#fff;box-shadow:none}
+[data-gd][data-card=fill] :is(.metric:not(.primary):not(.forecast),.target:not(.focus),.summary-why article,.improve:not(.future),.option:not(.rec),.demand-inputs article,.org-row>div,.clip){border:1px solid var(--g-fill);background:var(--g-fill);box-shadow:none}
+[data-gd] .org-row>div{border-top:1px solid var(--line-card)}
+[data-gd] .clip.lead{border-top:4px solid var(--blue)}
+[data-gd] .action,[data-gd] .plain{border-top-width:2px;border-radius:0}
+/* 파스텔 카드 세 색(있는 스타일만) */
+[data-gd][data-tint] :is(.summary-why article:nth-child(3n+1),.improve:not(.future):nth-child(3n+1)){background:var(--g-t1);border-color:var(--g-t1)}
+[data-gd][data-tint] :is(.summary-why article:nth-child(3n+2),.improve:not(.future):nth-child(3n+2)){background:var(--g-t2);border-color:var(--g-t2)}
+[data-gd][data-tint] :is(.summary-why article:nth-child(3n),.improve:not(.future):nth-child(3n)){background:var(--g-t3);border-color:var(--g-t3)}
+[data-gd][data-tint] :is(.summary-why article>b,.improve-top>span:first-child){color:var(--ink)}
+[data-gd][data-tint] :is(.summary-why article p,.improve p){color:var(--ink)}
+/* 강조 블록 */
+[data-gd] .summary-key{background:var(--g-key-bg);color:var(--g-key-ink)}[data-gd] .summary-key strong{font-weight:var(--g-hw);letter-spacing:var(--g-hls)}
+[data-gd] .metric.primary{background:var(--g-key-bg);border:1px solid var(--g-key-bg);color:var(--g-key-ink)}
+[data-gd] .metric.primary :is(small,p){color:var(--g-key-ink)}[data-gd] .metric.primary>span{color:var(--g-key-ink)}[data-gd] .metric.primary strong{color:var(--g-key-num)}
+[data-gd] :is(.band,.total-band,.target-band,.feedback){background:var(--g-band-bg);color:var(--g-band-ink)}
+[data-gd] .ask{border:1.5px solid var(--g-rule)}
+[data-gd] .metric.forecast{border:2px dashed var(--red)}
+/* 표: solid = 주색 머리행, gray = 옅은 머리행, rule = 선만 */
+[data-gd] thead th{box-shadow:none}[data-gd] td{border-bottom-color:var(--line)}
+[data-gd][data-table=gray] th{background:var(--g-fill);color:var(--ink)}
+[data-gd][data-table=rule] th{background:none;color:var(--muted);border-bottom:2px solid var(--ink)}
+[data-gd] tr.total{background:var(--pale)}
+/* 간지·띠형 표지의 진한 면 */
+[data-gd] .div-num,[data-gd] .cover-side{background:var(--g-side)}
+[data-gd] .thanks-rule{border-right-color:var(--accent)}
+/* ===== 표지 ===== (사진·영상·장면 표지는 그대로 둔다) */
+[data-gd] .cover{border-top:0}
+[data-gd][data-gd] .cover:not(.stripe,.has-art,.has-video,[data-scene]){border-top:0;color:var(--g-cv-ink);background:var(--g-cv-bg)}
+[data-gd] .cover:not(.stripe,.has-art,.has-video,[data-scene]) :is(.cover-label,.cover-sub){color:var(--g-cv-sub)}
+[data-gd] .cover:not(.stripe,.has-art,.has-video,[data-scene]) .cover-top span{color:var(--g-cv-sub)}
+[data-gd] .cover:not(.stripe,.has-art,.has-video,[data-scene]) h1{color:var(--g-cv-ink)}
+[data-gd][data-gd] .cover:not(.stripe,.has-art,.has-video,[data-scene]) h1 em{color:var(--g-cv-em)}
+[data-gd] .cover .cover-label::before{background:var(--g-cv-bar,var(--accent))}
+[data-gd] .cover-sub{font-weight:500;font-size:20pt}
+[data-gd] .cover:not(.stripe,.has-art,.has-video,[data-scene]) .cover-route{background:none;border-color:var(--g-cv-line)}
+[data-gd] .cover:not(.stripe,.has-art,.has-video,[data-scene]) .cover-route :is(b,i,span,strong){color:var(--g-cv-sub)}
+[data-gd] .cover:not(.stripe,.has-art,.has-video,[data-scene]) .cover-route strong{color:var(--g-cv-ink)}
+[data-gd][data-gd] .cover:not(.stripe,.has-art,.has-video,[data-scene]) .cover-bottom{border-top:1px solid var(--g-cv-line);padding-top:6mm;color:var(--g-cv-sub);align-items:center}
+[data-gd][data-gd] .cover:not(.stripe,.has-art,.has-video,[data-scene]) .cover-bottom .who b{color:var(--g-cv-ink)}
+[data-gd] .cover-bottom .logo{align-self:center}
+/* band: 진한 면 + 아래 흰 띠 · split: 흰 면 + 오른쪽 색 기둥 + 아래 먹색 띠 · edge: 흰 면 + 위 색 띠 */
+[data-gd][data-gd][data-cover=band] .cover:not(.stripe,.has-art,.has-video,[data-scene]),[data-gd][data-gd][data-cover=split] .cover:not(.stripe,.has-art,.has-video,[data-scene]){padding-bottom:0}
+[data-gd][data-gd][data-cover=band] .cover:not(.stripe,.has-art,.has-video,[data-scene]) .cover-bottom{flex:none;height:38mm;margin:8mm -16mm 0;padding:0 16mm;border:0;background:#fff;color:var(--muted)}
+[data-gd][data-gd][data-cover=band] .cover:not(.stripe,.has-art,.has-video,[data-scene]) .cover-bottom .who b{color:var(--ink)}
+[data-gd][data-gd][data-cover=split] .cover:not(.stripe,.has-art,.has-video,[data-scene]){background:linear-gradient(90deg,#fff 0 84%,var(--g-cv-c) 84%)}
+[data-gd][data-gd][data-cover=split] .cover:not(.stripe,.has-art,.has-video,[data-scene]) .cover-top span:last-child{color:#fff;width:38mm;margin-right:-16mm;text-align:center}
+[data-gd][data-gd][data-cover=split] .cover:not(.stripe,.has-art,.has-video,[data-scene]) .cover-bottom{flex:none;margin:8mm -16mm 0;padding:7mm 16mm;border:0;background:var(--g-side-ink);color:#e5e7eb}
+[data-gd][data-gd][data-cover=split] .cover:not(.stripe,.has-art,.has-video,[data-scene]) .cover-bottom .who b{color:#fff}
+[data-gd][data-gd][data-cover=split] .cover:not(.stripe,.has-art,.has-video,[data-scene]) .cover-route{margin-right:13%}
+[data-gd][data-gd][data-cover=edge] .cover:not(.stripe,.has-art,.has-video,[data-scene]){background:linear-gradient(180deg,var(--g-cv-c) 0 9mm,#fff 9mm)}
+[data-gd][data-gd][data-cover=edge] .cover:not(.stripe,.has-art,.has-video,[data-scene]) .cover-top{padding-top:5mm}
+[data-gd] .action-number{color:var(--muted);opacity:1}

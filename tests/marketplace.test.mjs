@@ -95,3 +95,17 @@ test('marketplace 최신 여부: 기본은 오류, warn-only는 경고', () => {
   assert.equal(r.error, null);
   assert.ok(r.warning);
 });
+
+test('플러그인 버전: 스킬 하나짜리는 catalog 버전+내용 해시, 묶음은 버전 없음', () => {
+  const s = tmpSkill('b-skill');
+  s.catalog.version = '2.3.4';
+  const ver = f => JSON.parse(f.get('plugins/b-skill/.claude-plugin/plugin.json')).version;
+  const before = buildPluginFiles(bundles, [s]);
+  assert.match(ver(before), /^2\.3\.4\+[0-9a-f]{8}$/);
+  assert.equal(ver(buildPluginFiles(bundles, [s])), ver(before));
+  assert.equal(JSON.parse(before.get('plugins/ptp-all/.claude-plugin/plugin.json')).version, undefined);
+  fs.writeFileSync(path.join(s.dir, 'references', 'a.md'), '고침');
+  const after = buildPluginFiles(bundles, [s]);
+  assert.match(ver(after), /^2\.3\.4\+/);
+  assert.notEqual(ver(after), ver(before));
+});
