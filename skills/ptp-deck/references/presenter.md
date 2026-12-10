@@ -4,7 +4,7 @@
 
 ## 넣는 법
 
-- `presenter.js`를 `/*DECK_JS*/` 뒤에 덧붙인다(모션 키트·스토리 키트를 쓰면 그 뒤).
+- `scripts/deck_build.py build`가 `aside.notes`를 보고 `presenter.js`를 붙인다(코드 실행이 안 되면 `/*DECK_JS*/` 뒤, 모션 키트·스토리 키트 다음에 덧붙인다).
 - 쪽마다 `section.sheet` 안 맨 끝에 `<aside class="notes">`를 두고 문단(`<p>`)으로 쓴다. 강조할 말은 `<b>`.
 
 ```html
