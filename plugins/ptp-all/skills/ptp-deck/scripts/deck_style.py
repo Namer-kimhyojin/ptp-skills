@@ -210,7 +210,20 @@ def links(t):
     if PRE in (FONTS[f][0], FONTS[f][1]): out.append('<link data-gd-font rel="stylesheet" href="%s">' % PRE_LINK)
     if FONTS[f][2]: out += ['<link data-gd-font rel="preconnect" href="https://fonts.googleapis.com">', '<link data-gd-font rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', '<link data-gd-font rel="stylesheet" href="%s">' % (G % FONTS[f][2])]
     return '\n'.join(out)
-def decl(t): return ';'.join('--%s:%s' % kv for kv in t['vars'].items())
+def accent_on(v):
+    """주색 면(어두운 타일·시네마 배경·띠) 위 강조 글자색. 강조색이 주색과 3:1이 안 되면 밝기만 바꿔 4.5:1(작은 글자 기준)로 맞춘다."""
+    a, b = v.get('accent'), v.get('blue')
+    if not (a and b and a.startswith('#') and b.startswith('#')) or cr(a, b) >= 3: return None
+    c, to = a, '#ffffff' if lum(b) < .2 else '#000000'
+    if chroma(a) < 30: return on(b) or to  # 무채색 강조는 흰·검정으로
+    for _ in range(20):
+        if cr(c, b) >= 4.5: return c
+        c = mix(c, to, .1)
+    return on(b) or to
+def decl(t):
+    v = dict(t['vars']); ao = accent_on(v)
+    if ao and 'accent-on' not in v: v['accent-on'] = ao
+    return ';'.join('--%s:%s' % kv for kv in v.items())
 def attr(t): return ' '.join('%s="%s"' % kv for kv in t['attrs'].items())
 LOGOS = ['logo-ko-h', 'logo-koen-h', 'logo-en-h', 'logo-koen-v', 'logo-symbol']
 def set_logo(html, cls, mode):

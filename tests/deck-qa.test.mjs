@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -37,4 +37,26 @@ test('deck_qa: 넘침·작은 글자·낮은 대비·한 글자 줄·상투어·
   assert.ok(res.look.some((x) => x.kind === '상투어' && /시너지/.test(x.msg)), '상투어');
   assert.ok(!res.must.some((x) => x.page === 1) && !res.look.some((x) => x.page === 1 && x.kind !== '채움'), '멀쩡한 1쪽은 문제 없음: ' + JSON.stringify(res.must.concat(res.look).filter((x) => x.page === 1)));
   assert.deepEqual(res.story.map((x) => x.page), [1, 2, 3, 4], '스토리라인은 모든 쪽');
+});
+
+test('deck_qa: 디자인 시안 파일(.variant)의 쪽도 검사한다 — 0쪽으로 통과하지 않는다', { skip: PY ? false : 'python playwright 없음' }, () => {
+  const p = join(dir, 'mock.html');
+  writeFileSync(p, `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>t</title><style>/*DECK_CSS*/
+/*CMP_CSS*/</style></head><body class="compare"><section class="variant" data-density="2" style="--blue:#0f5132"><div class="variant-sheets">${PAGES[0]}${PAGES[3]}</div></section><script>/*CMP_JS*/</script></body></html>`);
+  assert.equal(spawnSync(PY, [join(SK, 'scripts', 'deck_build.py'), 'build', p], { env }).status, 0);
+  const r = spawnSync(PY, [join(SK, 'scripts', 'deck_qa.py'), p, '--json', '--out', join(dir, 'out-m')], { encoding: 'utf8', env, timeout: 180000 });
+  const res = JSON.parse(r.stdout);
+  assert.deepEqual(res.story.map((x) => x.page), [1, 2], '시안의 쪽 2개');
+  assert.ok(res.must.some((x) => x.page === 2 && x.kind === '넘침'), '시안 2쪽 넘침');
+});
+
+test('deck_style: 강조색이 주색 면에서 안 보이는 스타일은 --accent-on을 4.5:1로 맞춘다', { skip: PY ? false : 'python 없음' }, () => {
+  const r = spawnSync(PY, ['-c', `import sys;sys.path.insert(0,'${join(SK, 'scripts').replace(/\\/g, '/')}');import deck_style as d
+for n in ('notion','apple','nvidia','uber'):
+    t=d.find(n);v=t['vars'];a=d.accent_on(v);assert a and d.cr(a,v['blue'])>=4.5,(n,a);assert '--accent-on:' in d.decl(t)
+assert d.accent_on({'blue':'#005bac','accent':'#ffd166'}) is None
+print('ok')`], { encoding: 'utf8', env });
+  assert.equal(r.stdout.trim(), 'ok', r.stderr);
+  const css = readFileSync(join(SK, 'assets', 'extras', 'languages.css'), 'utf8');
+  assert.ok(css.includes('.bn .dark .lb{color:var(--accent-on,var(--accent))}') && css.includes('.bn .dark :is(h1,h2,h3) em{color:var(--accent-on,var(--accent))}'));
 });

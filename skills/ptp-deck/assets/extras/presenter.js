@@ -10,7 +10,7 @@ if(!document.getElementById('ptp-notes-css'))document.head.insertAdjacentHTML('b
 if(typeof show!=='function'||typeof wraps==='undefined')return;
 const RATE=()=>+getComputedStyle(document.documentElement).getPropertyValue('--ptp-rate')||280;
 const sheetOf=i=>wraps[i]&&wraps[i].querySelector('.sheet');
-const titleOf=i=>{const s=sheetOf(i);if(!s)return '';const h=s.querySelector('h2,h1,blockquote');return (h?h.textContent:(s.getAttribute('aria-label')||'')).replace(/\s+/g,' ').trim()};
+const titleOf=i=>{const s=sheetOf(i);if(!s)return '';const h=s.querySelector('h2,h1,blockquote');return (h?(c=>{c.querySelectorAll('br').forEach(b=>b.replaceWith(' '));return c.textContent})(h.cloneNode(true)):(s.getAttribute('aria-label')||'')).replace(/\s+/g,' ').trim()};
 const noteEl=i=>{const s=sheetOf(i);return s&&s.querySelector('.notes')};
 const notesOf=i=>{const n=noteEl(i);return n?n.innerHTML.trim():''};
 /* 숨 단위 줄바꿈: 문장마다 줄을 바꾸고, 한 줄(--ptp-breath, 기본 28자)보다 긴 문장만 쉼표 → 연결 어미 → 조사 뒤 띄어쓰기 순으로 나눈다. 따옴표 안은 끊지 않는다. 노트에 <br>을 직접 쓴 문단은 그대로 둔다 */
@@ -52,7 +52,8 @@ const WCSS='html,body.pv{height:100%}body.pv{margin:0!important;padding:0!import
 +'.pv-bot{display:flex;align-items:center;gap:10px;padding:10px 18px;background:#070a10;border-top:1px solid #ffffff1a;font-size:13.5px;color:#aab3c5}.pv-bot button{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px;border:1px solid #ffffff33;background:#ffffff12;color:#fff;cursor:pointer;white-space:nowrap}.pv-bot button:hover{background:#ffffff26}.pv-bot button.big{padding:8px 22px;font-weight:800}'
 
 +'.pv-keys{flex:1;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px}.pv-keys span{flex:none!important;display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 4px;border-radius:7px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff17;color:#aab3c5;font-size:12.5px;white-space:nowrap}'
-+'.pv-keys kbd{min-width:22px;padding:1px 6px;border-radius:5px;border:1px solid #ffffff40;border-bottom-width:2px;background:#ffffff14;color:#fff;font:700 12px Consolas,"Noto Sans KR","Malgun Gothic",monospace;text-align:center}.pv-keys em{font-style:normal;margin-left:3px}';
++'.pv-keys kbd{min-width:22px;padding:1px 6px;border-radius:5px;border:1px solid #ffffff40;border-bottom-width:2px;background:#ffffff14;color:#fff;font:700 12px Consolas,"Noto Sans KR","Malgun Gothic",monospace;text-align:center}.pv-keys em{font-style:normal;margin-left:3px}'
++'body.pv.lt{background:#eceef1!important;color:#1f2328}.lt .pv-top,.lt .pv-bot{background:#fff;border-color:#00000014}.lt .pv-top b{color:#8a5a00}.lt .pv-top .ttl{color:#3b4048}.lt .pv-top .cc,.lt .pv-lab,.lt .pv-top time.paused,.lt .pv-slot .end,.lt .pv-script:empty::before{color:#6a6f76}.lt .pv-top .clk,.lt .pv-top .pace,.lt .pv-meta,.lt .pv-bot,.lt .pv-keys span{color:#4f545b}.lt .pv-top time,.lt .pv-meta b{color:#111}.lt .pv-top .pace.late{color:#c2410c}.lt .pv-top .pace.early{color:#15803d}.lt .pv-top .live{background:#0000000d;color:#6a6f76}.lt .pv-slot{box-shadow:0 0 0 1px #0000001f}.lt .pv-slot.cur{box-shadow:0 0 0 2px #d99a00}.lt .pv-sh button,.lt .pv-bot button{border-color:#00000024;background:#fff;color:#1f2328}.lt .pv-sh button:hover,.lt .pv-bot button:hover{background:#f1f2f4}.lt .pv-sh button[aria-pressed=true]{background:#ffd166;border-color:#e0b040;color:#111}.lt .pv-sh i{background:#0000001f}.lt .pv-script{background:#fff;box-shadow:inset 0 0 0 1px #00000014;color:#1f2328}.lt .pv-script b{color:#8a5a00}.lt .pv-script[contenteditable=true]{background:#fffdf3;box-shadow:inset 0 0 0 2px #d99a00;caret-color:#8a5a00}.lt .pv-keys span{background:#fff;box-shadow:inset 0 0 0 1px #00000014}.lt .pv-keys kbd{border-color:#00000033;background:#f6f7f8;color:#1f2328}';
 const KEYS=[[['←','→','Space'],'넘기기'],[['Home','End'],'처음·끝'],[['B'],'검은 화면'],[['E'],'스크립트 고치기'],[['+','−'],'글자 크기'],[['R'],'시간 처음부터']];
 const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return two(Math.floor(s/60))+':'+two(s%60)};
 const el=()=>Date.now()-t0-(paused?Date.now()-paused:0);
@@ -61,7 +62,7 @@ function clone(i,slot){slot.innerHTML='';const s=sheetOf(i);if(!s){slot.innerHTM
  const fit=()=>{const k=slot.clientWidth/c.offsetWidth;c.style.transform='scale('+k+')';slot.style.height=c.offsetHeight*k+'px'};fit();slot._fit=fit}
 function remain(i){let s=0;for(let j=i;j<wraps.length;j++)s+=secOf(j);return s}
 function meta(d,i){d.getElementById('es').innerHTML=secOf(i)?'이 쪽 말하는 시간<b>'+dur(secOf(i))+'</b>남은 스크립트<b>'+dur(remain(i))+'</b>':''}
-function syncWin(){if(!win||win.closed)return;const d=win.document,on=isOn(),l=d.getElementById('live');l.classList.toggle('on',on);l.textContent=on?'발표 중':'준비';
+function syncWin(){if(!win||win.closed)return;const d=win.document,on=isOn(),l=d.getElementById('live');d.body.classList.toggle('lt',document.documentElement.dataset.ui==='light');l.classList.toggle('on',on);l.textContent=on?'발표 중':'준비';
  const sv=d.getElementById('sv');sv.classList.toggle('dirty',typeof dirty!=='undefined'&&!!dirty)}
 function paintWin(){if(!win||win.closed)return;const d=win.document,i=current,n=wraps.length;
  d.getElementById('pg').textContent=two(i+1)+' / '+two(n);d.getElementById('ttl').textContent=titleOf(i);d.title='발표자 도구 · '+(i+1)+' / '+n;

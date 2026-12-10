@@ -196,10 +196,10 @@ test('목차·진행 막대는 디자인 언어의 표지·간지·섹션 표시
   assert.ok(js.includes('function fitCrumb('), '경로 표시는 툴바 왼쪽 남은 폭에 맞춘다');
 });
 
-test('파란 주 버튼은 마우스를 올려도 흐려지지 않고, 편집 막대는 한 줄로 저장이 맨 오른쪽에 온다', () => {
+test('주 버튼은 마우스를 올려도 흐려지지 않고, 편집 막대는 한 줄로 저장이 맨 오른쪽에 온다', () => {
   const css = read('assets/deck.css');
   assert.ok(css.includes('.toolbar .primary:hover{background:var(--red)'), '툴바 발표 시작 hover는 빨강');
-  assert.ok(css.includes('.edit-bar .primary:hover{background:var(--blue)'), '편집 막대 저장 hover 배경');
+  assert.ok(css.includes('.edit-bar .primary:hover{background:var(--ui-acc)'), '편집 막대 저장 hover 배경');
   assert.ok(css.includes('.edit-bar{width:max-content;flex-wrap:nowrap}'), '편집 막대 한 줄');
 });
 
@@ -212,4 +212,17 @@ test('코드·키 글씨는 한글 서체가 있는 고정폭 묶음을 써서 �
     assert.ok(!/Consolas,(?:'D2Coding',)?(?:ui-)?monospace|Consolas,monospace/.test(t), `${f}: 한글 서체 없는 고정폭 묶음`);
   }
   assert.ok(read('SKILL.md').includes('family=Noto+Sans+KR:wght@400;700'), '기본 글꼴 링크에 Noto Sans KR');
+});
+
+test('도구 화면은 덱 색을 빌리지 않는 무채색이고 data-ui로 어둡게 바뀐다', () => {
+  const css = read('assets/deck.css'), js = read('assets/deck.js');
+  assert.ok(css.includes('html[data-ui="dark"]{--ui-bg:'), '어두운 도구 화면 값');
+  assert.ok(css.includes('body{margin:0;background:var(--ui-desk)'), '쪽 뒤 바탕도 도구 화면 값');
+  for (const sel of ['.toolbar{', '.edit-bar{', '#outline{', '#keys{', '.fx-pop{']) {
+    const i = css.indexOf(sel), r = css.slice(i, css.indexOf('}', i));
+    assert.ok(i >= 0 && !/var\(--(blue|pale|ink)\)/.test(r), sel + '에 덱 색이 없어야 합니다');
+  }
+  assert.ok(js.includes('function deckDark()') && js.includes("if(c==='d'){cycleUi();return}"), '자동 판단과 D 키');
+  assert.ok(js.includes("c.removeAttribute('data-ui')"), '저장본에는 화면 밝기 값을 남기지 않는다');
+  assert.ok(read('assets/extras/presenter.js').includes("d.body.classList.toggle('lt',"), '발표자 도구도 따라 바뀐다');
 });
