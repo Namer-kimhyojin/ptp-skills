@@ -15,7 +15,7 @@
   --type     policy(정책·예산·심사) report(성과·중간·정례) edu(교육·워크숍·안내)
              event(행사·홍보·모집) pitch(기획·제안·협력) visit(현장방문·점검) intro(사업 소개)
   --audience exec(임원·심사위원) public(일반·참여자) expert(기업·전문가) staff(내부) students(교육생)
-  --fix      ratio=a4|16:9|4:3  color=<색 이름>  type=calm|std|bold  density=1~4
+  --fix      ratio=a4|16:9|4:3|a4p(A4 세로)|9:16  color=<색 이름>  type=calm|std|bold  density=1~4
              lang=lg-edit 등(A안만)  style=<스타일 이름>(A안만)
   --no-memory  최근 기록(~/.ptp-deck/recent.json)을 읽지도 쓰지도 않는다
 """
@@ -79,7 +79,9 @@ TYPOS = [
 ]
 TYPO_FIT = {'lg-cine': 'bold', 'lg-edit': 'bold', 'lg-swiss': 'bold', 'lg-policy': 'std', 'lg-dash': 'std', 'lg-bento': 'std', 'lg-journey': 'std'}
 DENS = {1: '발표형', 2: '표준', 3: '상세', 4: '배포·보고서형'}
-RATIO = {'a4': ('A4 가로', '297mm', '210mm'), '16:9': ('16:9', '338mm', '190mm'), '4:3': ('4:3', '280mm', '210mm')}
+RATIO = {'a4': ('A4 가로', '297mm', '210mm'), '16:9': ('16:9', '338mm', '190mm'), '4:3': ('4:3', '280mm', '210mm'),
+         'a4p': ('A4 세로', '210mm', '297mm'), '9:16': ('9:16 세로', '190mm', '338mm')}
+PORTRAIT = ('a4p', '9:16')
 # getdesign 스타일 성격 ↔ 발표
 MOOD_FIT = {'policy': {'격식': 1.5, '미니멀': 1, '편집': .5}, 'report': {'기술': 1, '미니멀': 1, '격식': .8},
             'edu': {'친근': 1.5, '편집': 1, '복고': .5}, 'event': {'강렬': 1.5, '친근': 1, '복고': .8},
@@ -282,7 +284,7 @@ def main(a):
     seed = int(opt['--seed']) if opt.get('--seed') else random.SystemRandom().randrange(10 ** 6)
     rng = random.Random(seed); use_mem = '--no-memory' not in opt; hist = recent(use_mem)
     if fix.get('lang') and fix['lang'] not in LANGS: sys.exit('없는 언어: %s (%s)' % (fix['lang'], ', '.join(LANGS)))
-    ratio_fix = {'a4': 'a4', 'A4': 'a4', '16:9': '16:9', '4:3': '4:3'}.get(fix.get('ratio', ''), None)
+    ratio_fix = {'a4': 'a4', 'A4': 'a4', '16:9': '16:9', '4:3': '4:3', 'a4p': 'a4p', 'A4p': 'a4p', 'a4-portrait': 'a4p', '9:16': '9:16'}.get(fix.get('ratio', ''), None)
     langs = pick_langs(rng, n, ty, au, mat['shape'], hist, fix.get('lang'))
     styles = pick_styles(rng, langs, ty, au, hist, fix.get('style')) if '--styles' in opt or fix.get('style') else None
     pals = None if styles else pick_palettes(rng, langs, mat['text'], hist, fix.get('color'))
@@ -292,7 +294,8 @@ def main(a):
     for k in range(n):
         L = langs[k]; nm, bg, _, tech, _ = LANGS[L]; rn, sw, sh = RATIO[ratios[k]]
         v = {'안': 'ABCD'[k], 'lang': L, 'lang_ko': nm, 'bg': {'light': '밝음', 'dark': '어두움', 'gray': '회색 판'}[bg], 'tech': tech,
-             'ratio': rn, 'density': dens[k], 'density_ko': DENS[dens[k]]}
+             'ratio': rn, 'density': dens[k], 'density_ko': DENS[dens[k]], 'orient': 'portrait' if ratios[k] in PORTRAIT else 'landscape'}
+        ori = 'data-orient="portrait" ' if ratios[k] in PORTRAIT else ''
         used += [L]
         if styles:
             slug, mood, t = styles[k]
@@ -305,7 +308,7 @@ def main(a):
             p, ty_ = pals[k], typos[k]
             css = ';'.join('--%s:%s' % (n_, c) for n_, c in zip(VARS, p[2]))
             fonts = "--font:%s%s;--font-head:%s%s" % (ty_[3], TAIL, ty_[2], TAIL)
-            attr = ('data-type="%s" ' % ty_[0] if ty_[0] != 'std' else '') + 'data-density="%d" ' % dens[k] + 'style="--sw:%s;--sh:%s;%s;%s"' % (sw, sh, css, fonts.replace('"', "'"))
+            attr = ori + ('data-type="%s" ' % ty_[0] if ty_[0] != 'std' else '') + 'data-density="%d" ' % dens[k] + 'style="--sw:%s;--sh:%s;%s;%s"' % (sw, sh, css, fonts.replace('"', "'"))
             v.update(color='%s + %s' % (p[0], p[3]), typo=ty_[1], attrs=attr, links=sorted(set(ty_[4])))
             used += [p[0], ty_[1]]
         out.append(v)
@@ -319,7 +322,7 @@ def main(a):
         print('  색: %s · 타이포: %s · 밀도 %d(%s) · %s' % (v['color'], v['typo'], v['density'], v['density_ko'], v['ratio']))
         if 'attrs' in v: print('  section.variant: %s' % v['attrs'])
         if v.get('links'): print('  글꼴 링크: %s' % ' '.join(v['links']))
-        if 'cmd' in v: print('  속성: %s (크기는 %s로 바꾼다) · data-density="%d"%s' % (v['cmd'], v['size'], v['density'], ' · data-type="%s"' % v['data_type'] if v.get('data_type') else ''))
+        if 'cmd' in v: print('  속성: %s (크기는 %s로 바꾼다%s) · data-density="%d"%s' % (v['cmd'], v['size'], ', data-orient="portrait"를 더한다' if v['orient'] == 'portrait' else '', v['density'], ' · data-type="%s"' % v['data_type'] if v.get('data_type') else ''))
 
 
 if __name__ == '__main__':

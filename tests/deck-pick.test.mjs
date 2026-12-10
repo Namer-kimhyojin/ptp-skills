@@ -70,3 +70,15 @@ test('청중은 보고 대상 줄에서 먼저 찾고(본문의 "기업"에 끌�
   assert.equal(r.audience, 'exec');
   for (const v of r.variants) assert.equal(v.data_type, 'bold');
 });
+
+test('세로형: ratio=a4p·9:16이면 크기가 세로이고 data-orient="portrait"가 붙는다', { skip }, () => {
+  const a = pick('--type', 'report', '--seed', '4', '--fix', 'ratio=a4p');
+  for (const v of a.variants) {
+    assert.equal(v.ratio, 'A4 세로'); assert.equal(v.orient, 'portrait');
+    assert.match(v.attrs, /data-orient="portrait"/); assert.match(v.attrs, /--sw:210mm;--sh:297mm/);
+  }
+  const b = pick('--type', 'report', '--seed', '4', '--fix', 'ratio=9:16', '--styles');
+  for (const v of b.variants) { assert.equal(v.orient, 'portrait'); assert.equal(v.size, '--sw:190mm;--sh:338mm'); }
+  const c = pick('--type', 'report', '--seed', '4');
+  assert.ok(c.variants.every((v) => v.orient === 'landscape' && !/data-orient/.test(v.attrs)));
+});

@@ -32,6 +32,8 @@
 - scripts/deck_motion.py: 모션 넣기·빼기 도구
 - scripts/deck_direct.py: 대본을 읽어 쪽·개체에 연출을 자동으로 붙이는 도구
 - scripts/deck_style.py: 스타일 찾기·입히기·변환 도구(Python 표준 기능만 사용)
+- scripts/deck_pick.py: 자료를 읽어 시안 조합(언어·색·타이포·밀도·비율, A4 세로·9:16 세로 포함)을 뽑는 도구
+- scripts/deck_effects.py: 고른 시안의 실제 쪽으로 쪽 전환(T1~T6)·등장 연출(E1~E4)·배경 효과(B0~B11)를 나란히 보여 주는 효과 미리보기 도구
 - examples/: 샘플 덱(5쪽, 간결형 표지)과 쪽 유형 예시(15쪽, 표지 3종·목차·P~Z), 디자인 시안 예시(3안), 발표 효과 예시, Chart.js 차트 예시, ECharts·QR 코드 예시
 
 ## 요청 양식 (복사해서 쓰기)
