@@ -149,6 +149,9 @@ def md_block(title, lang):
 def build_mockup(h, src, out):
     for k, f in MOCK.items(): h = h.replace(k, rd(f))
     h = h.replace('/*CMP_CSS*/', md_block('시안 CSS:', 'css')).replace('/*CMP_JS*/', md_block('시안 JS:', 'js'))
+    if 'data-loop=' in h and 'bg-loop' not in h.split('<body', 1)[0]:  # 배경 루프를 쓴 시안: 자리표시 없이도 붙인다
+        i = h.index('</style>'); h = h[:i] + '\n' + rd('extras/bg-loop.css') + h[i:]
+        j = h.rindex('</script>'); h = h[:j] + '\n' + rd('extras/bg-loop.js') + h[j:]
     left = sorted(set(re.findall(r'/\*[A-Z_]+\*/', h)))
     save(out or src, h)
     print('시안 조립 %s → %s%s' % (version(), out or src, '\n  남은 자리표시: ' + ' '.join(left) if left else ''))

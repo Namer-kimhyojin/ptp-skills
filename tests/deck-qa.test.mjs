@@ -71,3 +71,32 @@ test('deck_qa: 스위스 큰 숫자 쪽은 넘침이 아니고, 전체 한 장 �
   assert.ok(!res.must.some((x) => x.kind === '넘침'), JSON.stringify(res.must));
   assert.match(readFileSync(join(SK, 'scripts', 'deck_qa.py'), 'utf8'), /c\.dataset\.density=dk\.dataset\.density/);
 });
+
+test('deck_qa: 같은 배치가 세 쪽 이어지거나 본문 8쪽 이상에 배치가 5가지 미만이면 알린다', { skip: PY ? false : 'python playwright 없음' }, () => {
+  const p = join(dir, 'variety.html');
+  const same = (n) => page(n, '결론 문장 ' + n + '번 쪽 내용 요약', '<div class="two-cols"><div class="card"><h3>가</h3><p>내용</p></div><div class="card"><h3>나</h3><p>내용</p></div></div>');
+  const other = (n) => page(n, '결론 문장 ' + n + '번 쪽 내용 요약', '<div class="intro"><b>요약</b><p>내용</p></div>');
+  const pages = [same(1), same(2), same(3), same(4), other(5), same(6), other(7), same(8)];
+  writeFileSync(p, `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>t</title><style>/*DECK_CSS*/</style></head><body><div id="deck" data-density="2">${pages.join('')}</div><script>/*DECK_JS*/</script></body></html>`);
+  assert.equal(spawnSync(PY, [join(SK, 'scripts', 'deck_build.py'), 'build', p], { env }).status, 0);
+  const r = spawnSync(PY, [join(SK, 'scripts', 'deck_qa.py'), p, '--json', '--out', join(dir, 'out-var')], { encoding: 'utf8', env, timeout: 180000 });
+  const res = JSON.parse(r.stdout);
+  const run = res.look.filter((x) => x.kind === '배치' && x.page === 1);
+  assert.equal(run.length, 1, JSON.stringify(res.look));
+  assert.match(run[0].msg, /4쪽 이어짐/);
+  assert.ok(res.look.some((x) => x.kind === '배치' && x.page == null && /2가지뿐/.test(x.msg)), '가짓수 경고');
+});
+
+test('언어 겉옷: 시네마틱 다크 쪽에 기본 지표 카드·표·상태를 그대로 써도 대비 문제가 없다', { skip: PY ? false : 'python playwright 없음' }, () => {
+  const p = join(dir, 'cine.html');
+  const main = '<div class="metrics"><div class="metric"><span>목표</span><strong>40<small>개사</small></strong><p>2026 계획</p></div><div class="metric primary"><span>완료</span><strong>41<small>개사</small></strong><p>11. 30. 기준</p></div></div><table><thead><tr><th>구분</th><th>상태</th></tr></thead><tbody><tr><td>구축</td><td><span class="status pending">진행중</span></td></tr><tr><td>측정</td><td><span class="status planned">추진 계획</span></td></tr></tbody></table><div class="note">기준일 2026. 11. 30.</div>';
+  writeFileSync(p, `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>t</title><style>/*DECK_CSS*/ /*LANG_CSS*/</style></head><body><div id="deck" data-density="2">${page(1, '41개사 구축 완료, 목표 넘어', main, 'lg-cine')}</div><script>/*DECK_JS*/</script></body></html>`);
+  assert.equal(spawnSync(PY, [join(SK, 'scripts', 'deck_build.py'), 'build', p], { env }).status, 0);
+  const r = spawnSync(PY, [join(SK, 'scripts', 'deck_qa.py'), p, '--json', '--out', join(dir, 'out-cine')], { encoding: 'utf8', env, timeout: 180000 });
+  const res = JSON.parse(r.stdout);
+  assert.ok(!res.must.some((x) => x.kind === '대비'), JSON.stringify(res.must));
+  const css = readFileSync(join(SK, 'assets', 'extras', 'languages.css'), 'utf8');
+  assert.ok(css.includes('8. 언어 겉옷'), '겉옷 절');
+  for (const lg of ['policy', 'edit', 'cine', 'bento', 'dash', 'swiss', 'journey']) assert.ok(css.includes(`.lg-${lg} :is(.metric,`), lg + ' 카드 겉옷');
+  assert.ok(css.includes('.lg-cine main:has(>[class*="cn-"])'), '언어 본문 배치는 언어 부품이 있을 때만');
+});
