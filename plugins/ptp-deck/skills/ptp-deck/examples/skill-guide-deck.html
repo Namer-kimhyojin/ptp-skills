@@ -2,7 +2,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
-<style>:root{--k:1;--accent:#F5821E;--accent-ink:#B85A06;--font:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--font-mono:Consolas,"D2Coding","Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",monospace;--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
+<style>/*ptp-engine:css 1.18.0 deck,languages,motion-kit,bg-loop,scenes*/
+:root{--k:1;--accent:#F5821E;--accent-ink:#B85A06;--font:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--font-mono:Consolas,"D2Coding","Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",monospace;--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:#e8edf3;color:var(--ink);font-family:var(--font);font-size:max(9pt,calc(15pt*var(--k,1)));font-weight:400;line-height:1.5;word-break:keep-all}
 button,a{font:inherit}code,kbd,pre,samp{font-family:var(--font-mono)}a{color:inherit;text-decoration:none}button{cursor:pointer}
@@ -131,7 +132,12 @@ body.editing .sheet{cursor:default}body.editing .sheet [contenteditable=true]{ou
 .sheet>.tbox{position:absolute;left:60mm;top:60mm;z-index:5;min-width:40px;padding:2px 4px;font-size:max(9pt,calc(20pt*var(--k,1)));font-weight:700;line-height:1.4;white-space:pre-wrap;color:var(--ink)}
 @media print{.edit-box{display:none!important}}
 .edit-bar{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;max-width:calc(100vw - 24px);align-items:center;gap:4px;padding:6px;background:rgba(255,255,255,.97);border:1px solid #e3e9f0;border-radius:14px;box-shadow:0 10px 30px #0f1f3a29,0 1px 3px #0f1f3a1f;font-size:max(9pt,calc(12pt*var(--k,1)))}
-body.editing .edit-bar{display:flex}.edit-bar .grp{display:flex;align-items:center;gap:2px}.edit-bar .sep{flex:none;width:1px;height:20px;margin:0 4px;background:#e3e9f0}
+body.editing .edit-bar{display:flex}
+body.editing #deck{padding-bottom:110px}
+@media(max-width:990px){body.editing #deck{padding-bottom:160px}}
+#pgn{display:none;position:fixed;right:18px;bottom:20px;z-index:9;padding:4px 12px;border-radius:999px;background:rgba(17,24,39,.72);color:#fff;font-weight:700;font-size:max(9pt,calc(12pt*var(--k,1)));font-variant-numeric:tabular-nums;opacity:0;transition:opacity .25s;pointer-events:none}
+body.present #pgn{display:block}#pgn.on{opacity:1}
+@media(max-width:600px){.toolbar{gap:2px;padding:6px}.toolbar button>span{display:none}.toolbar button{padding:0 8px}.toolbar button.ic{width:32px}.toolbar .sep{margin:0 3px}.toolbar .primary{margin-left:4px;padding:0 12px}.toolbar .counter{min-width:58px}.toolbar #print,.toolbar #kh{display:none}}.edit-bar .grp{display:flex;align-items:center;gap:2px}.edit-bar .sep{flex:none;width:1px;height:20px;margin:0 4px;background:#e3e9f0}
 .edit-bar button{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 9px;border:0;border-radius:9px;background:transparent;color:#2b3a4f;font-size:max(9pt,calc(12pt*var(--k,1)));line-height:1;white-space:nowrap}
 .edit-bar button:hover{background:#eef3f9}.edit-bar button:active{background:#dde8f4}.edit-bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .edit-bar .txt{gap:5px;font-weight:700;color:var(--blue)}.edit-bar .danger:hover{background:#fdecea;color:var(--red-ink)}
@@ -151,7 +157,7 @@ body.present .toolbar{position:fixed;top:0;left:0;right:0;opacity:0;transform:tr
 body.editing .toolbar #pn{display:none}
 
 #keys{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:55;width:min(1000px,94vw);max-height:92vh;overflow:auto;padding:16px 22px 18px;background:#fff;border-radius:14px;box-shadow:0 20px 60px #0f1f3a66;font-size:max(9pt,calc(11.5pt*var(--k,1)));line-height:1.35;color:var(--ink)}#keys.open{display:block}#keys .kh-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}#keys h4{margin:0;font-size:max(9pt,calc(14pt*var(--k,1)))}#keys .kh-top span{font-size:max(9pt,calc(10.5pt*var(--k,1)));color:var(--slate)}#keys .cols{column-count:3;column-gap:26px}#keys section{break-inside:avoid;margin:0 0 12px}#keys .sub{margin:0 0 5px;font-size:max(9pt,calc(11pt*var(--k,1)));font-weight:800;color:var(--blue)}#keys dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 10px;margin:0}#keys dt{white-space:nowrap;font-weight:700}#keys dd{margin:0;color:var(--muted)}#keys kbd{display:inline-block;min-width:22px;text-align:center;font:inherit;font-size:max(9pt,calc(10.5pt*var(--k,1)));font-weight:700;padding:0 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:#f6f8fb}@media(max-width:820px){#keys .cols{column-count:2}}@media(max-width:520px){#keys .cols{column-count:1}}
-#penbar{position:fixed;left:50%;bottom:16px;z-index:45;display:none;align-items:center;gap:2px;padding:4px 6px;background:rgba(17,24,39,.92);color:#e8eef6;border-radius:999px;box-shadow:0 8px 24px #0005;font-size:max(9pt,calc(11.5pt*var(--k,1)));transform:translateX(-50%);transition:opacity .2s,transform .2s}body.pen #penbar{display:flex}#blank{display:none;position:fixed;inset:0;z-index:90;cursor:none}#blank.on{display:block}.edit-bar .primary.dirty::after{content:"";width:7px;height:7px;margin-left:7px;border-radius:50%;background:#ffd166}#trail{position:fixed;inset:0;z-index:59;pointer-events:none}#penbar.hide{opacity:0;transform:translate(-50%,14px);pointer-events:none}
+#penbar{position:fixed;left:50%;bottom:16px;z-index:45;display:none;align-items:center;gap:2px;padding:4px 6px;background:rgba(17,24,39,.92);color:#e8eef6;border-radius:999px;box-shadow:0 8px 24px #0005;font-size:max(9pt,calc(11.5pt*var(--k,1)));transform:translateX(-50%);transition:opacity .2s,transform .2s}body.pen #penbar{display:flex}#blank{display:none;position:fixed;inset:0;z-index:90;cursor:none}#blank.on{display:block}.edit-bar .primary.dirty::after{content:"";width:7px;height:7px;margin-left:7px;border-radius:50%;background:#ffd166}#trail{position:fixed;inset:0;width:100vw;height:100vh;z-index:59;pointer-events:none}#penbar.hide{opacity:0;transform:translate(-50%,14px);pointer-events:none}
 #penbar button{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:#e8eef6;cursor:pointer}#penbar button:hover{background:#ffffff22}#penbar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #penbar i{display:block;width:16px;height:16px;border-radius:50%}#penbar i.hl{width:18px;height:10px;border-radius:3px;background:#ffd600}#penbar button.on{box-shadow:inset 0 0 0 2px #fff}#penbar .sep{width:1px;height:18px;margin:0 4px;background:#ffffff33}#penbar b{min-width:46px;text-align:center;font-weight:700}#penbar .off{color:#ff8a80}#penbar .wipe{width:auto;margin-left:2px;padding:0 12px;border-radius:999px;background:var(--red);color:#fff;font:inherit;font-size:max(9pt,calc(11pt*var(--k,1)));font-weight:700;white-space:nowrap}#penbar .wipe:hover{background:#b8302a}#penbar .off:hover{background:#d63b3240}body.pen .hint-toast{bottom:68px}
 
@@ -159,7 +165,7 @@ body.editing .toolbar #pn{display:none}
 body.present{-webkit-user-select:none;user-select:none}body.laser #deck,body.laser #deck *{cursor:none!important;-webkit-user-select:none;user-select:none}body.laser #laser{display:block}
 h1,h2,.statement blockquote,.div-num{font-family:var(--font-head)}
 #fsnote{display:none;position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:70;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:9px 10px 9px 18px;background:#1b2a3f;color:#fff;border-radius:12px;box-shadow:0 10px 30px #0006;font-size:max(9pt,calc(12.5pt*var(--k,1)))}body.present #fsnote.on{display:flex}#fsnote button{flex:none;height:32px;padding:0 13px;border:0;border-radius:8px;background:#fff;color:#1b2a3f;font:inherit;font-weight:700;cursor:pointer}#fsnote button.x{background:transparent;color:#cbd5e1}
-@media print{.edit-bar,.hint-toast,#outline,#laser,.ink,#keys,#penbar,#trail,#blank,#fsnote{display:none!important}body.present{background:#fff!important;overflow:visible}body.present #deck{display:block!important;height:auto!important}}
+@media print{.edit-bar,.hint-toast,#outline,#pgn,#laser,.ink,#keys,#penbar,#trail,#blank,#fsnote{display:none!important}body.present{background:#fff!important;overflow:visible}body.present #deck{display:block!important;height:auto!important}}
 /* ===== 레이아웃 보강: 세로 배치 · P~X 유형 ===== */
 main.v-center{display:flex;flex-direction:column;justify-content:center}main.v-spread{display:flex;flex-direction:column;justify-content:space-between}
 .split{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:start}.split.even{grid-template-columns:1fr 1fr}.split.rev{grid-template-columns:1fr 1.5fr}
@@ -318,6 +324,15 @@ body.present #deck{touch-action:none}
 #outline{width:min(400px,92vw);padding:0;font-size:max(9pt,calc(12.5pt*var(--k,1)));overscroll-behavior:contain}
 #outline .ol-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:16px 18px 14px;background:#fff;border-bottom:1px solid var(--line)}#outline .ol-head b{font-size:max(9pt,calc(16pt*var(--k,1)));font-weight:800}
 #outline .ol-pos{padding:3px 10px;border-radius:999px;background:var(--pale);color:var(--blue);font-size:max(9pt,calc(11pt*var(--k,1)));font-weight:700;font-variant-numeric:tabular-nums}#outline .ol-x{margin-left:auto;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--muted);font:inherit;font-size:max(9pt,calc(11.5pt*var(--k,1)));cursor:pointer}#outline .ol-x:hover{background:var(--pale)}
+#outline .ol-v{margin-left:auto;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--blue);font:inherit;font-size:max(9pt,calc(11.5pt*var(--k,1)));font-weight:700;cursor:pointer}
+#outline .ol-v:hover{background:var(--pale)}#outline .ol-v+.ol-x{margin-left:0}
+#outline .ol-grid{display:none}#outline.grid{width:min(760px,96vw)}#outline.grid .ol-list{display:none}
+#outline.grid .ol-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:14px 18px 28px}
+#outline .ol-th{position:relative;display:block;margin:0;padding:0;border:2px solid transparent;border-radius:8px;background:none;cursor:pointer}
+#outline .ol-th:hover{border-color:var(--line-card,#c9d9e9)}#outline .ol-th.cur{border-color:var(--blue)}#outline .ol-th:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#outline .ol-tb{position:relative;display:block;overflow:hidden;border-radius:6px;background:#eef2f6;box-shadow:0 1px 4px #0f1f3a26}
+#outline .ol-tb>.sheet{position:absolute;left:0;top:0;margin:0;transform-origin:0 0;box-shadow:none;pointer-events:none}
+#outline .ol-th b{position:absolute;left:6px;bottom:6px;padding:1px 7px;border-radius:5px;background:rgba(17,24,39,.78);color:#fff;font-size:max(9pt,calc(10.5pt*var(--k,1)));font-variant-numeric:tabular-nums}
 #outline .ol-list{display:flex;flex-direction:column;padding:8px 0 28px}
 #outline button.ol-item,#outline button.ol-sh{display:flex;align-items:center;width:100%;margin:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 #outline .ol-item{gap:10px;min-height:38px;padding:6px 18px}#outline .ol-item:hover,#outline .ol-sh:hover{background:#f3f7fc}#outline .ol-item:focus-visible,#outline .ol-sh:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
@@ -344,7 +359,6 @@ body.editing .sheet [data-anim],body.editing .sheet [data-step]{outline:1px dash
 .edit-bar{width:max-content;flex-wrap:nowrap}.edit-bar #save{margin-left:6px}@media(max-width:990px){.edit-bar{left:12px;right:12px;transform:none;width:auto;max-width:none;flex-wrap:wrap}.edit-bar #save{margin-left:auto}}.edit-bar .fxt{gap:7px;font-weight:700}.edit-bar .fxt::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--blue)}.edit-bar .fxt.tr::before{border-radius:50%;background:#7a4fd6}.edit-bar .fxt[aria-expanded=true]{background:#1b2a3f;color:#fff}.edit-bar .fxt.has::after{content:"";width:6px;height:6px;border-radius:50%;background:#f5821e}.fx-pop{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:min(580px,calc(100vw - 32px));padding:12px 16px 16px;background:#fff;border:1.5px solid var(--blue);border-radius:14px;box-shadow:0 14px 40px #0f1f3a33;color:#2b3a4f;text-align:left}.fx-pop.tr{border-color:#7a4fd6}.fx-pop[hidden]{display:none}.fx-h{display:flex;align-items:center;gap:10px}.fx-h b{font-size:1.15em;color:#14202f}.fx-h span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#6b778a;font-size:.92em}.edit-bar .fx-h .fx-x{min-width:30px;height:30px;padding:0;font-size:20px;color:#6b778a}.fx-sub{margin:12px 0 7px;font-weight:700;font-size:.95em;color:#2b3a4f}.fx-sub small{margin-left:6px;font-weight:500;font-size:.88em;color:#6b778a}.fx-chips{display:flex;flex-wrap:wrap;gap:6px}.edit-bar .fx-chips button{height:32px;min-width:0;padding:0 13px;border:1px solid #d5deea;border-radius:999px;background:#fff}.edit-bar .fx-chips button:hover{background:#eef3f9}.edit-bar .fx-chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}.fx-pop.tr .fx-chips button.on{background:#7a4fd6;border-color:#7a4fd6}.edit-bar .fx-chips button:disabled{opacity:.4;cursor:default;background:#fff}.fx-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:14px;padding-top:10px;border-top:1px solid #eef1f5;color:#6b778a;font-size:.92em}.edit-bar .fx-foot button{border:1px solid #d5deea}
 @media (prefers-reduced-motion:reduce){body.present [data-anim].a-run,[data-anim].a-prev{animation:none!important}}
 @media print{[data-anim]{animation:none!important;opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}}
-
 /* ptp-deck 선택: 디자인 언어 팩 (references/design-languages.md)
    쓰는 법: <style> 안 DECK_CSS 자리표시 뒤에 덧붙이고, 쪽(section.sheet)에 언어 클래스 하나를 준다.
    lg-policy 공공 정책형 · lg-edit 에디토리얼 · lg-cine 시네마틱 다크 · lg-bento 벤토 카드 · lg-dash 대시보드 · lg-swiss 스위스 타이포 · lg-journey 여정형
@@ -551,7 +565,6 @@ body.editing .sheet [data-anim],body.editing .sheet [data-step]{outline:1px dash
 .jr-cover .sub{margin-top:6mm;font-size:16pt;color:var(--muted)}
 .jr-cover .jr-path{position:absolute;left:14mm;right:130mm;bottom:22mm;margin:0}
 .jr-cover .logo{position:absolute;left:14mm;top:12mm;height:10mm}
-
 /* ===== 모션 키트 (references/motion.md) — 기본은 최종 모습, .mo-run이 붙은 쪽에서만 움직인다 ===== */
 @property --p{syntax:'<number>';inherits:true;initial-value:1}
 :root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-io:cubic-bezier(.65,0,.35,1);--ease-spring:linear(0,.18 6%,.6 14%,.95 22%,1.08 30%,1.1 35%,1.04 46%,.99 58%,1)}
@@ -589,7 +602,6 @@ body.editing .sheet [data-anim],body.editing .sheet [data-step]{outline:1px dash
 @media print{.mo-run [data-mo],.mo-run [data-mo] *,.mo-run[data-bg]::before,.mo-run[data-bg]::after{animation:none!important}[data-mo=fill]{background:none;color:var(--mo-c,var(--blue));-webkit-text-fill-color:currentcolor}.mo-flood{display:none}}
 /* 클릭마다 순차 등장(data-step)과 함께 쓰면: 나타날 차례 전에는 연출을 멈춰 숨김을 지키고, 나타날 때 바로 연출한다 */
 body.present .mo-run [data-step]:not(.is-on)[data-mo],body.present .mo-run [data-step]:not(.is-on) [data-mo]{animation:none}.mo-run [data-step].is-on[data-mo],.mo-run [data-step].is-on [data-mo]{animation-delay:0ms}
-
 /* ===== 배경 루프 (bg-loop.js와 함께, references/motion.md "배경 루프") — 쪽의 맨 뒤 층에서 계속 도는 캔버스 ===== */
 canvas.bg-loop{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:var(--loop-o);transition:opacity 1.4s ease;-webkit-mask-image:var(--loop-mask,none);mask-image:var(--loop-mask,none)}
 canvas.bg-loop:not(.on){opacity:0!important}
@@ -597,7 +609,6 @@ canvas.bg-loop:not(.on){opacity:0!important}
 .sheet[data-loop-side=left]{--loop-mask:linear-gradient(270deg,transparent 18%,#000 62%)}
 .sheet[data-loop-side=bottom]{--loop-mask:linear-gradient(180deg,transparent 30%,#000 75%)}
 @media print{canvas.bg-loop{transition:none}}
-
 /* ===== 장면 부품 sc-* (references/scenes.md) — 화면 모형·비교·순환·이력처럼 "보여 주며 설명하는" 쪽에 쓴다 =====
    어느 디자인 언어 안에서나 쓴다. 밝은 쪽이 기본이고, 어두운 쪽(.lg-cine)에서는 아래 변수만 바뀐다.
    화면 모형(sc-app·sc-term·sc-chat·sc-code)은 실제 화면처럼 바탕과 관계없이 같은 모습이다. */
@@ -749,6 +760,11 @@ canvas.bg-loop:not(.on){opacity:0!important}
 .sc-num li.key{color:var(--accent)}
 
 @media print{.sc-app,.sc-term,.sc-chat,.sc-code,.sc-vs .yes,.sc-evo .key,.sc-ways .key{box-shadow:none}}
+/*/ptp-engine*/
+
+
+
+
 
 /* 이 덱에만 쓰는 시네마틱 다크 부품 */
 @page{size:338mm 190mm}
@@ -826,7 +842,8 @@ canvas.bg-loop:not(.on){opacity:0!important}
 .cn-links{display:flex;flex-direction:column;gap:3.5mm;margin-top:10mm}.cn-links div{display:grid;grid-template-columns:44mm 1fr;font-size:15pt;color:#c9cfdf}.cn-links code{font-family:var(--font-mono);letter-spacing:0;color:#fff}
 .cn-cap{margin:5mm 0 0;font-size:12.5pt;color:#ffffff99}
 </style>
-<script type="application/json" id="deck-concept">{"concept": "매번 설명하는 AI에서, 우리 일을 아는 AI로 — 네 정거장의 여정", "promise": "자리로 돌아가 내 업무 스킬 하나를 설치하고, 써 보고, 만들어 볼 수 있다", "motif": "정거장 — 01~04 진행 띠, 오르는 계단 길", "palette": "어두운 무대 60 · 흰 판 30 · 호박색 10(우리 일을 아는 AI), 흐린 회색은 매번 설명", "motion": "정거장을 넘을 때 색이 차오름(flood), 정점은 숨 고르고 천천히, 입력은 타자", "voice": "공식 행사의 교양 있는 구어체, 쪽 끝마다 다음 쪽으로 건너가는 한 문장"}</script><script>//---------------------------------------------------------------------
+<script type="application/json" id="deck-concept">{"concept": "매번 설명하는 AI에서, 우리 일을 아는 AI로 — 네 정거장의 여정", "promise": "자리로 돌아가 내 업무 스킬 하나를 설치하고, 써 보고, 만들어 볼 수 있다", "motif": "정거장 — 01~04 진행 띠, 오르는 계단 길", "palette": "어두운 무대 60 · 흰 판 30 · 호박색 10(우리 일을 아는 AI), 흐린 회색은 매번 설명", "motion": "정거장을 넘을 때 색이 차오름(flood), 정점은 숨 고르고 천천히, 입력은 타자", "voice": "공식 행사의 교양 있는 구어체, 쪽 끝마다 다음 쪽으로 건너가는 한 문장"}</script><script>/*ptp-engine:qr 1.18.0 qrcode*/
+//---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
 //
@@ -3123,6 +3140,7 @@ var qrcode = function() {
 }(function () {
     return qrcode;
 }));
+/*/ptp-engine*/
 </script>
 </head><body data-type="bold"><div class="nojs" id="nojs" role="note">이 화면에서는 발표·편집 버튼이 동작하지 않습니다(스크립트가 꺼진 미리보기). 파일을 Chrome·Edge 같은 브라우저로 열어 주세요 — 파일을 더블클릭하거나 브라우저 창에 끌어다 놓으면 됩니다.</div>
 <nav class="toolbar" aria-label="자료 탐색"><div class="grp"><button id="prev" class="ic" title="이전 쪽 (←)" aria-label="이전 쪽"><svg viewBox="0 0 16 16"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button><button id="count" class="counter" title="목차 열기 (G)">1 / 31</button><button id="next" class="ic" title="다음 쪽 (→)" aria-label="다음 쪽"><svg viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button><button id="toc" title="목차 · 쪽 이동 (G)"><svg viewBox="0 0 16 16"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg><span>목차</span></button></div><i class="sep sep-t"></i><div class="grp tools"><button id="lz" class="laser" title="레이저 포인터 (L)"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><circle cx="8" cy="8" r="5.5"/></svg><span>포인터</span></button><button id="ck" class="laser on" title="클릭으로 쪽 넘기기 켜기·끄기 (K)"><svg viewBox="0 0 16 16"><rect x="4.5" y="2" width="7" height="12" rx="3.5"/><path d="M8 2v4"/></svg><span>클릭 넘김</span></button><button id="pn" class="pen-btn" title="펜 (P)"><svg viewBox="0 0 16 16"><path d="M10.5 2.8l2.7 2.7-7.7 7.7H2.8v-2.7zM9 4.3l2.7 2.7"/></svg><span>펜</span></button></div><i class="sep"></i><div class="grp"><button id="edit" title="편집 모드 (E)"><svg viewBox="0 0 16 16"><path d="M2.5 13.5h11M4 10.5l7-7 2 2-7 7H4z"/></svg><span>편집</span></button><button id="print" class="print" title="인쇄 · PDF 저장 (Ctrl+P)"><svg viewBox="0 0 16 16"><path d="M4.5 6V2.5h7V6M4.5 11.5h-2v-5h11v5h-2M4.5 9.5h7v4h-7z"/></svg><span>인쇄·PDF</span></button><button id="kh" class="ic" title="단축키 도움말 (?)">?</button></div><button id="mode" class="primary" title="발표 시작 (F)"><svg class="i-play" viewBox="0 0 16 16"><path d="M5 3.2l7.5 4.8L5 12.8z"/></svg><svg class="i-stop" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg><span>발표 시작</span></button></nav>
@@ -3240,7 +3258,8 @@ var qrcode = function() {
 
 <nav class="edit-bar" id="editbar" aria-label="편집 도구"><button id="addtext" class="txt" title="텍스트 상자 추가"><svg viewBox="0 0 16 16"><path d="M8 3v10M3.5 6V4h9v2M8 13H6M8 13h2"/></svg>텍스트</button><i class="sep"></i><div class="grp"><button id="bold" title="굵게"><b>B</b></button><button id="ital" title="기울임"><i>I</i></button><button id="und" title="밑줄"><u>U</u></button><input type="color" id="color" value="#005BAC" title="글자색" aria-label="글자색"></div><i class="sep"></i><div class="grp"><button id="aL" title="왼쪽 정렬"><svg viewBox="0 0 16 16"><path d="M2 3h12M2 6.5h8M2 10h12M2 13.5h8"/></svg></button><button id="aC" title="가운데 정렬"><svg viewBox="0 0 16 16"><path d="M2 3h12M4 6.5h8M2 10h12M4 13.5h8"/></svg></button><button id="aR" title="오른쪽 정렬"><svg viewBox="0 0 16 16"><path d="M2 3h12M6 6.5h8M2 10h12M6 13.5h8"/></svg></button></div><i class="sep"></i><div class="grp"><button id="fdown" title="글자 작게">A−</button><button id="fup" title="글자 크게">A＋</button></div><i class="sep"></i><div class="grp"><button id="up" title="상위 개체 선택"><svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button><button id="dup" title="복제 (Ctrl+D)"><svg viewBox="0 0 16 16"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button><button id="del" class="danger" title="삭제 (Delete)"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.8 7v3.5M9.200 7v3.5"/></svg></button></div><i class="sep"></i><div class="grp"><button id="fxbtn" class="fxt" aria-expanded="false" title="고른 개체가 어떻게·언제 나타날지">개체 효과</button><button id="trbtn" class="fxt tr" aria-expanded="false" title="이 쪽으로 넘어올 때의 화면 전환">쪽 전환</button></div><div class="fx-pop" id="fxpop" hidden role="dialog" aria-label="개체 효과"><div class="fx-h"><b>개체 효과</b><span id="fxwho"></span><button class="fx-x" title="닫기 (Esc)" aria-label="닫기">×</button></div><p class="fx-sub">어떻게 나타날까 <small>누르면 바로 미리 보여 줍니다</small></p><div class="fx-chips" id="anim"><button data-v="">없음</button><button data-v="fade">나타나기</button><button data-v="up">올라오기</button><button data-v="left">왼쪽에서</button><button data-v="right">오른쪽에서</button><button data-v="zoom">확대</button><button data-v="blur">흐림→선명</button><button data-v="wipe">닦아내기</button><button data-v="pulse">강조: 두근</button></div><p class="fx-sub">언제 나타날까 <small>발표 중 이 쪽에서 →·Space·클릭으로 넘길 때마다 차례로</small></p><div class="fx-chips" id="order"><button data-v="">쪽과 함께</button><button data-v="1">1번째 넘김</button><button data-v="2">2번째 넘김</button><button data-v="3">3번째 넘김</button><button data-v="4">4번째 넘김</button><button data-v="5">5번째 넘김</button></div></div><div class="fx-pop tr" id="trpop" hidden role="dialog" aria-label="쪽 전환"><div class="fx-h"><b>쪽 전환</b><span id="trwho"></span><button class="fx-x" title="닫기 (Esc)" aria-label="닫기">×</button></div><p class="fx-sub">이 쪽으로 넘어올 때 <small>발표 중에만 보입니다</small></p><div class="fx-chips" id="trans"><button data-v="">덱 기본</button><button data-v="none">전환 없음</button><button data-v="fade">서서히</button><button data-v="slide">밀기</button><button data-v="zoom">확대</button><button data-v="up">위로</button><button data-v="wipe">닦아내기</button></div><div class="fx-foot"><span>지금 고른 전환을 덱 전체 기본으로</span><button id="transall">모든 쪽에 적용</button></div></div><i class="sep"></i><button id="undo" title="되돌리기 (Ctrl+Z)"><svg viewBox="0 0 16 16"><path d="M3.5 6.5h6a3.5 3.5 0 0 1 0 7H6M3.5 6.5L6 4M3.5 6.5L6 9"/></svg></button><button id="help" title="단축키 안내">?</button><button id="save" class="primary" title="편집본 저장 (Ctrl+S)">저장</button><div class="help" id="helpbox">클릭 선택 · 드래그 이동 · 모서리 크기(글자 비례) · 더블클릭 또는 Enter 글 수정 · Ctrl+C / Ctrl+V 복사·붙여넣기 · Ctrl+D 복제 · Delete 삭제 · Ctrl+Z 되돌리기 · 방향키 미세이동(Shift 10px) · Ctrl+S 저장 · Esc 해제 · 개체 효과: 개체를 고른 뒤 '개체 효과'에서 효과와 나타나는 때 · 쪽 전환: '쪽 전환'에서 이 쪽(모든 쪽에 적용 가능)</div></nav>
 <div class="hint-toast" id="toast">← → 이동 &nbsp;·&nbsp; <kbd>G</kbd> 목차 &nbsp;·&nbsp; <kbd>L</kbd> 포인터 &nbsp;·&nbsp; <kbd>P</kbd> 펜 &nbsp;·&nbsp; <kbd>?</kbd> 전체 단축키 &nbsp;·&nbsp; <kbd>Esc</kbd> 종료</div>
-<script>document.documentElement.classList.add('js');const wraps=[...document.querySelectorAll('.sheet-wrap')],$=id=>document.getElementById(id);let current=0,presenting=false,editing=false,typing=null,sel=null,drag=null,box=null;const undoStack=[];let dirty=false;const markDirty=v=>{dirty=v;const s=document.getElementById('save');if(s){s.classList.toggle('dirty',v);s.title=v?'저장하지 않은 변경 있음 · 편집본 저장 (Ctrl+S)':'편집본 저장 (Ctrl+S)'}};undoStack.push=function(...a){markDirty(true);return Array.prototype.push.apply(this,a)};
+<script>/*ptp-engine:js 1.18.0 deck,motion-kit,bg-loop,story-kit,presenter*/
+document.documentElement.classList.add('js');const wraps=[...document.querySelectorAll('.sheet-wrap')],$=id=>document.getElementById(id);let current=0,presenting=false,editing=false,typing=null,sel=null,drag=null,box=null;const undoStack=[];let dirty=false;const markDirty=v=>{dirty=v;const s=document.getElementById('save');if(s){s.classList.toggle('dirty',v);s.title=v?'저장하지 않은 변경 있음 · 편집본 저장 (Ctrl+S)':'편집본 저장 (Ctrl+S)'}};undoStack.push=function(...a){markDirty(true);return Array.prototype.push.apply(this,a)};
 /* 쪽 크기는 늘 화면에 그려지는 숨은 측정 상자(#szp, 크기 = --sw × --sh)로 잰다. 발표 중에는 지금 쪽 말고는 모두 숨겨져(display:none) 크기가 0으로 재지므로, 쪽을 직접 재면 배율이 깨진다 */
 let pageW=0,pageH=0;function pageSize(){let p=document.getElementById('szp');if(!p){p=document.createElement('div');p.id='szp';p.setAttribute('aria-hidden','true');p.style.cssText='position:absolute;left:-10000px;top:0;width:var(--sw);height:var(--sh);visibility:hidden;pointer-events:none';document.body.appendChild(p)}const w=p.offsetWidth,h=p.offsetHeight;if(w>0&&h>0){pageW=w;pageH=h}return[pageW,pageH]}
 function fit(){const [W,H]=pageSize();if(!W||!H)return;const tb=document.querySelector('.toolbar'),tbh=tb?tb.offsetHeight:0,vp=document.getElementById('vp'),VW=vp&&vp.clientWidth||innerWidth,VH=vp&&vp.clientHeight||innerHeight,sc=presenting?Math.min(VW/W,VH/H):Math.min(1,Math.max(300,innerWidth-32)/W,Math.max(240,innerHeight-tbh-30)/H);if(!isFinite(sc)||sc<=0)return;document.documentElement.style.setProperty('--tbh',tbh+'px');for(const w of wraps){w.style.width=(W*sc)+'px';w.style.height=(H*sc)+'px';w.firstElementChild.style.transform='scale('+sc+')'}$('count').textContent=(current+1)+' / '+wraps.length;{const q=document.getElementById('pbcount');if(q)q.textContent=(current+1)+' / '+wraps.length}placeBox();redraw()}
@@ -3267,7 +3286,7 @@ function setEditing(on){if(on)setTool('none',true);if(on&&presenting)setPresent(
 $('edit').onclick=()=>setEditing(!editing);
 $('addtext').onclick=()=>{const s=wraps[current].firstElementChild,d=document.createElement('div');d.className='tbox';d.textContent='새 텍스트';s.appendChild(d);select(d);startTyping(d);getSelection().selectAllChildren(d)};
 $('fdown').onclick=()=>sel&&scaleFonts(sel,.9);$('fup').onclick=()=>sel&&scaleFonts(sel,1.1);$('undo').onclick=doUndo;
-function cleanHtml(){endTyping();sel=null;placeBox();countReset();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.is-on,.timer.done,.fx-in,.a-run,.a-prev').forEach(n=>n.classList.remove('is-on','done','fx-in','a-run','a-prev'));c.querySelectorAll('[data-anim]').forEach(n=>{n.style.removeProperty('animation-delay');n.style.removeProperty('animation-duration');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('[style*="--fi"]').forEach(n=>{n.style.removeProperty('--fi');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('dialog[open]').forEach(n=>n.removeAttribute('open'));c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#szp,#fsnote,.cjs-fb,.qr-fb,.ec-c,#prog,#crumb,#ckp').forEach(n=>n.remove());c.querySelectorAll('.ck-bad').forEach(n=>n.classList.remove('ck-bad'));c.querySelector('body').className='';c.classList.remove('js');c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
+function cleanHtml(){endTyping();sel=null;placeBox();countReset();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.is-on,.timer.done,.fx-in,.a-run,.a-prev').forEach(n=>n.classList.remove('is-on','done','fx-in','a-run','a-prev'));c.querySelectorAll('[data-anim]').forEach(n=>{n.style.removeProperty('animation-delay');n.style.removeProperty('animation-duration');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('[style*="--fi"]').forEach(n=>{n.style.removeProperty('--fi');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('dialog[open]').forEach(n=>n.removeAttribute('open'));c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#szp,#fsnote,.cjs-fb,.qr-fb,.ec-c,#prog,#crumb,#ckp,#pgn').forEach(n=>n.remove());c.querySelectorAll('.ck-bad').forEach(n=>n.classList.remove('ck-bad'));c.querySelector('body').className='';c.classList.remove('js');c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
 function downloadHtml(name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cleanHtml()],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 function saveHtml(){markDirty(false);downloadHtml((document.title||'deck')+'-편집본.html')}
 $('save').onclick=saveHtml;
@@ -3342,7 +3361,7 @@ const busy=tool!=='none'||ol.classList.contains('open')||ky.classList.contains('
 if(busy){setTool('none',true);toc(false);ky.classList.remove('open');refs=true;flash('도구를 껐습니다 · 화면을 한 번 클릭하면 전체 화면으로 돌아갑니다',3500)}else setPresent(false)}));
 /* 도구 전환 */
 function setTool(t,quiet){if(editing)t='none';if(t===tool)return;if(tool!=='none')toolOff=Date.now();tool=t;cs=null;BC.toggle('laser',t==='laser');BC.toggle('pen',t==='pen');$('lz').classList.toggle('on',t==='laser');$('pn').classList.toggle('on',t==='pen');updPen();if(t==='pen')pbShow(2500);
-if(!quiet)flash(t==='laser'?'레이저 포인터 · 누른 채 움직이면 궤적'+(presenting?' · 더블클릭·← →로 쪽 이동':'')+' · Esc 해제':t==='pen'?'펜 · 화면 아래로 마우스를 가져가면 펜 막대':'일반 모드 · 클릭·휠·드래그로 쪽 이동',t==='none'?1200:2000)}
+if(t==='pen'){clearTimeout(ft);$('toast').classList.remove('on')}else if(!quiet)flash(t==='laser'?'레이저 포인터 · 누른 채 움직이면 궤적'+(presenting?' · 더블클릭·← →로 쪽 이동':'')+' · Esc 해제':'일반 모드 · 클릭·휠·드래그로 쪽 이동',t==='none'?1200:2000)}
 const toggleTool=t=>setTool(tool===t?'none':t);
 $('lz').onclick=()=>toggleTool('laser');
 /* 클릭으로 넘기기 켜기·끄기(K, 상단 ‘클릭 넘김’) — 이 브라우저에 기억 */
@@ -3386,6 +3405,9 @@ pb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 /* 펜 막대 자동 숨김: 켤 때·단축키 사용 시·마우스가 화면 아래쪽에 오면 보이고, 그리는 동안·2초 뒤 숨김 */
 let pbT;function pbShow(ms){pb.classList.remove('hide');clearTimeout(pbT);pbT=setTimeout(()=>{if(!pb.matches(':hover'))pb.classList.add('hide')},ms||2000)}
 addEventListener('mousemove',e=>{if(tool==='pen'&&!cs&&e.clientY>innerHeight-80)pbShow(1500)});
+/* 발표 중 쪽 번호: 마우스를 움직이면 오른쪽 아래에 잠깐 보였다가 사라진다 */
+const pgn=document.createElement('div');pgn.id='pgn';pgn.setAttribute('aria-hidden','true');document.body.appendChild(pgn);let pgT;
+addEventListener('mousemove',()=>{if(!presenting)return;pgn.textContent=(current+1)+' / '+wraps.length;pgn.classList.add('on');clearTimeout(pgT);pgT=setTimeout(()=>pgn.classList.remove('on'),1600)},{passive:true});
 function updPen(){pb.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===pc));$('pbcount').textContent=(current+1)+' / '+wraps.length}
 /* 목차 · 섹션 */
 /* 쪽의 섹션: 기본 틀(머리글 section-number·간지 divider)과 디자인 언어의 표지·간지·섹션 표시(cn-sec 등)를 함께 읽는다.
@@ -3403,7 +3425,7 @@ const info=(()=>{const raw=wraps.map(w=>sheetSec(w.firstElementChild));return wr
 const ol=document.createElement('aside');ol.id='outline';ol.setAttribute('aria-label','목차');
 /* 목차 패널: 섹션(번호·이름·쪽 범위) 아래에 쪽을 들여 쓰고, 표지·목차·마무리는 따로 한 줄. 긴 제목은 한 줄로 줄이고(…) 마우스를 올리면 전체 제목 */
 {const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e},clean=t=>t.replace(/^\d+쪽:\s*/,''),
- head=el('div','ol-head'),hb=el('b','','목차'),pos=el('span','ol-pos'),x=el('button','ol-x','닫기');x.type='button';x.setAttribute('aria-label','목차 닫기');head.append(hb,pos,x);ol.appendChild(head);
+ head=el('div','ol-head'),hb=el('b','','목차'),pos=el('span','ol-pos'),x=el('button','ol-x','닫기'),v=el('button','ol-v','그림으로');x.type='button';x.setAttribute('aria-label','목차 닫기');v.type='button';v.title='쪽 그림으로 보기';head.append(hb,pos,v,x);ol.appendChild(head);
  const list=el('nav','ol-list');list.setAttribute('aria-label','쪽 목록');ol.appendChild(list);
  const row=(f,cls)=>{const b=el('button','ol-item '+cls);b.type='button';b.dataset.i=f.i;const t=clean(f.t)||'(제목 없음)';b.title=(f.i+1)+'쪽 · '+t;b.append(el('b','ol-no',String(f.i+1)),el('span','ol-t',t));return b};
  let sec=null,key=null;
@@ -3412,12 +3434,20 @@ const ol=document.createElement('aside');ol.id='outline';ol.setAttribute('aria-l
   const k=f.sec+'|'+f.name;if(k!==key){key=k;sec=el('section','ol-sec');sec.dataset.key=k;const h=el('button','ol-sh');h.type='button';h.dataset.i=f.i;h.title=f.sec+' '+f.name+' 첫 쪽으로';h.append(el('b','ol-badge',f.sec),el('strong','ol-name',f.name||'섹션'),el('em','ol-range'));sec.appendChild(h);list.appendChild(sec)}
   sec.appendChild(row(f,'ol-page'))}
  list.querySelectorAll('.ol-sec').forEach(s=>{const n=[...s.querySelectorAll('.ol-page')].map(b=>+b.dataset.i+1),r=s.querySelector('.ol-range');r.textContent=n.length>1?n[0]+'–'+n[n.length-1]+'쪽':n[0]+'쪽'});
- x.onclick=e=>{e.stopPropagation();toc(false)}}
+ x.onclick=e=>{e.stopPropagation();toc(false)};v.onclick=e=>{e.stopPropagation();olGrid(!ol.classList.contains('grid'))};
+ const grid=el('div','ol-grid');grid.setAttribute('aria-label','쪽 그림');ol.appendChild(grid)}
+/* 목차 그림 보기: 쪽을 복제해 축소한 격자. 열 때마다 새로 그려 편집한 내용도 반영한다 */
+function olGrid(on){ol.classList.toggle('grid',on);const v=ol.querySelector('.ol-v');v.textContent=on?'목록으로':'그림으로';v.title=on?'제목 목록으로 보기':'쪽 그림으로 보기';if(on)olThumbs();else{ol.querySelector('.ol-grid').textContent='';const c=ol.querySelector('.ol-item.cur');if(c)c.scrollIntoView({block:'center'})}}
+function olThumbs(){const g=ol.querySelector('.ol-grid');g.textContent='';
+ wraps.forEach((w,i)=>{const s=w.firstElementChild,b=document.createElement('button'),box=document.createElement('span'),n=document.createElement('b'),c=s.cloneNode(true);b.type='button';b.className='ol-th'+(i===current?' cur':'');b.dataset.i=i;b.title=(i+1)+'쪽 · '+((info[i]&&info[i].t)||'').replace(/^\d+쪽:\s*/,'');if(i===current)b.setAttribute('aria-current','page');box.className='ol-tb';
+  c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('script,video,audio,iframe,aside.notes,.dens,.ink').forEach(e=>e.remove());c.inert=true;c.setAttribute('aria-hidden','true');c.style.transform='';box.appendChild(c);n.textContent=i+1;b.append(box,n);g.appendChild(b)});
+ g.querySelectorAll('.ol-th').forEach(b=>{const box=b.firstChild,s=wraps[+b.dataset.i].firstElementChild,k=box.clientWidth/s.offsetWidth;box.firstChild.style.transform='scale('+k+')';box.style.height=s.offsetHeight*k+'px'});
+ const c=g.querySelector('.cur');if(c){c.scrollIntoView({block:'center'});try{c.focus({preventScroll:true})}catch(_){}}}
 /* 목차가 열려 있을 때 ↑↓ 항목 이동 · Home/End · Enter 이동 */
-function olKey(e){const k=e.key;if(!['ArrowDown','ArrowUp','Home','End','Enter'].includes(k))return false;const it=[...ol.querySelectorAll('.ol-item,.ol-sh')];if(!it.length)return false;let i=it.indexOf(document.activeElement);e.preventDefault();e.stopImmediatePropagation();
+function olKey(e){const k=e.key;if(!['ArrowDown','ArrowUp','Home','End','Enter'].includes(k))return false;const it=[...ol.querySelectorAll(ol.classList.contains('grid')?'.ol-th':'.ol-item,.ol-sh')];if(!it.length)return false;let i=it.indexOf(document.activeElement);e.preventDefault();e.stopImmediatePropagation();
  if(k==='Enter'){(it[i]||it[0]).click();return true}i=k==='Home'?0:k==='End'?it.length-1:Math.max(0,Math.min(it.length-1,(i<0?it.findIndex(b=>b.classList.contains('cur')):i)+(k==='ArrowDown'?1:-1)));it[i].focus();return true}
 document.body.appendChild(ol);
-function toc(on){if(on===undefined)on=!ol.classList.contains('open');ol.classList.toggle('open',on);if(on){ol.querySelectorAll('.ol-item').forEach(a=>{const c=+a.dataset.i===current;a.classList.toggle('cur',c);if(c)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});ol.querySelectorAll('.ol-sec').forEach(s=>s.classList.toggle('cur-sec',!!s.querySelector('.ol-item.cur')));const p=ol.querySelector('.ol-pos');if(p)p.textContent=(current+1)+' / '+wraps.length+'쪽';const c=ol.querySelector('.ol-item.cur');if(c){c.scrollIntoView({block:'center'});try{c.focus({preventScroll:true})}catch(_){}}}else if(ol.contains(document.activeElement))document.activeElement.blur()}
+function toc(on){if(on===undefined)on=!ol.classList.contains('open');ol.classList.toggle('open',on);if(on){const tb=document.querySelector('.toolbar'),tr=tb&&!presenting?tb.getBoundingClientRect():null;ol.style.top=tr&&tr.bottom>0?Math.round(tr.bottom)+'px':'';if(ol.classList.contains('grid'))olThumbs();else ol.querySelector('.ol-grid').textContent='';ol.querySelectorAll('.ol-item').forEach(a=>{const c=+a.dataset.i===current;a.classList.toggle('cur',c);if(c)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});ol.querySelectorAll('.ol-sec').forEach(s=>s.classList.toggle('cur-sec',!!s.querySelector('.ol-item.cur')));const p=ol.querySelector('.ol-pos');if(p)p.textContent=(current+1)+' / '+wraps.length+'쪽';const c=ol.querySelector('.ol-item.cur');if(c&&!ol.classList.contains('grid')){c.scrollIntoView({block:'center'});try{c.focus({preventScroll:true})}catch(_){}}}else{ol.querySelector('.ol-grid').textContent='';if(ol.contains(document.activeElement))document.activeElement.blur()}}
 $('toc').onclick=()=>toc();$('count').onclick=()=>toc();
 ol.addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t){show(+t.dataset.i,true);toc(false)}});
 document.addEventListener('pointerdown',e=>{if(ol.classList.contains('open')&&!e.target.closest('#outline,#toc,#count'))toc(false)},true);
@@ -3522,7 +3552,7 @@ const chipOn=(box,v)=>box&&box.querySelectorAll('button').forEach(b=>{b.classLis
 function fxSync(){const a=$('anim'),o=$('order'),t=$('trans');if(!a||!o||!t)return;const pg=fxPage(),dt=$('deck').dataset.transition||'fade';
  chipOn(a,sel&&sel.dataset.anim);chipOn(o,sel&&sel.dataset.step);[a,o].forEach(x=>x.querySelectorAll('button').forEach(b=>b.disabled=!sel));chipOn(t,pg.dataset.transition);
  const dflt=t.querySelector('[data-v=""]');if(dflt)dflt.textContent='덱 기본 ('+(FXN.trans[dt]||dt)+')';
- $('fxwho').textContent=sel?'고른 개체 · '+((sel.textContent||'').replace(/\s+/g,' ').trim().slice(0,16)||sel.tagName.toLowerCase()):'쪽에서 개체를 먼저 클릭해 고르세요';
+ $('fxwho').textContent=sel?'고른 개체 · '+((sel.innerText||sel.textContent||'').replace(/\s+/g,' ').trim().slice(0,16)||sel.tagName.toLowerCase()):'쪽에서 개체를 먼저 클릭해 고르세요';
  $('trwho').textContent=(wraps.findIndex(w=>w.firstElementChild===pg)+1)+'쪽';
  $('fxbtn').classList.toggle('has',!!(sel&&(sel.dataset.anim||sel.dataset.step)));$('trbtn').classList.toggle('has',!!pg.dataset.transition)}
 function fxSet(el,k,v){const old=el.getAttribute(k);if(v)el.setAttribute(k,v);else el.removeAttribute(k);undoStack.push({fn:()=>{if(old===null)el.removeAttribute(k);else el.setAttribute(k,old);fxSync()}});fxSync()}
@@ -3671,7 +3701,6 @@ function ecInit(){document.querySelectorAll('figure.ec').forEach(f=>{try{ecBuild
 function ecReplay(root){if(RMc.matches||!root)return;[root,...root.querySelectorAll('figure.ec')].filter(f=>f.matches&&f.matches('figure.ec')).forEach(f=>{if(!f._ec){ecBuild(f);return}const o=ecCfg(f);if(o&&!o._err){f._ec.clear();f._ec.setOption(ecOpt(o,f),true)}})}
 if(document.readyState==='complete'){qrInit();ecInit()}else addEventListener('load',()=>{qrInit();ecInit()});
 {const m=/^#p(\d+)(-present)?$/.exec(location.hash);show(m?+m[1]-1:0);if(m&&m[2]){autoP=true;setPresent(true)}}
-
 /* ptp-deck 선택: 모션 키트 (references/motion.md)
    쓰는 법: motion-kit.css는 <style> 안 DECK_CSS 자리표시 뒤에, 이 파일은 DECK_JS 자리표시 뒤에 덧붙인다.
    시안 파일(덱 JS가 없는 compare 화면)에서는 시안 JS 뒤에 이 파일만 넣으면 된다.
@@ -3724,7 +3753,6 @@ if(document.body.classList.contains('compare')){
  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>document.querySelectorAll('.variant').forEach(v=>moPlay(v)),400));
 }
 })();
-
 /* ptp-deck 선택: 배경 루프 (references/motion.md "배경 루프")
    쓰는 법: bg-loop.css는 <style> 안 DECK_CSS 자리표시 뒤에, 이 파일은 DECK_JS 자리표시 뒤에 덧붙인다(시안 파일은 시안 JS 뒤).
    쪽에 data-loop="이름"만 주면 그 쪽 맨 뒤 층에 캔버스를 깔고 배경이 계속 돈다(마크업 추가 없음).
@@ -3808,7 +3836,6 @@ if(typeof cleanHtml==='function'){const bc=cleanHtml;window.cleanHtml=cleanHtml=
 window.ptpLoop={mount,unmount,scan,names:Object.keys(FX)};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>scan()):scan();
 })();
-
 /* ptp-deck 선택: 스토리 키트 (references/planning.md)
    쓰는 법: DECK_JS 자리표시 뒤(motion-kit.js 다음)에 덧붙인다.
    - <script type="application/json" id="deck-concept"> 안에 {"concept":"…","promise":"…","motif":"…","palette":"…","motion":"…","voice":"…"} (head에 둔다)
@@ -3864,7 +3891,6 @@ if(typeof cleanHtml==='function'){const bc=cleanHtml;window.cleanHtml=cleanHtml=
 window.deckPlan=deckPlan;
 if(/[?&]plan\b/.test(location.search))setTimeout(()=>deckPlan(true),600);
 })();
-
 /* ptp-deck 선택: 발표 스크립트 · 발표자 도구 (references/presenter.md)
    쓰는 법: 이 파일을 DECK_JS 자리표시 뒤에(모션 키트·스토리 키트를 쓰면 그 뒤에) 덧붙인다. 쪽마다 section.sheet 안 맨 끝에
    <aside class="notes"><p>말할 내용</p></aside>를 넣는다. 노트는 쪽 화면·인쇄·PDF에 나오지 않는다.
@@ -3985,5 +4011,10 @@ ui();if(MULTI())details(false);
 addEventListener('beforeunload',()=>{if(win&&!win.closed)win.close()});
 window.ptpNotes=openWin;window.ptpScriptPrint=printScript;
 })();
+/*/ptp-engine*/
+
+
+
+
 </script>
 </body></html>

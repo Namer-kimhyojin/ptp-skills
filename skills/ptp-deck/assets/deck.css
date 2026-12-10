@@ -127,7 +127,12 @@ body.editing .sheet{cursor:default}body.editing .sheet [contenteditable=true]{ou
 .sheet>.tbox{position:absolute;left:60mm;top:60mm;z-index:5;min-width:40px;padding:2px 4px;font-size:max(9pt,calc(20pt*var(--k,1)));font-weight:700;line-height:1.4;white-space:pre-wrap;color:var(--ink)}
 @media print{.edit-box{display:none!important}}
 .edit-bar{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;max-width:calc(100vw - 24px);align-items:center;gap:4px;padding:6px;background:rgba(255,255,255,.97);border:1px solid #e3e9f0;border-radius:14px;box-shadow:0 10px 30px #0f1f3a29,0 1px 3px #0f1f3a1f;font-size:max(9pt,calc(12pt*var(--k,1)))}
-body.editing .edit-bar{display:flex}.edit-bar .grp{display:flex;align-items:center;gap:2px}.edit-bar .sep{flex:none;width:1px;height:20px;margin:0 4px;background:#e3e9f0}
+body.editing .edit-bar{display:flex}
+body.editing #deck{padding-bottom:110px}
+@media(max-width:990px){body.editing #deck{padding-bottom:160px}}
+#pgn{display:none;position:fixed;right:18px;bottom:20px;z-index:9;padding:4px 12px;border-radius:999px;background:rgba(17,24,39,.72);color:#fff;font-weight:700;font-size:max(9pt,calc(12pt*var(--k,1)));font-variant-numeric:tabular-nums;opacity:0;transition:opacity .25s;pointer-events:none}
+body.present #pgn{display:block}#pgn.on{opacity:1}
+@media(max-width:600px){.toolbar{gap:2px;padding:6px}.toolbar button>span{display:none}.toolbar button{padding:0 8px}.toolbar button.ic{width:32px}.toolbar .sep{margin:0 3px}.toolbar .primary{margin-left:4px;padding:0 12px}.toolbar .counter{min-width:58px}.toolbar #print,.toolbar #kh{display:none}}.edit-bar .grp{display:flex;align-items:center;gap:2px}.edit-bar .sep{flex:none;width:1px;height:20px;margin:0 4px;background:#e3e9f0}
 .edit-bar button{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 9px;border:0;border-radius:9px;background:transparent;color:#2b3a4f;font-size:max(9pt,calc(12pt*var(--k,1)));line-height:1;white-space:nowrap}
 .edit-bar button:hover{background:#eef3f9}.edit-bar button:active{background:#dde8f4}.edit-bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .edit-bar .txt{gap:5px;font-weight:700;color:var(--blue)}.edit-bar .danger:hover{background:#fdecea;color:var(--red-ink)}
@@ -155,7 +160,7 @@ body.editing .toolbar #pn{display:none}
 body.present{-webkit-user-select:none;user-select:none}body.laser #deck,body.laser #deck *{cursor:none!important;-webkit-user-select:none;user-select:none}body.laser #laser{display:block}
 h1,h2,.statement blockquote,.div-num{font-family:var(--font-head)}
 #fsnote{display:none;position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:70;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:9px 10px 9px 18px;background:#1b2a3f;color:#fff;border-radius:12px;box-shadow:0 10px 30px #0006;font-size:max(9pt,calc(12.5pt*var(--k,1)))}body.present #fsnote.on{display:flex}#fsnote button{flex:none;height:32px;padding:0 13px;border:0;border-radius:8px;background:#fff;color:#1b2a3f;font:inherit;font-weight:700;cursor:pointer}#fsnote button.x{background:transparent;color:#cbd5e1}
-@media print{.edit-bar,.hint-toast,#outline,#laser,.ink,#keys,#penbar,#trail,#blank,#fsnote{display:none!important}body.present{background:#fff!important;overflow:visible}body.present #deck{display:block!important;height:auto!important}}
+@media print{.edit-bar,.hint-toast,#outline,#pgn,#laser,.ink,#keys,#penbar,#trail,#blank,#fsnote{display:none!important}body.present{background:#fff!important;overflow:visible}body.present #deck{display:block!important;height:auto!important}}
 /* ===== 레이아웃 보강: 세로 배치 · P~X 유형 ===== */
 main.v-center{display:flex;flex-direction:column;justify-content:center}main.v-spread{display:flex;flex-direction:column;justify-content:space-between}
 .split{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:start}.split.even{grid-template-columns:1fr 1fr}.split.rev{grid-template-columns:1fr 1.5fr}
@@ -314,6 +319,15 @@ body.present #deck{touch-action:none}
 #outline{width:min(400px,92vw);padding:0;font-size:max(9pt,calc(12.5pt*var(--k,1)));overscroll-behavior:contain}
 #outline .ol-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:16px 18px 14px;background:#fff;border-bottom:1px solid var(--line)}#outline .ol-head b{font-size:max(9pt,calc(16pt*var(--k,1)));font-weight:800}
 #outline .ol-pos{padding:3px 10px;border-radius:999px;background:var(--pale);color:var(--blue);font-size:max(9pt,calc(11pt*var(--k,1)));font-weight:700;font-variant-numeric:tabular-nums}#outline .ol-x{margin-left:auto;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--muted);font:inherit;font-size:max(9pt,calc(11.5pt*var(--k,1)));cursor:pointer}#outline .ol-x:hover{background:var(--pale)}
+#outline .ol-v{margin-left:auto;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--blue);font:inherit;font-size:max(9pt,calc(11.5pt*var(--k,1)));font-weight:700;cursor:pointer}
+#outline .ol-v:hover{background:var(--pale)}#outline .ol-v+.ol-x{margin-left:0}
+#outline .ol-grid{display:none}#outline.grid{width:min(760px,96vw)}#outline.grid .ol-list{display:none}
+#outline.grid .ol-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:14px 18px 28px}
+#outline .ol-th{position:relative;display:block;margin:0;padding:0;border:2px solid transparent;border-radius:8px;background:none;cursor:pointer}
+#outline .ol-th:hover{border-color:var(--line-card,#c9d9e9)}#outline .ol-th.cur{border-color:var(--blue)}#outline .ol-th:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#outline .ol-tb{position:relative;display:block;overflow:hidden;border-radius:6px;background:#eef2f6;box-shadow:0 1px 4px #0f1f3a26}
+#outline .ol-tb>.sheet{position:absolute;left:0;top:0;margin:0;transform-origin:0 0;box-shadow:none;pointer-events:none}
+#outline .ol-th b{position:absolute;left:6px;bottom:6px;padding:1px 7px;border-radius:5px;background:rgba(17,24,39,.78);color:#fff;font-size:max(9pt,calc(10.5pt*var(--k,1)));font-variant-numeric:tabular-nums}
 #outline .ol-list{display:flex;flex-direction:column;padding:8px 0 28px}
 #outline button.ol-item,#outline button.ol-sh{display:flex;align-items:center;width:100%;margin:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 #outline .ol-item{gap:10px;min-height:38px;padding:6px 18px}#outline .ol-item:hover,#outline .ol-sh:hover{background:#f3f7fc}#outline .ol-item:focus-visible,#outline .ol-sh:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}

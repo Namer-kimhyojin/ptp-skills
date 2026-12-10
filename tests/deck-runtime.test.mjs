@@ -42,7 +42,7 @@ test('QR 도구(assets/vendor/qrcode.js)가 있고 SKILL.md의 CDN 무결성 값
   const sri = 'sha384-' + createHash('sha384').update(buf).digest('base64');
   assert.ok(skill.includes('qrcode-generator@2.0.4/dist/qrcode.js" integrity="' + sri + '"'), 'SKILL.md의 qrcode-generator 무결성 값이 파일과 달라요');
   assert.ok(buf.toString('utf8').includes('MIT license'), 'MIT 라이선스 머리말을 지우지 않아야 합니다');
-  assert.ok(skill.includes("if 'class=\"qr\"' in html:"), '넣기 코드가 QR 도구를 덱에 넣어야 합니다');
+  assert.ok(skill.includes('| `class="qr"` | QR 도구'), '조립 안내(deck_build.py)가 QR 도구를 덱에 넣는다고 적어야 합니다');
 });
 
 test('ECharts는 불러오기 전에 대체 표로 굳지 않고, 숨은 쪽은 보일 때 그린다', () => {
