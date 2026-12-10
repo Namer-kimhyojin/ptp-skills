@@ -60,3 +60,14 @@ print('ok')`], { encoding: 'utf8', env });
   const css = readFileSync(join(SK, 'assets', 'extras', 'languages.css'), 'utf8');
   assert.ok(css.includes('.bn .dark .lb{color:var(--accent-on,var(--accent))}') && css.includes('.bn .dark :is(h1,h2,h3) em{color:var(--accent-on,var(--accent))}'));
 });
+
+test('deck_qa: 스위스 큰 숫자 쪽은 넘침이 아니고, 전체 한 장 그림은 덱의 밀도를 그대로 쓴다', { skip: PY ? false : 'python playwright 없음' }, () => {
+  const p = join(dir, 'swiss.html');
+  const sheet = `<div class="sheet-wrap"><section class="sheet lg-swiss"><header><div class="section-lockup"><b class="section-number">01</b><span class="section-name">성과</span></div></header><div class="sw-rule"></div><h2>생산성 <em>21.4%</em> 증가</h2><main><div class="sw-hero"><span class="sw-num">21.4%</span><div class="sw-cols" style="--n:1"><div class="sw-col"><b>불량률</b><strong>2.6% → 1.9%</strong></div></div></div></main><footer><span>기관 · 자료</span><span>01 / 01</span></footer></section></div>`;
+  writeFileSync(p, `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>t</title><style>/*DECK_CSS*/</style></head><body><div id="deck" data-density="1">${sheet}</div><script>/*DECK_JS*/</script></body></html>`);
+  assert.equal(spawnSync(PY, [join(SK, 'scripts', 'deck_build.py'), 'build', p], { env }).status, 0);
+  const r = spawnSync(PY, [join(SK, 'scripts', 'deck_qa.py'), p, '--json', '--out', join(dir, 'out-sw')], { encoding: 'utf8', env, timeout: 180000 });
+  const res = JSON.parse(r.stdout);
+  assert.ok(!res.must.some((x) => x.kind === '넘침'), JSON.stringify(res.must));
+  assert.match(readFileSync(join(SK, 'scripts', 'deck_qa.py'), 'utf8'), /c\.dataset\.density=dk\.dataset\.density/);
+});
