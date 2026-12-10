@@ -10,6 +10,7 @@ import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = ROOT / 'assets'
+sys.dont_write_bytecode = True  # 스킬 폴더에 __pycache__를 남기지 않는다(배포 점검)
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import deck_build  # noqa: E402
 
