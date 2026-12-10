@@ -14,7 +14,7 @@ import json, pathlib, sys
 
 JS = r"""
 () => {
-const S=[...document.querySelectorAll('#deck .sheet')], R={must:[],look:[],story:[],cand:[]};
+const S=[...document.querySelectorAll('#deck .sheet,.variant .sheet')], R={must:[],look:[],story:[],cand:[]};
 const add=(lv,p,kind,msg)=>R[lv].push({page:p,kind,msg});
 const skip=s=>s.matches('.cover,.thanks,.divider,.agenda-page,.stage')||[...s.classList].some(c=>/^[a-z]{2}-(cover|div|divider|thanks)$/.test(c))||!!s.querySelector('.stage-num,.stage-word,.stage-pair');
 const scaleOf=s=>s.getBoundingClientRect().width/s.offsetWidth||1;
@@ -42,15 +42,15 @@ S.forEach((s,i)=>{const p=i+1,k=scaleOf(s),m=s.querySelector('main'),h=s.querySe
  if(s.scrollHeight>s.clientHeight+1||(m&&m.scrollHeight>m.clientHeight+1))add('must',p,'넘침','쪽 또는 본문이 넘칩니다 — 문장·항목·행을 줄이거나 쪽을 나눈다');
  if(m&&m.children.length&&!skip(s)&&!m.matches('.v-center,.v-spread')&&!m.querySelector('.statement')){const r=m.getBoundingClientRect(),cs=[...m.children].map(c=>c.getBoundingClientRect()).filter(c=>c.height>0);
   if(cs.length){const f=Math.round((Math.max(...cs.map(c=>c.bottom))-Math.min(...cs.map(c=>c.top)))/r.height*100);if(f<60||f>95)add('look',p,'채움','본문 채움 '+f+'% (60~95%가 알맞음)')}}
- if(m&&!skip(s)){const L={1:[100,2,0],2:[200,3,4],3:[350,4,7],4:[600,6,12]},lv=+(s.dataset.density||document.getElementById('deck')?.dataset.density)||2,[c,bl,rw]=L[lv]||L[2],ch=m.innerText.replace(/\s+/g,'').length,b=m.children.length,r=m.querySelectorAll('tbody tr').length;
+ if(m&&!skip(s)){const L={1:[100,2,0],2:[200,3,4],3:[350,4,7],4:[600,6,12]},lv=+s.closest('[data-density]')?.dataset.density||2,[c,bl,rw]=L[lv]||L[2],ch=m.innerText.replace(/\s+/g,'').length,b=m.children.length,r=m.querySelectorAll('tbody tr').length;
   if(ch>c||b>bl||r>rw)(R.dens=R.dens||[]).push(p+'쪽('+ch+'자)');R.lv=lv}
  if(m)m.querySelectorAll('*').forEach(par=>{const kids=[...par.children].filter(c=>{const cs=getComputedStyle(c);return cs.position!=='absolute'&&cs.position!=='fixed'&&cs.display!=='none'&&cs.display!=='inline'&&!c.closest('svg')&&c.getBoundingClientRect().width>0&&!c.matches('.notes')});
   for(let a=0;a<kids.length;a++)for(let b=a+1;b<kids.length;b++){const r=kids[a].getBoundingClientRect(),q=kids[b].getBoundingClientRect(),w=Math.min(r.right,q.right)-Math.max(r.left,q.left),hh=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(w>3&&hh>3)add('must',p,'겹침','"'+short(kids[a])+'"와 "'+short(kids[b])+'"가 겹칩니다')}
-  // 정렬: 같은 부모의 나란한 개체가 1~4px 어긋남
+  // 정렬: 같은 부모의 나란한 개체가 1~4px 어긋남(글자 기준선 맞춤 줄은 일부러 다르므로 뺀다)
   if(kids.length>=2){const rs=kids.map(c=>c.getBoundingClientRect());const off=(a,b)=>Math.min(...a.map((x,j)=>Math.abs(x-b[j])))/k,near=d=>d>=1&&d<=4;
    for(let a=0;a<rs.length;a++)for(let b=a+1;b<rs.length;b++){const sameRow=Math.abs(rs[a].top-rs[b].top)/k<40&&rs[a].right<=rs[b].left+2,sameCol=Math.abs(rs[a].left-rs[b].left)/k<40&&rs[a].bottom<=rs[b].top+2;
     const v=r=>[r.top,(r.top+r.bottom)/2,r.bottom],h=r=>[r.left,(r.left+r.right)/2,r.right];
-    if(sameRow){const d=off(v(rs[a]),v(rs[b]));if(near(d))add('look',p,'정렬','나란한 "'+short(kids[a])+'"·"'+short(kids[b])+'"의 위·가운데·아래 선이 모두 '+d.toFixed(1)+'px 이상 어긋남')}
+    if(sameRow&&!/baseline/.test(getComputedStyle(kids[a].parentElement).alignItems)){const d=off(v(rs[a]),v(rs[b]));if(near(d))add('look',p,'정렬','나란한 "'+short(kids[a])+'"·"'+short(kids[b])+'"의 위·가운데·아래 선이 모두 '+d.toFixed(1)+'px 이상 어긋남')}
     else if(sameCol){const d=off(h(rs[a]),h(rs[b]));if(near(d))add('look',p,'정렬','위아래 "'+short(kids[a])+'"·"'+short(kids[b])+'"의 왼·가운데·오른 선이 모두 '+d.toFixed(1)+'px 이상 어긋남')}}}});
  // 글자: 한 글자 줄·세 줄 제목·작은 글자·대비
  s.querySelectorAll('*').forEach(e=>{if(e.closest('.notes,svg,.dens,canvas,[aria-hidden=true]')||!isBlockLeaf(e)||!visible(e))return;
@@ -85,12 +85,17 @@ if(window.deckPlan)try{deckPlan(false).forEach(x=>add('look',x.page,'기획',x.m
 return R}
 """
 
+CMP = r"""
+() => {if(document.querySelector('#deck .sheet')||!document.querySelector('.variant .sheet'))return;
+ const st=document.createElement('style');st.textContent='.variant-sheets{display:block!important}.variant .sheet-wrap{width:var(--sw)!important;height:var(--sh)!important;margin:0 0 16px!important}.variant .sheet{transform:none!important}';document.head.appendChild(st)}
+"""
+
 SHEET = r"""
 () => {const g=document.createElement('div');g.id='qa-grid';g.style.cssText='position:absolute;left:0;top:0;z-index:2147483647;width:1600px;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:14px;font:600 13px sans-serif';
- document.querySelectorAll('#deck .sheet').forEach((s,i)=>{const box=document.createElement('div');box.style.cssText='position:relative;overflow:hidden;border:1px solid #ccd';g.appendChild(box);
-  const c=s.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));c.querySelectorAll('script,video,iframe,aside.notes,.dens').forEach(n=>n.remove());
+ document.querySelectorAll('#deck .sheet,.variant .sheet').forEach((s,i)=>{const box=document.createElement('div'),v=s.closest('.variant');if(v)[...v.attributes].forEach(x=>{if(x.name!=='class')box.setAttribute(x.name,x.value)});box.style.cssText+=';position:relative;overflow:hidden;border:1px solid #ccd';g.appendChild(box);
+  const c=s.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));c.querySelectorAll('script,video,iframe,aside.notes,.dens').forEach(n=>n.remove());const oc=s.querySelectorAll('canvas');c.querySelectorAll('canvas').forEach((x,j)=>{const o=oc[j];if(!o)return;try{x.width=o.width;x.height=o.height;x.getContext('2d').drawImage(o,0,0)}catch(e){}});
   c.style.cssText+=';position:absolute;left:0;top:0;margin:0;transform-origin:0 0';box.appendChild(c);const n=document.createElement('b');n.textContent=i+1;n.style.cssText='position:absolute;left:6px;bottom:6px;padding:1px 7px;border-radius:5px;background:#111c;color:#fff';box.appendChild(n)});
- document.body.appendChild(g);g.querySelectorAll(':scope>div').forEach((b,i)=>{const s=document.querySelectorAll('#deck .sheet')[i],k=b.clientWidth/s.offsetWidth;b.firstChild.style.transform='scale('+k+')';b.style.height=s.offsetHeight*k+'px'});
+ document.body.appendChild(g);g.querySelectorAll(':scope>div').forEach((b,i)=>{const s=document.querySelectorAll('#deck .sheet,.variant .sheet')[i],k=b.clientWidth/s.offsetWidth;b.firstChild.style.transform='scale('+k+')';b.style.height=s.offsetHeight*k+'px'});
  window.scrollTo(0,0);return g.getBoundingClientRect().height}
 """
 
@@ -145,16 +150,17 @@ def main():
             try: b = p.chromium.launch(channel=ch) if ch else p.chromium.launch(); break
             except Exception: continue
         if not b: sys.exit('브라우저를 열 수 없습니다: playwright install chromium')
-        pg = b.new_page(viewport={'width': 1400, 'height': 900})
+        pg = b.new_page(viewport={'width': 1400, 'height': 900}, reduced_motion='reduce')  # 움직임은 끝난 모습으로 잰다
         pg.goto(src.as_uri(), wait_until='networkidle'); pg.wait_for_timeout(1500)
         pg.evaluate("document.fonts&&document.fonts.ready")
+        pg.evaluate(CMP); pg.wait_for_timeout(300)
         res = pg.evaluate(JS)
         contrast(pg, res)
-        for i, s in enumerate(pg.locator('#deck .sheet').all()):
+        for i, s in enumerate(pg.locator('#deck .sheet,.variant .sheet').all()):
             s.screenshot(path=str(out / f'check-{i + 1:02d}.png'))
         if '--pdf' in a:
             pg.emulate_media(media='print')
-            w, h = pg.evaluate("(()=>{const s=document.querySelector('#deck .sheet');return [s.offsetWidth,s.offsetHeight]})()")
+            w, h = pg.evaluate("(()=>{const s=document.querySelector('#deck .sheet,.variant .sheet');return [s.offsetWidth,s.offsetHeight]})()")
             pg.pdf(path=str(out / (src.stem + '.pdf')), width=f'{w}px', height=f'{h}px', print_background=True)
             pg.emulate_media(media='screen')
         hgt = pg.evaluate(SHEET)

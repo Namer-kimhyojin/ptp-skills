@@ -25,7 +25,7 @@ function setEditing(on){if(on)setTool('none',true);if(on&&presenting)setPresent(
 $('edit').onclick=()=>setEditing(!editing);
 $('addtext').onclick=()=>{const s=wraps[current].firstElementChild,d=document.createElement('div');d.className='tbox';d.textContent='새 텍스트';s.appendChild(d);select(d);startTyping(d);getSelection().selectAllChildren(d)};
 $('fdown').onclick=()=>sel&&scaleFonts(sel,.9);$('fup').onclick=()=>sel&&scaleFonts(sel,1.1);$('undo').onclick=doUndo;
-function cleanHtml(){endTyping();sel=null;placeBox();countReset();const c=document.documentElement.cloneNode(true);c.querySelectorAll('.is-on,.timer.done,.fx-in,.a-run,.a-prev').forEach(n=>n.classList.remove('is-on','done','fx-in','a-run','a-prev'));c.querySelectorAll('[data-anim]').forEach(n=>{n.style.removeProperty('animation-delay');n.style.removeProperty('animation-duration');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('[style*="--fi"]').forEach(n=>{n.style.removeProperty('--fi');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('dialog[open]').forEach(n=>n.removeAttribute('open'));c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#szp,#fsnote,.cjs-fb,.qr-fb,.ec-c,#prog,#crumb,#ckp,#pgn').forEach(n=>n.remove());c.querySelectorAll('.ck-bad').forEach(n=>n.classList.remove('ck-bad'));c.querySelector('body').className='';c.classList.remove('js');c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
+function cleanHtml(){endTyping();sel=null;placeBox();countReset();const c=document.documentElement.cloneNode(true);c.removeAttribute('data-ui');c.querySelectorAll('.is-on,.timer.done,.fx-in,.a-run,.a-prev').forEach(n=>n.classList.remove('is-on','done','fx-in','a-run','a-prev'));c.querySelectorAll('[data-anim]').forEach(n=>{n.style.removeProperty('animation-delay');n.style.removeProperty('animation-duration');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('[style*="--fi"]').forEach(n=>{n.style.removeProperty('--fi');if(!n.getAttribute('style'))n.removeAttribute('style')});c.querySelectorAll('dialog[open]').forEach(n=>n.removeAttribute('open'));c.querySelectorAll('.edit-box,.dens,.ink,#trail,#laser,#penbar,#keys,#outline,#blank,#vp,#szp,#fsnote,.cjs-fb,.qr-fb,.ec-c,#prog,#crumb,#ckp,#pgn').forEach(n=>n.remove());c.querySelectorAll('.ck-bad').forEach(n=>n.classList.remove('ck-bad'));c.querySelector('body').className='';c.classList.remove('js');c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));c.querySelectorAll('.sheet').forEach(s=>s.style.removeProperty('transform'));c.querySelectorAll('.sheet-wrap').forEach(w=>{w.style.removeProperty('width');w.style.removeProperty('height');w.classList.remove('active')});return '<!doctype html>\n'+c.outerHTML}
 function downloadHtml(name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cleanHtml()],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 function saveHtml(){markDirty(false);downloadHtml((document.title||'deck')+'-편집본.html')}
 $('save').onclick=saveHtml;
@@ -107,6 +107,19 @@ $('lz').onclick=()=>toggleTool('laser');
 let clickNav=true;try{clickNav=localStorage.getItem('tpdeck-clicknav')!=='0'}catch(_){}$('ck').classList.toggle('on',clickNav);
 function setClickNav(v,msg){clickNav=v;$('ck').classList.toggle('on',v);try{localStorage.setItem('tpdeck-clicknav',v?'1':'0')}catch(_){}if(msg)flash(v?'클릭으로 넘기기 켜짐':'클릭으로 넘기기 꺼짐 · 키보드·휠·드래그로 이동',1800)}
 $('ck').onclick=()=>setClickNav(!clickNav,true);
+/* 도구 화면 밝기(D, 상단 버튼) — 자동은 쪽 바탕의 밝기를 재서 정한다(어두운 쪽이 절반 넘으면 어둡게). 덱 작성자는 #deck[data-ui]로 기본값, 보는 사람은 버튼으로 바꾸고 이 파일에 기억 */
+const UIK='tpdeck-ui:'+location.pathname,UIN={auto:'자동',dark:'어둡게',light:'밝게'};
+const cols=t=>{const o=[];String(t).replace(/rgba?\(([^)]+)\)|color\(srgb ([^)]+)\)/g,(_,a,b)=>{const v=(a||b).split(/[\s,\/]+/).filter(Boolean).map(Number),k=a?255:1;if(v.length>=3&&!(v.length>3&&v[3]<.5))o.push(v.slice(0,3).map(x=>x/k));return _});return o};
+const lum=([r,g,b])=>{const f=v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);return .2126*f(r)+.7152*f(g)+.0722*f(b)};
+function sheetLum(s){const st=getComputedStyle(s),bc=cols(st.backgroundColor),gi=cols(st.backgroundImage),c=gi.length?gi:bc;if(!c.length)return null;return c.reduce((a,x)=>a+lum(x),0)/c.length}
+function deckDark(){let d=0,n=0;document.querySelectorAll('#deck .sheet').forEach(s=>{const l=sheetLum(s);if(l==null)return;n++;if(l<.18)d++});return n>0&&d*2>n}
+let uiPref='auto';try{uiPref=localStorage.getItem(UIK)||'auto'}catch(_){}
+const uiDefault=()=>{const v=($('deck')||{}).dataset;return v&&/^(dark|light)$/.test(v.ui||'')?v.ui:'auto'};
+let uiBtn=$('ui');if(!uiBtn){const kh=$('kh'),m=$('mode'),at=kh||m;if(at){uiBtn=document.createElement('button');uiBtn.id='ui';uiBtn.className='ic';uiBtn.type='button';uiBtn.innerHTML='<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>';at.parentNode.insertBefore(uiBtn,at)}}
+function applyUi(){const p=uiPref==='auto'?uiDefault():uiPref,mode=p==='auto'?(deckDark()?'dark':'light'):p;document.documentElement.dataset.ui=mode;if(uiBtn){uiBtn.title='도구 화면 밝기: '+UIN[uiPref]+(uiPref==='auto'?'('+UIN[mode]+')':'')+' — 누를 때마다 자동·어둡게·밝게 (D)';uiBtn.setAttribute('aria-label',uiBtn.title)}return mode}
+function cycleUi(){uiPref={auto:'dark',dark:'light',light:'auto'}[uiPref]||'auto';try{uiPref==='auto'?localStorage.removeItem(UIK):localStorage.setItem(UIK,uiPref)}catch(_){}const m=applyUi();flash('도구 화면: '+UIN[uiPref]+(uiPref==='auto'?' — 쪽 바탕에 맞춰 '+UIN[m]:''),1600)}
+if(uiBtn)uiBtn.onclick=cycleUi;applyUi();addEventListener('load',applyUi);
+
 /* 검은·흰 화면(B · . / W · ,) — 발표용 리모컨의 화면 끄기 버튼 대응. 아무 키나 클릭으로 복귀 */
 const bk=document.createElement('div');bk.id='blank';document.body.appendChild(bk);let blankOn=false;
 function blank(c){blankOn=!!c;bk.style.background=c||'';bk.classList.toggle('on',blankOn);if(blankOn){bar.classList.remove('show');pb.classList.add('hide')}}
@@ -215,7 +228,7 @@ if(e.ctrlKey||e.metaKey||e.altKey||(editing&&(typing||sel)))return;
 const nx=k==='ArrowRight'||k==='PageDown'||(presenting&&(k==='ArrowDown'||(k===' '&&!e.shiftKey))),pv=k==='ArrowLeft'||k==='PageUp'||(presenting&&(k==='ArrowUp'||(k===' '&&e.shiftKey)));
 if(nx||pv){stop();show(current+(nx?1:-1));return}if(editing)return;
 if(k==='Home'||k==='End'){stop();show(k==='Home'?0:wraps.length-1);return}
-if(k==='?'||c==='h'){ky.classList.toggle('open');return}if(c==='g'){toc();return}if(k==='['||k===']'){secMove(k===']'?1:-1);return}
+if(k==='?'||c==='h'){ky.classList.toggle('open');return}if(c==='d'){cycleUi();return}if(c==='g'){toc();return}if(k==='['||k===']'){secMove(k===']'?1:-1);return}
 if(c==='f'){if(presenting&&refs){refs=false;goFull()}else setPresent(!presenting);return}if(c==='e'){if(!presenting)setEditing(true);return}
 if(c==='l'){toggleTool('laser');return}
 if(c==='p'){if(e.shiftKey&&tool==='pen'){penClear(true);setTool('none');flash('필기를 지우고 펜을 껐습니다',1400);return}toggleTool('pen');return}
@@ -227,7 +240,7 @@ if(k==='Enter'&&nb){stop();const n=Math.max(1,Math.min(wraps.length,+nb));nb='';
 const ky=document.createElement('div');ky.id='keys';ky.setAttribute('role','dialog');ky.setAttribute('aria-label','단축키');
 {const R=[['쪽 이동 · 키보드',[['← →','이전 · 다음'],['PgUp PgDn','이전 · 다음'],['Space ↓ ↑','발표 중 다음 · 이전'],['숫자 Enter','쪽 번호로'],['Home End','처음 · 끝'],['[ ]','이전 · 다음 섹션'],['G','목차']]],
 ['쪽 이동 · 마우스(발표)',[['클릭','다음 (왼쪽 1/3 이전)'],['K','클릭 넘김 켜기 · 끄기'],['휠 · 드래그','다음 · 이전'],['포인터 중','더블클릭으로만 (누른 채 그리면 궤적)'],['펜 중','넘기지 않음']]],
-['모드 · 도구',[['F · F5','발표 시작 · 종료'],['B · .','검은 화면 (아무 키로 복귀)'],['W · ,','흰 화면'],['E','편집 모드'],['L','레이저 포인터'],['P','펜 켜기 · 끄기'],['M','상단 메뉴'],['Esc','한 단계씩 해제'],['?','도움말']]],
+['모드 · 도구',[['F · F5','발표 시작 · 종료'],['B · .','검은 화면 (아무 키로 복귀)'],['W · ,','흰 화면'],['E','편집 모드'],['L','레이저 포인터'],['P','펜 켜기 · 끄기'],['M','상단 메뉴'],['D','도구 화면 밝기 (자동 · 어둡게 · 밝게)'],['Esc','한 단계씩 해제'],['?','도움말']]],
 ['발표 효과',[['→ Space','다음 등장 단계 (끝나면 다음 쪽)'],['←','이전 단계'],['타이머 쪽 Space','시작 · 멈춤'],['타이머 쪽 ↑ ↓','1분 늘리기 · 줄이기']]],
 ['펜',[['R U Y','빨강 · 파랑 · 형광'],['Z','획 취소 (우클릭)'],['X','이 쪽 지움'],['Shift X','모든 쪽 지움'],['Shift P','지우고 끄기']]],
 ['편집 모드',[['클릭 · 드래그','선택 · 이동'],['더블클릭 Enter','글 수정'],['Ctrl C · V','복사 · 붙여넣기'],['Ctrl D','복제'],['Delete','삭제'],['Ctrl Z','되돌리기'],['Ctrl S','편집본 저장']]]];

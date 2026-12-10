@@ -13,6 +13,9 @@
       이미 만든 덱의 엔진만 이 스킬 버전으로 바꾼다. 쪽 내용·덱 전용 CSS·스크립트는 그대로.
       -o가 없으면 원본은 두고 <이름>-v<버전>.html로 쓴다. 경계 표시가 없는 예전 덱은
       assets/engine-history.json의 지문으로 엔진 위치를 찾는다.
+  python deck_build.py build <시안.html> [-o 결과.html]
+      <body class="compare">인 디자인 시안 파일이면 시안 자리표시를 채운다(도구 막대·편집 기능은 넣지 않는다):
+      /*DECK_CSS*/ /*LANG_CSS*/ /*MOTION_CSS*/ /*STYLE_CSS*/ /*CMP_CSS*/ /*CMP_JS*/ /*MOTION_JS*/
   python deck_build.py check <덱.html>
       엔진 버전, 들어 있는 도구, 내용에 비해 빠진 도구를 보여 준다.
 """
@@ -132,8 +135,29 @@ def put_shell(h):
     return head + body
 
 
+MOCK = {'/*DECK_CSS*/': 'deck.css', '/*LANG_CSS*/': 'extras/languages.css', '/*MOTION_CSS*/': 'extras/motion-kit.css',
+        '/*STYLE_CSS*/': 'styles/style-layer.css', '/*MOTION_JS*/': 'extras/motion-kit.js'}
+
+
+def md_block(title, lang):
+    """SKILL.md "디자인 시안"의 시안 CSS·시안 JS 코드 블록."""
+    md = (SKILL / 'SKILL.md').read_text(encoding='utf-8').replace('\r\n', '\n')
+    i = md.index('```' + lang + '\n', md.index(title)) + len(lang) + 4
+    return md[i:md.index('```', i)].rstrip('\n')
+
+
+def build_mockup(h, src, out):
+    for k, f in MOCK.items(): h = h.replace(k, rd(f))
+    h = h.replace('/*CMP_CSS*/', md_block('시안 CSS:', 'css')).replace('/*CMP_JS*/', md_block('시안 JS:', 'js'))
+    left = sorted(set(re.findall(r'/\*[A-Z_]+\*/', h)))
+    save(out or src, h)
+    print('시안 조립 %s → %s%s' % (version(), out or src, '\n  남은 자리표시: ' + ' '.join(left) if left else ''))
+
+
 def build(src, out=None):
     h = load(src); v = version()
+    if re.search(r'<body[^>]*class="[^"]*\bcompare\b', h) and '/*DECK_JS*/' not in h:
+        return build_mockup(h, src, out)
     if '/*DECK_CSS*/' not in h or '/*DECK_JS*/' not in h:
         sys.exit('자리표시(/*DECK_CSS*/·/*DECK_JS*/)가 없습니다. 이미 조립한 덱이면 upgrade를 쓰세요.')
     h = put_shell(h); m = markup(h)
@@ -257,5 +281,7 @@ if __name__ == '__main__':
     if '-o' in a:
         k = a.index('-o'); out = a[k + 1]; del a[k:k + 2]
     cmd = {'build': lambda p: build(p, out), 'upgrade': lambda p: upgrade(p, out), 'check': check}
-    if len(a) == 2 and a[0] in cmd: cmd[a[0]](a[1])
+    if len(a) == 2 and a[0] in cmd and a[1] not in ('-h', '--help'):
+        if not pathlib.Path(a[1]).is_file(): sys.exit('파일이 없습니다: %s' % a[1])
+        cmd[a[0]](a[1])
     else: print(__doc__)

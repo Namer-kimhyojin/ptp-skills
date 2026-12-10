@@ -105,7 +105,7 @@
 /* --- 9. 접수 게시판 sc-board : 분류 · 내용 · 처리 상태(선 모양으로 구별) --- */
 .sc-board{display:flex;flex-direction:column;gap:3mm;width:100%}
 .sc-board>div{display:grid;grid-template-columns:38mm 1fr 30mm;gap:5mm;align-items:center;padding:4mm 6mm;border-radius:12px;background:var(--sc-card);border:1px solid var(--sc-line)}
-.sc-board .cat{font-size:12.5pt;font-weight:800;color:var(--accent)}.lg-cine .sc-board .cat{color:var(--accent)}
+.sc-board .cat{font-size:12.5pt;font-weight:800;color:var(--accent)}.lg-cine .sc-board .cat{color:var(--accent-on,var(--accent))}
 .sc-board .txt{font-size:15pt;color:var(--sc-ink)}
 .sc-board .st{justify-self:end;padding:1.2mm 4mm;border-radius:999px;font-size:12pt;font-weight:800;border:1.5px solid var(--sc-sub);color:var(--sc-sub)}
 .sc-board .st.done{background:var(--accent);border-color:var(--accent);color:var(--blue)}

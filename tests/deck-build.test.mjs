@@ -98,3 +98,26 @@ test('engine-history.json에 지금 엔진 파일의 지문이 있다 (엔진을
     assert.ok(hist.some((e) => e.f === f && e.n === s.length && e.h === s.slice(0, 80) && e.t === s.slice(-80)), `${f} 지문이 없습니다`);
   }
 });
+
+test('build: 디자인 시안 파일(body.compare)은 시안 자리표시를 채우고 도구 막대는 넣지 않는다', { skip }, () => {
+  const p = join(dir, 'mock.html');
+  writeFileSync(p, `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>t</title><style>/*DECK_CSS*/
+/*LANG_CSS*/
+/*MOTION_CSS*/
+/*STYLE_CSS*/
+/*CMP_CSS*/</style></head><body class="compare"><section class="variant">${PAGE}</section>
+<script>/*CMP_JS*/
+/*MOTION_JS*/</script></body></html>`);
+  const out = run('build', p);
+  const h = readFileSync(p, 'utf8');
+  assert.ok(!/\/\*[A-Z_]+\*\//.test(h), '자리표시가 남지 않는다: ' + out);
+  assert.ok(h.includes('function fitAll()') && h.includes('.variant-sheets{'), '시안 CSS·JS');
+  assert.ok(!h.includes('<nav class="toolbar"'), '도구 막대는 넣지 않는다');
+});
+
+test('도움말(-h)과 없는 파일은 오류 추적 없이 안내한다', { skip }, () => {
+  assert.match(run('build', '-h'), /조립 도구/);
+  const r = spawnSync(PY, [SCRIPT, 'build', join(dir, 'none.html')], { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+  assert.notEqual(r.status, 0);
+  assert.ok(!r.stderr.includes('Traceback') && r.stderr.includes('파일이 없습니다'));
+});

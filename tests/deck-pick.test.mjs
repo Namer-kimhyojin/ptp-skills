@@ -1,0 +1,64 @@
+// ptp-deck: scripts/deck_pick.py(시안 조합 뽑기)가 자료에 맞추되 돌릴 때마다 다른 조합을 내고, 세 안을 서로 다르게 뽑는지 확인한다.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const SCRIPT = join('skills', 'ptp-deck', 'scripts', 'deck_pick.py');
+const PY = ['python3', 'python'].find((p) => spawnSync(p, ['--version']).status === 0);
+const skip = PY ? false : 'python이 없어 건너뜀';
+const dir = mkdtempSync(join(tmpdir(), 'deck-pick-'));
+const pick = (...a) => {
+  const r = spawnSync(PY, [SCRIPT, '--json', '--no-memory', ...a], { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+  assert.equal(r.status, 0, r.stderr);
+  return JSON.parse(r.stdout);
+};
+const BG = { 'lg-cine': 'dark', 'lg-bento': 'gray', 'lg-dash': 'gray' };
+
+test('세 안은 언어가 다르고 바탕이 두 갈래 이상, 색 계열·포인트가 겹치지 않는다', { skip }, () => {
+  for (let s = 1; s <= 25; s++) {
+    const r = pick('--type', 'event', '--audience', 'public', '--seed', String(s));
+    const L = r.variants.map((v) => v.lang);
+    assert.equal(new Set(L).size, 3, 'seed ' + s);
+    assert.ok(new Set(L.map((l) => BG[l] || 'light')).size >= 2, '바탕 seed ' + s);
+    assert.ok(!(L.includes('lg-edit') && L.includes('lg-swiss')), '같은 배치 갈래 seed ' + s);
+    const colors = r.variants.map((v) => v.color);
+    assert.equal(new Set(colors).size, 3, '색 seed ' + s);
+  }
+});
+
+test('같은 자료라도 뽑을 때마다 조합이 달라지고, 유형에 맞는 언어가 더 자주 나온다', { skip }, () => {
+  const A = [], combos = new Set();
+  for (let s = 1; s <= 40; s++) {
+    const r = pick('--type', 'report', '--audience', 'staff', '--seed', String(s));
+    A.push(r.variants[0].lang); combos.add(r.variants.map((v) => v.lang + v.color).join());
+  }
+  assert.ok(new Set(A).size >= 3, 'A안 언어가 한두 개에 고정되지 않는다: ' + [...new Set(A)]);
+  assert.ok(combos.size >= 30, '조합이 다양하다: ' + combos.size);
+  const dash = A.filter((x) => x === 'lg-dash').length;
+  assert.ok(dash >= 8, '성과 보고면 대시보드가 자주 나온다: ' + dash);
+});
+
+test('자료를 읽어 유형을 추정하고, 사용자가 정한 항목은 모든 안에 고정한다', { skip }, () => {
+  const p = join(dir, '자료.md');
+  writeFileSync(p, '# 2027 참여기업 모집 공고\n- 신청 기간 2. 1.~2. 12.\n- 모집 30개사, 기업당 5,000만 원\n- 설명회 1. 22.\n1단계 진단 → 2단계 도입 → 3단계 확산\n');
+  const r = pick('--from', p, '--fix', 'ratio=16:9', '--fix', 'color=보라', '--fix', 'density=2', '--seed', '3');
+  assert.equal(r.type, 'event');
+  for (const v of r.variants) {
+    assert.equal(v.ratio, '16:9'); assert.equal(v.density, 2); assert.match(v.color, /^보라/);
+    assert.match(v.attrs, /--sw:338mm;--sh:190mm;--blue:#5B3FA0/);
+  }
+});
+
+test('--styles는 성격과 색 계열이 서로 다른 getdesign 스타일을 뽑는다', { skip }, () => {
+  const seen = new Set();
+  for (let s = 1; s <= 12; s++) {
+    const r = pick('--type', 'pitch', '--styles', '--seed', String(s));
+    const moods = r.variants.map((v) => v.mood);
+    assert.equal(new Set(moods).size, 3, '성격 seed ' + s);
+    r.variants.forEach((v) => { seen.add(v.style); assert.match(v.cmd, /deck_style\.py variant /); });
+  }
+  assert.ok(seen.size >= 20, '여러 스타일이 고루 나온다: ' + seen.size);
+});
