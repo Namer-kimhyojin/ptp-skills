@@ -60,11 +60,13 @@ EXTRACT = r"""
   const k=[op,cs.color,cs.webkitTextFillColor,cs.fontWeight,cs.fontSize,cs.fontStyle,cs.fontFamily,cs.letterSpacing,cs.textDecorationLine].join('|');
   if(!stIdx.has(k)){stIdx.set(k,styles.length);styles.push({color:rgb(cs.webkitTextFillColor&&!/rgba\(0, 0, 0, 0\)/.test(cs.webkitTextFillColor)&&cs.webkitTextFillColor!==cs.color?cs.webkitTextFillColor:cs.color),weight:+cs.fontWeight||400,size:parseFloat(cs.fontSize),italic:cs.fontStyle!=='normal',family:cs.fontFamily,ls:parseFloat(cs.letterSpacing)||0,u:/underline/.test(cs.textDecorationLine),strike:/line-through/.test(cs.textDecorationLine),op})}
   const v=stIdx.get(k);stCache.set(el,v);return v};
+ const painters=[...s.querySelectorAll('*')].filter(o=>!o.closest('svg')||o.tagName.toLowerCase()==='svg').filter(o=>{const cs=getComputedStyle(o);if(parseInt(cs.zIndex)<0||!vis(o))return false;return /^(img|svg|canvas|video)$/i.test(o.tagName)||paints(o)}).map(o=>({e:o,r:o.getBoundingClientRect()})).filter(o=>o.r.width>=1&&o.r.height>=1);
  const blocks=new Map(),order=[],hide=[];const rg=document.createRange();
  const w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT,{acceptNode:t=>{const p=t.parentElement;return !p||p.closest(SKIP)||!vis(p)||turned(p)?2:1}});
  let t;
  while(t=w.nextNode()){
   const txt=t.textContent;if(!txt)continue;
+  {rg.selectNodeContents(t);const q=rg.getBoundingClientRect();if(q.width&&painters.some(o=>(t.compareDocumentPosition(o.e)&Node.DOCUMENT_POSITION_FOLLOWING)&&Math.min(q.right,o.r.right)-Math.max(q.left,o.r.left)>2&&Math.min(q.bottom,o.r.bottom)-Math.max(q.top,o.r.top)>2))continue}  // 뒤에 오는 면·그림에 가린 글은 바탕에 남긴다(앞으로 꺼내면 가린 것 위에 뜬다)
   {const c=clipOf(t.parentElement);if(c){let cut=false;for(let i=0;i<txt.length&&!cut;i++){if(/\s/.test(txt[i]))continue;rg.setStart(t,i);rg.setEnd(t,i+1);const q=rg.getBoundingClientRect();if(q.width||q.height)cut=q.left<c.l-1||q.right>c.r+1||q.top<c.t-1||q.bottom>c.b+1}if(cut)continue}}  // 잘려 보이는 글(말줄임·넘침 감춤)은 바탕에 남긴다
 const b=blockOf(t);let B=blocks.get(b);
   if(!B){const cs=getComputedStyle(b);B={el:b,align:cs.textAlign,lh:cs.lineHeight,lines:[],space:false};blocks.set(b,B);order.push(B)}
