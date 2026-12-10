@@ -1,7 +1,7 @@
 title: 맞춤 이미지 생성
 summary: 쓸 곳과 전할 내용을 말하면 프롬프트를 만들어 Gemini·ChatGPT 웹에서 생성하고, 넣은 문구 대조와 비율 맞춤까지 해 저장
 category: 보도·홍보
-version: 1.3.0
+version: 1.4.0
 owner: 포항테크노파크
 outputs: [png]
 tags: [이미지, 삽화, 표지, 홍보, 프롬프트, 재미나이, 챗GPT]
