@@ -1,7 +1,7 @@
 title: 맞춤 이미지 생성
-summary: 쓸 곳과 전할 내용을 말하면 의도를 분석해 프롬프트를 만들고 Gemini·ChatGPT 웹에서 이미지를 생성
+summary: 쓸 곳과 전할 내용을 말하면 프롬프트를 만들어 Gemini·ChatGPT 웹에서 생성하고, 넣은 문구 대조와 비율 맞춤까지 해 저장
 category: 보도·홍보
-version: 1.1.0
+version: 1.2.0
 owner: 포항테크노파크
 outputs: [png]
 tags: [이미지, 삽화, 표지, 홍보, 프롬프트, 재미나이, 챗GPT]
@@ -12,7 +12,7 @@ process:
   - { title: 의도 분석, desc: "용도·보는 사람·메시지·놓일 자리 파악" }
   - { title: 프롬프트 설계, desc: "유형별 구도·여백·비율·글자 처리" }
   - { title: 웹에서 생성, desc: "로그인해 둔 Gemini·ChatGPT에서 생성" }
-  - { title: 대조·저장, desc: "의도와 대조한 뒤 승인받아 저장" }
+  - { title: 대조·맞춤·저장, desc: "의도·문구와 대조하고 비율을 맞춰 저장" }
 compat:
   claude:  { level: full,    note: "데스크톱 앱의 내장 브라우저 필요. Gemini는 생성·저장 확인, ChatGPT 화면 절차는 미검증" }
   chatgpt: { level: partial, note: "의도 분석과 프롬프트 작성까지. 생성은 직접 붙여넣기" }
