@@ -1,6 +1,6 @@
 {
   "name": "ptp-image",
-  "version": "1.3.0+9de69958",
+  "version": "1.3.1+505b5464",
   "description": "맞춤 이미지 생성: 쓸 곳과 전할 내용을 말하면 프롬프트를 만들어 Gemini·ChatGPT 웹에서 생성하고, 넣은 문구 대조와 비율 맞춤까지 해 저장",
   "author": {
     "name": "포항테크노파크"

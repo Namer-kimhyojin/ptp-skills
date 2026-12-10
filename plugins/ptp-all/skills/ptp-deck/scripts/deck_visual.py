@@ -250,7 +250,9 @@ def cmd_gallery(a):
             if f:
                 d['img'], _ = embed(f, 'media')
                 if k == 'photo': d['cap'] = '생성 이미지(예시)'
-                cov_cls += ' has-art'; cov_style = ' style="--art:url(%s)"' % embed(f, 'cover')[0]
+                fc = next((p for p in (SAMPLES / ('%s-cover.jpg' % k), SAMPLES / ('%s-cover.png' % k)) if p.exists()), None)
+                if fc:  # 표지는 오른쪽에 모은 표지용 그림(prompt --place cover)이 따로 있을 때만. 반쪽용 세로 그림을 잘라 깔면 제목 뒤가 산만하다
+                    cov_cls += ' has-art'; cov_style = ' style="--art:url(%s)"' % embed(fc, 'cover')[0]
             else:
                 d['pattern'] = 'pattern'; d['cap'] = '예시 그림 없음 — prompt로 만들어 embed'
                 note = '예시 그림이 아직 없습니다(assets/visuals/%s.jpg).' % k
