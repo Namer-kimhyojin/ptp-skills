@@ -35,7 +35,7 @@ EXTRACT = r"""
  const S=[...document.querySelectorAll('#deck .sheet,.variant .sheet')], s=S[idx], R=s.getBoundingClientRect();
  const deck=s.closest('#deck');
  const vis=e=>{for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.05)return false;if(x===s)break}return true};
- const SKIP='svg,script,style,noscript,.notes,aside,.dens,textarea,select,input,button,canvas';
+ const SKIP='svg,script,style,noscript,.notes,aside.notes,.dens,textarea,select,input,button,canvas';
  // 그림
  const paints=e=>{const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none')return false;const a=c=>{const m=(c||'').match(/[\d.]+/g);return m&&(m.length<4||+m[3]>0)};
   if(cs.backgroundImage!=='none'||a(cs.backgroundColor))return true;return ['Top','Right','Bottom','Left'].some(k=>parseFloat(cs['border'+k+'Width'])>0&&cs['border'+k+'Style']!=='none'&&a(cs['border'+k+'Color']))};
@@ -51,16 +51,22 @@ EXTRACT = r"""
  // 글
  const blockOf=t=>{for(let e=t.parentElement;e;e=e.parentElement){if(e===s)return s;const d=getComputedStyle(e).display;if(!/^inline/.test(d)||d==='inline-block'||d==='inline-flex'||d==='inline-grid')return e}return s};
  const stCache=new Map(),styles=[],stIdx=new Map();
+ const cv=document.createElement('canvas');cv.width=cv.height=1;const cx=cv.getContext('2d',{willReadFrequently:true});
+ const rgb=c=>{if(/^rgba?\(/.test(c||''))return c;cx.clearRect(0,0,1,1);cx.fillStyle='#000';cx.fillStyle=c;cx.fillRect(0,0,1,1);const d=cx.getImageData(0,0,1,1).data;return 'rgba('+d[0]+', '+d[1]+', '+d[2]+', '+(d[3]/255).toFixed(3)+')'};  // color(srgb …)·oklch 등도 0–255로
+ const odd=new Map();const turned=el=>{if(odd.has(el))return odd.get(el);let v=false;for(let x=el;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);const m=cs.transform.match(/^matrix(3d)?\(([^)]+)\)/),k=m&&m[2].split(',').map(Number);if((k&&(Math.abs(k[1])>.02||Math.abs(k[m[1]?4:2])>.02))||(cs.rotate&&cs.rotate!=='none')||/^vertical|^sideways/.test(cs.writingMode)){v=true;break}if(x===s)break}odd.set(el,v);return v};  // 평면에서 돌린·세로 글은 바탕에 남긴다(앞뒤로 기울인 3D는 글줄이 그대로 가로라 옮긴다)
+ const clips=new Map();const clipOf=el=>{if(clips.has(el))return clips.get(el);let c=null;for(let x=el;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.overflowX!=='visible'||cs.overflowY!=='visible'){const q=x.getBoundingClientRect();c=c?{l:Math.max(c.l,q.left),t:Math.max(c.t,q.top),r:Math.min(c.r,q.right),b:Math.min(c.b,q.bottom)}:{l:q.left,t:q.top,r:q.right,b:q.bottom}}if(x===s)break}clips.set(el,c);return c};
  const opOf=el=>{let o=1;for(let x=el;x&&x.nodeType===1;x=x.parentElement){o*=+getComputedStyle(x).opacity;if(x===s)break}return Math.round(o*100)/100};  // 조상까지 곱한 투명도(글자색에 들어가지 않는다)
  const styleOf=el=>{if(stCache.has(el))return stCache.get(el);const cs=getComputedStyle(el);const op=opOf(el);
   const k=[op,cs.color,cs.webkitTextFillColor,cs.fontWeight,cs.fontSize,cs.fontStyle,cs.fontFamily,cs.letterSpacing,cs.textDecorationLine].join('|');
-  if(!stIdx.has(k)){stIdx.set(k,styles.length);styles.push({color:cs.webkitTextFillColor&&!/rgba\(0, 0, 0, 0\)/.test(cs.webkitTextFillColor)&&cs.webkitTextFillColor!==cs.color?cs.webkitTextFillColor:cs.color,weight:+cs.fontWeight||400,size:parseFloat(cs.fontSize),italic:cs.fontStyle!=='normal',family:cs.fontFamily,ls:parseFloat(cs.letterSpacing)||0,u:/underline/.test(cs.textDecorationLine),strike:/line-through/.test(cs.textDecorationLine),op})}
+  if(!stIdx.has(k)){stIdx.set(k,styles.length);styles.push({color:rgb(cs.webkitTextFillColor&&!/rgba\(0, 0, 0, 0\)/.test(cs.webkitTextFillColor)&&cs.webkitTextFillColor!==cs.color?cs.webkitTextFillColor:cs.color),weight:+cs.fontWeight||400,size:parseFloat(cs.fontSize),italic:cs.fontStyle!=='normal',family:cs.fontFamily,ls:parseFloat(cs.letterSpacing)||0,u:/underline/.test(cs.textDecorationLine),strike:/line-through/.test(cs.textDecorationLine),op})}
   const v=stIdx.get(k);stCache.set(el,v);return v};
  const blocks=new Map(),order=[],hide=[];const rg=document.createRange();
- const w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT,{acceptNode:t=>{const p=t.parentElement;return !p||p.closest(SKIP)||!vis(p)?2:1}});
+ const w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT,{acceptNode:t=>{const p=t.parentElement;return !p||p.closest(SKIP)||!vis(p)||turned(p)?2:1}});
  let t;
  while(t=w.nextNode()){
-  const txt=t.textContent;if(!txt)continue;const b=blockOf(t);let B=blocks.get(b);
+  const txt=t.textContent;if(!txt)continue;
+  {const c=clipOf(t.parentElement);if(c){let cut=false;for(let i=0;i<txt.length&&!cut;i++){if(/\s/.test(txt[i]))continue;rg.setStart(t,i);rg.setEnd(t,i+1);const q=rg.getBoundingClientRect();if(q.width||q.height)cut=q.left<c.l-1||q.right>c.r+1||q.top<c.t-1||q.bottom>c.b+1}if(cut)continue}}  // 잘려 보이는 글(말줄임·넘침 감춤)은 바탕에 남긴다
+const b=blockOf(t);let B=blocks.get(b);
   if(!B){const cs=getComputedStyle(b);B={el:b,align:cs.textAlign,lh:cs.lineHeight,lines:[],space:false};blocks.set(b,B);order.push(B)}
   const st=styleOf(t.parentElement);let any=false;
   for(let i=0;i<txt.length;i++){

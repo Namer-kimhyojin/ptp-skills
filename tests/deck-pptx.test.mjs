@@ -16,7 +16,7 @@ const dir = mkdtempSync(join(tmpdir(), 'deck-pptx-'));
 const css = readFileSync(join(SK, 'assets/deck.css'), 'utf8');
 const page = (n, body, attr = '') => `<div class="sheet-wrap"><section class="sheet" id="p${n}"${attr}><header class="page-head"><span class="sec">01</span></header>${body}<footer><span>기관 · 자료</span><span>0${n} / 02</span></footer></section><aside class="notes"><p>${n}쪽 대본 첫 줄</p><p>둘째 줄</p></aside></div>`;
 const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>${css}</style></head><body><div id="deck" data-transition="fade">
-${page(1, '<h2>지원 기업 매출이<br>두 배로 증가</h2><main><div class="cn-pills"><span><b style="margin-right:14px">묶음</b>ptp-pr</span></div><p style="color:#B85A06;font-weight:700">강조 문장</p><div style="opacity:.5"><p>흐린 글</p></div><pre style="font:14px monospace">if (a) {\n    run();\n}</pre></main>')}
+${page(1, '<h2>지원 기업 매출이<br>두 배로 증가</h2><main><div class="cn-pills"><span><b style="margin-right:14px">묶음</b>ptp-pr</span></div><p style="color:#B85A06;font-weight:700">강조 문장</p><div style="opacity:.5"><p>흐린 글</p></div><span style="display:inline-block;transform:rotate(-90deg)">세로축</span><span style="display:inline-block;transform:perspective(400px) rotateX(20deg)">기울인판</span><span style="display:block;width:60px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">아주아주긴제목이잘림</span><b style="color:color-mix(in srgb,#005BAC 80%,black)">섞은색</b><aside class="kpi"><b>87%</b></aside><pre style="font:14px monospace">if (a) {\n    run();\n}</pre></main>')}
 ${page(2, '<h2>그림 한 장</h2><main><svg width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200" fill="#005BAC"/><circle cx="150" cy="100" r="60" fill="#F5821E"/></svg></main>', ' data-transition="zoom"')}
 </div></body></html>`;
 
@@ -51,6 +51,10 @@ test('deck_pptx: 쪽마다 슬라이드 하나, 글은 텍스트 상자(줄바�
   const ps = pre.split('<a:p>').slice(1);
   assert.ok(!/marL/.test(ps[0]) && /marL="\d+"/.test(ps[1]) && !/marL/.test(ps[2]), '들여 쓴 줄은 제자리(marL)');
   assert.match(pre, /typeface="Consolas"/, '고정폭 글꼴은 Consolas');
+  assert.ok(!/세로축|아주아주/.test(s1), '돌린 글·잘린 글은 바탕에 남긴다');
+  assert.match(s1, /기울인판/, '앞뒤로 기울인(3D) 글은 옮긴다');
+  assert.match(s1, /srgbClr val="00498A">(?:(?!<\/a:r>).)*섞은색/s, 'color-mix(color(srgb …))도 제 색');
+  assert.match(s1, /<a:t>87%<\/a:t>/, '노트가 아닌 aside 글은 텍스트 상자');
   const r2 = spawnSync(PY, [join(SK, 'scripts/deck_pptx.py'), src, '-o', join(dir, 'n.pptx'), '--scale', '1', '--json', '--no-notes'], { env, encoding: 'utf8' });
   assert.equal(r2.status, 0, r2.stderr);
   assert.equal(JSON.parse(r2.stdout.trim().split('\n').pop()).notes, 0);
