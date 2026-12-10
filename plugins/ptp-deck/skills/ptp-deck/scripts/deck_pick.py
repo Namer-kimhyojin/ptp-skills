@@ -25,6 +25,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 THEMES = ROOT / 'assets' / 'styles' / 'themes.json'
 CONCEPTS = json.loads((ROOT / 'assets' / 'concepts.json').read_text(encoding='utf-8'))['concepts']
 L2C = {l: k for k, c in CONCEPTS.items() for l in c['langs']}  # 언어 → 컨셉(여정형은 컨셉 밖)
+LAND_ONLY = set(re.findall(r'<template data-id="([^"]+)"[^>]*data-orient="landscape"', (ROOT / 'assets' / 'layouts' / 'bank.html').read_text(encoding='utf-8')))  # 가로에서만 쓰는 배치
 CURATION = ROOT / 'assets' / 'styles' / 'curation.tsv'
 MEM = pathlib.Path.home() / '.ptp-deck' / 'recent.json'
 TAIL = "'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif"
@@ -303,7 +304,8 @@ def main(a):
     for k in range(n):
         L = langs[k]; nm, bg, _, tech, _ = LANGS[L]; rn, sw, sh = RATIO[ratios[k]]
         ck = L2C.get(L); c = CONCEPTS.get(ck, {'name': '여정형(예전 언어)', 'frames': ['', 'ly-cap', 'ly-side'], 'layouts': ['journey-route', 'chevron', 'side-steps', 'cap-timeline']})
-        v = {'안': 'ABCD'[k], 'concept': ck or 'journey', 'concept_ko': c['name'], 'frames': c['frames'][:4], 'layouts': c['layouts'][:6], 'lang': L, 'lang_ko': nm, 'bg': {'light': '밝음', 'dark': '어두움', 'gray': '회색 판'}[bg], 'tech': tech,
+        port = ratios[k] in PORTRAIT
+        v = {'안': 'ABCD'[k], 'concept': ck or 'journey', 'concept_ko': c['name'], 'frames': c['frames'][:4], 'layouts': [x for x in c['layouts'] if not (port and x in LAND_ONLY)][:6], 'lang': L, 'lang_ko': nm, 'bg': {'light': '밝음', 'dark': '어두움', 'gray': '회색 판'}[bg], 'tech': tech,
              'ratio': rn, 'density': dens[k], 'density_ko': DENS[dens[k]], 'orient': 'portrait' if ratios[k] in PORTRAIT else 'landscape'}
         ori = 'data-orient="portrait" ' if ratios[k] in PORTRAIT else ''
         used += [L, ck or 'journey']

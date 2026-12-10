@@ -68,6 +68,7 @@ test('컨셉: concepts.json의 배치·언어가 실제로 있고, concepts·--c
     for (const f of c.frames) assert.ok(f === '' || css.includes('.sheet.' + f), `${k}: ${f}`);
   }
   assert.ok(ids.has('journey-route'), '여정형의 대표 배치');
+  assert.match(css, /\.ly-route>div\{display:grid/, '여정 길: 마디마다 제 칸(번호와 글이 같은 칸)');
   const o = join(dir, 'c.html'); run('concepts', '-o', o);
   const h = readFileSync(o, 'utf8');
   assert.equal((h.match(/<section class="variant"/g) || []).length, 6, '컨셉 넷, 언어 여섯');

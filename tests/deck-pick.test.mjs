@@ -96,5 +96,8 @@ test('컨셉 4종: 세 안은 컨셉이 서로 다르고(여정형은 빠짐), �
   }
   const t = pick('--type', 'report', '--fix', 'concept=무대형', '--seed', '2');
   assert.equal(t.variants[0].concept, 'stage'); assert.equal(t.variants[0].lang, 'lg-cine');
+  const p = pick('--fix', 'concept=stage', '--fix', 'ratio=9:16', '--seed', '2').variants[0];
+  assert.equal(p.orient, 'portrait');
+  for (const x of ['venn', 'cycle', 'hub', 'gantt']) assert.ok(!p.layouts.includes(x), '세로형에는 가로 전용 배치를 권하지 않는다: ' + x);
   assert.equal(pick('--type', 'report', '--fix', 'lang=lg-journey', '--seed', '2').variants[0].lang, 'lg-journey', '이름으로 고르면 여정형도 쓴다');
 });
