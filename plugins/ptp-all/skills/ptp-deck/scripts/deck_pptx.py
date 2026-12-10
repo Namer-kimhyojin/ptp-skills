@@ -69,10 +69,10 @@ EXTRACT = r"""
 const b=blockOf(t);let B=blocks.get(b);
   if(!B){const cs=getComputedStyle(b);B={el:b,align:cs.textAlign,lh:cs.lineHeight,lines:[],space:false};blocks.set(b,B);order.push(B)}
   const st=styleOf(t.parentElement);let any=false;
-  for(let i=0;i<txt.length;i++){
-   const ch=txt[i];
+  for(let i=0,n=1;i<txt.length;i+=n){
+   n=txt.codePointAt(i)>0xffff?2:1;const ch=txt.slice(i,i+n);  // 이모지·확장 한자는 두 칸(서로게이트 쌍)을 한 글자로
    if(/\s/.test(ch)){if(B.lines.length)B.space=st;continue}
-   rg.setStart(t,i);rg.setEnd(t,i+1);const rs=rg.getClientRects();if(!rs.length)continue;const r=rs[0];if(r.width===0&&r.height===0)continue;
+   rg.setStart(t,i);rg.setEnd(t,i+n);const rs=rg.getClientRects();if(!rs.length)continue;const r=rs[0];if(r.width===0&&r.height===0)continue;
    any=true;let L=B.lines[B.lines.length-1];
    const same=L&&(Math.min(L.bottom,r.bottom)-Math.max(L.top,r.top))>Math.min(L.bottom-L.top,r.height)*.5&&r.left>=L.right-r.width*.6;
    if(!same){L={top:r.top,bottom:r.bottom,left:r.left,right:r.right,runs:[]};B.lines.push(L);B.space=false}
@@ -87,7 +87,7 @@ const b=blockOf(t);let B=blocks.get(b);
  }
  const texts=order.filter(B=>B.lines.length).map(B=>{
   const ls=B.lines;const x0=Math.min(...ls.map(l=>l.left)),x1=Math.max(...ls.map(l=>l.right)),y0=ls[0].top,y1=ls[ls.length-1].bottom;
-  const pitch=ls.length>1?(ls[ls.length-1].top-ls[0].top)/(ls.length-1):(parseFloat(B.lh)||0);
+  const dd=ls.slice(1).map((l,i)=>l.top-ls[i].top).filter(d=>d>1);const lh=parseFloat(B.lh)||0,pm=Math.min(...dd,lh>0?lh:Infinity),pitch=isFinite(pm)?pm:0;  // 가장 좁은 줄 간격(빈 줄 자리는 문단 앞 간격으로 따로)
   const a=/center/.test(B.align)?'ctr':/right|end/.test(B.align)?'r':'l';
   return {x:x0-R.left,y:y0-R.top,w:x1-x0,h:y1-y0,align:a,pitch,lines:ls.map(l=>({top:l.top-R.top,h:l.bottom-l.top,left:l.left-R.left,right:l.right-R.left,runs:l.runs}))}});
  // 글자 감추기(찍을 때) — 레이아웃은 그대로, ::before/::after 장식은 남는다
@@ -162,12 +162,16 @@ def text_xml(sid, tb, styles, fonts):
     elif tb['align'] == 'r': x -= slack
     h = pitch * len(lines)
     paras = []
+    prev = None
     for l in lines:
+        bef = (l['top'] - prev['top']) - pitch if prev else 0  # 빈 줄(연속 <br>·pre 빈 줄)로 벌어진 자리는 문단 앞 간격으로
+        bef = bef if bef > pitch * .25 else 0
+        h += bef; prev = l
         runs = l['runs']
         if runs and runs[-1]['t'].endswith(' '): runs[-1] = dict(runs[-1], t=runs[-1]['t'].rstrip())
         ind = e(l['left'] - tb['x']) if tb['align'] == 'l' and l['left'] - tb['x'] > 1 else 0  # 들여 쓴 줄(코드 등)은 제자리에
-        paras.append('<a:p><a:pPr algn="%s"%s><a:lnSpc><a:spcPts val="%d"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft><a:buNone/></a:pPr>%s</a:p>'
-                     % (tb['align'], ' marL="%d" indent="0"' % ind if ind else '', round(pitch * 75), ''.join(run_xml(r['t'], styles[r['s']], fonts) for r in runs if r['t'])))
+        paras.append('<a:p><a:pPr algn="%s"%s><a:lnSpc><a:spcPts val="%d"/></a:lnSpc><a:spcBef><a:spcPts val="%d"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft><a:buNone/></a:pPr>%s</a:p>'
+                     % (tb['align'], ' marL="%d" indent="0"' % ind if ind else '', round(pitch * 75), round(bef * 75), ''.join(run_xml(r['t'], styles[r['s']], fonts) for r in runs if r['t'])))
     name = ''.join(r['t'] for r in lines[0]['runs'])[:30]
     return ('<p:sp><p:nvSpPr><p:cNvPr id="%d" name="%s"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>'
             '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t" rtlCol="0"><a:noAutofit/></a:bodyPr><a:lstStyle/>%s</p:txBody></p:sp>'
