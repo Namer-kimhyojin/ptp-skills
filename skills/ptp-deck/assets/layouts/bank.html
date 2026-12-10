@@ -151,6 +151,11 @@
 {{#lede}}<p class="ly-lede">{{lede}}</p>{{/lede}}
 </template>
 
+<template data-id="journey-route" data-name="여정 길(마디 엇갈림)" data-struct="과정" data-n="4-6" data-frame="" data-orient="both" data-use="참여자가 거쳐 가는 여정·경험 단계(지금 마디를 on으로). 예전 여정형 언어의 대표 배치">
+<script type="application/json">{"section":"01","name":"참여 여정","h2":"기업이 걷는 길, 다섯 마디","items":[{"t":"알게 됨","p":"설명회·누리집"},{"t":"신청","p":"온라인 20분"},{"t":"진단","p":"전문가 2주 방문","cls":"on"},{"t":"구축","p":"설비 연결·화면"},{"t":"정착","p":"6개월 함께 점검"}]}</script>
+<main><div class="ly-route">{{#items}}<div class="{{cls}}"><i>{{@i}}</i><div class="ly-rt"><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div></div>{{/items}}</div></main>
+</template>
+
 <!-- ===== 확장: 하나가 여럿으로, 여럿이 하나로 ===== -->
 <template data-id="tree" data-name="퍼지는 갈래" data-struct="확장" data-n="3-4" data-frame="" data-orient="both" data-use="하나의 목표·주관이 여러 과제·참여기관으로 나뉨">
 <script type="application/json">{"section":"01","name":"추진체계","h2":"한 목표 아래 세 기관이 나눠 맡습니다","root":{"t":"포항테크노파크","p":"총괄 · 기업 선정 · 사후관리"},"items":[{"t":"공급기업 협의체","p":"설비 연결과 화면 개발"},{"t":"대학 연구소","p":"데이터 분석과 교육"},{"t":"업종 협회","p":"수요 발굴과 성과 확산"}]}</script>

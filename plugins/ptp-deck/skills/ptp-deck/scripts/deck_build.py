@@ -153,8 +153,8 @@ def build_mockup(h, src, out):
     if wanted(LOOP, m) and 'bg-loop' not in head:  # 배경 루프·장면 부품·레이아웃 자산을 쓴 시안: 자리표시 없이도 붙인다
         i = h.index('</style>'); h = h[:i] + '\n' + rd('extras/bg-loop.css') + h[i:]
         j = h.rindex('</script>'); h = h[:j] + '\n' + rd('extras/bg-loop.js') + h[j:]
-    for name, f, cond in PARTS['css'][3:]:
-        if name != 'bg-loop' and wanted(cond, m) and rd(f)[:60] not in h:
+    for name, f, cond in PARTS['css'][1:]:
+        if name not in ('bg-loop', 'motion-kit') and wanted(cond, m) and rd(f)[:60] not in h:
             i = h.index('</style>'); h = h[:i] + '\n' + rd(f) + h[i:]
     left = sorted(set(re.findall(r'/\*[A-Z_]+\*/', h)))
     save(out or src, h)

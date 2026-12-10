@@ -366,6 +366,435 @@ body.editing .sheet [data-anim],body.editing .sheet [data-step]{outline:1px dash
 [data-orient="portrait"] .funnel .bx{height:220px}
 [data-orient="portrait"] .funnel .rate{flex-basis:64px}
 [data-orient="portrait"] .funnel .st strong{font-size:max(9pt,calc(26pt*var(--k,1)))}
+/* ptp-deck 선택: 디자인 언어 팩 (references/design-languages.md)
+   쓰는 법: <style> 안 DECK_CSS 자리표시 뒤에 덧붙이고, 쪽(section.sheet)에 언어 클래스 하나를 준다.
+   lg-policy 공공 정책형 · lg-edit 에디토리얼 · lg-cine 시네마틱 다크 · lg-bento 벤토 카드 · lg-dash 대시보드 · lg-swiss 스위스 타이포 · lg-journey 여정형
+   한 덱에는 언어 하나만 쓴다. 색은 모두 그 쪽의 --blue·--accent·--accent-ink·--sky에서 오므로 "디자인 보기"의 색 표 값만 넣으면 된다.
+   움직임은 motion-kit의 data-mo로 붙인다(이 파일에는 움직임이 없다). */
+.lg-mono{font-family:var(--font-mono);letter-spacing:0}
+.sheet[class*=lg-] h1,.sheet[class*=lg-] h2,.sheet[class*=lg-] h3{font-family:var(--font-head)}
+.sheet[class*=lg-] em{font-style:normal}
+
+/* ========== 1. 공공 정책형 lg-policy: 머리 띠 → 핵심 캡슐 → 가운데 도식 → 아래 요약 띠 ========== */
+.lg-policy{border-top:0;padding:0 0 8mm}
+.lg-policy>*:not(.pl-band):not(.pl-cover-art){margin-left:14mm;margin-right:14mm}
+.pl-band{display:flex;align-items:center;gap:5mm;height:15mm;padding:0 14mm;background:var(--blue);color:#fff;font-weight:700;font-size:max(9pt,calc(13pt*var(--k,1)))}
+.pl-band b{font-family:var(--font-head);font-size:max(9pt,calc(17pt*var(--k,1)));color:var(--accent-on,var(--accent))}.pl-band em{margin-left:auto;font-size:max(9pt,calc(12pt*var(--k,1)));color:#ffffffc7}
+.lg-policy h2{margin:7mm 14mm 4mm;text-align:center}
+.pl-capsule{align-self:center;margin:0 auto 6mm!important;padding:3mm 12mm;border-radius:999px;background:var(--pale);border:1.5px solid var(--line-card);font-size:max(9pt,calc(15pt*var(--k,1)));font-weight:700;color:var(--blue);text-align:center}
+.lg-policy main:has(>[class*="pl-"]){flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.pl-sum{display:flex;align-items:center;gap:5mm;padding:3.5mm 7mm;border-radius:10px;background:var(--blue);color:#fff;font-size:max(9pt,calc(14pt*var(--k,1)));font-weight:700}
+.pl-sum b{padding:1mm 4mm;border-radius:6px;background:var(--accent);color:var(--ink);font-size:max(9pt,calc(12pt*var(--k,1)))}
+.lg-policy footer{margin-top:4mm}
+/* 아이콘 원 줄: 3~5개, 원 안에 번호나 짧은 낱말, 아래 설명 */
+.pl-icons{display:flex;justify-content:center;gap:9mm;width:100%}
+.pl-icon{flex:1;max-width:58mm;display:flex;flex-direction:column;align-items:center;text-align:center}
+.pl-icon i{display:flex;align-items:center;justify-content:center;width:30mm;height:30mm;border-radius:50%;background:var(--sky);border:2px solid var(--blue);font-style:normal;font-family:var(--font-head);font-size:max(9pt,calc(22pt*var(--k,1)));color:var(--blue)}
+.pl-icon.key i{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 0 0 2.5mm var(--pale)}
+.pl-icon strong{margin-top:4mm;font-size:max(9pt,calc(15pt*var(--k,1)))}.pl-icon p{margin:2mm 0 0;font-size:max(9pt,calc(12.5pt*var(--k,1)));line-height:1.45;color:var(--muted)}
+/* 쉐브론 단계: 4~6단계, 화살 모양 칸 */
+.pl-chev{display:flex;width:100%;gap:1.5mm}
+.pl-chev>div{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:46mm;padding:4mm 9mm 4mm 12mm;background:var(--sky);clip-path:polygon(0 0,calc(100% - 7mm) 0,100% 50%,calc(100% - 7mm) 100%,0 100%,7mm 50%)}
+.pl-chev>div:first-child{clip-path:polygon(0 0,calc(100% - 7mm) 0,100% 50%,calc(100% - 7mm) 100%,0 100%);padding-left:7mm}
+.pl-chev>div.key{background:var(--blue);color:#fff}.pl-chev b{font-family:var(--font-head);font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--accent-ink)}.pl-chev .key b{color:var(--accent-on,var(--accent))}
+.pl-chev span{font-size:max(9pt,calc(17pt*var(--k,1)));font-weight:800;line-height:1.35}
+/* 순환도: 가운데 원 + 둘레 칸(--n개, 각 칸 style="--a:0..n-1") */
+.pl-cycle{position:relative;width:118mm;height:118mm}
+.pl-cycle::before{content:"";position:absolute;inset:14mm;border-radius:50%;border:2px dashed var(--line-card)}
+.pl-cycle .core{position:absolute;inset:36mm;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--blue);color:#fff;font-family:var(--font-head);font-size:max(9pt,calc(17pt*var(--k,1)));text-align:center;line-height:1.2}
+.pl-cycle .node{position:absolute;left:50%;top:50%;width:34mm;margin:-11mm 0 0 -17mm;padding:2.5mm 3mm;border-radius:10px;background:#fff;border:1.5px solid var(--blue);text-align:center;font-size:max(9pt,calc(13pt*var(--k,1)));font-weight:800;transform:rotate(calc(var(--a)*360deg/var(--n,4))) translateY(-45mm) rotate(calc(var(--a)*-360deg/var(--n,4)))}
+/* 표지: 왼쪽 색 면(사선) + 제목 상자, 오른쪽 그림 자리 */
+.pl-cover{padding:0;border-top:0}
+.pl-cover .pl-cover-art{position:absolute;inset:0 0 0 46%;background:var(--sky);overflow:hidden}
+.pl-cover .pl-cover-art svg{position:absolute;inset:0;width:100%;height:100%}
+.pl-cover .pl-face{position:absolute;inset:0 38% 0 0;background:var(--blue);clip-path:polygon(0 0,100% 0,82% 100%,0 100%);margin:0!important}
+.pl-cover .pl-title{position:absolute;left:14mm;top:34mm;width:58%;margin:0!important;color:#fff}
+.pl-cover .pl-title .k{display:inline-block;padding:1.5mm 5mm;border-radius:999px;background:var(--accent);color:var(--ink);font-size:12.5pt;font-weight:800}
+.pl-cover .pl-title h1{margin:6mm 0 0;font-size:46pt;line-height:1.15;letter-spacing:-1.5px}
+.pl-cover .pl-title p{margin:6mm 0 0;font-size:16pt;color:#ffffffd9}
+.pl-cover .pl-strip{position:absolute;left:0;right:0;bottom:0;height:20mm;margin:0!important;display:flex;align-items:center;justify-content:space-between;padding:0 14mm;background:#fff;border-top:1.5mm solid var(--accent);font-size:12.5pt;font-weight:700;color:var(--muted)}
+.pl-cover .pl-strip .logo{height:10mm}
+
+/* ========== 2. 에디토리얼 lg-edit: 비대칭 그리드 · 거대한 숫자 · 가는 선과 여백 ========== */
+.lg-edit{border-top:0;padding:13mm 15mm 10mm}
+.lg-edit>header{border-bottom:1px solid var(--ink)}.lg-edit .section-number{background:none;color:var(--blue);box-shadow:none;padding:0;font-size:max(9pt,calc(15pt*var(--k,1)))}
+.ed-cover{justify-content:space-between}
+.ed-top{display:flex;justify-content:space-between;font-size:max(9pt,calc(12pt*var(--k,1)));font-weight:700;color:var(--muted);border-bottom:1px solid var(--ink);padding-bottom:4mm}
+.ed-body{display:grid;grid-template-columns:1.55fr 1fr;gap:14mm;align-items:end}
+.ed-cover h1{margin:0;font-size:58pt;line-height:1.08;letter-spacing:-2.5px}.ed-cover h1 em{color:var(--blue)}.ed-cover h1 .ln{display:block}
+.ed-tag{display:inline-block;margin-bottom:7mm;font-size:max(9pt,calc(13pt*var(--k,1)));font-weight:700;color:var(--accent-ink)}
+.ed-index{list-style:none;margin:0;padding:0;border-top:2px solid var(--blue)}
+.ed-index li{display:flex;gap:6mm;align-items:baseline;padding:3.2mm 0;border-bottom:1px solid var(--line);font-size:max(9pt,calc(15pt*var(--k,1)));font-weight:700}.ed-index b{font-family:var(--font-head);color:var(--blue);font-size:max(9pt,calc(13pt*var(--k,1)));min-width:9mm}
+.ed-foot{display:flex;justify-content:flex-end}.ed-foot .logo{height:11mm}
+.ed-split{display:grid;grid-template-columns:1fr 1.25fr;gap:14mm;align-items:center;padding-top:6mm}
+.ed-q .k{display:block;font-family:var(--font-head);font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--accent-ink);margin-bottom:4mm}
+.ed-q h2{margin:0 0 7mm;font-size:46pt;line-height:1.1;letter-spacing:-2px}
+.ed-q p{margin:0;font-size:max(9pt,calc(19pt*var(--k,1)));line-height:1.5;font-weight:700;color:var(--muted)}.ed-q p em{color:var(--blue)}
+.ed-tree{position:relative;padding-left:9mm}.ed-tree>.rail{position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--blue)}
+.ed-tree .root{font-size:max(9pt,calc(17pt*var(--k,1)));font-weight:700;color:var(--blue);margin-bottom:5mm}
+.ed-tree .row{display:grid;grid-template-columns:52mm 1fr;gap:6mm;align-items:baseline;padding:4.5mm 0;border-top:1px solid var(--line)}
+.ed-tree .row code{font-size:max(9pt,calc(17pt*var(--k,1)));font-weight:700;color:var(--ink)}.ed-tree .row span{font-size:max(9pt,calc(14pt*var(--k,1)));line-height:1.5;color:var(--muted)}.ed-tree .row span b{display:block;color:var(--ink);font-size:max(9pt,calc(15pt*var(--k,1)))}
+.ed-tree .row.opt code,.ed-tree .row.opt span{color:#5d6576}
+.ed-stat{display:grid;grid-template-columns:1fr 1.3fr;gap:12mm;align-items:center;padding-top:2mm}
+.ed-big small{display:block;margin-top:2mm;font-size:max(9pt,calc(20pt*var(--k,1)));letter-spacing:-.5px;color:var(--ink);font-weight:800}
+.ed-num{display:block;width:96mm;height:auto;overflow:visible}.ed-num text{font-family:var(--font-head);font-size:250px;font-weight:700;letter-spacing:-14px;fill:var(--blue);stroke:var(--blue);stroke-width:2.5}
+.ed-cats{border-top:2px solid var(--ink)}
+.ed-cat{display:grid;grid-template-columns:44mm 14mm 1fr;gap:5mm;align-items:center;padding:5mm 0;border-bottom:1px solid var(--line)}
+.ed-cat strong{font-size:max(9pt,calc(16pt*var(--k,1)))}.ed-cat .n{font-family:var(--font-head);font-size:30pt;color:var(--blue);line-height:1}.ed-cat p{margin:0;font-size:max(9pt,calc(13pt*var(--k,1)));line-height:1.55;color:var(--muted)}
+.ed-note{margin-top:5mm;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--muted)}.ed-note b{color:var(--accent-ink)}
+
+/* ========== 3. 시네마틱 다크 lg-cine: 짙은 무대 · 가운데 오브젝트 하나 · 3D 원근 ========== */
+.lg-cine{--flood:var(--accent);background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--blue),#fff 8%) 0%,var(--blue) 45%,color-mix(in srgb,var(--blue),#000 55%) 100%);color:#e9ecf4;border-top:0;padding:11mm 16mm 9mm}
+.lg-cine .k{font-size:max(9pt,calc(11.5pt*var(--k,1)));font-weight:700;letter-spacing:.5px;color:var(--accent-on,var(--accent))}
+.lg-cine footer{border-top:1px solid #ffffff26;color:#ffffffb3}
+.cn-head{display:flex;justify-content:space-between;align-items:center}.cn-head span:last-child{font-size:max(9pt,calc(11.5pt*var(--k,1)));color:#ffffffb3}
+.lg-cine h2{margin:7mm 0 0;text-align:center;font-size:32pt;color:#fff;letter-spacing:-1.2px}.lg-cine h2 em{color:var(--accent-on,var(--accent))}
+.lg-cine main:has(>[class*="cn-"]){flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.cn-cover{justify-content:space-between}
+.cn-cover .line{position:absolute;left:0;right:0;top:58%;height:1px;background:var(--accent);opacity:.7;z-index:0}
+.cn-cover .glint{position:absolute;left:62%;top:58%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;z-index:0}
+.cn-cover h1{margin:0;font-size:54pt;line-height:1.12;letter-spacing:-2px;color:#fff}.cn-cover h1 em{color:var(--accent-on,var(--accent))}
+.cn-cover .sub{margin-top:6mm;font-size:17pt;color:#c9cfdf}
+.cn-cover .bottom{display:flex;justify-content:space-between;align-items:flex-end;font-size:12pt;color:#ffffffb3}.cn-cover .logo{height:11mm}
+.cn-stage{perspective:1300px;perspective-origin:50% 0%}
+.cn-folder{position:relative;width:210mm;padding:15mm 12mm 11mm;border-radius:6px 16px 16px 16px;background:#ffffff12;border:1px solid #ffffff26;box-shadow:0 30px 60px #00000059;transform-style:preserve-3d;--mo-end:rotateX(24deg);transform:var(--mo-end)}
+.cn-folder::before{content:attr(data-tab);position:absolute;left:-1px;top:-9.5mm;padding:2mm 7mm 2mm 5mm;border-radius:10px 10px 0 0;background:#ffffff14;border:1px solid #ffffff26;border-bottom:0;font-family:var(--font-mono);font-size:max(9pt,calc(13pt*var(--k,1)));color:#c9cfdf}
+.cn-files{display:grid;grid-template-columns:1fr 1fr;gap:9mm;transform-style:preserve-3d}
+.cn-file{padding:8mm 9mm;border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 12px 28px #0000004d;transform-origin:bottom center;--mo-end:translateZ(34px) rotateX(-10deg);transform:var(--mo-end)}
+.cn-file code{display:block;font-size:max(9pt,calc(23pt*var(--k,1)));font-weight:700;color:var(--blue)}.cn-file p{margin:3mm 0 0;font-size:max(9pt,calc(16pt*var(--k,1)));line-height:1.45;color:var(--muted)}
+.cn-file.key{outline:2px solid var(--accent);outline-offset:-2px;--mo-end:translateZ(46px) rotateX(-14deg)}
+.cn-chips{display:flex;justify-content:center;gap:4mm;margin-top:9mm}.cn-chips span{padding:1.8mm 6mm;border:1px solid color-mix(in srgb,var(--accent),transparent 40%);border-radius:999px;font-size:max(9pt,calc(13pt*var(--k,1)));font-weight:700;color:var(--accent-on,var(--accent))}
+.cn-ring{position:relative;width:118mm;height:118mm}
+.cn-ring .arc{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--accent) 0 calc(var(--p,1)*var(--a1,120deg)),transparent 0 calc(var(--p,1)*(var(--a1,120deg) + 3deg)),color-mix(in srgb,var(--accent),transparent 40%) 0 calc(var(--p,1)*var(--a2,240deg)),transparent 0 calc(var(--p,1)*(var(--a2,240deg) + 3deg)),color-mix(in srgb,var(--accent),transparent 65%) 0 calc(var(--p,1)*357deg),#ffffff14 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5.5mm),#000 calc(100% - 5.4mm));mask:radial-gradient(farthest-side,transparent calc(100% - 5.5mm),#000 calc(100% - 5.4mm))}
+.cn-ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.cn-ring .c strong{font-family:var(--font-head);font-size:96pt;line-height:.9;color:#fff;letter-spacing:-4px}.cn-ring .c span{margin-top:3mm;font-size:max(9pt,calc(14pt*var(--k,1)));color:#c9cfdf}
+.cn-stat{display:grid;grid-template-columns:1fr 118mm 1fr;gap:10mm;align-items:center;width:100%}
+.cn-legend{display:flex;flex-direction:column;gap:6mm;text-align:right}.cn-legend div{font-size:max(9pt,calc(14pt*var(--k,1)));color:#c9cfdf}.cn-legend b{display:block;font-family:var(--font-head);font-size:26pt;color:#fff}.cn-legend i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;background:var(--accent);vertical-align:2px}
+.cn-pills{display:flex;flex-direction:column;gap:3.5mm}.cn-pills span{padding:2.5mm 5mm;border:1px solid #ffffff2e;border-radius:10px;font-size:max(9pt,calc(13pt*var(--k,1)));color:#e9ecf4}.cn-pills span b{color:var(--accent-on,var(--accent));margin-right:3mm}
+
+.cn-div main{flex-direction:column;align-items:stretch;justify-content:center}
+.cn-div .body{display:grid;grid-template-columns:auto 1fr;gap:14mm;align-items:end}
+.cn-div .num{font-family:var(--font-head);font-size:150pt;line-height:.82;letter-spacing:-6px;color:var(--accent-on,var(--accent))}
+.lg-cine.cn-div h2{margin:0;text-align:left;font-size:54pt;letter-spacing:-2px}.cn-div .lead{margin:5mm 0 2mm;font-size:max(9pt,calc(19pt*var(--k,1)));line-height:1.5;color:#c9cfdf}
+.cn-prog{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:5mm;margin:14mm 0 0;padding:0;list-style:none}
+.cn-prog li{padding-top:3.5mm;border-top:3px solid #ffffff26;font-size:max(9pt,calc(13.5pt*var(--k,1)));color:#ffffff73}
+.cn-prog li.done{border-top-color:color-mix(in srgb,var(--accent),transparent 55%);color:#c9cfdf}.cn-prog li.on{border-top-color:var(--accent);color:#fff;font-weight:800}
+.cn-say main{flex-direction:column;align-items:flex-start;justify-content:center;padding:0 6%}
+.cn-say blockquote{margin:0;font-family:var(--font-head);font-size:48pt;line-height:1.28;letter-spacing:-2px;color:#fff}.cn-say blockquote .dim{color:#ffffff5c}.cn-say blockquote em{font-style:normal;color:var(--accent-on,var(--accent))}
+.cn-say p{margin:9mm 0 0;font-size:max(9pt,calc(18pt*var(--k,1)));line-height:1.55;color:#c9cfdf}.cn-say p b{color:#fff}
+
+/* ========== 4. 벤토 카드 lg-bento: 크기가 다른 둥근 타일 · 쪽마다 배치가 바뀜 ========== */
+.lg-bento{background:var(--sky);border-top:0;padding:10mm 12mm 8mm}
+.lg-bento>header{border-bottom:0;min-height:0;padding-bottom:2mm}.lg-bento footer{border-top:0;margin-top:3mm;padding-top:0}
+.lg-bento main:has(>.bn){flex:1;min-height:0;display:flex}
+.bn{display:grid;gap:5mm;width:100%;height:100%}
+.bn .tile{position:relative;padding:7mm 8mm;border-radius:16px;background:#fff;overflow:hidden;min-width:0}
+.bn .tile.dark{background:var(--blue);color:#fff}.bn .tile.acc{background:color-mix(in srgb,var(--accent),#fff 82%)}
+.bn .lb{display:block;font-size:max(9pt,calc(11.5pt*var(--k,1)));font-weight:700;color:var(--accent-ink);margin-bottom:3mm}.bn .dark .lb{color:var(--accent-on,var(--accent))}
+.bn h1,.bn h2{margin:0;letter-spacing:-1.2px}.bn h1 em,.bn h2 em{color:var(--accent)}.bn .dark :is(h1,h2,h3) em{color:var(--accent-on,var(--accent))}
+.bn p{margin:3mm 0 0;font-size:max(9pt,calc(13.5pt*var(--k,1)));line-height:1.5;color:var(--muted)}.bn .dark p{color:#fffffff0}
+.bn code{font-size:max(9pt,calc(18pt*var(--k,1)));font-weight:700;color:var(--blue)}
+.bn .chips{display:flex;flex-wrap:wrap;gap:2.5mm}.bn .chips span{padding:1.5mm 4mm;border-radius:999px;background:var(--sky);font-size:max(9pt,calc(12pt*var(--k,1)));font-weight:700;color:var(--ink)}.bn .dark .chips span{background:#ffffff1f;color:#fff}
+/* 표지 */
+.lg-bento.bn-cover{padding:10mm 12mm}
+.bn-c{grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:1fr auto auto}
+.bn-c .t1{grid-row:1/4;display:flex;flex-direction:column;justify-content:space-between}
+.bn-c .t1 h1{font-size:40pt;line-height:1.15}
+.bn-c .t2{grid-column:2/4;display:flex;flex-direction:column;justify-content:flex-end}.bn-c .t2 h2{font-size:28pt;line-height:1.28}
+.bn-c .steps{grid-column:2/4;display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;padding:5mm}
+.bn-c .step{padding:3.5mm 4mm;border-radius:12px;background:var(--sky)}.bn-c .step b{display:block;font-family:var(--font-head);font-size:max(9pt,calc(18pt*var(--k,1)));color:var(--blue)}.bn-c .step span{font-size:max(9pt,calc(12.5pt*var(--k,1)));font-weight:700}
+.bn-c .t4{display:flex;align-items:center}.bn-c .t5{display:flex;align-items:center;justify-content:center}.bn-c .logo{height:11mm}
+/* 핵심 쪽 */
+.bn-1{grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:1fr 1fr}
+.bn-1 .t1{grid-row:1/3;display:flex;flex-direction:column;justify-content:flex-end}.bn-1 .t1 h2{font-size:32pt;line-height:1.2}
+.bn-1 .wide{grid-column:2/4;display:flex;align-items:center;gap:6mm}.bn-1 .wide .arrow{font-size:26pt;color:var(--blue);font-weight:800}
+.bn-1 .wide .q{flex:1;padding:4mm 6mm;border-radius:12px;background:#fff;font-size:max(9pt,calc(14pt*var(--k,1)));font-weight:700}
+/* 수치 쪽 + 재배치(data-regrid="f1 f2 f3") */
+.bn-2{grid-template-columns:.9fr 1fr 1fr 1fr;grid-template-rows:1fr auto}
+.bn-2 .t1{grid-row:1/3;display:flex;flex-direction:column;justify-content:space-between}.bn-2 .t1 strong{font-family:var(--font-head);font-size:116pt;line-height:.85;letter-spacing:-6px;color:#fff}.bn-2 .t1 h2{font-size:max(9pt,calc(21pt*var(--k,1)));line-height:1.28}
+.bn-2.f1{grid-template-columns:.7fr 1.9fr .8fr .8fr}.bn-2.f2{grid-template-columns:.7fr .8fr 1.9fr .8fr}.bn-2.f3{grid-template-columns:.7fr .8fr .8fr 1.9fr}
+.bn-cat{container-type:inline-size}.bn-cat h3{margin:0;font-size:max(9pt,calc(16pt*var(--k,1)))}.bn-cat .n{position:absolute;right:7mm;top:5mm;font-family:var(--font-head);font-size:30pt;color:var(--blue)}
+.bn-cat ul{margin:4mm 0 0;padding:0;list-style:none}.bn-cat li{padding:1.6mm 0;border-top:1px solid var(--line);font-size:max(9pt,calc(12.5pt*var(--k,1)));font-weight:600}
+@container (min-width:95mm){.bn-cat ul{columns:2;column-gap:6mm}.bn-cat h3{font-size:max(9pt,calc(22pt*var(--k,1)))}.bn-cat li{font-size:max(9pt,calc(14pt*var(--k,1)))}}
+@container (max-width:50mm){.bn-cat li{font-size:max(9pt,calc(11pt*var(--k,1)))}.bn-cat h3{font-size:max(9pt,calc(14pt*var(--k,1)))}}
+.bn-cat.on{outline:2px solid var(--accent);outline-offset:-2px}
+.bn-2 .foot{grid-column:2/5;display:flex;align-items:center;gap:4mm;padding:5mm 7mm}.bn-2 .foot b{font-size:max(9pt,calc(13pt*var(--k,1)));margin-right:3mm}.bn-2 .foot span{padding:2mm 4.5mm;border-radius:10px;background:var(--sky);font-size:max(9pt,calc(12.5pt*var(--k,1)));font-weight:700}.bn-2 .foot span:last-child{background:var(--blue);color:#fff}
+
+/* ========== 5. 대시보드 lg-dash: 지표 타일 줄 · 게이지 · 막대 패널 ========== */
+.lg-dash{background:var(--sky-soft);border-top:0;padding:11mm 13mm 8mm}
+.lg-dash>header{border-bottom:0}.lg-dash h2{margin:2mm 0 5mm}
+.lg-dash main:has(>[class*="ds-"]){flex:1;min-height:0;display:grid;grid-template-rows:auto 1fr;gap:5mm}
+.ds-kpis{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:5mm}
+.ds-kpi{padding:5mm 6mm;border-radius:12px;background:#fff;border:1px solid var(--line-card)}
+.ds-kpi span{display:block;font-size:max(9pt,calc(12pt*var(--k,1)));font-weight:700;color:var(--muted)}.ds-kpi strong{display:block;margin-top:2mm;font-family:var(--font-head);font-size:34pt;line-height:1;color:var(--blue)}.ds-kpi strong small{font-size:max(9pt,calc(14pt*var(--k,1)));margin-left:1mm;color:var(--ink)}
+.ds-kpi.key{background:var(--blue);border-color:var(--blue)}.ds-kpi.key span{color:#ffffffc7}.ds-kpi.key strong,.ds-kpi.key strong small{color:#fff}
+.ds-row{display:grid;grid-template-columns:1fr 1.6fr;gap:5mm;min-height:0}
+.ds-panel{padding:6mm 7mm;border-radius:12px;background:#fff;border:1px solid var(--line-card);min-height:0}.ds-panel h3{margin:0 0 4mm;font-size:max(9pt,calc(14pt*var(--k,1)))}
+.ds-gauge{position:relative;width:62mm;height:62mm;margin:0 auto}
+.ds-gauge .arc{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--blue) 0 calc(var(--p,1)*var(--v,.6)*360deg),var(--sky) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7mm),#000 calc(100% - 6.9mm));mask:radial-gradient(farthest-side,transparent calc(100% - 7mm),#000 calc(100% - 6.9mm))}
+.ds-gauge .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ds-gauge .c strong{font-family:var(--font-head);font-size:30pt;color:var(--blue)}.ds-gauge .c span{font-size:max(9pt,calc(11.5pt*var(--k,1)));color:var(--muted)}
+.ds-bars{display:flex;flex-direction:column;gap:4mm}
+.ds-bar{display:grid;grid-template-columns:40mm 1fr 18mm;gap:4mm;align-items:center;font-size:max(9pt,calc(13pt*var(--k,1)));font-weight:700}
+.ds-bar .track{height:7mm;border-radius:4px;background:var(--sky);overflow:hidden}.ds-bar .fill{height:100%;width:calc(var(--v,.5)*100%);border-radius:4px;background:var(--blue)}.ds-bar.key .fill{background:var(--accent)}
+.ds-bar b{text-align:right;font-family:var(--font-head);color:var(--blue)}
+
+/* ========== 6. 스위스 타이포 lg-swiss: 극단적 크기 대비 · 굵은 선 · 색 하나 ========== */
+.lg-swiss{border-top:0;padding:12mm 15mm 9mm}
+.lg-swiss>header{border-bottom:0;padding-bottom:0}.lg-swiss>header .section-number{background:none;color:var(--ink);padding:0;font-size:max(9pt,calc(13pt*var(--k,1)))}
+.sw-rule{height:2.2mm;background:var(--ink);margin:3mm 0 0}.sw-rule.thin{height:.5mm}
+.sheet.lg-swiss h2{margin:6mm 0 0;font-size:max(9pt,calc(50pt*var(--k,1)));line-height:1.08;letter-spacing:-2px;max-width:90%}.lg-swiss h2 em{color:var(--blue)}
+.lg-swiss main:has(>[class*="sw-"]){flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end}
+.sw-cols{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8mm}
+.sw-col{padding-top:4mm;border-top:1.2mm solid var(--ink)}.sw-col.key{border-top-color:var(--blue)}
+.sw-col b{display:block;font-family:var(--font-head);font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--blue)}.sw-col strong{display:block;margin-top:2mm;font-size:max(9pt,calc(18pt*var(--k,1)));line-height:1.3}.sw-col p{margin:2mm 0 0;font-size:max(9pt,calc(13pt*var(--k,1)));line-height:1.5;color:var(--muted)}
+.sw-hero{display:grid;grid-template-columns:auto 1fr;gap:12mm;align-items:end}
+.sw-num{font-family:var(--font-head);font-size:210pt;font-weight:700;line-height:.78;letter-spacing:-12px;color:var(--blue);overflow:hidden}
+.sheet.sw-cover h1{margin:0;font-size:70pt;line-height:1.02;letter-spacing:-3.5px}.sw-cover h1 em{color:var(--blue)}
+.sw-cover .sw-meta{display:flex;justify-content:space-between;align-items:flex-end;font-size:12.5pt;font-weight:700}.sw-cover .logo{height:10mm}
+
+/* ========== 7. 여정형 lg-journey: 가로 길 위의 마디 · 지금 마디가 커짐 · 쪽을 넘기면 표시가 다음 마디로 ========== */
+.lg-journey{border-top:0;padding:12mm 14mm 9mm}
+.lg-journey>header{border-bottom:0}
+.jr-path{position:relative;display:flex;justify-content:space-between;align-items:center;margin:4mm 6mm 0}
+.jr-path>.track{position:absolute;left:0;right:0;top:50%;height:1.2mm;margin-top:-.6mm;background:var(--line-card);border-radius:1mm}
+.jr-path>.past{position:absolute;left:0;top:50%;height:1.2mm;margin-top:-.6mm;width:var(--at,0%);background:var(--blue);border-radius:1mm}
+.jr-node{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2mm;font-size:max(9pt,calc(12.5pt*var(--k,1)));font-weight:700;color:var(--muted)}
+.jr-node i{display:flex;align-items:center;justify-content:center;width:11mm;height:11mm;border-radius:50%;background:#fff;border:1.2mm solid var(--line-card);font-style:normal;font-size:max(9pt,calc(11pt*var(--k,1)));color:var(--muted)}
+.jr-node.done i{border-color:var(--blue);background:var(--blue);color:#fff}
+.jr-node.on{color:var(--ink)}.jr-node.on i{width:20mm;height:20mm;border-color:var(--accent);background:var(--blue);color:#fff;font-family:var(--font-head);font-size:max(9pt,calc(16pt*var(--k,1)));box-shadow:0 0 0 2.5mm color-mix(in srgb,var(--accent),transparent 70%)}
+.lg-journey h2{margin:8mm 0 5mm}
+.lg-journey main:has(>.jr-card){flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:7mm;align-content:start}
+.jr-card{padding:6mm 7mm;border-radius:12px;border:1.5px solid var(--line-card);background:#fff}.jr-card.key{border-color:var(--blue);background:var(--pale)}
+.jr-card b{display:block;font-size:max(9pt,calc(12pt*var(--k,1)));color:var(--accent-ink)}.jr-card strong{display:block;margin-top:2mm;font-size:max(9pt,calc(18pt*var(--k,1)))}.jr-card p{margin:2mm 0 0;font-size:max(9pt,calc(13.5pt*var(--k,1)));line-height:1.5;color:var(--muted)}
+.jr-cover{justify-content:center}
+.jr-cover .orb{position:absolute;right:22mm;top:50%;width:92mm;height:92mm;margin-top:-46mm;border-radius:50%;background:var(--blue);box-shadow:0 0 0 6mm var(--pale),0 0 0 12mm var(--sky-soft)}
+.jr-cover .orb::after{content:"";position:absolute;left:50%;top:50%;width:14mm;height:14mm;margin:-7mm 0 0 -7mm;border-radius:50%;background:var(--accent)}
+.jr-cover h1{margin:0;max-width:58%;font-size:52pt;line-height:1.12;letter-spacing:-2px}.jr-cover h1 em{color:var(--blue)}
+.jr-cover .sub{margin-top:6mm;font-size:16pt;color:var(--muted)}
+.jr-cover .jr-path{position:absolute;left:14mm;right:130mm;bottom:22mm;margin:0}
+.jr-cover .logo{position:absolute;left:14mm;top:12mm;height:10mm}
+
+/* ========== 8. 언어 겉옷 — 기본 쪽 유형(카탈로그 B~Z)의 부품을 언어 모양으로 ==========
+   언어 쪽 안에 기본 쪽 유형 마크업(지표 카드·표·막대·일정·비교·체계도…)을 그대로 쓰면 아래 규칙이 그 언어 모양으로 바꾼다.
+   언어의 본문 배치(가로 한 줄·두 칸 등)는 그 언어 부품이 본문 바로 아래 있을 때만 걸린다(위 main:has 규칙). */
+/* 1. 공공 정책형: 위 굵은 색 띠 카드 · 캡슐 띠 · 주색 머리행 표 · 번호는 채운 원 */
+.lg-policy :is(.metric,.outcome,.target,.board,.improve,.summary-why article,.option,.year,.curriculum-result,.demand-inputs article,.org-row>div,.clip,.list-box,.plain,.action,.ba>div){background:#fff;border:1.5px solid var(--line-card);border-top:6px solid var(--blue);border-radius:0 0 10px 10px;box-shadow:none}
+.lg-policy :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected){background:var(--pale);border-color:var(--blue)}
+.lg-policy :is(.band,.total-band,.target-band,.feedback,.ask,.banner,.callout,.learning,.next,.bottom-line){border-radius:999px;justify-content:center;text-align:center}
+.lg-policy :is(.note,.intro){border-left:0;border-radius:10px;background:var(--pale)}
+.lg-policy :is(th){background:var(--blue);color:#fff;box-shadow:none}
+.lg-policy :is(.action-number,.summary-why article>b,.improve-top>span:first-child,.tour-list article>span){display:inline-flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;border-radius:50%;background:var(--blue);color:#fff;font-size:max(9pt,calc(14pt*var(--k,1)))}
+.lg-policy :is(.action-number){right:14px;top:14px}
+.lg-policy :is(.colchart i,.bar span,.funnel .bx i){border-radius:6px 6px 0 0}
+.lg-policy :is(.bar span){border-radius:0}
+.lg-policy :is(.summary-key,.org-top,.metric.primary){background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* 2. 에디토리얼: 상자 없이 가는 먹선 · 숫자는 크고 가늘게 · 띠는 위아래 선 */
+.lg-edit :is(.metric,.outcome,.target,.board,.improve,.summary-why article,.option,.year,.curriculum-result,.demand-inputs article,.org-row>div,.clip,.list-box,.plain,.action,.ba>div){background:none;border:0;border-top:1px solid var(--ink);border-radius:0;box-shadow:none;padding-left:0;padding-right:0}
+.lg-edit :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected){border-top:3px solid var(--blue);background:none;color:var(--ink)}
+.lg-edit :is(.summary-key,.org-top,.metric.primary){background:none;color:var(--ink);border:0;border-top:3px solid var(--blue);border-radius:0}
+.lg-edit :is(.metric.primary :is(span,p,small),.summary-key span){color:var(--muted)}
+.lg-edit :is(.metric.primary strong,.summary-key strong){color:var(--blue)}
+.lg-edit :is(.band,.total-band,.target-band,.feedback,.ask,.banner,.callout,.learning,.next,.bottom-line){background:none;color:var(--ink);border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);border-radius:0;padding-left:0;padding-right:0}
+.lg-edit :is(.band b,.total-band b,.target-band b,.feedback b,.ask b,.callout b,.learning b){color:var(--blue)}
+.lg-edit :is(.note,.intro){background:none;border-left:0;padding-left:0;color:var(--muted);font-style:italic}
+.lg-edit :is(th){background:none;color:var(--muted);box-shadow:none;border-bottom:1px solid var(--ink);font-weight:600}
+.lg-edit :is(td){border-bottom-color:var(--line)}
+.lg-edit :is(tr.total){background:none;border-top:1px solid var(--ink)}
+.lg-edit :is(.metric strong,.outcome-num strong,.year-count strong,.target h3 strong,.funnel .st strong,.rate b,.colchart b,.trend-x b,.fact strong,.target-band strong,.total-band b){font-weight:300;letter-spacing:-.03em}
+.lg-edit :is(.action-number,.summary-why article>b,.improve-top>span:first-child,.tour-list article>span){color:var(--accent-ink);font-weight:300}
+.lg-edit :is(.colchart i,.bar span,.funnel .bx i){background:var(--ink);border-radius:0}
+.lg-edit :is(.colchart div:first-child i,.funnel .st:first-child .bx i){background:var(--blue)}
+.lg-edit :is(.bar){border-color:var(--ink)}
+/* 3. 시네마틱 다크: 어두운 무대 위 반투명 판 · 밝은 글자 · 포인트 색 한 점 */
+.lg-cine{--ink:#f3f5fa;--muted:#c5cbd8;--slate:#9aa3b5;--line:#ffffff2e;--line-card:#ffffff33;--pale:#ffffff14;--sky:#ffffff1f;--sky-soft:#ffffff0f}
+.lg-cine :is(.metric,.outcome,.target,.board,.improve,.summary-why article,.option,.year,.curriculum-result,.demand-inputs article,.org-row>div,.clip,.list-box,.plain,.action,.ba>div,.fact,.ba .before){background:#ffffff10;border:1px solid #ffffff2e;border-radius:12px;box-shadow:none;color:var(--ink)}
+.lg-cine :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected){background:#ffffff1c;border-color:var(--accent)}
+.lg-cine :is(.summary-key,.org-top,.metric.primary){background:var(--accent);color:#111;border-color:var(--accent)}
+.lg-cine :is(.metric.primary :is(span,p,small,strong),.summary-key :is(span,strong)){color:#111}
+.lg-cine :is(.band,.total-band,.target-band,.feedback,.ask,.banner,.callout,.learning,.next,.bottom-line){background:#ffffff14;color:var(--ink);border:1px solid #ffffff2e}
+.lg-cine :is(.band b,.total-band b,.target-band b,.ask b){color:var(--accent)}
+.lg-cine :is(.note,.intro){background:#ffffff0f;border-left-color:var(--accent);color:var(--muted)}
+.lg-cine :is(table){background:#ffffff0a;color:var(--ink)}
+.lg-cine :is(th){background:#ffffff1f;color:#fff;box-shadow:inset 0 -3px 0 var(--accent)}
+.lg-cine :is(td){border-bottom-color:#ffffff26}
+.lg-cine :is(tr.tint){background:#ffffff0d}
+.lg-cine :is(tr.total){background:#ffffff14}
+.lg-cine :is(h3,p,li,dt,dd,b,strong,span,time):not(.status,.state){color:inherit}
+.lg-cine :is(.metric strong,.outcome-num strong,.year-count strong,.target h3 strong,.funnel .st strong,.rate b,.colchart b,.trend-x b,.fact strong,.target-band strong,.total-band b){color:#fff}
+.lg-cine :is(.metric.primary :is(span,p,small,strong),.summary-key :is(span,strong),.org-top :is(span,strong)){color:#111}
+.lg-cine .day-flow>div{background:#ffffff1f}.lg-cine .day-flow .lunch{background:#ffffff33}
+.lg-cine :is(.action-number,.summary-why article>b,.improve-top>span:first-child,.tour-list article>span){color:var(--accent)}
+.lg-cine :is(.colchart i,.bar span,.funnel .bx i){background:var(--accent)}
+.lg-cine :is(.colchart .mute i){background:#ffffff40}
+.lg-cine :is(.trend .ln){stroke:var(--accent)}
+.lg-cine :is(.trend .pt){fill:var(--blue);stroke:var(--accent)}
+.lg-cine :is(.trend .gl){stroke:#ffffff26}
+.lg-cine :is(.statement blockquote){color:#fff}
+.lg-cine :is(.statement em){color:var(--accent)}
+.lg-cine :is(.status.pending,.status.planned){background:#ffffff1a;color:var(--ink);border-color:#ffffff80}
+
+/* 4. 벤토 카드: 회색 판 위 둥근 흰 타일 · 결론은 짙은 타일 · 번호는 알약 */
+.lg-bento :is(.metric,.outcome,.target,.board,.improve,.summary-why article,.option,.year,.curriculum-result,.demand-inputs article,.org-row>div,.clip,.list-box,.plain,.action,.ba>div,.fact){background:#fff;border:0;border-radius:16px;box-shadow:none;padding:16px 20px}
+.lg-bento :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected){background:#fff;outline:2px solid var(--blue);outline-offset:-2px}
+.lg-bento :is(.summary-key,.org-top,.metric.primary){background:var(--blue);color:#fff;border:0;border-radius:16px}
+.lg-bento :is(.band,.total-band,.target-band,.feedback,.ask,.banner,.callout,.learning,.next,.bottom-line){background:#fff;color:var(--ink);border:0;border-radius:16px}
+.lg-bento :is(.band b,.total-band b,.target-band b,.feedback b,.ask b,.callout b){color:var(--blue)}
+.lg-bento :is(.note,.intro){background:#ffffffb3;border-left:0;border-radius:12px}
+.lg-bento :is(table){background:#fff;border-radius:16px;overflow:hidden}
+.lg-bento :is(th){background:none;color:var(--muted);box-shadow:none;border-bottom:1px solid var(--line-card)}
+.lg-bento :is(.action-number,.summary-why article>b,.improve-top>span:first-child,.tour-list article>span){display:inline-block;padding:0 .55em;border-radius:999px;background:var(--sky);color:var(--blue);font-size:max(9pt,calc(13pt*var(--k,1)))}
+.lg-bento :is(.action-number){top:12px}
+.lg-bento :is(.colchart i,.bar span,.funnel .bx i){border-radius:8px 8px 0 0}
+.lg-bento :is(.bar){border:0;background:var(--sky);border-radius:999px;overflow:hidden}
+/* 5. 대시보드: 흰 패널(가는 선) · 숫자는 주색 고정폭 · 머리행은 옅은 면 */
+.lg-dash :is(.metric,.outcome,.target,.board,.improve,.summary-why article,.option,.year,.curriculum-result,.demand-inputs article,.org-row>div,.clip,.list-box,.plain,.action,.ba>div,.fact){background:#fff;border:1px solid var(--line-card);border-radius:12px;box-shadow:none;padding:14px 18px}
+.lg-dash :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected){border-color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
+.lg-dash :is(.summary-key,.org-top,.metric.primary){background:var(--blue);color:#fff;border-color:var(--blue);border-radius:12px}
+.lg-dash :is(.band,.total-band,.target-band,.feedback,.ask,.banner,.callout,.learning,.next,.bottom-line){background:#fff;color:var(--ink);border:1px solid var(--line-card);border-radius:12px}
+.lg-dash :is(.band b,.total-band b,.target-band b,.feedback b,.ask b,.callout b){color:var(--blue)}
+.lg-dash :is(.note,.intro){background:var(--sky);border:1px solid var(--line-card);border-radius:8px}
+.lg-dash :is(table){background:#fff;border:1px solid var(--line-card);border-radius:12px;overflow:hidden}
+.lg-dash :is(th){background:var(--sky);color:var(--ink);box-shadow:none}
+.lg-dash :is(.metric strong,.outcome-num strong,.year-count strong,.target h3 strong,.funnel .st strong,.rate b,.colchart b,.trend-x b,.fact strong,.target-band strong,.total-band b){font-variant-numeric:tabular-nums;color:var(--blue)}
+.lg-dash :is(.summary-key,.org-top,.metric.primary strong){color:#fff}
+.lg-dash :is(.action-number,.summary-why article>b,.improve-top>span:first-child,.tour-list article>span){display:inline-block;padding:1px 7px;border-radius:6px;background:var(--sky);color:var(--blue);font-size:max(9pt,calc(12pt*var(--k,1)))}
+.lg-dash :is(.colchart i,.bar span,.funnel .bx i){border-radius:4px 4px 0 0}
+.lg-dash :is(.bar){border:0;background:var(--sky);border-radius:4px;overflow:hidden}
+/* 6. 스위스 타이포: 상자 대신 굵은 위 선 · 면 없음 · 먹색과 주색 하나 */
+.lg-swiss :is(.metric,.outcome,.target,.board,.improve,.summary-why article,.option,.year,.curriculum-result,.demand-inputs article,.org-row>div,.clip,.list-box,.plain,.action,.ba>div,.fact){background:none;border:0;border-top:1.2mm solid var(--ink);border-radius:0;box-shadow:none;padding-left:0;padding-right:0}
+.lg-swiss :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected){border-top-color:var(--blue);background:none;color:var(--ink)}
+.lg-swiss :is(.summary-key,.org-top,.metric.primary){background:none;color:var(--ink);border:0;border-top:1.2mm solid var(--blue);border-radius:0;padding-left:0}
+.lg-swiss :is(.metric.primary :is(span,p,small),.summary-key span,.org-top span){color:var(--muted)}
+.lg-swiss :is(.metric.primary strong,.summary-key strong,.org-top strong){color:var(--blue)}
+.lg-swiss :is(.band,.total-band,.target-band,.feedback,.ask,.banner,.callout,.learning,.next,.bottom-line){background:none;color:var(--ink);border:0;border-top:.6mm solid var(--ink);border-bottom:.6mm solid var(--ink);border-radius:0;padding-left:0;padding-right:0}
+.lg-swiss :is(.band b,.total-band b,.target-band b,.feedback b,.ask b,.callout b,.learning b){color:var(--blue)}
+.lg-swiss :is(.note,.intro){background:none;border-left:0;padding-left:0;color:var(--muted)}
+.lg-swiss :is(th){background:none;color:var(--ink);box-shadow:none;border-bottom:1.2mm solid var(--ink)}
+.lg-swiss :is(td){border-bottom-color:var(--ink)}
+.lg-swiss :is(tr.total){background:none;font-weight:800}
+.lg-swiss :is(tr.tint){background:none}
+.lg-swiss :is(.metric strong,.outcome-num strong,.year-count strong,.target h3 strong,.funnel .st strong,.rate b,.colchart b,.trend-x b,.fact strong,.target-band strong,.total-band b){font-family:var(--font-head);letter-spacing:-.04em;color:var(--ink)}
+.lg-swiss :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected strong,.target.focus h3 strong){color:var(--blue)}
+.lg-swiss :is(.action-number,.summary-why article>b,.improve-top>span:first-child,.tour-list article>span){font-family:var(--font-head);color:var(--blue)}
+.lg-swiss :is(.colchart i,.bar span,.funnel .bx i){background:var(--ink);border-radius:0}
+.lg-swiss :is(.colchart div:first-child i,.funnel .st:first-child .bx i){background:var(--blue)}
+.lg-swiss :is(.bar){border:0;background:var(--line-card)}
+.lg-swiss :is(.ba>b,.milestones i,.demand-arrow b){color:var(--ink)}
+.sheet.lg-swiss:not(:has(main>[class*="sw-"])) h2{font-size:max(9pt,calc(36pt*var(--k,1)));letter-spacing:-1.4px}
+.lg-swiss .day-flow>div{background:var(--ink)}.lg-swiss .day-flow .lunch{background:var(--muted)}
+
+/* 7. 여정형: 둥근 카드 · 번호는 마디(테두리 원) · 강조 카드는 옅은 면과 주색 선 */
+.lg-journey :is(.metric,.outcome,.target,.board,.improve,.summary-why article,.option,.year,.curriculum-result,.demand-inputs article,.org-row>div,.clip,.list-box,.plain,.action,.ba>div,.fact){background:#fff;border:1.5px solid var(--line-card);border-radius:14px;box-shadow:none}
+.lg-journey :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected){background:var(--pale);border-color:var(--blue)}
+.lg-journey :is(.summary-key,.org-top,.metric.primary){background:var(--pale);color:var(--ink);border:1.5px solid var(--blue);border-radius:14px}
+.lg-journey :is(.metric.primary :is(span,p,small),.summary-key span,.org-top span){color:var(--muted)}
+.lg-journey :is(.metric.primary strong,.summary-key strong,.org-top strong){color:var(--blue)}
+.lg-journey :is(.band,.total-band,.target-band,.feedback,.ask,.banner,.callout,.learning,.next,.bottom-line){background:var(--pale);color:var(--ink);border:0;border-radius:14px}
+.lg-journey :is(.band b,.total-band b,.target-band b,.feedback b,.ask b,.callout b){color:var(--blue)}
+.lg-journey :is(.note,.intro){background:var(--pale);border-left:0;border-radius:12px}
+.lg-journey :is(th){background:none;color:var(--accent-ink);box-shadow:none;border-bottom:2px solid var(--line-card)}
+.lg-journey :is(.action-number,.summary-why article>b,.improve-top>span:first-child,.tour-list article>span){display:inline-flex;align-items:center;justify-content:center;width:2em;height:2em;border-radius:50%;border:1mm solid var(--blue);background:#fff;color:var(--blue);font-size:max(9pt,calc(13pt*var(--k,1)))}
+.lg-journey :is(.action-number){top:12px}
+.lg-journey :is(.colchart i,.bar span,.funnel .bx i){background:var(--blue);border-radius:999px 999px 0 0}
+.lg-journey :is(.colchart div:first-child i){background:var(--accent)}
+.lg-journey :is(.bar){border:0;background:var(--sky);border-radius:999px;overflow:hidden}
+
+/* ========== 9. 배치 겉옷 — 레이아웃 자산뱅크(ly-*, extras/layouts.css)를 언어 모양으로 ==========
+   쪽에 언어 클래스와 뼈대 클래스를 함께 줄 수 있다(예: class="sheet lg-swiss ly-side"). 판(카드)·채운 판·띠·숫자가 언어를 따른다. */
+.sheet[class*=lg-]:is(.ly-side,.ly-band,.ly-cap,.ly-center,.ly-foot,.ly-media){padding-top:12mm;padding-bottom:10mm}
+.sheet.lg-policy:is(.ly-side,.ly-band,.ly-cap,.ly-center,.ly-foot,.ly-media){padding-left:14mm;padding-right:14mm}
+.lg-policy.lg-policy:is(.ly-side,.ly-band,.ly-cap,.ly-center,.ly-foot,.ly-media)>*:not(.pl-band){margin-left:0;margin-right:0}
+.sheet.lg-policy:is(.ly-side,.ly-band,.ly-cap,.ly-foot,.ly-media)>h2{text-align:left}
+.sheet.lg-policy.ly-media{padding-right:calc(var(--sw)*.44 + 12mm)}.sheet.lg-policy.ly-media.left{padding-left:calc(var(--sw)*.44 + 12mm);padding-right:14mm}
+.lg-policy.lg-policy.lg-policy.ly-cap>h2{margin-left:-14mm;margin-right:-14mm}
+/* 1. 공공 정책형: 흰 판 + 위 굵은 띠, 채운 판은 주색 */
+.lg-policy :is(.ly-card,.ly-vs>div:not(.vs),.ly-quad>div:not(.ax),.ly-cycle>div,.ly-tree>.kids>div,.ly-hub>div:not(.core)){background:#fff;border:1.5px solid var(--line-card);border-top:6px solid var(--blue);border-radius:0 0 10px 10px}
+.lg-policy :is(.ly-card.line){border-width:0;border-top:6px solid var(--blue);border-radius:0;padding-top:4mm}
+.lg-policy :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on){background:var(--blue);border-color:var(--blue)}
+.lg-policy .ly-kpi{border-top:6px solid var(--blue)}
+.lg-policy .ly-num>div::before{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--blue);color:#fff;font-size:max(10pt,calc(18pt*var(--k,1)))}
+/* 2. 에디토리얼: 판 없이 먹선, 채운 판도 선으로, 숫자는 가늘게, 색 띠는 옅은 면 */
+.lg-edit :is(.ly-card,.ly-vs>div:not(.vs),.ly-quad>div:not(.ax),.ly-cycle>div,.ly-tree>.kids>div,.ly-hub>div:not(.core),.ly-aside>aside){background:none;border:0;border-top:1px solid var(--ink);border-radius:0;padding-left:0;padding-right:0}
+.lg-edit :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on){background:none;border-top:3px solid var(--blue)}
+.lg-edit :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on) :is(.ly-t,.ly-v,.ly-p,.ly-l,.ly-src,li){color:var(--ink)}
+.lg-edit :is(.ly-card.fill,.ly-vs>div:last-child) .ly-v{color:var(--blue)}
+.lg-edit .ly-v{font-weight:300;letter-spacing:-.03em}
+.sheet.lg-edit.ly-cap>h2{background:none;color:var(--ink);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+.sheet.lg-edit.ly-cap>h2 em,.sheet.lg-edit.ly-band>h2 em{color:var(--blue);box-shadow:none}
+.sheet.lg-edit.ly-band::before{background:var(--pale)}
+.sheet.lg-edit.ly-band>:is(h2,header,header .section-name){color:var(--ink)}.sheet.lg-edit.ly-band>header{border-bottom-color:var(--ink)}
+.sheet.lg-edit.ly-band>header .section-number{background:var(--blue);color:#fff}.sheet.lg-edit.ly-band>.ly-lede{color:var(--muted);border-top-color:var(--accent)}
+.lg-edit :is(.ly-hub>.core,.ly-cycle>.core,.ly-tree>.root){background:var(--ink)}
+.lg-edit :is(.ly-bars>div>i){background:var(--ink);border-radius:0}.lg-edit .ly-bars>div:first-child>i{background:var(--blue)}
+/* 3. 시네마틱 다크: 반투명 판, 채운 판은 포인트 색(검은 글자), 색 띠는 더 어둡게 */
+.lg-cine :is(.ly-card,.ly-vs>div:not(.vs),.ly-quad>div:not(.ax),.ly-cycle>div,.ly-tree>.kids>div,.ly-hub>div:not(.core),.ly-aside>aside){background:#ffffff10;border:1px solid #ffffff2e}
+.lg-cine :is(.ly-card.line){background:none;border:0;border-top:3px solid #ffffff59}.lg-cine .ly-card.line:first-child{border-top-color:var(--accent)}
+.lg-cine :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on,.ly-chev>div.on,.ly-tree>.root,.ly-hub>.core,.ly-cycle>.core){background:var(--accent);border-color:var(--accent)}
+.lg-cine :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on,.ly-chev>div.on,.ly-tree>.root,.ly-hub>.core,.ly-cycle>.core) :is(.ly-t,.ly-v,.ly-p,.ly-l,.ly-src,li,*){color:#111!important}
+.lg-cine .ly-hub>.core,.lg-cine .ly-cycle>.core{color:#111;box-shadow:0 0 0 4mm #ffffff14}
+.lg-cine :is(.ly-v,.ly-t,.ly-quote p){color:#fff}.lg-cine :is(.ly-p,.ly-lede,.ly-quote cite){color:var(--muted)}
+.lg-cine :is(.ly-l){color:var(--accent)}
+.lg-cine :is(.ly-card:not(.line,.ghost,.fill),.ly-chev>div:not(.on),.ly-vs>div:first-child,.ly-quad>div:not(.on),.ly-cycle>div,.ly-tree>.kids>div,.ly-aside>aside) .ly-l{color:var(--accent)}
+.lg-cine .ly-chev>div:not(.on){background:#ffffff14}
+.lg-cine .ly-ring{background:radial-gradient(closest-side,color-mix(in srgb,var(--blue),#000 35%) 74%,transparent 75%),conic-gradient(var(--accent) calc(var(--v)*1%),#ffffff26 0)}
+.lg-cine :is(.ly-bars>div>i){background:var(--accent)}.lg-cine .ly-bars>div.mute>i{background:#ffffff40}.lg-cine .ly-bars>div>b{color:#fff}
+.lg-cine :is(.ly-kpi){border-top-color:#ffffffb3;border-bottom-color:#ffffff2e}.lg-cine .ly-kpi>div{border-left-color:#ffffff2e}
+.lg-cine :is(.ly-num>div,.ly-num>div:first-child){border-top-color:#ffffff2e}.lg-cine .ly-num>div:first-child{border-top-color:#ffffffb3}
+.lg-cine .ly-num>div::before,.lg-cine .ly-zig>div>.ly-v{color:var(--accent)}.lg-cine .ly-zig>div>.ly-v{border-bottom-color:var(--accent)}
+.lg-cine .ly-tl::before,.lg-cine .ly-steps>div:not(:last-child)::after{background:#ffffff40}
+.lg-cine .ly-tl>div::after{background:transparent;border-color:#fff}.lg-cine .ly-tl>div>.ly-l{color:var(--accent)}
+.lg-cine .ly-steps>div::before,.lg-cine .ly-qa>div>b,.lg-cine .ly-check>li::before{background:var(--accent);color:#111}
+.lg-cine .ly-check>li::after{border-color:#111}.lg-cine .ly-check>li.todo::before{background:none;border-color:var(--accent)}
+.lg-cine .ly-vs>.vs{background:#fff;color:#111}
+.lg-cine .ly-tree>.root+i,.lg-cine .ly-tree>.kids::before{background:#ffffffb3;border-color:#ffffffb3}
+.lg-cine .ly-stack>div{background:color-mix(in srgb,#fff calc(26% - var(--i,0)*6%),transparent)}.lg-cine .ly-stack>div:first-child{background:var(--accent)}
+.lg-cine .ly-stack>div :is(.ly-t,.ly-p){color:#fff}.lg-cine .ly-stack>div:first-child :is(.ly-t,.ly-p){color:#111}
+.lg-cine .ly-venn>div{background:#ffffff14;border-color:#ffffffb3}.lg-cine .ly-venn>div:nth-child(2){border-color:var(--accent)}.lg-cine .ly-venn>b{background:var(--accent);color:#111}
+.lg-cine .ly-gantt>.hd{border-bottom-color:#ffffffb3}.lg-cine .ly-gantt>.row>i{background:var(--accent);color:#111}.lg-cine .ly-gantt>.row>i.plan{background:none;border-color:var(--accent);color:var(--accent)}
+.lg-cine .ly-quad>.ax{color:var(--muted)}.lg-cine .ly-quad>.ax.x{border-top-color:#ffffffb3}.lg-cine .ly-quad::before{border-left-color:#ffffffb3}
+.lg-cine .ly-cycle>i{color:var(--accent)}
+.sheet.lg-cine.ly-band::before{background:#00000059}.sheet.lg-cine.ly-cap>h2{background:#00000059;box-shadow:inset 0 -3px 0 var(--accent)}
+.sheet.lg-cine.ly-foot>h2{border-top-color:#ffffffb3}
+.lg-cine .ly-visual.pattern{filter:saturate(.8) brightness(.8)}
+/* 4. 벤토 카드: 회색 판 위 둥근 흰 타일, 채운 타일은 주색 */
+.lg-bento :is(.ly-card,.ly-card.line,.ly-card.ghost,.ly-vs>div:not(.vs),.ly-quad>div:not(.ax),.ly-cycle>div,.ly-tree>.kids>div,.ly-hub>div:not(.core),.ly-aside>aside){background:#fff;border:0;border-radius:16px;padding:6mm}
+.lg-bento :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on){background:var(--blue)}
+.lg-bento :is(.ly-kpi){background:#fff;border:0;border-radius:16px;padding:7mm 8mm}
+.lg-bento :is(.ly-chev>div){background:#fff}.lg-bento .ly-chev>div.on{background:var(--blue)}
+.lg-bento :is(.ly-num){background:#fff;border-radius:16px;padding:2mm 7mm}.lg-bento .ly-num>div:first-child{border-top:0}
+.lg-bento :is(.ly-bars>div>i){border-radius:999px}
+.sheet.lg-bento.ly-cap>h2{margin-left:0;margin-right:0;border-radius:16px;padding-left:8mm}
+.lg-bento .ly-tree>.root{border-radius:16px}
+/* 5. 대시보드: 가는 선의 흰 패널, 숫자는 고정폭 주색 */
+.lg-dash :is(.ly-card,.ly-card.line,.ly-card.ghost,.ly-vs>div:not(.vs),.ly-quad>div:not(.ax),.ly-cycle>div,.ly-tree>.kids>div,.ly-hub>div:not(.core),.ly-aside>aside){background:#fff;border:1px solid var(--line-card);border-radius:12px;padding:5mm}
+.lg-dash :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on){background:var(--blue);border-color:var(--blue)}
+.lg-dash :is(.ly-kpi){background:#fff;border:1px solid var(--line-card);border-radius:12px;padding:6mm 7mm}
+.lg-dash :is(.ly-num,.ly-bars,.ly-steps,.ly-qa,.ly-check){background:#fff;border:1px solid var(--line-card);border-radius:12px;padding:5mm 7mm}
+.lg-dash :is(.ly-chev>div){background:#fff}.lg-dash .ly-chev>div.on{background:var(--blue)}
+.lg-dash .ly-v{font-variant-numeric:tabular-nums}
+.sheet.lg-dash.ly-cap>h2{margin-left:0;margin-right:0;border-radius:12px;padding-left:8mm}
+/* 6. 스위스 타이포: 판 대신 굵은 위 선, 채운 판도 선으로, 색 띠는 먹색 */
+.lg-swiss :is(.ly-card,.ly-card.line,.ly-vs>div:not(.vs),.ly-quad>div:not(.ax),.ly-cycle>div,.ly-tree>.kids>div,.ly-hub>div:not(.core),.ly-aside>aside){background:none;border:0;border-top:1.2mm solid var(--ink);border-radius:0;padding-left:0;padding-right:0}
+.lg-swiss :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on){background:none;border-top-color:var(--blue)}
+.lg-swiss :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on) :is(.ly-t,.ly-p,.ly-l,.ly-src,li){color:var(--ink)}
+.lg-swiss :is(.ly-card.fill,.ly-vs>div:last-child) .ly-v{color:var(--blue)}
+.lg-swiss .ly-v{font-family:var(--font-head);letter-spacing:-.04em;color:var(--ink)}.lg-swiss :is(.ly-hero,.ly-kpi>div:first-child,.ly-zig>div:first-child) .ly-v{color:var(--blue)}
+.lg-swiss .ly-kpi{border-top:1.2mm solid var(--ink)}
+.lg-swiss .ly-num>div:first-child{border-top:1.2mm solid var(--ink)}.lg-swiss .ly-num>div::before{color:var(--blue)}
+.lg-swiss :is(.ly-bars>div>i){background:var(--ink);border-radius:0}.lg-swiss .ly-bars>div:first-child>i{background:var(--blue)}
+.lg-swiss :is(.ly-chev>div){background:var(--line-card)}.lg-swiss .ly-chev>div.on{background:var(--ink)}
+.sheet.lg-swiss.ly-band::before,.sheet.lg-swiss.ly-cap>h2{background:var(--ink)}
+.lg-swiss :is(.ly-hub>.core,.ly-cycle>.core,.ly-tree>.root){background:var(--ink)}
+.sheet.lg-swiss[class*=" ly-"]>h2{font-size:max(9pt,calc(34pt*var(--k,1)));letter-spacing:-1.4px}
+.sheet.lg-swiss:is(.ly-side,.ly-band):not(:has(main>[class*="sw-"]))>h2{font-size:max(9pt,calc(24pt*var(--k,1)));letter-spacing:-1px}
+/* 7. 여정형: 둥근 테두리 판 */
+.lg-journey :is(.ly-card,.ly-vs>div:not(.vs),.ly-quad>div:not(.ax),.ly-cycle>div,.ly-tree>.kids>div,.ly-hub>div:not(.core)){background:#fff;border:1.5px solid var(--line-card);border-radius:14px}
+.lg-journey :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on){background:var(--blue);border-color:var(--blue)}
+/* 왼쪽 단 뼈대는 제목 단이 좁다: 언어의 큰 제목을 한 단계 줄인다 */
+.sheet[class*=lg-]:is(.ly-side,.ly-band)>h2{font-size:max(9pt,calc(26pt*var(--k,1)))}
+.sheet.lg-edit.ly-band>header .section-name{color:var(--ink)}
+/* 회색 판 바탕(대시보드·벤토)에서는 작은 라벨을 한 단계 진하게 */
+.sheet:is(.lg-dash,.lg-bento) .ly-l{color:color-mix(in srgb,var(--accent-ink) 78%,#000)}
 html:has(body.compare){scroll-snap-type:none}body.compare{padding:20px 24px 40px;background:#eef2f6}
 .cmp-top{max-width:1500px;margin:0 auto 18px}.cmp-top h1{margin:0 0 6px;font-size:20pt;font-family:inherit}.cmp-top p{margin:0;font-size:12.5pt;color:var(--muted)}
 .variant{max-width:1500px;margin:0 auto 24px;padding:16px 18px 18px;background:#fff;border:1px solid var(--line);border-radius:12px;font-family:var(--font)}
@@ -521,7 +950,8 @@ html:has(body.compare){scroll-snap-type:none}body.compare{padding:20px 24px 40px
 .ly-quad>div.on{background:var(--blue);color:#fff}.ly-quad>div.on :is(.ly-t,.ly-p){color:#fff}
 .ly-quad>.ax{position:absolute;padding:0;background:none;white-space:nowrap;font-size:max(9pt,calc(11.5pt*var(--k,1)));font-weight:700;color:var(--muted)}
 .ly-quad>.ax.x{left:9mm;right:0;bottom:0;text-align:right;border-top:2px solid var(--ink);padding-top:1.5mm}
-.ly-quad>.ax.y{left:0;top:0;bottom:8mm;writing-mode:vertical-rl;text-orientation:sideways;transform:rotate(180deg);text-align:right;border-right:2px solid var(--ink);padding-right:1.5mm}
+.ly-quad>.ax.y{left:3.5mm;top:calc(50% - 4mm);transform:translate(-50%,-50%) rotate(-90deg)}
+.ly-quad::before{content:"";position:absolute;left:7mm;top:0;bottom:8mm;border-left:2px solid var(--ink)}
 .ly-venn{position:relative;width:100%;height:100%;min-height:90mm;max-width:220mm;margin:0 auto}
 .ly-venn>div{position:absolute;top:50%;width:min(50%,118mm);aspect-ratio:1;transform:translateY(-50%);display:grid;place-content:center;border-radius:50%;padding:12mm 24% 12mm 9mm;text-align:center;background:color-mix(in srgb,var(--blue) 14%,transparent);border:2px solid var(--blue);box-sizing:border-box}
 .ly-venn>div:nth-child(1){left:10%}.ly-venn>div:nth-child(2){right:10%;padding:12mm 9mm 12mm 24%;background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent)}
@@ -591,6 +1021,21 @@ html:has(body.compare){scroll-snap-type:none}body.compare{padding:20px 24px 40px
 .ly-zig>div:nth-child(even){grid-template-columns:1fr 38%}.ly-zig>div:nth-child(even)>.ly-v{order:2;text-align:right}
 .ly-zig>div>.ly-v{padding:4mm 0;border-bottom:3px solid var(--accent)}
 
+/* 여정: 굽은 길 위의 마디(ly-route) — 마디 글이 길 위아래로 엇갈린다. 지금 마디는 .on */
+.ly-route{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-template-rows:1fr auto 1fr;height:100%;min-height:80mm}
+.ly-route::before{content:"";position:absolute;left:4%;right:4%;top:50%;height:16mm;transform:translateY(-50%);border:3px dashed var(--line-card);border-left:0;border-right:0;border-radius:999px}
+.ly-route>div{display:contents}
+.ly-route>div>i{grid-row:2;justify-self:center;display:grid;place-items:center;width:13mm;height:13mm;border-radius:50%;background:#fff;border:3px solid var(--blue);font-style:normal;font-weight:800;color:var(--blue);font-size:max(9pt,calc(14pt*var(--k,1)));position:relative;z-index:1}
+.ly-route>div.on>i{background:var(--accent);border-color:var(--accent);color:#111;box-shadow:0 0 0 3mm color-mix(in srgb,var(--accent) 22%,transparent)}
+.ly-route>div>.ly-rt{grid-row:1;align-self:end;text-align:center;padding:0 2mm 5mm}
+.ly-route>div:nth-child(even)>.ly-rt{grid-row:3;align-self:start;padding:5mm 2mm 0}
+.lg-cine .ly-route>div>i{background:color-mix(in srgb,var(--blue),#000 40%);border-color:#fff;color:#fff}.lg-cine .ly-route::before{border-color:#ffffff40}
+[data-orient="portrait"] .ly-route{grid-auto-flow:row;grid-template-columns:1fr auto 1fr;grid-template-rows:none;grid-auto-rows:1fr}
+[data-orient="portrait"] .ly-route::before{left:50%;right:auto;top:3%;bottom:3%;height:auto;width:14mm;transform:translateX(-50%);border:3px dashed var(--line-card);border-top:0;border-bottom:0}
+[data-orient="portrait"] .ly-route>div>i{grid-row:auto;grid-column:2;align-self:center}
+[data-orient="portrait"] .ly-route>div>.ly-rt,[data-orient="portrait"] .ly-route>div:nth-child(even)>.ly-rt{grid-row:auto;grid-column:1;align-self:center;text-align:right;padding:0 5mm 0 0}
+[data-orient="portrait"] .ly-route>div:nth-child(even)>.ly-rt{grid-column:3;text-align:left;padding:0 0 0 5mm}
+
 /* ---------- 3. 세로형: 나란한 칸을 쌓고, 뼈대는 위아래로 ---------- */
 [data-orient="portrait"] .sheet.ly-side{grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr auto}
 [data-orient="portrait"] .sheet.ly-side>h2{grid-row:2;margin:6mm 0 3mm}
@@ -623,7 +1068,7 @@ html:has(body.compare){scroll-snap-type:none}body.compare{padding:20px 24px 40px
 [data-orient="portrait"] .ly-hero>.ly-v{font-size:max(20pt,calc(96pt*var(--k,1)))}
 @media print{.sheet.ly-band::before,.sheet.ly-cap>h2,.ly-visual{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head>
 <body class="compare">
-<header class="cmp-top"><h1>레이아웃 자산뱅크 — 32가지 배치</h1><p>구조(하나·수치·나열·대조·과정·확장·설명)별 배치입니다. 카드 위 이름(예: vs)으로 고르고 deck_layout.py fill로 채웁니다. 쪽을 누르면 크게 보입니다(Esc로 닫기).</p></header>
+<header class="cmp-top"><h1>레이아웃 자산뱅크 — 33가지 배치</h1><p>구조(하나·수치·나열·대조·과정·확장·설명)별 배치입니다. 카드 위 이름(예: vs)으로 고르고 deck_layout.py fill로 채웁니다. 쪽을 누르면 크게 보입니다(Esc로 닫기).</p></header>
 <h2 class="lb-sec">하나<small>3개</small></h2><div class="lb-grid">
 <section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>hero-number</b><span>큰 숫자 + 근거 세 줄 · 뼈대 제목 위 · 항목 1</span><span>정점의 숫자 하나와 그 숫자를 받치는 근거 2~4줄</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet" id="p1" data-layout="hero-number" aria-label="1쪽: 생산성이 21.4% 올랐습니다"><header><div class="section-lockup"><b class="section-number">02</b><span class="section-name">성과</span></div></header><h2>생산성이 <em>21.4%</em> 올랐습니다</h2><main class="v-center"><div class="ly-hero"><span class="ly-v">21.4<small>%</small></span><ul><li>구축 기업 41개사 평균, 도입 전 6개월 대비</li><li>불량률 <b>2.6% → 1.9%</b></li><li>설비 가동률 <b>78% → 86%</b></li></ul></div></main><footer><span>포항테크노파크 · 자료 제목</span><span>01 / NN</span></footer></section></div></div></section>
 <section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>center-quote</b><span>가운데 인용 · 뼈대 가운데 · 항목 1</span><span>참여자·수요자의 말 한마디, 평가 의견</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet ly-center" id="p2" data-layout="center-quote" aria-label="2쪽: 현장은 데이터로 일하는 법을 배웠습니다"><header><div class="section-lockup"><b class="section-number">03</b><span class="section-name">현장의 목소리</span></div></header><h2>현장은 <em>데이터로 일하는 법</em>을 배웠습니다</h2><main><blockquote class="ly-quote"><p>불량이 왜 생기는지 이제는 화면을 보고 먼저 압니다. 작업 지시도 감이 아니라 숫자로 합니다.</p><cite>참여기업 생산팀장 면담, 2026. 10.</cite></blockquote></main><footer><span>포항테크노파크 · 자료 제목</span><span>02 / NN</span></footer></section></div></div></section>
@@ -658,7 +1103,7 @@ html:has(body.compare){scroll-snap-type:none}body.compare{padding:20px 24px 40px
 <section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>venn</b><span>겹치는 두 원 · 뼈대 가운데 · 항목 2</span><span>두 주체·두 영역이 만나는 곳(협력·융합 제안)</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet ly-center" id="p18" data-layout="venn" aria-label="18쪽: 두 기관이 만나는 곳에서 과제가 나옵니다"><header><div class="section-lockup"><b class="section-number">02</b><span class="section-name">협력</span></div></header><h2>두 기관이 만나는 곳에서 과제가 나옵니다</h2><main><div class="ly-venn"><div><span class="ly-t">테크노파크</span><p class="ly-p">기업 발굴 · 구축 지원 · 사후관리</p></div><div><span class="ly-t">대학 연구소</span><p class="ly-p">데이터 분석 · 인력 양성 · 실증</p></div><b>공동 실증 과제 3건</b></div></main><footer><span>포항테크노파크 · 자료 제목</span><span>18 / NN</span></footer></section></div></div></section>
 <section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>split-21</b><span>큰 칸 + 작은 칸(2:1) · 뼈대 제목 위 · 항목 2</span><span>주인공 하나(목록·설명)와 그것을 받치는 숫자 하나</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet" id="p19" data-layout="split-21" aria-label="19쪽: 구축 기업 41개사, 한 곳도 멈추지 않았습니다"><header><div class="section-lockup"><b class="section-number">02</b><span class="section-name">성과</span></div></header><h2>구축 기업 41개사, 한 곳도 멈추지 않았습니다</h2><main><div class="ly-g c21"><div class="ly-card ghost"><span class="ly-t">운영 현황</span><div class="ly-num"><div><p class="ly-p" style="color:var(--ink)">설비 연결 412대, 하루 데이터 1,800만 건</p></div><div><p class="ly-p" style="color:var(--ink)">화면 하루 평균 접속 12회(작업자 82명)</p></div><div><p class="ly-p" style="color:var(--ink)">장애 신고 9건, 평균 4시간 안에 복구</p></div></div></div><div class="ly-card fill"><span class="ly-l">가동 유지</span><span class="ly-v" style="font-size:max(20pt,calc(64pt*var(--k,1)))">100<small>%</small></span><p class="ly-p">구축 완료 41개사 모두 3개월 이상 연속 가동</p></div></div></main><footer><span>포항테크노파크 · 자료 제목</span><span>19 / NN</span></footer></section></div></div></section>
 </div>
-<h2 class="lb-sec">과정<small>6개</small></h2><div class="lb-grid">
+<h2 class="lb-sec">과정<small>7개</small></h2><div class="lb-grid">
 <section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>chevron</b><span>화살 단계 · 뼈대 제목 위 · 항목 3-5</span><span>절차·추진 단계(지금 단계를 on으로)</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet" id="p20" data-layout="chevron" aria-label="20쪽: 신청부터 정착까지 다섯 단계"><header><div class="section-lockup"><b class="section-number">01</b><span class="section-name">추진 절차</span></div></header><h2>신청부터 정착까지 다섯 단계</h2><main class="v-center"><div class="ly-chev"><div class=""><span class="ly-l">3월</span><span class="ly-t">모집</span><p class="ly-p">설명회 4회</p></div><div class=""><span class="ly-l">4월</span><span class="ly-t">선정</span><p class="ly-p">서류·현장 심사</p></div><div class="on"><span class="ly-l">5–9월</span><span class="ly-t">구축</span><p class="ly-p">설비 연결·화면</p></div><div class=""><span class="ly-l">10–11월</span><span class="ly-t">점검</span><p class="ly-p">가동 데이터 확인</p></div><div class=""><span class="ly-l">12월~</span><span class="ly-t">정착</span><p class="ly-p">사후관리 6개월</p></div></div><p class="note">올해는 구축 기간을 4개월에서 5개월로 늘려 공급기업 일정 지연을 줄였습니다.</p></main><footer><span>포항테크노파크 · 자료 제목</span><span>20 / NN</span></footer></section></div></div></section>
 <section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>cap-timeline</b><span>머리 띠 + 가로 연표 · 뼈대 머리 띠 · 항목 4-6</span><span>연혁·주요 일정(지금 시점을 on으로)</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet ly-cap" id="p21" data-layout="cap-timeline" aria-label="21쪽: 4년 동안 단계를 밟아 왔습니다"><header><div class="section-lockup"><b class="section-number">01</b><span class="section-name">추진 경과</span></div></header><h2>4년 동안 단계를 밟아 왔습니다</h2><main class="v-center"><div class="ly-tl"><div class=""><span class="ly-l">2023</span><span class="ly-t">기초 구축</span><p class="ly-p">12개사 시범</p></div><div class=""><span class="ly-l">2024</span><span class="ly-t">확산</span><p class="ly-p">28개사, 업종 3개</p></div><div class=""><span class="ly-l">2025</span><span class="ly-t">고도화 착수</span><p class="ly-p">데이터 연결 표준</p></div><div class="on"><span class="ly-l">2026</span><span class="ly-t">고도화</span><p class="ly-p">43개사 선정</p></div><div class=""><span class="ly-l">2027</span><span class="ly-t">자립</span><p class="ly-p">사후관리 체계</p></div></div></main><footer><span>포항테크노파크 · 자료 제목</span><span>21 / NN</span></footer></section></div></div></section>
 <section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>media-steps</b><span>반쪽 그림 + 세로 단계 · 뼈대 반쪽 그림(왼쪽) · 항목 3-4</span><span>참여 방법·신청 절차처럼 따라 하는 단계(그림이 왼쪽)</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet ly-media left" id="p22" data-layout="media-steps" aria-label="22쪽: 이렇게 신청합니다"><header><div class="section-lockup"><b class="section-number">04</b><span class="section-name">참여 방법</span></div></header><h2>이렇게 신청합니다</h2><figure class="ly-visual pattern lines"></figure>
@@ -667,20 +1112,21 @@ html:has(body.compare){scroll-snap-type:none}body.compare{padding:20px 24px 40px
 <section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>cycle</b><span>순환 네 단계 · 뼈대 제목 위 · 항목 4</span><span>되풀이되는 운영(점검 → 개선 → 실행 → 측정), 가운데에 목적</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet" id="p24" data-layout="cycle" aria-label="24쪽: 매달 한 바퀴씩 돌며 나아집니다"><header><div class="section-lockup"><b class="section-number">03</b><span class="section-name">운영 방식</span></div></header><h2>매달 한 바퀴씩 돌며 나아집니다</h2><main><div class="ly-cycle"><div><span class="ly-t">1. 측정</span><p class="ly-p">가동·불량 데이터 수집</p></div><div><span class="ly-t">2. 분석</span><p class="ly-p">월간 점검표로 원인 찾기</p></div><div><span class="ly-t">3. 개선</span><p class="ly-p">작업 기준 바꾸기</p></div><div><span class="ly-t">4. 확인</span><p class="ly-p">다음 달 수치로 효과 보기</p></div><span class="core">데이터로 일하는 공장</span><i>→</i><i>↓</i><i>←</i><i>↑</i></div></main><footer><span>포항테크노파크 · 자료 제목</span><span>24 / NN</span></footer></section></div></div></section>
 <section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>side-steps</b><span>왼쪽 제목 + 세로 단계 · 뼈대 왼쪽 제목 단 · 항목 3-5</span><span>단계가 글로 설명돼야 할 때(단계마다 두 줄)</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet ly-side" id="p25" data-layout="side-steps" aria-label="25쪽: 구축 뒤 6개월을 이렇게 챙깁니다"><header><div class="section-lockup"><b class="section-number">03</b><span class="section-name">사후관리</span></div></header><h2>구축 뒤 6개월을 이렇게 챙깁니다</h2><main><div class="ly-steps" style="height:100%"><div><span class="ly-t">1개월: 가동 확인</span><p class="ly-p">설비 연결과 데이터 수집 주기를 다시 점검한다</p></div><div><span class="ly-t">3개월: 첫 개선</span><p class="ly-p">쌓인 데이터로 작업 기준 하나를 바꾼다</p></div><div><span class="ly-t">6개월: 성과 측정</span><p class="ly-p">생산성·불량률을 도입 전과 같은 기준으로 잰다</p></div></div></main>
 <p class="ly-lede">올해 처음 도입, 내년부터 모든 기업에 적용</p><footer><span>포항테크노파크 · 자료 제목</span><span>25 / NN</span></footer></section></div></div></section>
+<section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>journey-route</b><span>여정 길(마디 엇갈림) · 뼈대 제목 위 · 항목 4-6</span><span>참여자가 거쳐 가는 여정·경험 단계(지금 마디를 on으로). 예전 여정형 언어의 대표 배치</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet" id="p26" data-layout="journey-route" aria-label="26쪽: 기업이 걷는 길, 다섯 마디"><header><div class="section-lockup"><b class="section-number">01</b><span class="section-name">참여 여정</span></div></header><h2>기업이 걷는 길, 다섯 마디</h2><main><div class="ly-route"><div class=""><i>1</i><div class="ly-rt"><span class="ly-t">알게 됨</span><p class="ly-p">설명회·누리집</p></div></div><div class=""><i>2</i><div class="ly-rt"><span class="ly-t">신청</span><p class="ly-p">온라인 20분</p></div></div><div class="on"><i>3</i><div class="ly-rt"><span class="ly-t">진단</span><p class="ly-p">전문가 2주 방문</p></div></div><div class=""><i>4</i><div class="ly-rt"><span class="ly-t">구축</span><p class="ly-p">설비 연결·화면</p></div></div><div class=""><i>5</i><div class="ly-rt"><span class="ly-t">정착</span><p class="ly-p">6개월 함께 점검</p></div></div></div></main><footer><span>포항테크노파크 · 자료 제목</span><span>26 / NN</span></footer></section></div></div></section>
 </div>
 <h2 class="lb-sec">확장<small>3개</small></h2><div class="lb-grid">
-<section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>tree</b><span>퍼지는 갈래 · 뼈대 제목 위 · 항목 3-4</span><span>하나의 목표·주관이 여러 과제·참여기관으로 나뉨</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet" id="p26" data-layout="tree" aria-label="26쪽: 한 목표 아래 세 기관이 나눠 맡습니다"><header><div class="section-lockup"><b class="section-number">01</b><span class="section-name">추진체계</span></div></header><h2>한 목표 아래 세 기관이 나눠 맡습니다</h2><main><div class="ly-tree"><div class="root"><span class="ly-t">포항테크노파크</span><p class="ly-p">총괄 · 기업 선정 · 사후관리</p></div><i></i><div class="kids" style="--n:3"><div><span class="ly-t">공급기업 협의체</span><p class="ly-p">설비 연결과 화면 개발</p></div><div><span class="ly-t">대학 연구소</span><p class="ly-p">데이터 분석과 교육</p></div><div><span class="ly-t">업종 협회</span><p class="ly-p">수요 발굴과 성과 확산</p></div></div></div></main><footer><span>포항테크노파크 · 자료 제목</span><span>26 / NN</span></footer></section></div></div></section>
-<section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>hub</b><span>가운데 모임 · 뼈대 제목 위 · 항목 4-6</span><span>여러 주체·자원이 하나의 목적(가운데)으로 모임</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet" id="p27" data-layout="hub" aria-label="27쪽: 네 주체가 한 공장에 모입니다"><header><div class="section-lockup"><b class="section-number">02</b><span class="section-name">협력</span></div></header><h2>네 주체가 한 공장에 모입니다</h2><main><div class="ly-hub"><span class="core">참여기업</span><div><span class="ly-t">테크노파크</span><p class="ly-p">선정·총괄</p></div><div><span class="ly-t">공급기업</span><p class="ly-p">설비·화면</p></div><div><span class="ly-t">대학</span><p class="ly-p">분석·교육</p></div><div><span class="ly-t">금융기관</span><p class="ly-p">설비 융자</p></div></div></main><footer><span>포항테크노파크 · 자료 제목</span><span>27 / NN</span></footer></section></div></div></section>
-<section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>band-stack</b><span>색 띠 + 층 쌓기 · 뼈대 색 띠 단 · 항목 3-4</span><span>위로 갈수록 좁아지는 단계(기반 → 확산 → 자립), 수준·성숙도</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet ly-band" id="p28" data-layout="band-stack" aria-label="28쪽: 기반 위에 자립을 쌓습니다"><header><div class="section-lockup"><b class="section-number">04</b><span class="section-name">중장기</span></div></header><h2>기반 위에 자립을 쌓습니다</h2><main><div class="ly-stack"><div style="--i:0"><span class="ly-t">자립</span><p class="ly-p">기업이 스스로 개선</p></div><div style="--i:1"><span class="ly-t">고도화</span><p class="ly-p">데이터로 작업 지시</p></div><div style="--i:2"><span class="ly-t">확산</span><p class="ly-p">업종별 표준 화면</p></div><div style="--i:3"><span class="ly-t">기반</span><p class="ly-p">설비 연결과 수집</p></div></div></main>
-<p class="ly-lede">2027–2030 단계 목표</p><footer><span>포항테크노파크 · 자료 제목</span><span>28 / NN</span></footer></section></div></div></section>
+<section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>tree</b><span>퍼지는 갈래 · 뼈대 제목 위 · 항목 3-4</span><span>하나의 목표·주관이 여러 과제·참여기관으로 나뉨</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet" id="p27" data-layout="tree" aria-label="27쪽: 한 목표 아래 세 기관이 나눠 맡습니다"><header><div class="section-lockup"><b class="section-number">01</b><span class="section-name">추진체계</span></div></header><h2>한 목표 아래 세 기관이 나눠 맡습니다</h2><main><div class="ly-tree"><div class="root"><span class="ly-t">포항테크노파크</span><p class="ly-p">총괄 · 기업 선정 · 사후관리</p></div><i></i><div class="kids" style="--n:3"><div><span class="ly-t">공급기업 협의체</span><p class="ly-p">설비 연결과 화면 개발</p></div><div><span class="ly-t">대학 연구소</span><p class="ly-p">데이터 분석과 교육</p></div><div><span class="ly-t">업종 협회</span><p class="ly-p">수요 발굴과 성과 확산</p></div></div></div></main><footer><span>포항테크노파크 · 자료 제목</span><span>27 / NN</span></footer></section></div></div></section>
+<section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>hub</b><span>가운데 모임 · 뼈대 제목 위 · 항목 4-6</span><span>여러 주체·자원이 하나의 목적(가운데)으로 모임</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet" id="p28" data-layout="hub" aria-label="28쪽: 네 주체가 한 공장에 모입니다"><header><div class="section-lockup"><b class="section-number">02</b><span class="section-name">협력</span></div></header><h2>네 주체가 한 공장에 모입니다</h2><main><div class="ly-hub"><span class="core">참여기업</span><div><span class="ly-t">테크노파크</span><p class="ly-p">선정·총괄</p></div><div><span class="ly-t">공급기업</span><p class="ly-p">설비·화면</p></div><div><span class="ly-t">대학</span><p class="ly-p">분석·교육</p></div><div><span class="ly-t">금융기관</span><p class="ly-p">설비 융자</p></div></div></main><footer><span>포항테크노파크 · 자료 제목</span><span>28 / NN</span></footer></section></div></div></section>
+<section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>band-stack</b><span>색 띠 + 층 쌓기 · 뼈대 색 띠 단 · 항목 3-4</span><span>위로 갈수록 좁아지는 단계(기반 → 확산 → 자립), 수준·성숙도</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet ly-band" id="p29" data-layout="band-stack" aria-label="29쪽: 기반 위에 자립을 쌓습니다"><header><div class="section-lockup"><b class="section-number">04</b><span class="section-name">중장기</span></div></header><h2>기반 위에 자립을 쌓습니다</h2><main><div class="ly-stack"><div style="--i:0"><span class="ly-t">자립</span><p class="ly-p">기업이 스스로 개선</p></div><div style="--i:1"><span class="ly-t">고도화</span><p class="ly-p">데이터로 작업 지시</p></div><div style="--i:2"><span class="ly-t">확산</span><p class="ly-p">업종별 표준 화면</p></div><div style="--i:3"><span class="ly-t">기반</span><p class="ly-p">설비 연결과 수집</p></div></div></main>
+<p class="ly-lede">2027–2030 단계 목표</p><footer><span>포항테크노파크 · 자료 제목</span><span>29 / NN</span></footer></section></div></div></section>
 </div>
 <h2 class="lb-sec">설명<small>4개</small></h2><div class="lb-grid">
-<section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>zigzag</b><span>엇갈린 숫자 줄 · 뼈대 제목 위 · 항목 3</span><span>숫자 하나마다 설명이 붙는 근거 3개(좌우로 엇갈려 리듬)</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet" id="p29" data-layout="zigzag" aria-label="29쪽: 숫자 세 개가 변화를 말해 줍니다"><header><div class="section-lockup"><b class="section-number">02</b><span class="section-name">근거</span></div></header><h2>숫자 세 개가 변화를 말해 줍니다</h2><main><div class="ly-zig" style="height:100%"><div><span class="ly-v">412<small>대</small></span><div><span class="ly-t">연결된 설비</span><p class="ly-p">41개사 생산 설비의 87%가 데이터를 보낸다</p></div></div><div><span class="ly-v">1,800<small>만 건</small></span><div><span class="ly-t">하루 데이터</span><p class="ly-p">1분 단위로 쌓여 불량 원인을 찾는 근거가 된다</p></div></div><div><span class="ly-v">82<small>명</small></span><div><span class="ly-t">교육 수료 작업자</span><p class="ly-p">화면을 보고 작업 기준을 바꾸는 사람들</p></div></div></div></main><footer><span>포항테크노파크 · 자료 제목</span><span>29 / NN</span></footer></section></div></div></section>
-<section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>media-text</b><span>반쪽 그림 + 설명과 확인 · 뼈대 반쪽 그림(오른쪽) · 항목 2-4</span><span>현장·제품 사진 한 장과 그 설명(사진이 주인공)</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet ly-media" id="p30" data-layout="media-text" aria-label="30쪽: A사는 화면을 보고 금형을 바꿉니다"><header><div class="section-lockup"><b class="section-number">03</b><span class="section-name">현장</span></div></header><h2>A사는 화면을 보고 금형을 바꿉니다</h2><figure class="ly-visual pattern grid"><figcaption>사진 자리: 현장 사진을 주면 넣는다</figcaption></figure>
-<main class="v-center"><span class="ly-l">금속 가공 · 직원 48명</span><p class="ly-p" style="color:var(--ink);font-size:max(9pt,calc(16pt*var(--k,1)));margin-bottom:7mm">프레스 6대의 압력 데이터를 1분마다 모아, 불량이 늘기 전에 금형 교체 시점을 알려 준다.</p><ul class="ly-check" style="grid-template-columns:1fr"><li>불량률 3.1% → 1.7%</li><li>금형 교체 주기 18% 연장</li><li>작업자 4명이 화면으로 지시</li></ul></main><footer><span>포항테크노파크 · 자료 제목</span><span>30 / NN</span></footer></section></div></div></section>
-<section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>foot-cards</b><span>아래 제목 + 숫자 카드 · 뼈대 아래 제목 · 항목 3</span><span>섹션 마무리: 근거 숫자를 먼저 보이고 결론을 아래에 크게</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet ly-foot" id="p31" data-layout="foot-cards" aria-label="31쪽: 그래서 내년에도 같은 방식으로 갑니다"><header><div class="section-lockup"><b class="section-number">02</b><span class="section-name">성과</span></div></header><h2>그래서 내년에도 <em>같은 방식</em>으로 갑니다</h2><main><div class="ly-g c3"><div class="ly-card fill"><span class="ly-l">생산성</span><span class="ly-v">21.4<small>%</small></span><p class="ly-p">구축 완료 41개사 평균</p></div><div class="ly-card "><span class="ly-l">불량률</span><span class="ly-v">-27<small>%</small></span><p class="ly-p">2.6% → 1.9%</p></div><div class="ly-card "><span class="ly-l">만족도</span><span class="ly-v">4.4<small>점</small></span><p class="ly-p">5점 척도, 39개사 응답</p></div></div></main><footer><span>포항테크노파크 · 자료 제목</span><span>31 / NN</span></footer></section></div></div></section>
-<section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>band-num</b><span>색 띠 + 번호 목록 · 뼈대 색 띠 단 · 항목 3-4</span><span>결정·요청 사항처럼 무게가 실려야 하는 목록(마지막 내용 쪽)</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet ly-band" id="p32" data-layout="band-num" aria-label="32쪽: 세 가지를 결정해 주십시오"><header><div class="section-lockup"><b class="section-number">04</b><span class="section-name">요청</span></div></header><h2>세 가지를 결정해 주십시오</h2><main><div class="ly-num"><div><span class="ly-t">사후관리 예산 2.4억 원 반영</span><p class="ly-p">2027년 본예산, 기업당 600만 원</p></div><div><span class="ly-t">업종별 표준 화면 공동 개발</span><p class="ly-p">공급기업 협의체와 협약, 1월 착수</p></div><div><span class="ly-t">현장 교육 의무화</span><p class="ly-p">2027년 공고부터 선정 조건에 넣기</p></div></div></main>
-<p class="ly-lede">결정 기한: 2026. 12. 20.</p><footer><span>포항테크노파크 · 자료 제목</span><span>32 / NN</span></footer></section></div></div></section>
+<section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>zigzag</b><span>엇갈린 숫자 줄 · 뼈대 제목 위 · 항목 3</span><span>숫자 하나마다 설명이 붙는 근거 3개(좌우로 엇갈려 리듬)</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet" id="p30" data-layout="zigzag" aria-label="30쪽: 숫자 세 개가 변화를 말해 줍니다"><header><div class="section-lockup"><b class="section-number">02</b><span class="section-name">근거</span></div></header><h2>숫자 세 개가 변화를 말해 줍니다</h2><main><div class="ly-zig" style="height:100%"><div><span class="ly-v">412<small>대</small></span><div><span class="ly-t">연결된 설비</span><p class="ly-p">41개사 생산 설비의 87%가 데이터를 보낸다</p></div></div><div><span class="ly-v">1,800<small>만 건</small></span><div><span class="ly-t">하루 데이터</span><p class="ly-p">1분 단위로 쌓여 불량 원인을 찾는 근거가 된다</p></div></div><div><span class="ly-v">82<small>명</small></span><div><span class="ly-t">교육 수료 작업자</span><p class="ly-p">화면을 보고 작업 기준을 바꾸는 사람들</p></div></div></div></main><footer><span>포항테크노파크 · 자료 제목</span><span>30 / NN</span></footer></section></div></div></section>
+<section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>media-text</b><span>반쪽 그림 + 설명과 확인 · 뼈대 반쪽 그림(오른쪽) · 항목 2-4</span><span>현장·제품 사진 한 장과 그 설명(사진이 주인공)</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet ly-media" id="p31" data-layout="media-text" aria-label="31쪽: A사는 화면을 보고 금형을 바꿉니다"><header><div class="section-lockup"><b class="section-number">03</b><span class="section-name">현장</span></div></header><h2>A사는 화면을 보고 금형을 바꿉니다</h2><figure class="ly-visual pattern grid"><figcaption>사진 자리: 현장 사진을 주면 넣는다</figcaption></figure>
+<main class="v-center"><span class="ly-l">금속 가공 · 직원 48명</span><p class="ly-p" style="color:var(--ink);font-size:max(9pt,calc(16pt*var(--k,1)));margin-bottom:7mm">프레스 6대의 압력 데이터를 1분마다 모아, 불량이 늘기 전에 금형 교체 시점을 알려 준다.</p><ul class="ly-check" style="grid-template-columns:1fr"><li>불량률 3.1% → 1.7%</li><li>금형 교체 주기 18% 연장</li><li>작업자 4명이 화면으로 지시</li></ul></main><footer><span>포항테크노파크 · 자료 제목</span><span>31 / NN</span></footer></section></div></div></section>
+<section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>foot-cards</b><span>아래 제목 + 숫자 카드 · 뼈대 아래 제목 · 항목 3</span><span>섹션 마무리: 근거 숫자를 먼저 보이고 결론을 아래에 크게</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet ly-foot" id="p32" data-layout="foot-cards" aria-label="32쪽: 그래서 내년에도 같은 방식으로 갑니다"><header><div class="section-lockup"><b class="section-number">02</b><span class="section-name">성과</span></div></header><h2>그래서 내년에도 <em>같은 방식</em>으로 갑니다</h2><main><div class="ly-g c3"><div class="ly-card fill"><span class="ly-l">생산성</span><span class="ly-v">21.4<small>%</small></span><p class="ly-p">구축 완료 41개사 평균</p></div><div class="ly-card "><span class="ly-l">불량률</span><span class="ly-v">-27<small>%</small></span><p class="ly-p">2.6% → 1.9%</p></div><div class="ly-card "><span class="ly-l">만족도</span><span class="ly-v">4.4<small>점</small></span><p class="ly-p">5점 척도, 39개사 응답</p></div></div></main><footer><span>포항테크노파크 · 자료 제목</span><span>32 / NN</span></footer></section></div></div></section>
+<section class="variant" style="--sw:297mm;--sh:210mm;"><div class="variant-head"><b>band-num</b><span>색 띠 + 번호 목록 · 뼈대 색 띠 단 · 항목 3-4</span><span>결정·요청 사항처럼 무게가 실려야 하는 목록(마지막 내용 쪽)</span></div><div class="variant-sheets"><div class="sheet-wrap"><section class="sheet ly-band" id="p33" data-layout="band-num" aria-label="33쪽: 세 가지를 결정해 주십시오"><header><div class="section-lockup"><b class="section-number">04</b><span class="section-name">요청</span></div></header><h2>세 가지를 결정해 주십시오</h2><main><div class="ly-num"><div><span class="ly-t">사후관리 예산 2.4억 원 반영</span><p class="ly-p">2027년 본예산, 기업당 600만 원</p></div><div><span class="ly-t">업종별 표준 화면 공동 개발</span><p class="ly-p">공급기업 협의체와 협약, 1월 착수</p></div><div><span class="ly-t">현장 교육 의무화</span><p class="ly-p">2027년 공고부터 선정 조건에 넣기</p></div></div></main>
+<p class="ly-lede">결정 기한: 2026. 12. 20.</p><footer><span>포항테크노파크 · 자료 제목</span><span>33 / NN</span></footer></section></div></div></section>
 </div>
 <script>function fitAll(){document.querySelectorAll('.variant .sheet-wrap').forEach(w=>{const s=w.firstElementChild,W=s.offsetWidth,H=s.offsetHeight;if(w.classList.contains('big')){const k=Math.min((innerWidth-60)/W,(innerHeight-60)/H);s.style.transform='translate('+(innerWidth-W*k)/2+'px,'+(innerHeight-H*k)/2+'px) scale('+k+')'}else{const k=w.clientWidth/W;s.style.transform='scale('+k+')';w.style.height=H*k+'px'}})}
 function closeBig(){const o=document.querySelector('.sheet-wrap.big');if(o){o.classList.remove('big');fitAll();return true}return false}

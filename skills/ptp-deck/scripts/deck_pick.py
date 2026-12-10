@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """ptp-deck 시안 조합 뽑기 (표준 라이브러리만 사용, 인터넷 접속 없음)
 
-시안 A·B·C(·D)의 디자인 언어·색(또는 getdesign 스타일)·타이포그래피·밀도·비율을
+시안 A·B·C(·D)의 컨셉(보고형·잡지형·무대형·타일형과 그 디자인 언어)·색(또는 getdesign 스타일)·타이포그래피·밀도·비율을
 발표 유형·청중·자료 모양에 맞춰 점수를 매긴 뒤 **가중 무작위**로 뽑는다.
 같은 자료라도 돌릴 때마다 다른 조합이 나오고, 최근에 낸 조합은 덜 나온다.
-세 안은 배치 문법·바탕·대표 기술·색 계열이 서로 다르게 뽑힌다.
+세 안은 컨셉·바탕·대표 기술·색 계열이 서로 다르게 뽑힌다. 안마다 그 컨셉이 즐겨 쓰는 뼈대·배치(레이아웃 자산뱅크)를 함께 알려 준다.
 
   python deck_pick.py --from 자료.md                      자료를 읽어 유형·주제·자료 모양을 추정
   python deck_pick.py --type event --audience public      직접 지정
@@ -16,13 +16,15 @@
              event(행사·홍보·모집) pitch(기획·제안·협력) visit(현장방문·점검) intro(사업 소개)
   --audience exec(임원·심사위원) public(일반·참여자) expert(기업·전문가) staff(내부) students(교육생)
   --fix      ratio=a4|16:9|4:3|a4p(A4 세로)|9:16  color=<색 이름>  type=calm|std|bold  density=1~4
-             lang=lg-edit 등(A안만)  style=<스타일 이름>(A안만)
+             concept=report|magazine|stage|tile(보고형 등, A안만)  lang=lg-edit 등(A안만, lg-journey도 가능)  style=<스타일 이름>(A안만)
   --no-memory  최근 기록(~/.ptp-deck/recent.json)을 읽지도 쓰지도 않는다
 """
 import json, math, pathlib, random, re, sys, time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 THEMES = ROOT / 'assets' / 'styles' / 'themes.json'
+CONCEPTS = json.loads((ROOT / 'assets' / 'concepts.json').read_text(encoding='utf-8'))['concepts']
+L2C = {l: k for k, c in CONCEPTS.items() for l in c['langs']}  # 언어 → 컨셉(여정형은 컨셉 밖)
 CURATION = ROOT / 'assets' / 'styles' / 'curation.tsv'
 MEM = pathlib.Path.home() / '.ptp-deck' / 'recent.json'
 TAIL = "'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif"
@@ -175,14 +177,21 @@ def lang_score(code, ty, au, shape):
     return s
 
 
-def pick_langs(rng, n, ty, au, shape, hist, fixed):
-    w = lambda c: math.exp(lang_score(c, ty, au, shape) / .9) * penalty(c, hist)
+def pick_langs(rng, n, ty, au, shape, hist, fixed, fixed_concept=None):
+    """컨셉을 서로 다르게 n개 고르고, 컨셉마다 그 안의 언어 하나를 고른다(A안은 고정값을 따른다)."""
+    sc = lambda c: math.exp(lang_score(c, ty, au, shape) / .9) * penalty(c, hist)
+    cw = lambda k: max(sc(l) for l in CONCEPTS[k]['langs']) * penalty(k, hist)
+    if fixed_concept:
+        fc = next((k for k, c in CONCEPTS.items() if fixed_concept in (k, c['name'])), None)
+        if not fc: sys.exit('없는 컨셉: %s (%s)' % (fixed_concept, ', '.join('%s=%s' % (k, c['name']) for k, c in CONCEPTS.items())))
     for _ in range(400):
-        first = [fixed] if fixed else draw(rng, LANGS, w)
-        rest = draw(rng, [c for c in LANGS if c not in first], w, n - 1)
-        L = first + rest
-        fams = [LANGS[c][2] for c in L]; bgs = {LANGS[c][1] for c in L}
-        if len(set(fams)) == len(fams) and len(bgs) >= 2: return L
+        if fixed: first = [fixed]
+        elif fixed_concept: first = draw(rng, list(CONCEPTS[fc]['langs']), sc)
+        else: first = draw(rng, list(CONCEPTS[draw(rng, list(CONCEPTS), cw)[0]]['langs']), sc)
+        used = {L2C.get(first[0], first[0])}
+        ks = draw(rng, [k for k in CONCEPTS if k not in used], cw, n - 1)
+        L = first + [draw(rng, list(CONCEPTS[k]['langs']), sc)[0] for k in ks]
+        if len({LANGS[c][1] for c in L}) >= 2: return L
     return L
 
 
@@ -285,7 +294,7 @@ def main(a):
     rng = random.Random(seed); use_mem = '--no-memory' not in opt; hist = recent(use_mem)
     if fix.get('lang') and fix['lang'] not in LANGS: sys.exit('없는 언어: %s (%s)' % (fix['lang'], ', '.join(LANGS)))
     ratio_fix = {'a4': 'a4', 'A4': 'a4', '16:9': '16:9', '4:3': '4:3', 'a4p': 'a4p', 'A4p': 'a4p', 'a4-portrait': 'a4p', '9:16': '9:16'}.get(fix.get('ratio', ''), None)
-    langs = pick_langs(rng, n, ty, au, mat['shape'], hist, fix.get('lang'))
+    langs = pick_langs(rng, n, ty, au, mat['shape'], hist, fix.get('lang'), fix.get('concept'))
     styles = pick_styles(rng, langs, ty, au, hist, fix.get('style')) if '--styles' in opt or fix.get('style') else None
     pals = None if styles else pick_palettes(rng, langs, mat['text'], hist, fix.get('color'))
     typos = None if styles else pick_typos(rng, langs, hist, {'calm': 'calm', 'std': 'std', 'bold': 'bold'}.get(fix.get('type', '')))
@@ -293,10 +302,11 @@ def main(a):
     out, used = [], []
     for k in range(n):
         L = langs[k]; nm, bg, _, tech, _ = LANGS[L]; rn, sw, sh = RATIO[ratios[k]]
-        v = {'안': 'ABCD'[k], 'lang': L, 'lang_ko': nm, 'bg': {'light': '밝음', 'dark': '어두움', 'gray': '회색 판'}[bg], 'tech': tech,
+        ck = L2C.get(L); c = CONCEPTS.get(ck, {'name': '여정형(예전 언어)', 'frames': ['', 'ly-cap', 'ly-side'], 'layouts': ['journey-route', 'chevron', 'side-steps', 'cap-timeline']})
+        v = {'안': 'ABCD'[k], 'concept': ck or 'journey', 'concept_ko': c['name'], 'frames': c['frames'][:4], 'layouts': c['layouts'][:6], 'lang': L, 'lang_ko': nm, 'bg': {'light': '밝음', 'dark': '어두움', 'gray': '회색 판'}[bg], 'tech': tech,
              'ratio': rn, 'density': dens[k], 'density_ko': DENS[dens[k]], 'orient': 'portrait' if ratios[k] in PORTRAIT else 'landscape'}
         ori = 'data-orient="portrait" ' if ratios[k] in PORTRAIT else ''
-        used += [L]
+        used += [L, ck or 'journey']
         if styles:
             slug, mood, t = styles[k]
             tf = {'calm': 'calm', 'bold': 'bold'}.get(fix.get('type', ''))
@@ -318,7 +328,8 @@ def main(a):
     print('발표 유형: %s · 청중: %s%s · 뽑기 번호 %d (같은 결과는 --seed %d)' % (TYPES[ty], AUD[au],
           (' · 자료 모양 ' + ', '.join('%s %.1f' % kv for kv in mat['shape'].items())) if mat['shape'] else '', seed, seed))
     for v in out:
-        print('\n%s안 · %s (%s) — %s 바탕 · %s' % (v['안'], v['lang_ko'], v['lang'], v['bg'], v['tech']))
+        print('\n%s안 · %s — %s(%s) · %s 바탕 · %s' % (v['안'], v['concept_ko'], v['lang_ko'], v['lang'], v['bg'], v['tech']))
+        print('  뼈대: %s · 배치 추천: %s' % (' · '.join(f or '제목 위' for f in v['frames']), ' · '.join(v['layouts'])))
         print('  색: %s · 타이포: %s · 밀도 %d(%s) · %s' % (v['color'], v['typo'], v['density'], v['density_ko'], v['ratio']))
         if 'attrs' in v: print('  section.variant: %s' % v['attrs'])
         if v.get('links'): print('  글꼴 링크: %s' % ' '.join(v['links']))
