@@ -41,7 +41,7 @@ S.forEach((s,i)=>{const p=i+1,k=scaleOf(s),m=s.querySelector('main'),h=s.querySe
  // 넘침·채움·분량·겹침 (기존 검수)
  if(s.scrollHeight>s.clientHeight+1||(m&&m.scrollHeight>m.clientHeight+1))add('must',p,'넘침','쪽 또는 본문이 넘칩니다 — 문장·항목·행을 줄이거나 쪽을 나눈다');
  if(m&&m.children.length&&!skip(s)&&!m.matches('.v-center,.v-spread')&&!m.querySelector('.statement')){const r=m.getBoundingClientRect(),cs=[...m.children].map(c=>c.getBoundingClientRect()).filter(c=>c.height>0);
-  if(cs.length){const f=Math.round((Math.max(...cs.map(c=>c.bottom))-Math.min(...cs.map(c=>c.top)))/r.height*100);if(f<60||f>95)add('look',p,'채움','본문 채움 '+f+'% (60~95%가 알맞음)')}}
+  if(cs.length){const f=Math.round((Math.max(...cs.map(c=>c.bottom))-Math.min(...cs.map(c=>c.top)))/r.height*100);const ly=[...m.children].some(c=>/(^|\s)ly-/.test(c.className));if(f<60&&!s.matches('.ly-band,.ly-center')||f>95&&!ly)add('look',p,'채움','본문 채움 '+f+'% (60~95%가 알맞음)')}}
  if(m&&!skip(s)){const L={1:[100,2,0],2:[200,3,4],3:[350,4,7],4:[600,6,12]},lv=+s.closest('[data-density]')?.dataset.density||2,[c,bl,rw]=L[lv]||L[2],ch=m.innerText.replace(/\s+/g,'').length,b=m.children.length,r=m.querySelectorAll('tbody tr').length;
   if(ch>c||b>bl||r>rw)(R.dens=R.dens||[]).push(p+'쪽('+ch+'자)');R.lv=lv}
  if(m)m.querySelectorAll('*').forEach(par=>{const kids=[...par.children].filter(c=>{const cs=getComputedStyle(c);return cs.position!=='absolute'&&cs.position!=='fixed'&&cs.display!=='none'&&cs.display!=='inline'&&!c.closest('svg')&&c.getBoundingClientRect().width>0&&!c.matches('.notes')});
