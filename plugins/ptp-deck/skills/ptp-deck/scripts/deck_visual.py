@@ -45,8 +45,8 @@ def get(k):
 
 
 # ---------- 코드 소재 ----------
-def svg_wrap(w, h, body):
-    return '<svg viewBox="0 0 %d %d" preserveAspectRatio="xMidYMid slice" aria-hidden="true">%s</svg>' % (w, h, body)
+def svg_wrap(w, h, body, fit='slice'):
+    return '<svg viewBox="0 0 %d %d" preserveAspectRatio="xMidYMid %s" aria-hidden="true">%s</svg>' % (w, h, fit, body)
 
 
 def draw_geo(rng, w, h):
@@ -102,7 +102,7 @@ def draw_data(value, w, h):
         cls = 'k1' if i < a else 's3 w2'
         if i == a - 1: cls = 'k2'
         b.append('<circle class="%s" cx="%.1f" cy="%.1f" r="%.1f"/>' % (cls, x, y, r))
-    return svg_wrap(w, h, ''.join(b))
+    return svg_wrap(w, h, ''.join(b), 'meet')  # 점 개수가 곧 값이라 잘리지 않게
 
 
 def code_markup(kind, place='media', seed=None, value=None, text=None, cap=None):
@@ -143,8 +143,9 @@ def embed(src, place='media', ratio=None, cap=None):
     p = PLACES[place]; ratio = ratio or (p['ratio'] if p['ratio'] != 'deck' else '16:9')
     raw, mime = pathlib.Path(src).read_bytes(), 'image/png' if str(src).lower().endswith('.png') else 'image/jpeg'
     try:
-        from PIL import Image
+        from PIL import Image, ImageOps
         im = Image.open(io.BytesIO(raw)); im.load()
+        im = ImageOps.exif_transpose(im)  # 휴대폰 사진의 회전 정보를 먼저 반영
         rw, rh = (float(x) for x in ratio.split(':')); tw = rw / rh
         W, H = im.size
         if abs(W / H - tw) > .01:  # 가운데를 남기고 자른다
@@ -164,7 +165,8 @@ def embed(src, place='media', ratio=None, cap=None):
     uri = 'data:%s;base64,%s' % (mime, base64.b64encode(raw).decode())
     capm = '<span class="vs-cap">%s</span>' % html.escape(cap) if cap else ''
     if place in ('cover', 'hero'):
-        return uri, '<!-- section에 class="has-art"와 style="--art:url(…)"를 붙인다 -->\nhas-art style="--art:url(%s)"' % uri
+        return uri, ('<!-- section에 class="has-art"와 style="--art:url(…)"를 붙인다%s -->\nhas-art style="--art:url(%s)"%s'
+                     % (', 표시는 section 안 첫 자식으로' if cap else '', uri, '\n' + capm if cap else ''))
     return uri, '<img src="%s" alt="">%s' % (uri, capm)
 
 
@@ -201,7 +203,7 @@ def cmd_svg(a):
     if k not in CODE: sys.exit('%s는 그림 소재입니다. prompt로 프롬프트를 만드세요.' % k)
     m = code_markup(k, opt(a, '--place', 'media'), opt(a, '--seed'), opt(a, '--value'), opt(a, '--text'), opt(a, '--cap'))
     o = opt(a, '-o')
-    if o: pathlib.Path(o).write_text(m, encoding='utf-8'); print('→', o)
+    if o: pathlib.Path(o).write_text(m, encoding='utf-8', newline='\n'); print('→', o)
     else: print(m)
 
 
@@ -221,7 +223,7 @@ def cmd_embed(a):
     if not a or a[0].startswith('-'): sys.exit('embed <그림 파일>')
     uri, m = embed(a[0], opt(a, '--place', 'media'), opt(a, '--ratio'), opt(a, '--cap'))
     o = pathlib.Path(opt(a, '-o', pathlib.Path(a[0]).stem + '.snippet.html'))
-    o.write_text(m, encoding='utf-8')
+    o.write_text(m, encoding='utf-8', newline='\n')
     print('%s → %s (%d KB)' % (a[0], o, len(uri) // 1024))
 
 

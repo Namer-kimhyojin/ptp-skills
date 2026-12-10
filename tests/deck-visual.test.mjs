@@ -27,6 +27,8 @@ test('소재는 10종(코드 4 · 그림 6)이고, 그림 소재는 화풍 문�
 test('svg: 코드 소재는 덱 색 클래스를 쓰고, 데이터 그래픽은 실제 값대로 점을 채운다', { skip }, () => {
   const d = ok('svg', 'data', '--value', '43/50');
   assert.equal((d.match(/<circle /g) || []).length, 50);
+  assert.match(d, /preserveAspectRatio="xMidYMid meet"/, '데이터 그래픽은 잘리지 않게(점 개수가 값)');
+  assert.match(css, /\.vs>span\{position:absolute/, '설명 글은 모든 코드 소재에서 그림 안에 보인다');
   assert.equal((d.match(/class="k1"/g) || []).length + (d.match(/class="k2"/g) || []).length, 43);
   for (const kind of ['geo', 'plane', 'data']) {
     const m = ok('svg', kind, '--seed', '3', '--value', '21.4%');
@@ -51,6 +53,8 @@ test('embed는 data URI 조각을 만들고, gallery는 10종 미리보기로 �
   assert.equal(spawnSync(PY, ['-c', mk, png]).status, 0);
   const o = join(dir, 'a.html'); ok('embed', png, '--place', 'media', '--cap', '생성 이미지', '-o', o);
   assert.match(readFileSync(o, 'utf8'), /^<img src="data:image\/(png|jpeg);base64,[^"]+" alt=""><span class="vs-cap">생성 이미지<\/span>$/);
+  const oc = join(dir, 'c.html'); ok('embed', png, '--place', 'cover', '--cap', '생성 이미지', '-o', oc);
+  assert.match(readFileSync(oc, 'utf8'), /has-art style="--art:url\(data:image[^)]+\)"\n<span class="vs-cap">생성 이미지<\/span>/, '표지에도 생성 이미지 표시');
   const g = join(dir, 'v.html'); ok('gallery', '-o', g);
   const h = readFileSync(g, 'utf8');
   assert.equal((h.match(/<section class="variant"/g) || []).length, 10);
