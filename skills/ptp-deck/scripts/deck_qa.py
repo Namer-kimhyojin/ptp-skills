@@ -72,6 +72,10 @@ S.forEach((s,i)=>{const p=i+1,k=scaleOf(s),m=s.querySelector('main'),h=s.querySe
   if(x<1)add('must',p,'그림','그림 "'+(im.alt||im.src.slice(-30))+'"이 화면보다 작음('+im.naturalWidth+'px, 필요 '+Math.round(w)+'px 이상)');
   else if(x<1.5)add('look',p,'그림','그림 "'+(im.alt||im.src.slice(-30))+'" 인쇄에는 작음('+im.naturalWidth+'px, 권장 '+Math.round(w*1.5)+'px)')});
 });
+// 배치 다양성: 본문 쪽마다 main 바로 아래 덩어리의 첫 클래스로 배치 모양을 만들고, 같은 모양이 세 쪽 이어지거나 가짓수가 적으면 알린다
+{const D=S.filter(s=>s.closest('#deck')&&!skip(s)&&s.querySelector('main'));const sig=s=>[...s.querySelector('main').children].filter(e=>!e.matches('.notes,script,style')).map(e=>e.classList[0]||e.tagName.toLowerCase()).join('+')||'빈 본문';
+ const G=D.map(s=>({p:S.indexOf(s)+1,g:sig(s)}));for(let i=0;i+2<G.length;i++){if(G[i].g===G[i+1].g&&G[i].g===G[i+2].g&&(i===0||G[i-1].g!==G[i].g)){let j=i;while(j+1<G.length&&G[j+1].g===G[i].g)j++;add('look',G[i].p,'배치','같은 배치('+G[i].g+')가 '+(j-i+1)+'쪽 이어짐(쪽 '+G.slice(i,j+1).map(x=>x.p).join('·')+') — 내용에 맞는 다른 쪽 유형으로 바꾼다(SKILL.md "레이아웃 설계 6")')}}
+ const n=new Set(G.map(x=>x.g)).size;if(G.length>=8&&n<5)add('look',null,'배치','본문 '+G.length+'쪽에 배치가 '+n+'가지뿐 — 5가지 이상으로(수치는 지표 카드·막대, 단계는 단계 쪽, 전후는 비교 쪽)')}
 if(R.dens)add('look',null,'분량','밀도 '+R.lv+' 권장 분량(글자 '+({1:100,2:200,3:350,4:600}[R.lv])+'자)보다 많은 쪽 '+R.dens.length+'개: '+R.dens.join(', ')+' — 참고. 크게 보여야 하는 발표면 문장을 줄인다');delete R.dens;delete R.lv;
 {const t=Object.entries(tally);if(t.length)add('look',null,'상투어',t.map(([w,ps])=>'"'+w+'" '+ps.length+'회(쪽 '+[...new Set(ps)].join('·')+')').join(', ')+' — 무엇이 얼마나 나아지는지 숫자·사실로 바꾼다')}
 // 차트(Chart.js)

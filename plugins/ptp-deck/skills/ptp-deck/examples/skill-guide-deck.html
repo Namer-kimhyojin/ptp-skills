@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
-<style>/*ptp-engine:css 1.21.0 deck,languages,motion-kit,bg-loop,scenes*/
+<style>/*ptp-engine:css 1.22.0 deck,languages,motion-kit,bg-loop,scenes*/
 :root{--k:1;--accent:#F5821E;--accent-ink:#B85A06;--font:"Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Arial,sans-serif;--font-head:var(--font);--font-mono:Consolas,"D2Coding","Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",monospace;--sw:297mm;--sh:210mm;--blue:#005BAC;--slate:#56718F;--red:#D63B32;--red-ink:#b32a23;--ink:#111827;--muted:#405974;--line:#d6e0ea;--line-card:#c9d9e9;--pale:#edf4fb;--sky:#eaf2fa;--sky-soft:#edf5fe}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 /* 도구 화면(툴바·편집 막대·목차·책상) — 어떤 디자인에도 어울리는 무채색. html[data-ui=dark]로 어둡게 */
@@ -378,7 +378,7 @@ body.editing .sheet [data-anim],body.editing .sheet [data-step]{outline:1px dash
 .pl-band b{font-family:var(--font-head);font-size:max(9pt,calc(17pt*var(--k,1)));color:var(--accent-on,var(--accent))}.pl-band em{margin-left:auto;font-size:max(9pt,calc(12pt*var(--k,1)));color:#ffffffc7}
 .lg-policy h2{margin:7mm 14mm 4mm;text-align:center}
 .pl-capsule{align-self:center;margin:0 auto 6mm!important;padding:3mm 12mm;border-radius:999px;background:var(--pale);border:1.5px solid var(--line-card);font-size:max(9pt,calc(15pt*var(--k,1)));font-weight:700;color:var(--blue);text-align:center}
-.lg-policy main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.lg-policy main:has(>[class*="pl-"]){flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
 .pl-sum{display:flex;align-items:center;gap:5mm;padding:3.5mm 7mm;border-radius:10px;background:var(--blue);color:#fff;font-size:max(9pt,calc(14pt*var(--k,1)));font-weight:700}
 .pl-sum b{padding:1mm 4mm;border-radius:6px;background:var(--accent);color:var(--ink);font-size:max(9pt,calc(12pt*var(--k,1)))}
 .lg-policy footer{margin-top:4mm}
@@ -445,7 +445,7 @@ body.editing .sheet [data-anim],body.editing .sheet [data-step]{outline:1px dash
 .lg-cine footer{border-top:1px solid #ffffff26;color:#ffffffb3}
 .cn-head{display:flex;justify-content:space-between;align-items:center}.cn-head span:last-child{font-size:max(9pt,calc(11.5pt*var(--k,1)));color:#ffffffb3}
 .lg-cine h2{margin:7mm 0 0;text-align:center;font-size:32pt;color:#fff;letter-spacing:-1.2px}.lg-cine h2 em{color:var(--accent-on,var(--accent))}
-.lg-cine main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.lg-cine main:has(>[class*="cn-"]){flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
 .cn-cover{justify-content:space-between}
 .cn-cover .line{position:absolute;left:0;right:0;top:58%;height:1px;background:var(--accent);opacity:.7;z-index:0}
 .cn-cover .glint{position:absolute;left:62%;top:58%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;z-index:0}
@@ -481,7 +481,7 @@ body.editing .sheet [data-anim],body.editing .sheet [data-step]{outline:1px dash
 /* ========== 4. 벤토 카드 lg-bento: 크기가 다른 둥근 타일 · 쪽마다 배치가 바뀜 ========== */
 .lg-bento{background:var(--sky);border-top:0;padding:10mm 12mm 8mm}
 .lg-bento>header{border-bottom:0;min-height:0;padding-bottom:2mm}.lg-bento footer{border-top:0;margin-top:3mm;padding-top:0}
-.lg-bento main{flex:1;min-height:0;display:flex}
+.lg-bento main:has(>.bn){flex:1;min-height:0;display:flex}
 .bn{display:grid;gap:5mm;width:100%;height:100%}
 .bn .tile{position:relative;padding:7mm 8mm;border-radius:16px;background:#fff;overflow:hidden;min-width:0}
 .bn .tile.dark{background:var(--blue);color:#fff}.bn .tile.acc{background:color-mix(in srgb,var(--accent),#fff 82%)}
@@ -518,7 +518,7 @@ body.editing .sheet [data-anim],body.editing .sheet [data-step]{outline:1px dash
 /* ========== 5. 대시보드 lg-dash: 지표 타일 줄 · 게이지 · 막대 패널 ========== */
 .lg-dash{background:var(--sky-soft);border-top:0;padding:11mm 13mm 8mm}
 .lg-dash>header{border-bottom:0}.lg-dash h2{margin:2mm 0 5mm}
-.lg-dash main{flex:1;min-height:0;display:grid;grid-template-rows:auto 1fr;gap:5mm}
+.lg-dash main:has(>[class*="ds-"]){flex:1;min-height:0;display:grid;grid-template-rows:auto 1fr;gap:5mm}
 .ds-kpis{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:5mm}
 .ds-kpi{padding:5mm 6mm;border-radius:12px;background:#fff;border:1px solid var(--line-card)}
 .ds-kpi span{display:block;font-size:max(9pt,calc(12pt*var(--k,1)));font-weight:700;color:var(--muted)}.ds-kpi strong{display:block;margin-top:2mm;font-family:var(--font-head);font-size:34pt;line-height:1;color:var(--blue)}.ds-kpi strong small{font-size:max(9pt,calc(14pt*var(--k,1)));margin-left:1mm;color:var(--ink)}
@@ -538,7 +538,7 @@ body.editing .sheet [data-anim],body.editing .sheet [data-step]{outline:1px dash
 .lg-swiss>header{border-bottom:0;padding-bottom:0}.lg-swiss>header .section-number{background:none;color:var(--ink);padding:0;font-size:max(9pt,calc(13pt*var(--k,1)))}
 .sw-rule{height:2.2mm;background:var(--ink);margin:3mm 0 0}.sw-rule.thin{height:.5mm}
 .sheet.lg-swiss h2{margin:6mm 0 0;font-size:max(9pt,calc(50pt*var(--k,1)));line-height:1.08;letter-spacing:-2px;max-width:90%}.lg-swiss h2 em{color:var(--blue)}
-.lg-swiss main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end}
+.lg-swiss main:has(>[class*="sw-"]){flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end}
 .sw-cols{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8mm}
 .sw-col{padding-top:4mm;border-top:1.2mm solid var(--ink)}.sw-col.key{border-top-color:var(--blue)}
 .sw-col b{display:block;font-family:var(--font-head);font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--blue)}.sw-col strong{display:block;margin-top:2mm;font-size:max(9pt,calc(18pt*var(--k,1)));line-height:1.3}.sw-col p{margin:2mm 0 0;font-size:max(9pt,calc(13pt*var(--k,1)));line-height:1.5;color:var(--muted)}
@@ -558,7 +558,7 @@ body.editing .sheet [data-anim],body.editing .sheet [data-step]{outline:1px dash
 .jr-node.done i{border-color:var(--blue);background:var(--blue);color:#fff}
 .jr-node.on{color:var(--ink)}.jr-node.on i{width:20mm;height:20mm;border-color:var(--accent);background:var(--blue);color:#fff;font-family:var(--font-head);font-size:max(9pt,calc(16pt*var(--k,1)));box-shadow:0 0 0 2.5mm color-mix(in srgb,var(--accent),transparent 70%)}
 .lg-journey h2{margin:8mm 0 5mm}
-.lg-journey main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:7mm;align-content:start}
+.lg-journey main:has(>.jr-card){flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:7mm;align-content:start}
 .jr-card{padding:6mm 7mm;border-radius:12px;border:1.5px solid var(--line-card);background:#fff}.jr-card.key{border-color:var(--blue);background:var(--pale)}
 .jr-card b{display:block;font-size:max(9pt,calc(12pt*var(--k,1)));color:var(--accent-ink)}.jr-card strong{display:block;margin-top:2mm;font-size:max(9pt,calc(18pt*var(--k,1)))}.jr-card p{margin:2mm 0 0;font-size:max(9pt,calc(13.5pt*var(--k,1)));line-height:1.5;color:var(--muted)}
 .jr-cover{justify-content:center}
@@ -568,6 +568,132 @@ body.editing .sheet [data-anim],body.editing .sheet [data-step]{outline:1px dash
 .jr-cover .sub{margin-top:6mm;font-size:16pt;color:var(--muted)}
 .jr-cover .jr-path{position:absolute;left:14mm;right:130mm;bottom:22mm;margin:0}
 .jr-cover .logo{position:absolute;left:14mm;top:12mm;height:10mm}
+
+/* ========== 8. 언어 겉옷 — 기본 쪽 유형(카탈로그 B~Z)의 부품을 언어 모양으로 ==========
+   언어 쪽 안에 기본 쪽 유형 마크업(지표 카드·표·막대·일정·비교·체계도…)을 그대로 쓰면 아래 규칙이 그 언어 모양으로 바꾼다.
+   언어의 본문 배치(가로 한 줄·두 칸 등)는 그 언어 부품이 본문 바로 아래 있을 때만 걸린다(위 main:has 규칙). */
+/* 1. 공공 정책형: 위 굵은 색 띠 카드 · 캡슐 띠 · 주색 머리행 표 · 번호는 채운 원 */
+.lg-policy :is(.metric,.outcome,.target,.board,.improve,.summary-why article,.option,.year,.curriculum-result,.demand-inputs article,.org-row>div,.clip,.list-box,.plain,.action,.ba>div){background:#fff;border:1.5px solid var(--line-card);border-top:6px solid var(--blue);border-radius:0 0 10px 10px;box-shadow:none}
+.lg-policy :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected){background:var(--pale);border-color:var(--blue)}
+.lg-policy :is(.band,.total-band,.target-band,.feedback,.ask,.banner,.callout,.learning,.next,.bottom-line){border-radius:999px;justify-content:center;text-align:center}
+.lg-policy :is(.note,.intro){border-left:0;border-radius:10px;background:var(--pale)}
+.lg-policy :is(th){background:var(--blue);color:#fff;box-shadow:none}
+.lg-policy :is(.action-number,.summary-why article>b,.improve-top>span:first-child,.tour-list article>span){display:inline-flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;border-radius:50%;background:var(--blue);color:#fff;font-size:max(9pt,calc(14pt*var(--k,1)))}
+.lg-policy :is(.action-number){right:14px;top:14px}
+.lg-policy :is(.colchart i,.bar span,.funnel .bx i){border-radius:6px 6px 0 0}
+.lg-policy :is(.bar span){border-radius:0}
+.lg-policy :is(.summary-key,.org-top,.metric.primary){background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* 2. 에디토리얼: 상자 없이 가는 먹선 · 숫자는 크고 가늘게 · 띠는 위아래 선 */
+.lg-edit :is(.metric,.outcome,.target,.board,.improve,.summary-why article,.option,.year,.curriculum-result,.demand-inputs article,.org-row>div,.clip,.list-box,.plain,.action,.ba>div){background:none;border:0;border-top:1px solid var(--ink);border-radius:0;box-shadow:none;padding-left:0;padding-right:0}
+.lg-edit :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected){border-top:3px solid var(--blue);background:none;color:var(--ink)}
+.lg-edit :is(.summary-key,.org-top,.metric.primary){background:none;color:var(--ink);border:0;border-top:3px solid var(--blue);border-radius:0}
+.lg-edit :is(.metric.primary :is(span,p,small),.summary-key span){color:var(--muted)}
+.lg-edit :is(.metric.primary strong,.summary-key strong){color:var(--blue)}
+.lg-edit :is(.band,.total-band,.target-band,.feedback,.ask,.banner,.callout,.learning,.next,.bottom-line){background:none;color:var(--ink);border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);border-radius:0;padding-left:0;padding-right:0}
+.lg-edit :is(.band b,.total-band b,.target-band b,.feedback b,.ask b,.callout b,.learning b){color:var(--blue)}
+.lg-edit :is(.note,.intro){background:none;border-left:0;padding-left:0;color:var(--muted);font-style:italic}
+.lg-edit :is(th){background:none;color:var(--muted);box-shadow:none;border-bottom:1px solid var(--ink);font-weight:600}
+.lg-edit :is(td){border-bottom-color:var(--line)}
+.lg-edit :is(tr.total){background:none;border-top:1px solid var(--ink)}
+.lg-edit :is(.metric strong,.outcome-num strong,.year-count strong,.target h3 strong,.funnel .st strong,.rate b,.colchart b,.trend-x b,.fact strong,.target-band strong,.total-band b){font-weight:300;letter-spacing:-.03em}
+.lg-edit :is(.action-number,.summary-why article>b,.improve-top>span:first-child,.tour-list article>span){color:var(--accent-ink);font-weight:300}
+.lg-edit :is(.colchart i,.bar span,.funnel .bx i){background:var(--ink);border-radius:0}
+.lg-edit :is(.colchart div:first-child i,.funnel .st:first-child .bx i){background:var(--blue)}
+.lg-edit :is(.bar){border-color:var(--ink)}
+/* 3. 시네마틱 다크: 어두운 무대 위 반투명 판 · 밝은 글자 · 포인트 색 한 점 */
+.lg-cine{--ink:#f3f5fa;--muted:#c5cbd8;--slate:#9aa3b5;--line:#ffffff2e;--line-card:#ffffff33;--pale:#ffffff14;--sky:#ffffff1f;--sky-soft:#ffffff0f}
+.lg-cine :is(.metric,.outcome,.target,.board,.improve,.summary-why article,.option,.year,.curriculum-result,.demand-inputs article,.org-row>div,.clip,.list-box,.plain,.action,.ba>div,.fact,.ba .before){background:#ffffff10;border:1px solid #ffffff2e;border-radius:12px;box-shadow:none;color:var(--ink)}
+.lg-cine :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected){background:#ffffff1c;border-color:var(--accent)}
+.lg-cine :is(.summary-key,.org-top,.metric.primary){background:var(--accent);color:#111;border-color:var(--accent)}
+.lg-cine :is(.metric.primary :is(span,p,small,strong),.summary-key :is(span,strong)){color:#111}
+.lg-cine :is(.band,.total-band,.target-band,.feedback,.ask,.banner,.callout,.learning,.next,.bottom-line){background:#ffffff14;color:var(--ink);border:1px solid #ffffff2e}
+.lg-cine :is(.band b,.total-band b,.target-band b,.ask b){color:var(--accent)}
+.lg-cine :is(.note,.intro){background:#ffffff0f;border-left-color:var(--accent);color:var(--muted)}
+.lg-cine :is(table){background:#ffffff0a;color:var(--ink)}
+.lg-cine :is(th){background:#ffffff1f;color:#fff;box-shadow:inset 0 -3px 0 var(--accent)}
+.lg-cine :is(td){border-bottom-color:#ffffff26}
+.lg-cine :is(tr.tint){background:#ffffff0d}
+.lg-cine :is(tr.total){background:#ffffff14}
+.lg-cine :is(h3,p,li,dt,dd,b,strong,span,time):not(.status,.state){color:inherit}
+.lg-cine :is(.metric strong,.outcome-num strong,.year-count strong,.target h3 strong,.funnel .st strong,.rate b,.colchart b,.trend-x b,.fact strong,.target-band strong,.total-band b){color:#fff}
+.lg-cine :is(.metric.primary :is(span,p,small,strong),.summary-key :is(span,strong),.org-top :is(span,strong)){color:#111}
+.lg-cine .day-flow>div{background:#ffffff1f}.lg-cine .day-flow .lunch{background:#ffffff33}
+.lg-cine :is(.action-number,.summary-why article>b,.improve-top>span:first-child,.tour-list article>span){color:var(--accent)}
+.lg-cine :is(.colchart i,.bar span,.funnel .bx i){background:var(--accent)}
+.lg-cine :is(.colchart .mute i){background:#ffffff40}
+.lg-cine :is(.trend .ln){stroke:var(--accent)}
+.lg-cine :is(.trend .pt){fill:var(--blue);stroke:var(--accent)}
+.lg-cine :is(.trend .gl){stroke:#ffffff26}
+.lg-cine :is(.statement blockquote){color:#fff}
+.lg-cine :is(.statement em){color:var(--accent)}
+.lg-cine :is(.status.pending,.status.planned){background:#ffffff1a;color:var(--ink);border-color:#ffffff80}
+
+/* 4. 벤토 카드: 회색 판 위 둥근 흰 타일 · 결론은 짙은 타일 · 번호는 알약 */
+.lg-bento :is(.metric,.outcome,.target,.board,.improve,.summary-why article,.option,.year,.curriculum-result,.demand-inputs article,.org-row>div,.clip,.list-box,.plain,.action,.ba>div,.fact){background:#fff;border:0;border-radius:16px;box-shadow:none;padding:16px 20px}
+.lg-bento :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected){background:#fff;outline:2px solid var(--blue);outline-offset:-2px}
+.lg-bento :is(.summary-key,.org-top,.metric.primary){background:var(--blue);color:#fff;border:0;border-radius:16px}
+.lg-bento :is(.band,.total-band,.target-band,.feedback,.ask,.banner,.callout,.learning,.next,.bottom-line){background:#fff;color:var(--ink);border:0;border-radius:16px}
+.lg-bento :is(.band b,.total-band b,.target-band b,.feedback b,.ask b,.callout b){color:var(--blue)}
+.lg-bento :is(.note,.intro){background:#ffffffb3;border-left:0;border-radius:12px}
+.lg-bento :is(table){background:#fff;border-radius:16px;overflow:hidden}
+.lg-bento :is(th){background:none;color:var(--muted);box-shadow:none;border-bottom:1px solid var(--line-card)}
+.lg-bento :is(.action-number,.summary-why article>b,.improve-top>span:first-child,.tour-list article>span){display:inline-block;padding:0 .55em;border-radius:999px;background:var(--sky);color:var(--blue);font-size:max(9pt,calc(13pt*var(--k,1)))}
+.lg-bento :is(.action-number){top:12px}
+.lg-bento :is(.colchart i,.bar span,.funnel .bx i){border-radius:8px 8px 0 0}
+.lg-bento :is(.bar){border:0;background:var(--sky);border-radius:999px;overflow:hidden}
+/* 5. 대시보드: 흰 패널(가는 선) · 숫자는 주색 고정폭 · 머리행은 옅은 면 */
+.lg-dash :is(.metric,.outcome,.target,.board,.improve,.summary-why article,.option,.year,.curriculum-result,.demand-inputs article,.org-row>div,.clip,.list-box,.plain,.action,.ba>div,.fact){background:#fff;border:1px solid var(--line-card);border-radius:12px;box-shadow:none;padding:14px 18px}
+.lg-dash :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected){border-color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
+.lg-dash :is(.summary-key,.org-top,.metric.primary){background:var(--blue);color:#fff;border-color:var(--blue);border-radius:12px}
+.lg-dash :is(.band,.total-band,.target-band,.feedback,.ask,.banner,.callout,.learning,.next,.bottom-line){background:#fff;color:var(--ink);border:1px solid var(--line-card);border-radius:12px}
+.lg-dash :is(.band b,.total-band b,.target-band b,.feedback b,.ask b,.callout b){color:var(--blue)}
+.lg-dash :is(.note,.intro){background:var(--sky);border:1px solid var(--line-card);border-radius:8px}
+.lg-dash :is(table){background:#fff;border:1px solid var(--line-card);border-radius:12px;overflow:hidden}
+.lg-dash :is(th){background:var(--sky);color:var(--ink);box-shadow:none}
+.lg-dash :is(.metric strong,.outcome-num strong,.year-count strong,.target h3 strong,.funnel .st strong,.rate b,.colchart b,.trend-x b,.fact strong,.target-band strong,.total-band b){font-variant-numeric:tabular-nums;color:var(--blue)}
+.lg-dash :is(.summary-key,.org-top,.metric.primary strong){color:#fff}
+.lg-dash :is(.action-number,.summary-why article>b,.improve-top>span:first-child,.tour-list article>span){display:inline-block;padding:1px 7px;border-radius:6px;background:var(--sky);color:var(--blue);font-size:max(9pt,calc(12pt*var(--k,1)))}
+.lg-dash :is(.colchart i,.bar span,.funnel .bx i){border-radius:4px 4px 0 0}
+.lg-dash :is(.bar){border:0;background:var(--sky);border-radius:4px;overflow:hidden}
+/* 6. 스위스 타이포: 상자 대신 굵은 위 선 · 면 없음 · 먹색과 주색 하나 */
+.lg-swiss :is(.metric,.outcome,.target,.board,.improve,.summary-why article,.option,.year,.curriculum-result,.demand-inputs article,.org-row>div,.clip,.list-box,.plain,.action,.ba>div,.fact){background:none;border:0;border-top:1.2mm solid var(--ink);border-radius:0;box-shadow:none;padding-left:0;padding-right:0}
+.lg-swiss :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected){border-top-color:var(--blue);background:none;color:var(--ink)}
+.lg-swiss :is(.summary-key,.org-top,.metric.primary){background:none;color:var(--ink);border:0;border-top:1.2mm solid var(--blue);border-radius:0;padding-left:0}
+.lg-swiss :is(.metric.primary :is(span,p,small),.summary-key span,.org-top span){color:var(--muted)}
+.lg-swiss :is(.metric.primary strong,.summary-key strong,.org-top strong){color:var(--blue)}
+.lg-swiss :is(.band,.total-band,.target-band,.feedback,.ask,.banner,.callout,.learning,.next,.bottom-line){background:none;color:var(--ink);border:0;border-top:.6mm solid var(--ink);border-bottom:.6mm solid var(--ink);border-radius:0;padding-left:0;padding-right:0}
+.lg-swiss :is(.band b,.total-band b,.target-band b,.feedback b,.ask b,.callout b,.learning b){color:var(--blue)}
+.lg-swiss :is(.note,.intro){background:none;border-left:0;padding-left:0;color:var(--muted)}
+.lg-swiss :is(th){background:none;color:var(--ink);box-shadow:none;border-bottom:1.2mm solid var(--ink)}
+.lg-swiss :is(td){border-bottom-color:var(--ink)}
+.lg-swiss :is(tr.total){background:none;font-weight:800}
+.lg-swiss :is(tr.tint){background:none}
+.lg-swiss :is(.metric strong,.outcome-num strong,.year-count strong,.target h3 strong,.funnel .st strong,.rate b,.colchart b,.trend-x b,.fact strong,.target-band strong,.total-band b){font-family:var(--font-head);letter-spacing:-.04em;color:var(--ink)}
+.lg-swiss :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected strong,.target.focus h3 strong){color:var(--blue)}
+.lg-swiss :is(.action-number,.summary-why article>b,.improve-top>span:first-child,.tour-list article>span){font-family:var(--font-head);color:var(--blue)}
+.lg-swiss :is(.colchart i,.bar span,.funnel .bx i){background:var(--ink);border-radius:0}
+.lg-swiss :is(.colchart div:first-child i,.funnel .st:first-child .bx i){background:var(--blue)}
+.lg-swiss :is(.bar){border:0;background:var(--line-card)}
+.lg-swiss :is(.ba>b,.milestones i,.demand-arrow b){color:var(--ink)}
+.sheet.lg-swiss:not(:has(main>[class*="sw-"])) h2{font-size:max(9pt,calc(36pt*var(--k,1)));letter-spacing:-1.4px}
+.lg-swiss .day-flow>div{background:var(--ink)}.lg-swiss .day-flow .lunch{background:var(--muted)}
+
+/* 7. 여정형: 둥근 카드 · 번호는 마디(테두리 원) · 강조 카드는 옅은 면과 주색 선 */
+.lg-journey :is(.metric,.outcome,.target,.board,.improve,.summary-why article,.option,.year,.curriculum-result,.demand-inputs article,.org-row>div,.clip,.list-box,.plain,.action,.ba>div,.fact){background:#fff;border:1.5px solid var(--line-card);border-radius:14px;box-shadow:none}
+.lg-journey :is(.metric.primary,.option.rec,.year.current,.target.focus,.clip.lead,.outcome.projected){background:var(--pale);border-color:var(--blue)}
+.lg-journey :is(.summary-key,.org-top,.metric.primary){background:var(--pale);color:var(--ink);border:1.5px solid var(--blue);border-radius:14px}
+.lg-journey :is(.metric.primary :is(span,p,small),.summary-key span,.org-top span){color:var(--muted)}
+.lg-journey :is(.metric.primary strong,.summary-key strong,.org-top strong){color:var(--blue)}
+.lg-journey :is(.band,.total-band,.target-band,.feedback,.ask,.banner,.callout,.learning,.next,.bottom-line){background:var(--pale);color:var(--ink);border:0;border-radius:14px}
+.lg-journey :is(.band b,.total-band b,.target-band b,.feedback b,.ask b,.callout b){color:var(--blue)}
+.lg-journey :is(.note,.intro){background:var(--pale);border-left:0;border-radius:12px}
+.lg-journey :is(th){background:none;color:var(--accent-ink);box-shadow:none;border-bottom:2px solid var(--line-card)}
+.lg-journey :is(.action-number,.summary-why article>b,.improve-top>span:first-child,.tour-list article>span){display:inline-flex;align-items:center;justify-content:center;width:2em;height:2em;border-radius:50%;border:1mm solid var(--blue);background:#fff;color:var(--blue);font-size:max(9pt,calc(13pt*var(--k,1)))}
+.lg-journey :is(.action-number){top:12px}
+.lg-journey :is(.colchart i,.bar span,.funnel .bx i){background:var(--blue);border-radius:999px 999px 0 0}
+.lg-journey :is(.colchart div:first-child i){background:var(--accent)}
+.lg-journey :is(.bar){border:0;background:var(--sky);border-radius:999px;overflow:hidden}
 /* ===== 모션 키트 (references/motion.md) — 기본은 최종 모습, .mo-run이 붙은 쪽에서만 움직인다 ===== */
 @property --p{syntax:'<number>';inherits:true;initial-value:1}
 :root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-io:cubic-bezier(.65,0,.35,1);--ease-spring:linear(0,.18 6%,.6 14%,.95 22%,1.08 30%,1.1 35%,1.04 46%,.99 58%,1)}
@@ -845,7 +971,7 @@ canvas.bg-loop:not(.on){opacity:0!important}
 .cn-links{display:flex;flex-direction:column;gap:3.5mm;margin-top:10mm}.cn-links div{display:grid;grid-template-columns:44mm 1fr;font-size:15pt;color:#c9cfdf}.cn-links code{font-family:var(--font-mono);letter-spacing:0;color:#fff}
 .cn-cap{margin:5mm 0 0;font-size:12.5pt;color:#ffffff99}
 </style>
-<script type="application/json" id="deck-concept">{"concept": "매번 설명하는 AI에서, 우리 일을 아는 AI로 — 네 정거장의 여정", "promise": "자리로 돌아가 내 업무 스킬 하나를 설치하고, 써 보고, 만들어 볼 수 있다", "motif": "정거장 — 01~04 진행 띠, 오르는 계단 길", "palette": "어두운 무대 60 · 흰 판 30 · 호박색 10(우리 일을 아는 AI), 흐린 회색은 매번 설명", "motion": "정거장을 넘을 때 색이 차오름(flood), 정점은 숨 고르고 천천히, 입력은 타자", "voice": "공식 행사의 교양 있는 구어체, 쪽 끝마다 다음 쪽으로 건너가는 한 문장"}</script><script>/*ptp-engine:qr 1.21.0 qrcode*/
+<script type="application/json" id="deck-concept">{"concept": "매번 설명하는 AI에서, 우리 일을 아는 AI로 — 네 정거장의 여정", "promise": "자리로 돌아가 내 업무 스킬 하나를 설치하고, 써 보고, 만들어 볼 수 있다", "motif": "정거장 — 01~04 진행 띠, 오르는 계단 길", "palette": "어두운 무대 60 · 흰 판 30 · 호박색 10(우리 일을 아는 AI), 흐린 회색은 매번 설명", "motion": "정거장을 넘을 때 색이 차오름(flood), 정점은 숨 고르고 천천히, 입력은 타자", "voice": "공식 행사의 교양 있는 구어체, 쪽 끝마다 다음 쪽으로 건너가는 한 문장"}</script><script>/*ptp-engine:qr 1.22.0 qrcode*/
 //---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -3261,7 +3387,7 @@ var qrcode = function() {
 
 <nav class="edit-bar" id="editbar" aria-label="편집 도구"><button id="addtext" class="txt" title="텍스트 상자 추가"><svg viewBox="0 0 16 16"><path d="M8 3v10M3.5 6V4h9v2M8 13H6M8 13h2"/></svg>텍스트</button><i class="sep"></i><div class="grp"><button id="bold" title="굵게"><b>B</b></button><button id="ital" title="기울임"><i>I</i></button><button id="und" title="밑줄"><u>U</u></button><input type="color" id="color" value="#005BAC" title="글자색" aria-label="글자색"></div><i class="sep"></i><div class="grp"><button id="aL" title="왼쪽 정렬"><svg viewBox="0 0 16 16"><path d="M2 3h12M2 6.5h8M2 10h12M2 13.5h8"/></svg></button><button id="aC" title="가운데 정렬"><svg viewBox="0 0 16 16"><path d="M2 3h12M4 6.5h8M2 10h12M4 13.5h8"/></svg></button><button id="aR" title="오른쪽 정렬"><svg viewBox="0 0 16 16"><path d="M2 3h12M6 6.5h8M2 10h12M6 13.5h8"/></svg></button></div><i class="sep"></i><div class="grp"><button id="fdown" title="글자 작게">A−</button><button id="fup" title="글자 크게">A＋</button></div><i class="sep"></i><div class="grp"><button id="up" title="상위 개체 선택"><svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button><button id="dup" title="복제 (Ctrl+D)"><svg viewBox="0 0 16 16"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button><button id="del" class="danger" title="삭제 (Delete)"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.8 7v3.5M9.200 7v3.5"/></svg></button></div><i class="sep"></i><div class="grp"><button id="fxbtn" class="fxt" aria-expanded="false" title="고른 개체가 어떻게·언제 나타날지">개체 효과</button><button id="trbtn" class="fxt tr" aria-expanded="false" title="이 쪽으로 넘어올 때의 화면 전환">쪽 전환</button></div><div class="fx-pop" id="fxpop" hidden role="dialog" aria-label="개체 효과"><div class="fx-h"><b>개체 효과</b><span id="fxwho"></span><button class="fx-x" title="닫기 (Esc)" aria-label="닫기">×</button></div><p class="fx-sub">어떻게 나타날까 <small>누르면 바로 미리 보여 줍니다</small></p><div class="fx-chips" id="anim"><button data-v="">없음</button><button data-v="fade">나타나기</button><button data-v="up">올라오기</button><button data-v="left">왼쪽에서</button><button data-v="right">오른쪽에서</button><button data-v="zoom">확대</button><button data-v="blur">흐림→선명</button><button data-v="wipe">닦아내기</button><button data-v="pulse">강조: 두근</button></div><p class="fx-sub">언제 나타날까 <small>발표 중 이 쪽에서 →·Space·클릭으로 넘길 때마다 차례로</small></p><div class="fx-chips" id="order"><button data-v="">쪽과 함께</button><button data-v="1">1번째 넘김</button><button data-v="2">2번째 넘김</button><button data-v="3">3번째 넘김</button><button data-v="4">4번째 넘김</button><button data-v="5">5번째 넘김</button></div></div><div class="fx-pop tr" id="trpop" hidden role="dialog" aria-label="쪽 전환"><div class="fx-h"><b>쪽 전환</b><span id="trwho"></span><button class="fx-x" title="닫기 (Esc)" aria-label="닫기">×</button></div><p class="fx-sub">이 쪽으로 넘어올 때 <small>발표 중에만 보입니다</small></p><div class="fx-chips" id="trans"><button data-v="">덱 기본</button><button data-v="none">전환 없음</button><button data-v="fade">서서히</button><button data-v="slide">밀기</button><button data-v="zoom">확대</button><button data-v="up">위로</button><button data-v="wipe">닦아내기</button></div><div class="fx-foot"><span>지금 고른 전환을 덱 전체 기본으로</span><button id="transall">모든 쪽에 적용</button></div></div><i class="sep"></i><button id="undo" title="되돌리기 (Ctrl+Z)"><svg viewBox="0 0 16 16"><path d="M3.5 6.5h6a3.5 3.5 0 0 1 0 7H6M3.5 6.5L6 4M3.5 6.5L6 9"/></svg></button><button id="help" title="단축키 안내">?</button><button id="save" class="primary" title="편집본 저장 (Ctrl+S)">저장</button><div class="help" id="helpbox">클릭 선택 · 드래그 이동 · 모서리 크기(글자 비례) · 더블클릭 또는 Enter 글 수정 · Ctrl+C / Ctrl+V 복사·붙여넣기 · Ctrl+D 복제 · Delete 삭제 · Ctrl+Z 되돌리기 · 방향키 미세이동(Shift 10px) · Ctrl+S 저장 · Esc 해제 · 개체 효과: 개체를 고른 뒤 '개체 효과'에서 효과와 나타나는 때 · 쪽 전환: '쪽 전환'에서 이 쪽(모든 쪽에 적용 가능)</div></nav>
 <div class="hint-toast" id="toast">← → 이동 &nbsp;·&nbsp; <kbd>G</kbd> 목차 &nbsp;·&nbsp; <kbd>L</kbd> 포인터 &nbsp;·&nbsp; <kbd>P</kbd> 펜 &nbsp;·&nbsp; <kbd>?</kbd> 전체 단축키 &nbsp;·&nbsp; <kbd>Esc</kbd> 종료</div>
-<script>/*ptp-engine:js 1.21.0 deck,motion-kit,bg-loop,story-kit,presenter*/
+<script>/*ptp-engine:js 1.22.0 deck,motion-kit,bg-loop,story-kit,presenter*/
 document.documentElement.classList.add('js');const wraps=[...document.querySelectorAll('.sheet-wrap')],$=id=>document.getElementById(id);let current=0,presenting=false,editing=false,typing=null,sel=null,drag=null,box=null;const undoStack=[];let dirty=false;const markDirty=v=>{dirty=v;const s=document.getElementById('save');if(s){s.classList.toggle('dirty',v);s.title=v?'저장하지 않은 변경 있음 · 편집본 저장 (Ctrl+S)':'편집본 저장 (Ctrl+S)'}};undoStack.push=function(...a){markDirty(true);return Array.prototype.push.apply(this,a)};
 /* 쪽 크기는 늘 화면에 그려지는 숨은 측정 상자(#szp, 크기 = --sw × --sh)로 잰다. 발표 중에는 지금 쪽 말고는 모두 숨겨져(display:none) 크기가 0으로 재지므로, 쪽을 직접 재면 배율이 깨진다 */
 let pageW=0,pageH=0;function pageSize(){let p=document.getElementById('szp');if(!p){p=document.createElement('div');p.id='szp';p.setAttribute('aria-hidden','true');p.style.cssText='position:absolute;left:-10000px;top:0;width:var(--sw);height:var(--sh);visibility:hidden;pointer-events:none';document.body.appendChild(p)}const w=p.offsetWidth,h=p.offsetHeight;if(w>0&&h>0){pageW=w;pageH=h}return[pageW,pageH]}
