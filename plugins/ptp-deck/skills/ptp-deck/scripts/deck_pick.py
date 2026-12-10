@@ -119,8 +119,11 @@ def read_material(p):
     items = len(re.findall(r'^\s*(?:[-*•·]|\d+[.)])\s', t, re.M)) + len(re.findall(r'^\s*\|', t, re.M))
     per = lambda x: x * 1000 / n
     shape = {'numbers': per(nums) / 6, 'process': per(steps) / 5, 'items': per(items) / 8, 'story': .6}
-    hits = lambda pats: max(pats, key=lambda kv: len(re.findall(kv[1], t)))
-    ty = hits(TYPE_WORDS); au = hits(AUD_WORDS)
+    hits = lambda pats, txt: max(pats, key=lambda kv: len(re.findall(kv[1], txt)))
+    ty = hits(TYPE_WORDS, t)
+    # 청중은 '대상·청중·보고·발표'를 말하는 줄에서 먼저 찾는다(본문에 '기업'이 많다고 청중이 기업은 아니다)
+    head = '\n'.join(l for l in t.splitlines() if re.search(r'대상|청중|보고\s*:|보고회|발표회|참석', l))
+    au = hits(AUD_WORDS, head) if head and re.search('|'.join(p for _, p in AUD_WORDS), head) else hits(AUD_WORDS, t)
     return {'text': t, 'shape': {k: round(min(v, 2.0), 2) for k, v in shape.items()},
             'type': ty[0] if re.search(ty[1], t) else None, 'audience': au[0] if re.search(au[1], t) else None}
 
@@ -293,7 +296,9 @@ def main(a):
         used += [L]
         if styles:
             slug, mood, t = styles[k]
-            v.update(style=slug, mood=mood, color='%s 스타일 참고(%s)' % (slug, mood), typo='스타일 글꼴',
+            tf = {'calm': 'calm', 'bold': 'bold'}.get(fix.get('type', ''))
+            v.update(style=slug, mood=mood, color='%s 스타일 참고(%s)' % (slug, mood), typo='스타일 글꼴' + (' · data-type="%s"' % tf if tf else ''),
+                     data_type=tf,
                      cmd='python scripts/deck_style.py variant %s' % slug, size='--sw:%s;--sh:%s' % (sw, sh))
             used += [slug]
         else:
@@ -314,7 +319,7 @@ def main(a):
         print('  색: %s · 타이포: %s · 밀도 %d(%s) · %s' % (v['color'], v['typo'], v['density'], v['density_ko'], v['ratio']))
         if 'attrs' in v: print('  section.variant: %s' % v['attrs'])
         if v.get('links'): print('  글꼴 링크: %s' % ' '.join(v['links']))
-        if 'cmd' in v: print('  속성: %s (크기는 %s로 바꾼다) · data-density="%d"' % (v['cmd'], v['size'], v['density']))
+        if 'cmd' in v: print('  속성: %s (크기는 %s로 바꾼다) · data-density="%d"%s' % (v['cmd'], v['size'], v['density'], ' · data-type="%s"' % v['data_type'] if v.get('data_type') else ''))
 
 
 if __name__ == '__main__':

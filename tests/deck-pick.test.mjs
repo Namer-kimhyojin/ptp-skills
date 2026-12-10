@@ -62,3 +62,11 @@ test('--styles는 성격과 색 계열이 서로 다른 getdesign 스타일을 �
   }
   assert.ok(seen.size >= 20, '여러 스타일이 고루 나온다: ' + seen.size);
 });
+
+test('청중은 보고 대상 줄에서 먼저 찾고(본문의 "기업"에 끌리지 않음), --styles도 타이포 고정을 따른다', { skip }, () => {
+  const p = join(dir, '성과.md');
+  writeFileSync(p, '# 2026 성과보고\n- 보고: 성과보고회, 원장·시 산업정책과 대상\n- 참여기업 43개사, 기업당 1억 원, 기업 만족도 4.5점\n- 기업 생산성 21.4% 향상, 기업 불량률 27% 감소\n');
+  const r = pick('--from', p, '--styles', '--fix', 'type=bold', '--seed', '5');
+  assert.equal(r.audience, 'exec');
+  for (const v of r.variants) assert.equal(v.data_type, 'bold');
+});

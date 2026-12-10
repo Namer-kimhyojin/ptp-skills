@@ -226,3 +226,21 @@ test('도구 화면은 덱 색을 빌리지 않는 무채색이고 data-ui로 �
   assert.ok(js.includes("c.removeAttribute('data-ui')"), '저장본에는 화면 밝기 값을 남기지 않는다');
   assert.ok(read('assets/extras/presenter.js').includes("d.body.classList.toggle('lt',"), '발표자 도구도 따라 바뀐다');
 });
+
+test('SUIT는 화살표(← ↑ → ↓)를 그리지 않아 다음 글꼴의 화살표가 보인다(SUIT의 화살표는 꺾쇠 모양)', () => {
+  for (const s of [read('assets/deck.css'), skill]) {
+    const f = s.match(/@font-face\{font-family:'SUIT Variable'[^}]*\}/)[0];
+    assert.match(f, /unicode-range:U\+0000-218F,U\+2194-FFFF/);
+  }
+});
+
+test('디자인 언어의 읽는 글자(24pt 이하)는 밀도 배율(--k)을 따르고, 표지와 큰 숫자만 고정 크기다', () => {
+  const css = read('assets/extras/languages.css');
+  const bad = [];
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (/cover/.test(m[1])) continue;
+    for (const f of m[2].matchAll(/font-size:([0-9.]+)pt/g)) if (+f[1] <= 24) bad.push(m[1].trim() + ' ' + f[1] + 'pt');
+  }
+  assert.deepEqual(bad, []);
+  assert.match(css, /\.sw-num\{[^}]*overflow:hidden/, '큰 숫자의 줄 높이(.78)가 넘침으로 잡히지 않게');
+});
