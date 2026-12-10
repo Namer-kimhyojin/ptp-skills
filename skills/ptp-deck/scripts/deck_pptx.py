@@ -51,9 +51,10 @@ EXTRACT = r"""
  // 글
  const blockOf=t=>{for(let e=t.parentElement;e;e=e.parentElement){if(e===s)return s;const d=getComputedStyle(e).display;if(!/^inline/.test(d)||d==='inline-block'||d==='inline-flex'||d==='inline-grid')return e}return s};
  const stCache=new Map(),styles=[],stIdx=new Map();
- const styleOf=el=>{if(stCache.has(el))return stCache.get(el);const cs=getComputedStyle(el);
-  const k=[cs.color,cs.webkitTextFillColor,cs.fontWeight,cs.fontSize,cs.fontStyle,cs.fontFamily,cs.letterSpacing,cs.textDecorationLine].join('|');
-  if(!stIdx.has(k)){stIdx.set(k,styles.length);styles.push({color:cs.webkitTextFillColor&&!/rgba\(0, 0, 0, 0\)/.test(cs.webkitTextFillColor)&&cs.webkitTextFillColor!==cs.color?cs.webkitTextFillColor:cs.color,weight:+cs.fontWeight||400,size:parseFloat(cs.fontSize),italic:cs.fontStyle!=='normal',family:cs.fontFamily,ls:parseFloat(cs.letterSpacing)||0,u:/underline/.test(cs.textDecorationLine),strike:/line-through/.test(cs.textDecorationLine)})}
+ const opOf=el=>{let o=1;for(let x=el;x&&x.nodeType===1;x=x.parentElement){o*=+getComputedStyle(x).opacity;if(x===s)break}return Math.round(o*100)/100};  // 조상까지 곱한 투명도(글자색에 들어가지 않는다)
+ const styleOf=el=>{if(stCache.has(el))return stCache.get(el);const cs=getComputedStyle(el);const op=opOf(el);
+  const k=[op,cs.color,cs.webkitTextFillColor,cs.fontWeight,cs.fontSize,cs.fontStyle,cs.fontFamily,cs.letterSpacing,cs.textDecorationLine].join('|');
+  if(!stIdx.has(k)){stIdx.set(k,styles.length);styles.push({color:cs.webkitTextFillColor&&!/rgba\(0, 0, 0, 0\)/.test(cs.webkitTextFillColor)&&cs.webkitTextFillColor!==cs.color?cs.webkitTextFillColor:cs.color,weight:+cs.fontWeight||400,size:parseFloat(cs.fontSize),italic:cs.fontStyle!=='normal',family:cs.fontFamily,ls:parseFloat(cs.letterSpacing)||0,u:/underline/.test(cs.textDecorationLine),strike:/line-through/.test(cs.textDecorationLine),op})}
   const v=stIdx.get(k);stCache.set(el,v);return v};
  const blocks=new Map(),order=[],hide=[];const rg=document.createRange();
  const w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT,{acceptNode:t=>{const p=t.parentElement;return !p||p.closest(SKIP)||!vis(p)?2:1}});
@@ -70,7 +71,7 @@ EXTRACT = r"""
    const same=L&&(Math.min(L.bottom,r.bottom)-Math.max(L.top,r.top))>Math.min(L.bottom-L.top,r.height)*.5&&r.left>=L.right-r.width*.6;
    if(!same){L={top:r.top,bottom:r.bottom,left:r.left,right:r.right,runs:[]};B.lines.push(L);B.space=false}
    else{const gap=r.left-L.right,em=r.height*.8;let k=B.space!==false?1:0;
-    if(gap>em*.22)k=Math.max(k,Math.min(8,Math.round(gap/(em*.28))));  // 여백(margin·gap)으로 띄운 자리는 빈칸으로
+    if(gap>em*(k?.9:.22))k=Math.max(k,Math.min(8,Math.round(gap/(em*.28))));  // 실제 빈칸 뒤면 고정폭 글꼴의 넓은 빈칸은 하나로  // 여백(margin·gap)으로 띄운 자리는 빈칸으로
     if(k){const sp=B.space!==false?B.space:L.runs[L.runs.length-1].s;const last=L.runs[L.runs.length-1];const sps=' '.repeat(k);if(last&&last.s===sp)last.t+=sps;else L.runs.push({t:sps,s:sp})}
     B.space=false}
    L.top=Math.min(L.top,r.top);L.bottom=Math.max(L.bottom,r.bottom);L.left=Math.min(L.left,r.left);L.right=Math.max(L.right,r.right);
@@ -106,11 +107,12 @@ def hexa(c):
 
 
 def family(f):
+    mono = 'monospace' in (f or '').lower()
     for x in (f or '').split(','):
         x = x.strip().strip('"\'')
         if not x or x.lower() in ('sans-serif', 'serif', 'monospace', 'system-ui', '-apple-system', 'inherit'): continue
         return re.sub(r'\s+Variable$', '', x)
-    return 'Malgun Gothic'
+    return 'Consolas' if mono else 'Malgun Gothic'
 
 
 TRANS = {'none': '', 'fade': '<p:fade/>', 'flood': '<p:fade thruBlk="1"/>', 'slide': '<p:push dir="l"/>', 'up': '<p:push dir="u"/>',
@@ -128,6 +130,7 @@ def e(v): return int(round(v * EMU))
 def run_xml(t, st, fonts):
     col, a = hexa(st['color'])
     if a < .05: col, a = '1F2937', 1.0  # 그라데이션 글자 등 — 읽히는 색으로
+    a *= st.get('op', 1)  # 흐리게 한 글(조상 opacity 포함)
     fam = family(st['family']); fonts.add(fam)
     attrs = 'lang="ko-KR" altLang="en-US" sz="%d"' % max(100, round(st['size'] * 75))
     if st['weight'] >= 600: attrs += ' b="1"'
@@ -156,8 +159,9 @@ def text_xml(sid, tb, styles, fonts):
     for l in lines:
         runs = l['runs']
         if runs and runs[-1]['t'].endswith(' '): runs[-1] = dict(runs[-1], t=runs[-1]['t'].rstrip())
-        paras.append('<a:p><a:pPr algn="%s"><a:lnSpc><a:spcPts val="%d"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft><a:buNone/></a:pPr>%s</a:p>'
-                     % (tb['align'], round(pitch * 75), ''.join(run_xml(r['t'], styles[r['s']], fonts) for r in runs if r['t'])))
+        ind = e(l['left'] - tb['x']) if tb['align'] == 'l' and l['left'] - tb['x'] > 1 else 0  # 들여 쓴 줄(코드 등)은 제자리에
+        paras.append('<a:p><a:pPr algn="%s"%s><a:lnSpc><a:spcPts val="%d"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft><a:buNone/></a:pPr>%s</a:p>'
+                     % (tb['align'], ' marL="%d" indent="0"' % ind if ind else '', round(pitch * 75), ''.join(run_xml(r['t'], styles[r['s']], fonts) for r in runs if r['t'])))
     name = ''.join(r['t'] for r in lines[0]['runs'])[:30]
     return ('<p:sp><p:nvSpPr><p:cNvPr id="%d" name="%s"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>'
             '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t" rtlCol="0"><a:noAutofit/></a:bodyPr><a:lstStyle/>%s</p:txBody></p:sp>'
@@ -295,6 +299,7 @@ def main():
             d['bg'] = sh.screenshot(animations='disabled', type='jpeg', quality=90)  # 바탕은 JPG(그라데이션·사진이 많아 PNG보다 훨씬 작다)
             pg.evaluate(ISOLATE, None)
             pg.evaluate("()=>{document.querySelectorAll('[data-pptx-pic]').forEach(e=>e.removeAttribute('data-pptx-pic'));CSS.highlights.delete('pptx-hide')}")
+            if '--no-notes' in a: d['notes'] = ''
             slides.append(d)
         title = pg.title()
         b.close()

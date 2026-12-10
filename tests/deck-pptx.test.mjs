@@ -16,7 +16,7 @@ const dir = mkdtempSync(join(tmpdir(), 'deck-pptx-'));
 const css = readFileSync(join(SK, 'assets/deck.css'), 'utf8');
 const page = (n, body, attr = '') => `<div class="sheet-wrap"><section class="sheet" id="p${n}"${attr}><header class="page-head"><span class="sec">01</span></header>${body}<footer><span>기관 · 자료</span><span>0${n} / 02</span></footer></section><aside class="notes"><p>${n}쪽 대본 첫 줄</p><p>둘째 줄</p></aside></div>`;
 const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>${css}</style></head><body><div id="deck" data-transition="fade">
-${page(1, '<h2>지원 기업 매출이<br>두 배로 증가</h2><main><div class="cn-pills"><span><b style="margin-right:14px">묶음</b>ptp-pr</span></div><p style="color:#B85A06;font-weight:700">강조 문장</p></main>')}
+${page(1, '<h2>지원 기업 매출이<br>두 배로 증가</h2><main><div class="cn-pills"><span><b style="margin-right:14px">묶음</b>ptp-pr</span></div><p style="color:#B85A06;font-weight:700">강조 문장</p><div style="opacity:.5"><p>흐린 글</p></div><pre style="font:14px monospace">if (a) {\n    run();\n}</pre></main>')}
 ${page(2, '<h2>그림 한 장</h2><main><svg width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200" fill="#005BAC"/><circle cx="150" cy="100" r="60" fill="#F5821E"/></svg></main>', ' data-transition="zoom"')}
 </div></body></html>`;
 
@@ -46,4 +46,13 @@ test('deck_pptx: 쪽마다 슬라이드 하나, 글은 텍스트 상자(줄바�
   assert.ok(Object.keys(z).some((p) => /^ppt\/media\/s2-p1\.png$/.test(p)));
   assert.match(f('ppt/notesSlides/notesSlide1.xml'), /1쪽 대본 첫 줄<\/a:t>.*둘째 줄/s, '발표 대본 → 슬라이드 노트');
   assert.ok(!/지원 기업 매출이/.test(f('ppt/slides/slide2.xml')), '다른 쪽 글이 섞이지 않는다');
+  assert.match(s1, /<a:alpha val="50000"\/><\/a:srgbClr>(?:(?!<\/a:r>).)*흐린 글/s, '조상의 opacity는 글자 투명도로');
+  const pre = s1.match(/<p:txBody>(?:(?!<\/p:txBody>).)*<a:t>if \(a\) \{<\/a:t>(?:(?!<\/p:txBody>).)*<\/p:txBody>/s)[0];
+  const ps = pre.split('<a:p>').slice(1);
+  assert.ok(!/marL/.test(ps[0]) && /marL="\d+"/.test(ps[1]) && !/marL/.test(ps[2]), '들여 쓴 줄은 제자리(marL)');
+  assert.match(pre, /typeface="Consolas"/, '고정폭 글꼴은 Consolas');
+  const r2 = spawnSync(PY, [join(SK, 'scripts/deck_pptx.py'), src, '-o', join(dir, 'n.pptx'), '--scale', '1', '--json', '--no-notes'], { env, encoding: 'utf8' });
+  assert.equal(r2.status, 0, r2.stderr);
+  assert.equal(JSON.parse(r2.stdout.trim().split('\n').pop()).notes, 0);
+  assert.ok(!Object.keys(unzipSync(readFileSync(join(dir, 'n.pptx')))).some((p) => /notesSlide\d/.test(p)), '--no-notes면 노트를 넣지 않는다');
 });
