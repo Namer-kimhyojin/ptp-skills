@@ -153,7 +153,7 @@ def embed(src, place='media', ratio=None, cap=None):
             else: nh = round(W / tw); im = im.crop((0, (H - nh) // 2, W, (H - nh) // 2 + nh))
         im.thumbnail((1600, 1600))
         buf = io.BytesIO()
-        if im.mode in ('RGBA', 'LA', 'P') and 'transparency' in im.info or im.mode == 'RGBA':
+        if im.mode in ('RGBA', 'LA', 'PA') or 'transparency' in im.info:  # 투명이 있으면 PNG로
             im.save(buf, 'PNG', optimize=True); mime = 'image/png'
         else:
             im.convert('RGB').save(buf, 'JPEG', quality=85, optimize=True); mime = 'image/jpeg'

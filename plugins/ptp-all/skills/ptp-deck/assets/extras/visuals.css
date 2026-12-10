@@ -15,11 +15,11 @@
 .vs-type>b>small{font-size:.4em;letter-spacing:0;margin-left:.04em}
 .vs>span{position:absolute;z-index:1;left:8%;right:8%;bottom:7%;font-size:max(9pt,calc(12pt*var(--k,1)));font-weight:700;color:var(--blue);border-top:2px solid var(--blue);padding-top:2.5mm}
 /* 표지·간지·정점 쪽 자리: 오른쪽 위 3분의 1(왼쪽 제목, 오른쪽 아래 로고·발표자 자리는 비운다) */
-.sheet>.vs-art{position:absolute;top:9%;right:4%;width:38%;height:60%;z-index:0;pointer-events:none}
+.sheet>.vs-art{position:absolute;top:9%;right:4%;width:38%;height:60%;z-index:-1;pointer-events:none}
 .sheet>.vs-art>.vs{background:none}
 .sheet>.vs-art :is(.vs-geo,.vs-data)>svg>rect:first-child{fill:none}
 .sheet>.vs-art>.vs-type>b{font-size:min(70cqh,42cqw)}
-.sheet:has(>.vs-art)>:not(.vs-art){position:relative;z-index:1}
+.sheet:has(>.vs-art){isolation:isolate}  /* 그림은 쪽 바탕 위·내용 아래(다른 자식의 자리 잡기는 건드리지 않는다) */
 .sheet.cover:not(.lg-cine):has(>.vs-art){background:#fff}
 /* 생성한 그림·사진 표시(현장 사진으로 오해하지 않게) */
 .vs-cap{position:absolute;right:4mm;bottom:3mm;z-index:2;font-size:max(9pt,calc(9pt*var(--k,1)));color:#fff;background:#0008;padding:.6mm 2mm;border-radius:3px}

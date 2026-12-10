@@ -29,6 +29,7 @@ test('svg: 코드 소재는 덱 색 클래스를 쓰고, 데이터 그래픽은 
   assert.equal((d.match(/<circle /g) || []).length, 50);
   assert.match(d, /preserveAspectRatio="xMidYMid meet"/, '데이터 그래픽은 잘리지 않게(점 개수가 값)');
   assert.match(css, /\.vs>span\{position:absolute/, '설명 글은 모든 코드 소재에서 그림 안에 보인다');
+  assert.ok(!/:has\(>\.vs-art\)>[^{]*\{[^}]*position:/.test(css), '표지 그림이 다른 자식(언어 표지·편집 상자)의 자리 잡기를 바꾸지 않는다');
   assert.equal((d.match(/class="k1"/g) || []).length + (d.match(/class="k2"/g) || []).length, 43);
   for (const kind of ['geo', 'plane', 'data']) {
     const m = ok('svg', kind, '--seed', '3', '--value', '21.4%');
