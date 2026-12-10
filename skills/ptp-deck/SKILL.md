@@ -10,7 +10,7 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 이 문서만으로 동작한다. CSS·JS·마크업이 모두 여기 들어 있어 별도 아티팩트, 디자인 시스템, 글꼴 파일, 네트워크 접속에 의존하지 않는다(글꼴은 있으면 쓰고 없으면 시스템 글꼴로 대체한다). 예외는 선택 기능인 "차트(Chart.js)"·"차트(ECharts)"다. 쓰면 인터넷에서 차트 도구를 불러오고, 연결이 없으면 같은 데이터를 표로 보여 준다. "QR 코드"는 도구를 파일 안에 넣으므로 인터넷 없이도 그려진다.
 
 - 쪽 틀은 같고 내용만 바뀐다. 이 문서의 CSS·JS·마크업 조각을 그대로 쓰고, 새 스타일을 임의로 만들지 않는다.
-- 시안·완성 자료의 겉모양은 `references/design-languages.md`의 컨셉 4종(보고형·잡지형·무대형·타일형, `assets/concepts.json`)과 그 디자인 언어(`assets/extras/languages.css`), 쪽 배치는 레이아웃 자산뱅크(`references/layouts.md`)로 바꿀 수 있고, 움직임은 `references/motion.md`(`assets/extras/motion-kit.*`)를 쓴다. 이 둘도 정해진 것만 쓴다.
+- 시안·완성 자료의 겉모양은 `references/design-languages.md`의 컨셉 4종(보고형·잡지형·무대형·타일형, `assets/concepts.json`)과 그 디자인 언어(`assets/extras/languages.css`), 쪽 배치는 레이아웃 자산뱅크(`references/layouts.md`), 표지·반쪽 그림의 주인공 그림은 비주얼 소재 10종(`references/visuals.md`)으로 바꿀 수 있고, 움직임은 `references/motion.md`(`assets/extras/motion-kit.*`)를 쓴다. 이 둘도 정해진 것만 쓴다.
 - **기획은 컨셉 하나에서 시작한다.** 컨셉 카드(컨셉 한 줄·청중이 얻는 것·모티프·색 역할·움직임·말투)를 먼저 정하고, 쪽 구성·색·꾸미기·움직임·발표 스크립트를 모두 그 카드에서 끌어낸다(`references/planning.md`, `assets/extras/story-kit.js`). 설명·시연 장면은 `references/scenes.md`(`scenes.css`), 발표 스크립트와 듀얼 모니터 발표자 도구는 `references/presenter.md`(`presenter.js`).
 - 슬라이드 기획 문서(MD)만 필요하면 이 스킬이 아니라 슬라이드 기획 스킬을 쓴다. PowerPoint(.pptx)를 명시적으로 요청받으면 pptx 스킬을 쓴다.
 
@@ -179,6 +179,7 @@ python scripts/deck_style.py apply deck.html none     # 포항TP 기본으로
 - 시안은 **3개(A·B·C)**, 열린 항목이 많거나 사용자가 비교를 원하면 **4개(D)**까지. 안마다 **대표 쪽 3장**: 표지 + 첫 핵심 쪽(R·F·B 중 실제 첫 내용 쪽) + 수치 쪽(표·그래프가 있는 쪽, 없으면 둘째 내용 쪽). 둘째·셋째 쪽은 서로 다른 쪽 유형으로 하고, 둘 중 한 장은 언어 전용 부품, 다른 한 장은 그 컨셉이 즐겨 쓰는 뼈대의 자산뱅크 배치(`deck_layout.py pick --concept <컨셉>`, 언어 겉옷이 입혀진 모습)로 만든다. 그래야 그 컨셉으로 덱 전체를 만들었을 때 쪽마다 제목 자리와 배치가 어떻게 달라지는지 시안에서 보인다.
 - **안마다 컨셉이 다르다.** 컨셉은 4종이다: **보고형**(공공 정책형·대시보드) · **잡지형**(에디토리얼·스위스 타이포) · **무대형**(시네마틱 다크) · **타일형**(벤토 카드). 컨셉 = 쪽 문법(디자인 언어 하나) + 즐겨 쓰는 뼈대·배치 + 바탕 + 기본 타이포·밀도이고, 색·글꼴·밀도 값은 안마다 따로 뽑는다. 같은 컨셉의 두 언어는 한 시안에 함께 두지 않는다(겉보기가 비슷하다). A안은 발표 유형에 가장 맞는 컨셉, 나머지는 아래 네 축이 모두 다른 컨셉으로. 컨셉 넷의 모습은 `examples/concepts.html`(`deck_layout.py concepts`)에서 미리 본다. 여정형 언어는 컨셉에서 빠졌고 대표 배치는 자산뱅크의 `journey-route`로 옮겼다(이름으로 원하면 `--fix lang=lg-journey`).
 - **조합은 뽑는다.** 늘 같은 컨셉·색이 나오지 않게 `python scripts/deck_pick.py --from <자료 파일>`로 안마다 컨셉(과 그 언어)·색·타이포그래피·밀도·비율을 뽑는다. 출력에 안마다 그 컨셉의 뼈대와 추천 배치가 함께 나온다. 사용자가 컨셉을 정했으면 `--fix concept=보고형`. 자료를 읽어 발표 유형·청중·자료 모양(수치·단계·항목·이야기)을 추정하고 점수를 매긴 뒤 가중 무작위로 고르므로, 자료에 맞으면서도 돌릴 때마다 다른 조합이 나온다. 최근에 낸 조합(`~/.ptp-deck/recent.json`)은 덜 나오고, 네 축과 색 계열이 겹치지 않게 뽑힌다.
+- **안마다 비주얼 소재도 다르다.** 비주얼 소재는 표지·간지·반쪽 그림·정점 쪽을 채우는 주인공 그림의 종류다(타이포·도형·선·색면·데이터 그래픽은 코드로, 실사 사진·평면·등각·무광 입체·캐릭터 2D/3D는 사용자 사진이나 Gemini로). `deck_pick.py`가 안마다 뽑고(적어도 한 안은 코드 소재), 시안에서는 코드 소재는 그려 넣고 그림 소재는 표지 한 장만 생성해 보여 준다. 만드는 법은 `references/visuals.md`, 모습은 `examples/visuals.html`.
   - 추정이 틀리면 `--type event --audience public`처럼 직접 준다. getdesign 스타일을 원했으면 `--styles`(성격·색상 계열이 서로 다른 스타일 셋). 사용자가 정한 항목은 `--fix ratio=a4 --fix type=bold --fix color=보라 --fix style=notion`으로 모든 안에 고정한다.
   - 출력의 `section.variant` 속성을 그대로 쓰고(스타일이면 출력된 `deck_style.py variant` 명령), 시안 안내에 뽑기 번호를 적는다. 사용자가 "다른 조합으로"라고 하면 다시 뽑는다. 같은 결과는 `--seed <번호>`.
   - 코드 실행이 안 되면 아래 표를 기본 배정으로 쓰되, 이 대화에서 앞서 낸 시안과 언어·색이 겹치지 않게 바꾼다.
@@ -442,6 +443,12 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 - 표·차트가 정확해야 하는 쪽은 기존 유형(F·P·Q·표)을, 쪽의 인상을 바꿀 곳(섹션 첫 쪽·정점·결정 요청·소개)은 자산뱅크를 쓴다.
 - 전체 모음: `examples/layout-bank.html`(가로), `deck_layout.py gallery --orient portrait`(세로), `--style`로 고른 시안 색을 입혀 볼 수 있다.
 - 컨셉을 정했으면 `pick --concept 보고형`으로 그 컨셉이 즐겨 쓰는 뼈대·배치를 앞에 받는다. `gallery --concept stage`(그 컨셉의 배치만, 그 언어로)·`gallery --lang lg-swiss`로 언어 겉옷을 입힌 모습을 본다. 덱의 쪽에는 `fill --lang lg-…`로 언어 클래스를 함께 붙인다.
+
+**8. 비주얼 소재** (`references/visuals.md`, `scripts/deck_visual.py`)
+
+- 덱 하나에 소재 하나. 표지·간지, 반쪽 그림(`ly-media` 배치), 정점 쪽에만 넣고 표·차트 쪽에는 넣지 않는다.
+- 코드 소재: `deck_visual.py svg data --value 43/50`처럼 그려 반쪽 그림 JSON의 `"visual"`에, 표지는 `<div class="vs-art">…</div>`로. 값은 자료의 실제 수치만.
+- 그림 소재: `deck_visual.py prompt iso --subject "…" --place cover`가 낸 프롬프트를 ptp-image 스킬(Gemini 웹)로 보내고, 내려받기 전 파일 이름·장수를 알려 동의를 받은 뒤 `deck_visual.py embed`로 넣는다.
 
 ## 콘텐츠 밀도와 글자 크기 (4단계)
 
@@ -1083,9 +1090,10 @@ src='data:image/jpeg;base64,'+b64   # <img src="..."> 또는 style="--art:url(..
 |---|---|---|---|
 | 1 | 사용자가 준 이미지 | 첨부·경로 | 그대로 쓴다 |
 | 2 | 모델 자체 이미지 생성 | 지금 쓰는 모델·앱에 이미지 생성 기능(이미지 생성 도구)이 있으면 | 아래 프롬프트로 생성 |
+| 2-1 | Gemini 웹(ptp-image 스킬) | ptp-image 스킬이 있고 사용자가 Gemini에 로그인해 둔 내장 브라우저가 있으면 | `deck_visual.py prompt <소재> --place cover`의 프롬프트를 그대로 보내 생성. 내려받기 전에 파일 이름·장수를 알리고 동의를 받는다. 로그인은 사용자가 한다 |
 | 3 | Gemini CLI 또는 ChatGPT(Codex) CLI | `gemini --version`이 되고 이미지 생성 확장(예: nanobanana)이 설치돼 있거나, `codex --version`이 되면 | `gemini -p "<프롬프트> … 작업폴더/bg.png로 저장"`처럼 비대화형으로 생성. Codex: `codex --version`이 되면 작업 폴더에서 `codex exec --skip-git-repo-check --sandbox workspace-write "이미지 생성 기능으로 <프롬프트>, bg.png로 저장. 생성 기능이 없으면 만들지 말고 '이미지 생성 불가'라고만 답해"` |
 | 4 | 캔바 연결(`canva` 이름이 붙은 도구) | 도구 목록 | 사용자가 말한 디자인 검색 → 첫 쪽 PNG 내보내기. 디자인이 없고 사용자가 원하면 캔바 AI 이미지 생성 |
-| 5 | Claude(이미지 생성 도구 없음) | 항상 | 프로그래밍 언어(Python·JS 등)로 필요한 그림을 SVG로 직접 그린다(선·도형으로 주제의 상징 하나). 이것도 어울리지 않으면 "표지 장면"을 쓴다 |
+| 5 | Claude(이미지 생성 도구 없음) | 항상 | `deck_visual.py svg <type·geo·plane·data> --place cover`로 코드 소재를 그려 `<div class="vs-art">`로 넣는다(덱 색을 따라감). 어울리지 않으면 "표지 장면"을 쓴다 |
 
 - **캔바 AI 생성의 한계:** 캔바 연결로 만든 그림은 작은 미리보기(약 200px)만 바로 받을 수 있다. 원본을 받으려고 그림을 새 디자인에 넣어 내보내면 캔바가 그림을 다시 그려(예: 쪽 전체를 덮는 무늬) 원래 그림과 달라질 수 있다. 그래서 캔바 AI 그림은 사용자가 캔바에서 그 그림을 직접 내려받아 파일로 넘겨주게 하거나, 받은 그림을 원래 그림과 비교해 다르면(배치·여백 규칙 위반 포함) 쓰지 않고 다음 순서(5, SVG)로 넘어간다. 미리보기 크기 그림은 표지 배경에 쓰지 않는다(흐리게 보인다).
 - 확인 명령이 실패하거나 도구가 없으면 조용히 다음 순서로 넘어가고, 최종 답변에 어떤 도구로 만들었는지 적는다. 도구 설치·로그인·API 키 입력은 하지 않는다(필요하면 사용자에게 안내만).

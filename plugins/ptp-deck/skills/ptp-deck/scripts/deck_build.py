@@ -8,7 +8,7 @@
       자리표시(/*DECK_CSS*/·/*DECK_JS*/)에 엔진을 넣는다(-o가 없으면 그 파일을 고친다).
       쪽 내용을 보고 필요한 추가 도구를 붙인다: 디자인 언어 클래스 → languages.css,
       data-mo 등 → 모션 키트, data-loop → 배경 루프, sc- 클래스 → 장면 부품,
-      aside.notes → 발표자 도구, class="qr" → QR 도구. 기획 점검(story-kit)은 늘 넣는다.
+      aside.notes → 발표자 도구, ly- → 자산뱅크 배치, vs- → 비주얼 소재, class="qr" → QR 도구. 기획 점검(story-kit)은 늘 넣는다.
   python deck_build.py upgrade <덱.html> [-o 결과.html]
       이미 만든 덱의 엔진만 이 스킬 버전으로 바꾼다. 쪽 내용·덱 전용 CSS·스크립트는 그대로.
       -o가 없으면 원본은 두고 <이름>-v<버전>.html로 쓴다. 경계 표시가 없는 예전 덱은
@@ -31,14 +31,15 @@ LOOP = ('attr', r'\sdata-loop=')
 PARTS = {
     'css': [('deck', 'deck.css', None), ('languages', 'extras/languages.css', ('class', LANG)),
             ('motion-kit', 'extras/motion-kit.css', MOTION), ('bg-loop', 'extras/bg-loop.css', LOOP),
-            ('scenes', 'extras/scenes.css', ('class', r'\bsc-[a-z]')), ('layouts', 'extras/layouts.css', ('class', r'\bly-[a-z]'))],
+            ('scenes', 'extras/scenes.css', ('class', r'\bsc-[a-z]')), ('layouts', 'extras/layouts.css', ('class', r'\bly-[a-z]')),
+            ('visuals', 'extras/visuals.css', ('class', r'\bvs-[a-z]'))],
     'js': [('deck', 'deck.js', None), ('motion-kit', 'extras/motion-kit.js', MOTION),
            ('bg-loop', 'extras/bg-loop.js', LOOP), ('story-kit', 'extras/story-kit.js', None),
            ('presenter', 'extras/presenter.js', ('attr', r'<aside class="notes"'))],
     'qr': [('qrcode', 'vendor/qrcode.js', ('class', r'(?:^|\s)qr(?:\s|$)'))],
 }
 FP = {'deck.css': ('deck', 'css'), 'languages.css': ('languages', 'css'), 'motion-kit.css': ('motion-kit', 'css'),
-      'bg-loop.css': ('bg-loop', 'css'), 'scenes.css': ('scenes', 'css'), 'layouts.css': ('layouts', 'css'), 'deck.js': ('deck', 'js'),
+      'bg-loop.css': ('bg-loop', 'css'), 'scenes.css': ('scenes', 'css'), 'layouts.css': ('layouts', 'css'), 'visuals.css': ('visuals', 'css'), 'deck.js': ('deck', 'js'),
       'motion-kit.js': ('motion-kit', 'js'), 'bg-loop.js': ('bg-loop', 'js'), 'story-kit.js': ('story-kit', 'js'),
       'presenter.js': ('presenter', 'js'), 'qrcode.js': ('qrcode', 'qr')}
 MARK = re.compile(r'/\*ptp-engine:(css|js|qr) (\S+) ([^*]*)\*/\n(.*?)\n/\*/ptp-engine\*/', re.S)

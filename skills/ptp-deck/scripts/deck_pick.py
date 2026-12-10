@@ -16,7 +16,8 @@
              event(행사·홍보·모집) pitch(기획·제안·협력) visit(현장방문·점검) intro(사업 소개)
   --audience exec(임원·심사위원) public(일반·참여자) expert(기업·전문가) staff(내부) students(교육생)
   --fix      ratio=a4|16:9|4:3|a4p(A4 세로)|9:16  color=<색 이름>  type=calm|std|bold  density=1~4
-             concept=report|magazine|stage|tile(보고형 등, A안만)  lang=lg-edit 등(A안만, lg-journey도 가능)  style=<스타일 이름>(A안만)
+             visual=flat|iso|type…(비주얼 소재, A안만)  concept=report|magazine|stage|tile(보고형 등, A안만)  lang=lg-edit 등(A안만, lg-journey도 가능)  style=<스타일 이름>(A안만)
+  --photos     사용자가 사진을 주었다(비주얼 소재에 실사 사진을 앞에)
   --no-memory  최근 기록(~/.ptp-deck/recent.json)을 읽지도 쓰지도 않는다
 """
 import json, math, pathlib, random, re, sys, time
@@ -25,6 +26,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 THEMES = ROOT / 'assets' / 'styles' / 'themes.json'
 CONCEPTS = json.loads((ROOT / 'assets' / 'concepts.json').read_text(encoding='utf-8'))['concepts']
 L2C = {l: k for k, c in CONCEPTS.items() for l in c['langs']}  # 언어 → 컨셉(여정형은 컨셉 밖)
+VISUALS = json.loads((ROOT / 'assets' / 'visuals.json').read_text(encoding='utf-8'))['visuals']
 LAND_ONLY = set(re.findall(r'<template data-id="([^"]+)"[^>]*data-orient="landscape"', (ROOT / 'assets' / 'layouts' / 'bank.html').read_text(encoding='utf-8')))  # 가로에서만 쓰는 배치
 CURATION = ROOT / 'assets' / 'styles' / 'curation.tsv'
 MEM = pathlib.Path.home() / '.ptp-deck' / 'recent.json'
@@ -256,6 +258,25 @@ def pick_typos(rng, langs, hist, fixed):
     return out
 
 
+def pick_visuals(rng, langs, ty, hist, fixed, photos):
+    """안마다 비주얼 소재(표지·반쪽 그림의 주인공 그림)를 서로 다르게 고른다. 코드 소재와 그림 소재가 섞이게."""
+    out = []
+    for k, L in enumerate(langs):
+        if k == 0 and fixed:
+            fv = next((i for i, v in VISUALS.items() if fixed in (i, v['name'])), None) or sys.exit('없는 비주얼 소재: %s (%s)' % (fixed, ', '.join(VISUALS)))
+            out.append(fv); continue
+        c = L2C.get(L)
+        def w(i):
+            v = VISUALS[i]
+            s = v['fit'].get(c, 1.5) + .8 * v.get('types', {}).get(ty, 0) - (2 if i == 'photo' and not photos else 0)
+            return math.exp(s / 1.1) * penalty(i, hist)
+        img = sum(VISUALS[o]['kind'] == 'image' for o in out)
+        cands = [i for i in VISUALS if i not in out and not (img >= len(langs) - 1 and VISUALS[i]['kind'] == 'image')
+                 and not ({i} | set(out)) >= {'char2d', 'char3d'}]  # 적어도 한 안은 코드 소재(바로 그려 보임), 캐릭터 2D·3D는 함께 두지 않음
+        out.append(draw(rng, cands, w)[0])
+    return out
+
+
 def pick_dens(rng, langs, ty, au, fixed):
     if fixed: return [int(fixed)] * len(langs)
     base = {'event': 1, 'pitch': 1, 'report': 2, 'policy': 2, 'visit': 2, 'edu': 2, 'intro': 2}.get(ty, 2)
@@ -283,7 +304,7 @@ def main(a):
     i = 0
     while i < len(a):
         k = a[i]
-        if k in ('--styles', '--json', '--no-memory'): opt[k] = True; i += 1; continue
+        if k in ('--styles', '--json', '--no-memory', '--photos'): opt[k] = True; i += 1; continue
         if k == '--fix': kk, _, vv = a[i + 1].partition('='); fix[kk.strip()] = vv.strip(); i += 2; continue
         opt[k] = a[i + 1] if i + 1 < len(a) else ''; i += 2
     mat = read_material(opt['--from']) if opt.get('--from') else {'text': '', 'shape': {}, 'type': None, 'audience': None}
@@ -300,15 +321,16 @@ def main(a):
     pals = None if styles else pick_palettes(rng, langs, mat['text'], hist, fix.get('color'))
     typos = None if styles else pick_typos(rng, langs, hist, {'calm': 'calm', 'std': 'std', 'bold': 'bold'}.get(fix.get('type', '')))
     dens = pick_dens(rng, langs, ty, au, fix.get('density')); ratios = pick_ratio(rng, n, ratio_fix)
+    vis = pick_visuals(rng, langs, ty, hist, fix.get('visual'), '--photos' in opt)
     out, used = [], []
     for k in range(n):
         L = langs[k]; nm, bg, _, tech, _ = LANGS[L]; rn, sw, sh = RATIO[ratios[k]]
         ck = L2C.get(L); c = CONCEPTS.get(ck, {'name': '여정형(예전 언어)', 'frames': ['', 'ly-cap', 'ly-side'], 'layouts': ['journey-route', 'chevron', 'side-steps', 'cap-timeline']})
         port = ratios[k] in PORTRAIT
-        v = {'안': 'ABCD'[k], 'concept': ck or 'journey', 'concept_ko': c['name'], 'frames': c['frames'][:4], 'layouts': [x for x in c['layouts'] if not (port and x in LAND_ONLY)][:6], 'lang': L, 'lang_ko': nm, 'bg': {'light': '밝음', 'dark': '어두움', 'gray': '회색 판'}[bg], 'tech': tech,
+        v = {'안': 'ABCD'[k], 'concept': ck or 'journey', 'concept_ko': c['name'], 'frames': c['frames'][:4], 'layouts': [x for x in c['layouts'] if not (port and x in LAND_ONLY)][:6], 'visual': vis[k], 'visual_ko': VISUALS[vis[k]]['name'], 'visual_kind': VISUALS[vis[k]]['kind'], 'lang': L, 'lang_ko': nm, 'bg': {'light': '밝음', 'dark': '어두움', 'gray': '회색 판'}[bg], 'tech': tech,
              'ratio': rn, 'density': dens[k], 'density_ko': DENS[dens[k]], 'orient': 'portrait' if ratios[k] in PORTRAIT else 'landscape'}
         ori = 'data-orient="portrait" ' if ratios[k] in PORTRAIT else ''
-        used += [L, ck or 'journey']
+        used += [L, ck or 'journey', vis[k]]
         if styles:
             slug, mood, t = styles[k]
             tf = {'calm': 'calm', 'bold': 'bold'}.get(fix.get('type', ''))
@@ -332,6 +354,7 @@ def main(a):
     for v in out:
         print('\n%s안 · %s — %s(%s) · %s 바탕 · %s' % (v['안'], v['concept_ko'], v['lang_ko'], v['lang'], v['bg'], v['tech']))
         print('  뼈대: %s · 배치 추천: %s' % (' · '.join(f or '제목 위' for f in v['frames']), ' · '.join(v['layouts'])))
+        print('  비주얼 소재: %s(%s) — %s' % (v['visual_ko'], v['visual'], '코드로 그림: deck_visual.py svg ' + v['visual'] if v['visual_kind'] == 'code' else ('사용자 사진(없으면 Gemini 분위기 사진)' if v['visual'] == 'photo' else 'Gemini(ptp-image)') + ': deck_visual.py prompt ' + v['visual']))
         print('  색: %s · 타이포: %s · 밀도 %d(%s) · %s' % (v['color'], v['typo'], v['density'], v['density_ko'], v['ratio']))
         if 'attrs' in v: print('  section.variant: %s' % v['attrs'])
         if v.get('links'): print('  글꼴 링크: %s' % ' '.join(v['links']))
