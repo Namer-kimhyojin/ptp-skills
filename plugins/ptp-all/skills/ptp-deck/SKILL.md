@@ -64,8 +64,8 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 | 표지·목차 | 내용 5쪽 이하: 간결형 표지(A2), 목차 없음 / 6쪽 이상: 기본형 표지(A1, 섹션 안내 없이) + 목차(Y) | 표지 형태 지정 가능 |
 | 마무리 | 목적에 맞는 마무리 쪽 + 감사 쪽 | 감사 쪽 생략 가능 |
 | 로고 | 재단 CI(`assets/`) — 표지·감사 쪽 | 다른 기관 자료면 쓰지 않음 |
-| 사진·그림 | 쓰지 않는다 | 제공된 파일만, 한 장씩 도판으로 |
-| 배경 그림 | 쓰지 않는다 | 제공·캔바·생성 이미지를 `has-art`로("배경 그림 가져오기·만들기") |
+| 사진·그림 | 쓰지 않는다 | 사진은 제공된 파일만, 한 장씩 도판으로 |
+| 배경 그림·삽화 | 쓰지 않는다 | 표지·감사 쪽 배경(`has-art`)과 내용 쪽 삽화(E2)를 제공·ptp-image·캔바·생성 이미지로("배경 그림·삽화 가져오기·만들기") |
 
 자료가 부족해도 물어보기 전에 가능한 데까지 만든다. 자료에 없는 수치·날짜·기관명·인용은 만들어 넣지 않는다. 판단에 꼭 필요한 정보가 빠졌으면 확인된 내용으로 먼저 구성하고, 빠진 항목은 쪽에 자리표시를 넣지 말고 마지막 답변의 "확인이 필요한 항목"으로 알린다. 내용이 비면 그 쪽을 줄이거나 뺀다.
 
@@ -352,7 +352,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 - 보여 주는 방식은 "레이아웃 설계 6"의 표를 따른다. 두 집단을 비교할 때는 크기·눈금·단위·정렬을 맞춘다.
 - 나란한 카드(2단·3단·2×2) 안의 글 분량을 비슷하게 맞춘다. 한 카드만 길면 짧은 쪽을 보강하지 말고 긴 쪽을 줄이거나 `note`로 뺀다.
 - 문장 속에 숫자가 셋 이상 이어지면 글로 두지 말고 지표 카드(F)·막대(Q)·표로 바꾼다.
-- 사진은 현장·제품·사례를 보여 줄 때만(E), 배경 그림은 분위기 보완용으로만(`has-art`) 쓰고 둘을 섞지 않는다. 글자와 대비가 충분한지 본다.
+- 사진은 현장·제품·사례를 보여 줄 때만(E), 배경 그림은 분위기 보완용으로만(`has-art`), 생성 삽화는 추상적인 개념을 그림 하나로 보여 줄 때만(E2) 쓰고 한 쪽에 섞지 않는다. 글자와 대비가 충분한지 본다.
 - 섹션 번호(01~04)는 표지 하단 `cover-route`의 순서와 같게 하고, 머리글 왼쪽에 쪽마다 반복한다.
 - 문장은 개조식 명사형으로 끝낸다("~ 강화", "~ 적용 중", "~ 계획"). 마침표를 찍지 않는다. 이모지·감탄 표현을 쓰지 않는다.
 - 숫자는 단위를 붙여 구체적으로 쓴다(261명, 66시간, 10.21.–11.4.). 날짜는 `2026. 11. 04.`, 기간은 `2024–2028년`.
@@ -419,6 +419,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 | 정점의 숫자 하나·말 하나, 두 값의 크기 차이 | 무대 쪽(`stage`) |
 | 여러 조건의 정확한 대조 | 표 |
 | 현장·사례 | E 사진 |
+| 사진이 없는 개념·장면(정책 취지, 서비스 모습) | E2 생성 삽화 |
 | 연혁·주요 이력 | N 일정표(6행 이하), L 연도별 카드(3개 이하) |
 | 언론 보도·외부 평가 | Z 언론 보도 |
 
@@ -564,6 +565,15 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 <div class="tour"><figure><img src="data:image/jpeg;base64,…" alt="설명"><figcaption>사진 설명</figcaption></figure><div class="tour-list"><article><span>01</span><div><h3>제목</h3><p>줄1<br>줄2</p></div></article>…(3개)</div></div>
 <div class="learning"><b>확인 → 기록 → 반영</b><p>한 줄 설명</p></div>
 ```
+
+**E2. 생성 삽화 + 설명** — 사진이 없는 개념(정책 취지, 서비스가 쓰이는 모습, 바뀐 뒤의 모습)을 그림 하나로 보여 줄 때. 삽화는 "배경 그림·삽화 가져오기·만들기"의 도구로 만든 글자 없는 평면 일러스트다. 덱당 2~3쪽까지, 이어 붙이지 않는다. 수치·절차·비교처럼 정확해야 하는 내용은 삽화로 만들지 않고 해당 유형(F·I·V 등)을 쓴다. 현장 사진처럼 보이는 그림은 쓰지 않는다(현장은 E, 사용자 사진만). 설명 줄 아래 `gen-mark`로 생성 그림임을 작게 밝힌다.
+
+```html
+<div class="tour"><figure class="illus"><img src="data:image/png;base64,…" alt="그림이 보여 주는 장면"><figcaption>그림 설명 한 줄 <span class="gen-mark">생성 이미지</span></figcaption></figure><div class="tour-list"><article><span>01</span><div><h3>제목</h3><p>줄1<br>줄2</p></div></article>…(3개)</div></div>
+```
+
+- 그림이 주인공이고 해석이 2~4줄이면 `<div class="split even"><figure class="illus">…</figure><div class="side">…</div></div>`로 쓴다.
+- 삽화는 잘리지 않게 칸 안에 맞춰 넣는다(`object-fit:contain`). 4:3으로 만든다.
 
 **F. 핵심 지표 + 표** — 지표 3장(목표·확정·예상) 후 표, 아래 주석
 
@@ -1063,7 +1073,7 @@ def logo(name): return 'data:image/png;base64,'+base64.b64encode((SKILL_DIR/'ass
 
 ## 이미지 내장
 
-사용자가 준 사진·배경 이미지만 쓴다. 파일 하나로 배포되도록 `data:` URI로 내장한다(큰 이미지는 장변 1600px, JPEG 품질 85 정도로 줄인다).
+사진(현장·제품·인물)은 사용자가 준 것만 쓴다. 배경 그림(`has-art`)과 내용 쪽 삽화(E2)는 사용자가 준 것이나 아래 "배경 그림·삽화 가져오기·만들기"의 도구로 만든 것을 쓴다. 파일 하나로 배포되도록 `data:` URI로 내장한다(큰 이미지는 장변 1600px, JPEG 품질 85 정도로 줄인다).
 
 ```python
 import base64
@@ -1073,32 +1083,46 @@ src='data:image/jpeg;base64,'+b64   # <img src="..."> 또는 style="--art:url(..
 
 배경 그림은 `<section class="sheet has-art" style="--art:url(data:image/png;base64,…)">`. 흰 바탕, 오른쪽 가운데~위쪽에만 그림이 있는 이미지가 맞다(오른쪽 아래는 표지 로고 자리). 글자가 올라가는 카드는 이미 반투명 흰 면이다.
 
-### 배경 그림 가져오기·만들기 (선택)
+### 배경 그림·삽화 가져오기·만들기 (선택)
 
-표지(A1·A2)와 감사 쪽의 `has-art` 배경 그림을 실행 환경에 있는 도구로 가져오거나 만든다. 내용 쪽에는 넣지 않는다(글·표 가독성). 사용자가 배경 그림을 원하거나, ① 규격 질문 때 "표지 배경 그림을 넣을까요? (캔바 디자인 이름이 있으면 알려 주세요)"를 한 줄 덧붙여 물어 "넣는다"는 답을 받았을 때만 쓴다. 답이 없거나 무인 실행이면 넣지 않는다(밋밋하면 "표지 장면").
+두 자리에 그림을 실행 환경에 있는 도구로 가져오거나 만든다.
+- **배경 그림**: 표지(A1·A2)와 감사 쪽의 `has-art`. 내용 쪽 배경에는 넣지 않는다(글·표 가독성).
+- **내용 쪽 삽화**: E2 유형의 `figure.illus` 한 칸. 덱당 2~3장까지. 어느 쪽에 넣을지는 쪽 구성표에 "E2 삽화: {장면}"으로 적어 ② 승인 때 함께 고르게 한다.
+
+사용자가 그림을 원하거나, ① 규격 질문 때 "표지 배경·내용 삽화를 넣을까요? (보기: 표지만 / 표지+삽화 2~3장 / 넣지 않음, 캔바 디자인 이름이 있으면 알려 주세요)"를 한 줄 덧붙여 물어 "넣는다"는 답을 받았을 때만 쓴다. 답이 없거나 무인 실행이면 넣지 않는다(밋밋하면 "표지 장면").
 
 **도구 고르기** — 사용자가 도구를 지정하면 그것을, 아니면 위에서부터 쓸 수 있는 첫 도구를 쓴다.
 
 | 순서 | 도구 | 있는지 확인 | 하는 일 |
 |---|---|---|---|
 | 1 | 사용자가 준 이미지 | 첨부·경로 | 그대로 쓴다 |
-| 2 | 모델 자체 이미지 생성 | 지금 쓰는 모델·앱에 이미지 생성 기능(이미지 생성 도구)이 있으면 | 아래 프롬프트로 생성 |
-| 3 | Gemini CLI 또는 ChatGPT(Codex) CLI | `gemini --version`이 되고 이미지 생성 확장(예: nanobanana)이 설치돼 있거나, `codex --version`이 되면 | `gemini -p "<프롬프트> … 작업폴더/bg.png로 저장"`처럼 비대화형으로 생성. Codex: `codex --version`이 되면 작업 폴더에서 `codex exec --skip-git-repo-check --sandbox workspace-write "이미지 생성 기능으로 <프롬프트>, bg.png로 저장. 생성 기능이 없으면 만들지 말고 '이미지 생성 불가'라고만 답해"` |
-| 4 | 캔바 연결(`canva` 이름이 붙은 도구) | 도구 목록 | 사용자가 말한 디자인 검색 → 첫 쪽 PNG 내보내기. 디자인이 없고 사용자가 원하면 캔바 AI 이미지 생성 |
-| 5 | Claude(이미지 생성 도구 없음) | 항상 | 프로그래밍 언어(Python·JS 등)로 필요한 그림을 SVG로 직접 그린다(선·도형으로 주제의 상징 하나). 이것도 어울리지 않으면 "표지 장면"을 쓴다 |
+| 2 | ptp-image 스킬 | 스킬 목록에 `ptp-image`가 있고 내장 브라우저 도구(`Claude_Browser`)가 있으면 | 아래 "ptp-image로 만들기"대로 넘긴다 |
+| 3 | 모델 자체 이미지 생성 | 지금 쓰는 모델·앱에 이미지 생성 기능(이미지 생성 도구)이 있으면 | 아래 프롬프트로 생성 |
+| 4 | Gemini CLI 또는 ChatGPT(Codex) CLI | `gemini --version`이 되고 이미지 생성 확장(예: nanobanana)이 설치돼 있거나, `codex --version`이 되면 | `gemini -p "<프롬프트> … 작업폴더/bg.png로 저장"`처럼 비대화형으로 생성. Codex: `codex --version`이 되면 작업 폴더에서 `codex exec --skip-git-repo-check --sandbox workspace-write "이미지 생성 기능으로 <프롬프트>, bg.png로 저장. 생성 기능이 없으면 만들지 말고 '이미지 생성 불가'라고만 답해"` |
+| 5 | 캔바 연결(`canva` 이름이 붙은 도구) | 도구 목록 | 사용자가 말한 디자인 검색 → 첫 쪽 PNG 내보내기. 디자인이 없고 사용자가 원하면 캔바 AI 이미지 생성 |
+| 6 | Claude(이미지 생성 도구 없음) | 항상 | 프로그래밍 언어(Python·JS 등)로 필요한 그림을 SVG로 직접 그린다(선·도형으로 주제의 상징 하나). 이것도 어울리지 않으면 배경은 "표지 장면"을 쓰고, 삽화는 넣지 않고 그 쪽을 다른 유형(B·C·X)으로 바꾼다 |
 
-- **캔바 AI 생성의 한계:** 캔바 연결로 만든 그림은 작은 미리보기(약 200px)만 바로 받을 수 있다. 원본을 받으려고 그림을 새 디자인에 넣어 내보내면 캔바가 그림을 다시 그려(예: 쪽 전체를 덮는 무늬) 원래 그림과 달라질 수 있다. 그래서 캔바 AI 그림은 사용자가 캔바에서 그 그림을 직접 내려받아 파일로 넘겨주게 하거나, 받은 그림을 원래 그림과 비교해 다르면(배치·여백 규칙 위반 포함) 쓰지 않고 다음 순서(5, SVG)로 넘어간다. 미리보기 크기 그림은 표지 배경에 쓰지 않는다(흐리게 보인다).
+- **캔바 AI 생성의 한계:** 캔바 연결로 만든 그림은 작은 미리보기(약 200px)만 바로 받을 수 있다. 원본을 받으려고 그림을 새 디자인에 넣어 내보내면 캔바가 그림을 다시 그려(예: 쪽 전체를 덮는 무늬) 원래 그림과 달라질 수 있다. 그래서 캔바 AI 그림은 사용자가 캔바에서 그 그림을 직접 내려받아 파일로 넘겨주게 하거나, 받은 그림을 원래 그림과 비교해 다르면(배치·여백 규칙 위반 포함) 쓰지 않고 다음 순서(6, SVG)로 넘어간다. 미리보기 크기 그림은 표지 배경에 쓰지 않는다(흐리게 보인다).
 - 확인 명령이 실패하거나 도구가 없으면 조용히 다음 순서로 넘어가고, 최종 답변에 어떤 도구로 만들었는지 적는다. 도구 설치·로그인·API 키 입력은 하지 않는다(필요하면 사용자에게 안내만).
 
-**생성 프롬프트(2·3·캔바 AI 공통)** — "{주제의 상징 하나}, 흰 바탕, 오른쪽 가운데~위쪽 1/3에만 그림, 왼쪽과 오른쪽 아래 모서리(로고·발표자 자리)는 비움, 글자·숫자·로고 없음, {덱 주색 이름}과 연한 같은 계열 색, 평면 일러스트, {가로:세로 비율}". 실존 기관 로고·인물·상표·특정 작가 화풍을 넣지 않는다. 사진처럼 보이는 가짜 현장 사진은 만들지 않는다(현장 사진은 사용자가 준 것만).
+**생성 프롬프트(2~5 공통)**
+- 배경 그림: "{주제의 상징 하나}, 흰 바탕, 오른쪽 가운데~위쪽 1/3에만 그림, 왼쪽과 오른쪽 아래 모서리(로고·발표자 자리)는 비움, 글자·숫자·로고 없음, {덱 주색 이름}과 연한 같은 계열 색, 평면 일러스트, {가로:세로 비율}".
+- 내용 쪽 삽화: "{그 쪽 결론 문장을 보여 주는 장면 하나 — 사물이 하는 행동}, 흰 바탕 또는 아주 연한 {덱 주색 이름} 바탕, 주인공 하나와 보조 셋 이하를 가운데에 두고 사방에 여유, 글자·숫자·로고 없음, {덱 주색 이름}과 연한 같은 계열 색, 평면 일러스트, 4:3 가로". 한 덱의 삽화는 같은 화풍·색 문장을 그대로 반복해 쓴다(시리즈로 보이게).
+- 실존 기관 로고·인물·상표·특정 작가 화풍을 넣지 않는다. 사진처럼 보이는 가짜 현장 사진은 만들지 않는다(현장 사진은 사용자가 준 것만). 자료의 내부 정보(업체명·금액·개인정보)는 프롬프트에 넣지 않고 일반적인 말로 바꾼다(외부 서비스로 전송된다).
+
+**ptp-image로 만들기 (순서 2)**
+1. ptp-image 스킬을 불러 위 프롬프트를 **완성된 문장 그대로** 넘긴다. "ptp-deck이 넘긴 프롬프트이니 바꾸지 말 것, 유형: 표지 배경(또는 본문 삽화), 비율, 저장 폴더: 작업 폴더, 파일명: `bg.png`·`illus-p5.png`(쪽 번호)"를 함께 적는다.
+2. 로그인 확인·다운로드 동의·검수·재생성은 ptp-image 절차를 따른다. 여러 장이면 장마다 따로 묻지 않도록 다운로드 동의를 처음에 한 번에 받는다("표지 1장, 삽화 3장을 Gemini에서 내려받아도 될까요?").
+3. 받은 파일은 ptp-image의 `fit_image.py`로 비율을 맞춘다. 배경은 `--ratio {자료 비율} --keep right --width 1754`(16:9면 1920), 삽화는 `--ratio 4:3 --width 1200`.
+4. 로그인 안 됨·한도 초과면 알리고 다음 순서 도구로 넘어갈지 묻는다(말없이 바꾸지 않는다). 무인 실행이면 묻지 않고 다음 순서로 넘어간다.
 
 **받아서 넣기**
-1. 크기는 자료 비율에 맞춘다(A4 가로 약 1754×1240px, 16:9 1920×1080px, 4:3 1600×1200px). 비율이 다르면 `center/cover`로 잘린다고 알린다.
+1. 크기: 배경은 자료 비율에 맞춘다(A4 가로 약 1754×1240px, 16:9 1920×1080px, 4:3 1600×1200px). 비율이 다르면 `center/cover`로 잘린다고 알린다. 삽화는 4:3 1200×900px 안팎(칸 안에 맞춰 들어가 잘리지 않는다).
 2. 캔바처럼 외부에서 **파일을 내려받을 때는 미리** 파일명·출처(디자인 제목)·대략 크기를 알리고 동의를 받는다.
-3. 파일을 작업 폴더에 두고 "사진·그림"의 base64 방법으로 `--art:url(data:image/png;base64,…)`에 넣는다. 2MB를 넘으면 JPG 품질 80으로 줄인다(단일 HTML 용량). SVG면 `data:image/svg+xml;base64,…`.
+3. 파일을 작업 폴더에 두고 위 base64 방법으로 배경은 `--art:url(data:image/png;base64,…)`에, 삽화는 `figure.illus`의 `<img src>`에 넣는다. 2MB를 넘으면 JPG 품질 80으로 줄인다(단일 HTML 용량). SVG면 `data:image/svg+xml;base64,…`.
 4. 생성한 그림은 넣기 전에 사용자에게 보여 준다(시안 파일 표지에 넣어 함께 보여 줘도 된다).
 
-**확인** — 넣은 뒤 표지 글자와 대비, 그리고 그림이 로고·발표자 정보와 겹치지 않는지 화면 이미지로 본다. 겹치면 그림 위치를 바꿔 다시 만든다. 대비가 낮으면 투명도를 낮추지 말고 다시 만들거나 빼자고 제안한다. 배경 그림을 쓰면 "표지 장면"(`data-scene`)과 배경 효과는 끈다(배경은 한 종류). 최종 답변의 "기본값으로 정한 항목"에 그림의 출처(사용자 제공·캔바 디자인 제목·생성 도구 이름)를 적는다.
+**확인** — 넣은 뒤 표지 글자와 대비, 그리고 그림이 로고·발표자 정보와 겹치지 않는지 화면 이미지로 본다. 삽화는 그림 속에 글자·숫자가 생기지 않았는지, 같은 덱의 다른 삽화와 화풍·색이 맞는지, 쪽의 결론 문장과 장면이 맞는지 본다. 어긋나면 그 장만 다시 만든다(장당 한 번까지, 그 뒤는 빼고 다른 유형). 겹치면 그림 위치를 바꿔 다시 만든다. 대비가 낮으면 투명도를 낮추지 말고 다시 만들거나 빼자고 제안한다. 배경 그림을 쓰면 "표지 장면"(`data-scene`)과 배경 효과는 끈다(배경은 한 종류). 최종 답변의 "기본값으로 정한 항목"에 그림의 출처(사용자 제공·캔바 디자인 제목·생성 도구 이름, ptp-image면 서비스 이름)를 적는다.
 
 ## 편집 모드와 발표
 
@@ -1255,6 +1279,7 @@ tr.tint{background:#fff7f4}tr.total{background:#eaf2fa;font-weight:700}.row-note
 .callout{display:flex;justify-content:space-between;gap:15px;padding:18px 0 22px;margin-bottom:20px;border-bottom:1px solid var(--line)}.callout b{color:var(--blue);font-size:max(9pt,calc(17pt*var(--k,1)))}.callout span{align-self:center;font-size:max(9pt,calc(13pt*var(--k,1)))}
 .tour{display:grid;grid-template-columns:1.1fr 1fr;gap:28px}.tour figure{margin:0}.tour img{display:block;width:100%;height:305px;object-fit:cover}.tour figcaption{margin-top:10px;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--muted)}
 .tour-list{background:rgba(255,255,255,.8)}.tour-list article{display:flex;gap:15px;padding-bottom:18px}.tour-list article:last-child{padding-bottom:0}.tour-list>article>span{font-size:max(9pt,calc(20pt*var(--k,1)));font-weight:800;color:var(--blue)}.tour-list h3{font-size:max(9pt,calc(18pt*var(--k,1)));margin-bottom:4px}.tour-list p{font-size:max(9pt,calc(14.5pt*var(--k,1)))}
+main figure.illus{margin:0;min-width:0}main figure.illus img{display:block;width:100%;height:auto;max-height:305px;object-fit:contain;object-position:left center}.gen-mark{margin-left:6px;padding:1px 6px;border:1px solid var(--line-card,#d9e2ec);border-radius:3px;font-size:9pt;color:var(--muted);white-space:nowrap}
 .board{padding:23px;border:2px solid var(--line);border-radius:7px;background:rgba(255,255,255,.87)}.board.solid{border-color:var(--blue)}.board.dashed{border:2px dashed var(--slate)}
 .experiment-top{display:flex;justify-content:space-between;gap:20px;margin-bottom:14px;align-items:flex-start}.experiment-top h3{margin:0;font-size:max(9pt,calc(19pt*var(--k,1)))}
 .experiment-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.experiment-grid>div{border-left:3px solid var(--blue);padding-left:15px}.experiment-grid b{display:block;margin-bottom:7px;font-size:max(9pt,calc(15pt*var(--k,1)));color:var(--blue)}.experiment-grid p{font-size:max(9pt,calc(14pt*var(--k,1)));line-height:1.5}
