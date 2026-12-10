@@ -34,6 +34,7 @@
 - scripts/deck_style.py: 스타일 찾기·입히기·변환 도구(Python 표준 기능만 사용)
 - scripts/deck_pick.py: 자료를 읽어 시안 조합(언어·색·타이포·밀도·비율, A4 세로·9:16 세로 포함)을 뽑는 도구
 - scripts/deck_layout.py: 레이아웃 자산뱅크(assets/layouts/bank.html, 뼈대 7가지 × 배치 33가지) 도구. 후보 고르기·내용 채우기·모음 화면(examples/layout-bank.html)
+- scripts/deck_pptx.py: 완성 HTML → 파워포인트(.pptx). 글은 고칠 수 있는 텍스트 상자, 사진·차트·도식은 그림, 카드·선은 슬라이드 배경, 대본은 노트, 쪽 전환은 PPT 전환. 표준 OOXML로 직접 써서 추가 설치 없음(playwright만)
 - assets/visuals.json · scripts/deck_visual.py: 비주얼 소재 10종(코드로 그리는 타이포·도형·선·색면·데이터 그래픽, Gemini·사진으로 넣는 실사·평면·등각·무광 입체·캐릭터 2D/3D). 고르기·그리기·프롬프트·넣기·미리보기(examples/visuals.html)
 - assets/concepts.json: 컨셉 4종(보고형·잡지형·무대형·타일형) = 디자인 언어 + 즐겨 쓰는 뼈대·배치. deck_pick.py·deck_layout.py가 읽는다. 미리보기 examples/concepts.html(`deck_layout.py concepts`)
 - scripts/deck_effects.py: 고른 시안의 실제 쪽으로 쪽 전환(T1~T6)·등장 연출(E1~E4)·배경 효과(B0~B11)를 나란히 보여 주는 효과 미리보기 도구
