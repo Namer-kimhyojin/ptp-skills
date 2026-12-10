@@ -1,0 +1,31 @@
+/* ===== 비주얼 소재 vs-* (references/visuals.md · scripts/deck_visual.py) =====
+   코드로 그리는 소재(타이포·도형·선·색면·데이터 그래픽)의 색과 자리. 그림은 deck_visual.py svg가 만든다.
+   놓는 곳: 반쪽 그림 <figure class="ly-visual">안, 표지·간지·정점 쪽의 <div class="vs-art">(오른쪽 위 자리).
+   색은 덱 색(--blue·--accent·--sky·--line-card)을 따라가므로 시안 색을 바꾸면 그림도 바뀐다. */
+.vs{position:relative;display:block;width:100%;height:100%;overflow:hidden}
+.vs>svg{display:block;width:100%;height:100%}
+.vs-geo,.vs-plane,.vs-data{background:var(--sky)}
+.vs .k1{fill:var(--blue)}.vs .k2{fill:var(--accent)}.vs .k3{fill:var(--sky)}.vs .k4{fill:color-mix(in srgb,var(--blue) 45%,#fff)}.vs .k5{fill:color-mix(in srgb,var(--blue) 70%,#000)}.vs .k0{fill:#fff}
+.vs .s1,.vs .s2,.vs .s3{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}.vs .s1{stroke:var(--blue)}.vs .s2{stroke:var(--accent)}.vs .s3{stroke:var(--line-card)}
+.vs .w2{stroke-width:4}.vs .w3{stroke-width:7}.vs .dash{stroke-dasharray:6 7}
+/* 타이포: 숫자·낱말 하나가 그림. 채운 글자 뒤로 포인트 색 윤곽이 비껴 선다 */
+.vs-type{container-type:size;display:grid;place-items:center;background:var(--sky)}
+.vs-type>b{position:relative;font-family:var(--font-head);font-weight:900;font-size:min(46cqh,30cqw);line-height:.9;letter-spacing:-.04em;color:var(--blue);white-space:nowrap}
+.vs-type>b::after{content:attr(data-t);position:absolute;left:.06em;top:.06em;z-index:-1;color:transparent;-webkit-text-stroke:max(1.5px,.012em) var(--accent)}
+.vs-type>b>small{font-size:.4em;letter-spacing:0;margin-left:.04em}
+.vs>span{position:absolute;z-index:1;left:8%;right:8%;bottom:7%;font-size:max(9pt,calc(12pt*var(--k,1)));font-weight:700;color:var(--blue);border-top:2px solid var(--blue);padding-top:2.5mm}
+/* 표지·간지·정점 쪽 자리: 오른쪽 위 3분의 1(왼쪽 제목, 오른쪽 아래 로고·발표자 자리는 비운다) */
+.sheet>.vs-art{position:absolute;top:9%;right:4%;width:38%;height:60%;z-index:-1;pointer-events:none}
+.sheet>.vs-art>.vs{background:none}
+.sheet>.vs-art :is(.vs-geo,.vs-data)>svg>rect:first-child{fill:none}
+.sheet>.vs-art>.vs-type>b{font-size:min(70cqh,42cqw)}
+.sheet:has(>.vs-art){isolation:isolate}  /* 그림은 쪽 바탕 위·내용 아래(다른 자식의 자리 잡기는 건드리지 않는다) */
+.sheet.cover:not(.lg-cine):has(>.vs-art){background:#fff}
+/* 생성한 그림·사진 표시(현장 사진으로 오해하지 않게) */
+.vs-cap{position:absolute;right:4mm;bottom:3mm;z-index:2;font-size:max(9pt,calc(9pt*var(--k,1)));color:#fff;background:#0008;padding:.6mm 2mm;border-radius:3px}
+.sheet>.vs-cap{top:3mm;bottom:auto}  /* 표지·정점 쪽: 오른쪽 아래는 로고·발표자 자리 */
+/* 디자인 언어 겉옷 */
+.lg-cine .vs .k3,.lg-cine .vs-type{fill:#ffffff14;background:#ffffff0d}.lg-cine .vs .s3{stroke:#ffffff40}.lg-cine .vs .k0{fill:#0d1b2a}
+.lg-cine .vs-type>b,.lg-cine .vs>span{color:#fff;border-top-color:#fff}
+.lg-bento .ly-visual:has(>.vs),.lg-dash .ly-visual:has(>.vs){background:#fff}
+@media print{.vs,.vs *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
