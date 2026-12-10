@@ -1,0 +1,40 @@
+// ptp-deck: scripts/deck_qa.py(품질 검수)가 일부러 넣은 문제를 찾고, 멀쩡한 쪽은 문제 삼지 않는지 확인한다.
+// 브라우저 자동화(python playwright)가 없는 환경에서는 건너뛴다.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const SK = 'skills/ptp-deck';
+const env = { ...process.env, PYTHONIOENCODING: 'utf-8' };
+const PY = ['python3', 'python'].find((p) => spawnSync(p, ['-c', 'import playwright'], { env }).status === 0);
+const dir = mkdtempSync(join(tmpdir(), 'deck-qa-'));
+
+const page = (n, h2, main, cls = '') => `<div class="sheet-wrap"><section class="sheet ${cls}"><header class="page-head"><span class="sec">01</span></header><h2>${h2}</h2><main>${main}</main><footer><span>기관 · 자료</span><span>0${n} / 04</span></footer></section></div>`;
+const PAGES = [
+  page(1, '지원 기업 매출이 1년 만에 두 배로 증가', '<div class="two-cols"><div class="card"><h3>매출</h3><p>기업당 평균 4.2억 원</p></div><div class="card"><h3>고용</h3><p>기업당 평균 3.1명 증가</p></div></div>'),
+  page(2, '성과', '<p style="color:#c8d0da">바탕과 거의 같은 색의 글자</p><p style="font-size:8px">아주 작은 글자</p><p style="width:12.5em;font-size:20px;letter-spacing:0;font-family:monospace">가나다라마바사아자차카타 파</p>'),
+  page(3, '혁신적인 시너지 극대화를 통한 지역 경쟁력의 획기적 도약!', '<ul><li>참여 기업이 늘었습니다.</li><li>🚀 성장 가속</li></ul>'),
+  page(4, '넘치는 쪽', '<div style="height:900mm">긴 내용</div>'),
+];
+
+test('deck_qa: 넘침·작은 글자·낮은 대비·한 글자 줄·상투어·개조식·주제어 제목을 찾는다', { skip: PY ? false : 'python playwright 없음' }, () => {
+  const p = join(dir, 'qa.html');
+  writeFileSync(p, `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>t</title><style>/*DECK_CSS*/</style></head><body><div id="deck" data-density="2">${PAGES.join('')}</div><script>/*DECK_JS*/</script></body></html>`);
+  assert.equal(spawnSync(PY, [join(SK, 'scripts', 'deck_build.py'), 'build', p], { env }).status, 0);
+  const r = spawnSync(PY, [join(SK, 'scripts', 'deck_qa.py'), p, '--json', '--out', join(dir, 'out')], { encoding: 'utf8', env, timeout: 180000 });
+  assert.equal(r.status, 1, '고칠 것이 있으면 끝 상태 1: ' + r.stderr);
+  const res = JSON.parse(r.stdout);
+  const has = (lv, page, kind, re) => res[lv].some((x) => x.page === page && x.kind === kind && (!re || re.test(x.msg)));
+  assert.ok(has('must', 4, '넘침'), '4쪽 넘침');
+  assert.ok(has('must', 2, '글자 크기'), '2쪽 작은 글자');
+  assert.ok(has('must', 2, '대비'), '2쪽 낮은 대비');
+  assert.ok(has('look', 2, '제목', /주제어/), '2쪽 주제어 제목');
+  assert.ok(has('look', 2, '줄바꿈', /한 글자/), '2쪽 한 글자 줄');
+  assert.ok(has('look', 3, '문장', /개조식/) && has('look', 3, '문장', /이모지/) && has('look', 3, '문장', /느낌표/), '3쪽 문장 규칙');
+  assert.ok(res.look.some((x) => x.kind === '상투어' && /시너지/.test(x.msg)), '상투어');
+  assert.ok(!res.must.some((x) => x.page === 1) && !res.look.some((x) => x.page === 1 && x.kind !== '채움'), '멀쩡한 1쪽은 문제 없음: ' + JSON.stringify(res.must.concat(res.look).filter((x) => x.page === 1)));
+  assert.deepEqual(res.story.map((x) => x.page), [1, 2, 3, 4], '스토리라인은 모든 쪽');
+});
