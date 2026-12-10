@@ -27,7 +27,7 @@
     },
     {
       "name": "ptp-image",
-      "description": "맞춤 이미지 생성: 쓸 곳과 전할 내용을 말하면 의도를 분석해 프롬프트를 만들고 Gemini·ChatGPT 웹에서 이미지를 생성",
+      "description": "맞춤 이미지 생성: 쓸 곳과 전할 내용을 말하면 프롬프트를 만들어 Gemini·ChatGPT 웹에서 생성하고, 넣은 문구 대조와 비율 맞춤까지 해 저장",
       "source": "./plugins/ptp-image"
     },
     {
