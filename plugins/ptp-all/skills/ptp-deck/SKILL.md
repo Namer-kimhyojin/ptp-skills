@@ -74,8 +74,8 @@ description: "자료(문서·수치·메모)로 포항테크노파크 발표자�
 3. **흐름과 쪽 구성표.** (모션·대본을 쓰면 "대본과 연출"대로 할 말부터 쓴다.) "발표 유형별 흐름"에서 흐름을 고르고, 섹션 3~4개(01~04)로 묶는다. 표지 형태·목차 여부를 정하고, 쪽마다 "결론 문장(h2) + 쪽 유형 + 밀도 단계"를 먼저 쓴 뒤, 제목만 이어 읽어도 발표가 되는지 확인한다. 쪽당 주장은 하나. 같은 표에 쪽마다 이야기 역할(`data-beat`: open·frame·turn·build·proof·peak·act·close), 색 역할, 모티프, 연출(동사 하나), 전환, 스크립트 요점을 적는다(`references/planning.md` 3 기획 설계표). `open` 하나로 열고 `close` 하나로 닫고, `peak`는 1~2쪽, 같은 구성은 두 쪽 연속까지.
 4. **디자인 시안.** 지정하지 않은 항목이 있으면 "디자인 시안"대로 **디자인 언어가 서로 다른** 3~4안(안마다 대표 쪽 3장)을 담은 시안 파일을 만들어 보여 주고, 사용자가 고르면 그 언어와 값으로 확정한다. 시안을 건너뛰는 경우는 "시작 전 확인 질문"을 본다. 확정 뒤 **섹션마다 대표 쪽 한 장**(정점·무대 쪽이 있으면 그 쪽)을 먼저 완성해 기준을 세우고 나머지 쪽을 같은 기준으로 만든다(`references/planning.md` 11).
 5. **HTML 작성.** 아래 "파일 구성"의 틀에 쪽을 채운다. 파일은 작업 폴더에 내용을 나타내는 영문 파일명(예 `site-visit-2026.html`)으로 저장한다. 긴 파일이므로 틀(head, 툴바, CSS, JS)을 먼저 쓰고 쪽을 나눠 추가해도 된다. 컨셉 카드를 `<head>`의 `<script type="application/json" id="deck-concept">`에, 쪽 역할을 `section.sheet`의 `data-beat`에, 모티프 개체에 `data-motif`를 넣는다. 발표형(말로 진행하는) 덱은 쪽마다 발표 스크립트를 `<aside class="notes">`로 함께 쓴다(`references/presenter.md`: 붙잡는 첫 문단 · 내용 · 다음 쪽으로 건너가는 끝 문장, 공식 행사의 교양 있는 구어체, 이름표 없이). 배포·보고서형처럼 읽는 자료이거나 사용자가 원하지 않으면 스크립트를 넣지 않는다.
-6. **넘침 검사.** "검수"의 스크립트를 실행해 넘친 쪽을 고친다. 넘침이 없을 때까지 반복한다. 겹침(`overlap`)과, 스토리 키트를 썼으면 `?plan` 점검(`deckPlan()`)도 `[]`가 되게 한다.
-7. **눈으로 확인과 원자료 대조.** 쪽별 화면 이미지를 실제 발표 순서로 보며 정렬·겹침·빈 쪽을 확인하고, 연출·그래픽·움직임 세 가지 미적 점검(`references/planning.md` 11)을 하고, 표시한 수치·날짜·명칭을 원자료와 다시 대조한다(검수 체크리스트).
+6. **품질 검수.** `python scripts/deck_qa.py <덱.html>`을 실행해 "고칠 것"(넘침·겹침·제목의 한 글자 줄·작은 글자·낮은 대비·작은 그림)이 0건이 될 때까지 고친다. "볼 것"(채움·정렬·문장·상투어·차트·`?plan` 점검)은 하나씩 보고 고치거나 의도한 것이면 둔다. 맨 위 "제목만 이어 읽기"로 흐름을 다시 확인한다(`references/review.md` 1).
+7. **시각 비평과 원자료 대조.** 검수가 만든 `qa-sheet.png`(전체 한 장)와 `check-NN.png`(쪽별)를 발표 순서로 보며 다섯 항목(첫인상·위계·여백과 정렬·일관성·근거의 질)을 1~5점으로 매긴다(`references/review.md` 2). 검토를 따로 맡길 수 있으면 만든 사람이 아닌 검토자에게 그림과 기준표만 주고 채점하게 한다. 평균 4점 미만이거나 2점 이하 항목이 있는 쪽, 그리고 가장 낮은 세 쪽은 쪽 유형부터 다시 고르고 6~7을 한 번 더 한다(두 번까지). 연출·그래픽·움직임 미적 점검(`references/planning.md` 11)을 하고, 표시한 수치·날짜·명칭을 원자료와 다시 대조한다(검수 체크리스트).
 8. **전달.** 완성한 `.html` 파일을 사용자에게 전달한다. 파일 전달 도구가 있으면 그것으로 보내고, 없으면 저장 경로를 알려 준다. 사용자가 PDF를 요청하거나 실행 환경에서 만들 수 있으면 PDF도 같이 만들고, 여러 형식이면 서로 같은 최종 내용인지 대조한다. 답변은 다음 순서로 짧게 쓴다.
    - 컨셉 한 줄(컨셉 카드의 `concept`)
    - 무엇을 어떤 유형·흐름으로 몇 쪽(예상 발표 시간)으로 만들었는지 한두 문장
@@ -255,9 +255,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});addEventListener
 수치 쪽에 Chart.js 차트를 쓰면 시안 파일에도 "차트"의 불러오기 태그와, JS 중 `/* ===== 차트(Chart.js, 선택)` 주석부터 `cjsInit` 실행 줄까지를 함께 넣는다.
 
 **검사와 보여 주기**
-- "검수"의 넘침 검사를 시안 파일에도 돌린다(`overflow`가 `[]`). 브라우저 자동화가 되면 시안 파일 전체를 한 장 화면 이미지로 찍어 직접 확인한다.
+- "검수"의 `deck_qa.py`를 시안 파일에도 돌린다("고칠 것" 0건). 브라우저 자동화가 되면 시안 파일 전체를 한 장 화면 이미지로 찍어 직접 확인한다.
 - 시안 파일을 전달한다(파일 전달 도구가 있으면 HTML과 화면 이미지를 함께 보내고, 없으면 경로). 안내는 짧게: 컨셉 한 줄, 세 안의 차이 한 줄씩, 추정한 기본 정보(발표 유형·청중, 예상 쪽수와 발표 시간, 발표자·일자, 공개 범위).
-- 질문 도구로 고르게 한다. 질문 1 "어느 시안으로 만들까요?" — 보기 `A안 · 언어 이름`·`B안 …`·`C안 …`(D안까지, 설명에 비율·색·타이포그래피·밀도·대표 기술), 직접 입력으로 "A안 짜임에 B안 색"처럼 섞기. 질문 2 "추정한 구성이 맞나요?" — 보기 "맞아요"·"고칠게요"(직접 입력). 질문 3 "발표 효과를 넣을까요?"(여러 개 선택) — 보기 "시안의 언어 연출 그대로(쪽 전환 포함)"·"배경 루프(표지·간지·마무리 배경이 계속 돎)"·"클릭마다 순차 등장·숫자 올라가기"·"모션(카메라 전환·줌·이어지는 개체, `assets/motion/`)"·"넣지 않음"(호버 강조 등은 직접 입력). 배경 루프를 고르면 컨셉에 맞는 효과를 `references/motion.md` "배경 루프" 표에서 고르고, 시안 파일에도 넣어 미리 보여 준다(효과 전체는 `examples/bg-loop-gallery.html`). 언어 연출은 `references/motion.md`대로 덱 전체를 한 번의 촬영처럼 잇는다(앞 쪽 개체가 다음 쪽 개체로 이어 변하기 `morph`, 섹션이 바뀔 때 덮고 모으기 `flood`). 배경 영상은 사용자가 영상 파일을 줄 때만 묻는다. 타이머 쪽·참여형 계산기·Chart.js·ECharts 차트·QR 코드는 사용자가 요청하거나 자료에 맞을 때만 쓴다("발표 효과", "차트", "QR 코드" 참고).
+- 질문 도구로 고르게 한다. 질문 1 "어느 시안으로 만들까요?" — 보기 `A안 · 언어 이름`·`B안 …`·`C안 …`(D안까지, 설명에 비율·색·타이포그래피·밀도·대표 기술), 직접 입력으로 "A안 짜임에 B안 색"처럼 섞기. 질문 2 "추정한 구성이 맞나요?" — 보기 "맞아요"·"고칠게요"(직접 입력). 이 질문 앞에 **쪽 구성표**(번호 · 이야기 역할 · 결론 문장)를 보여 준다. 제목만 이어 읽어도 발표가 되는지 사용자가 여기서 승인하는 것이다(예: `3 · 근거 · 참여 기업 매출 평균 32% 증가`). 질문 3 "발표 효과를 넣을까요?"(여러 개 선택) — 보기 "시안의 언어 연출 그대로(쪽 전환 포함)"·"배경 루프(표지·간지·마무리 배경이 계속 돎)"·"클릭마다 순차 등장·숫자 올라가기"·"모션(카메라 전환·줌·이어지는 개체, `assets/motion/`)"·"넣지 않음"(호버 강조 등은 직접 입력). 배경 루프를 고르면 컨셉에 맞는 효과를 `references/motion.md` "배경 루프" 표에서 고르고, 시안 파일에도 넣어 미리 보여 준다(효과 전체는 `examples/bg-loop-gallery.html`). 언어 연출은 `references/motion.md`대로 덱 전체를 한 번의 촬영처럼 잇는다(앞 쪽 개체가 다음 쪽 개체로 이어 변하기 `morph`, 섹션이 바뀔 때 덮고 모으기 `flood`). 배경 영상은 사용자가 영상 파일을 줄 때만 묻는다. 타이머 쪽·참여형 계산기·Chart.js·ECharts 차트·QR 코드는 사용자가 요청하거나 자료에 맞을 때만 쓴다("발표 효과", "차트", "QR 코드" 참고).
 - 섞은 조합은 항목별로 해당 안의 값을 가져온다. 시안에 없던 값(예: 4:3)을 말하면 그 값으로 만든다.
 - 고른 뒤에는 다시 묻지 않고 전체 자료를 만든다. 최종 답변의 "기본값으로 정한 항목"에 고른 안과 값(디자인 언어·비율·색·타이포그래피 강도와 서체·밀도·효과)을 적는다.
 - 전체 자료는 모든 쪽에 고른 언어 클래스를 준다. 쪽의 내용 구성은 "쪽 유형 카탈로그"를 따르고, 겉모양은 그 언어의 짜임으로 옮긴다(예: 성과 쪽 F → 대시보드면 `ds-kpis`, 공공 정책형이면 캡슐 + 아이콘 원). 언어에 맞는 부품이 없으면 기본 쪽 유형 마크업을 그 언어 쪽 안에 그대로 쓴다. 시네마틱 다크는 바탕이 어두우므로 기본 카드·표를 바로 올리지 말고 흰 판(`cn-file`) 위에 올린다.
@@ -1221,7 +1221,7 @@ tr.tint{background:#fff7f4}tr.total{background:#eaf2fa;font-weight:700}.row-note
 .list-box{display:flex;gap:26px;align-items:center;margin-top:16px;padding:14px 22px;background:rgba(255,255,255,.93);border:1px solid var(--line-card);border-radius:5px}.list-box>b{font-size:max(9pt,calc(15pt*var(--k,1)));color:var(--blue);white-space:nowrap}.list-box p{margin:0;font-size:max(9pt,calc(15pt*var(--k,1)));line-height:1.6;font-weight:700}
 .closing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .action{position:relative;padding:8px 14px 0;border-top:5px solid var(--blue);border-radius:5px;background:rgba(255,255,255,.87)}
-.action-number{position:absolute;right:14px;top:10px;font-size:max(9pt,calc(26pt*var(--k,1)));font-weight:800;line-height:1.15;color:#8da5bd}
+.action-number{position:absolute;right:14px;top:10px;font-size:max(9pt,calc(26pt*var(--k,1)));font-weight:800;line-height:1.15;color:#7890a9}
 .action h3{margin:12px 0 14px;font-size:max(9pt,calc(20pt*var(--k,1)))}.action p{margin-bottom:13px;font-size:max(9pt,calc(14pt*var(--k,1)));line-height:1.5}.action p b{display:block;font-size:max(9pt,calc(13.5pt*var(--k,1)));color:var(--blue)}.action-foot{padding-top:10px;border-top:1px solid var(--line);font-size:max(9pt,calc(13pt*var(--k,1)));line-height:1.5;color:var(--muted)}
 .cover{padding:14mm 16mm 12mm;border-top:none;background:linear-gradient(130deg,#fff 0%,#fff 72%,var(--sky-soft) 72%)}
 .cover-top{display:flex;justify-content:space-between;color:var(--blue);font-size:max(9pt,calc(16pt*var(--k,1)));font-weight:700}.cover-top span{color:var(--slate);font-size:max(9pt,calc(14pt*var(--k,1)))}
@@ -1933,30 +1933,16 @@ if(document.readyState==='complete'){qrInit();ecInit()}else addEventListener('lo
 
 쪽은 높이(`--sh`) 고정이라 내용이 넘치면 잘리거나 바닥글과 겹친다. HTML을 저장한 뒤 매번 실행한다. 브라우저 자동화가 없으면 먼저 설치한다: `pip install playwright` 후 `playwright install chromium`(작업 환경의 일반 절차).
 
-```python
-from playwright.sync_api import sync_playwright
-import pathlib
-src=pathlib.Path('deck.html').resolve()
-with sync_playwright() as p:
-    b=p.chromium.launch(); pg=b.new_page(viewport={'width':1200,'height':900}); pg.goto(src.as_uri(),wait_until='networkidle'); pg.wait_for_timeout(1500)
-    over=pg.evaluate('''()=>[...document.querySelectorAll('.sheet')].map((s,i)=>{const m=s.querySelector('main');return {page:i+1,sheetOver:s.scrollHeight>s.clientHeight+1,mainOver:m?m.scrollHeight>m.clientHeight+1:false}}).filter(r=>r.sheetOver||r.mainOver)''')
-    print('overflow:',over)
-    fill=pg.evaluate('''()=>[...document.querySelectorAll('.sheet')].map((s,i)=>{const m=s.querySelector('main');if(!m||!m.children.length||s.matches('.cover,.thanks,.divider,.agenda-page')||m.matches('.v-center,.v-spread')||m.querySelector('.statement'))return null;const r=m.getBoundingClientRect(),cs=[...m.children].map(c=>c.getBoundingClientRect()).filter(c=>c.height>0);if(!cs.length)return null;const f=(Math.max(...cs.map(c=>c.bottom))-Math.min(...cs.map(c=>c.top)))/r.height;return {page:i+1,fill:Math.round(f*100)}}).filter(r=>r&&(r.fill<60||r.fill>95))''')
-    print('fill(60~95% 밖):',fill)
-    dens=pg.evaluate('''()=>{const L={1:[100,2,0],2:[200,3,4],3:[350,4,7],4:[600,6,12]};return [...document.querySelectorAll('.sheet')].map((s,i)=>{const m=s.querySelector('main');if(!m||s.matches('.cover,.thanks,.divider,.agenda-page'))return null;const lv=+(s.dataset.density||document.getElementById('deck')?.dataset.density)||2,[c,bl,rw]=L[lv]||L[2],ch=m.innerText.replace(/\\s+/g,'').length,b=m.children.length,r=m.querySelectorAll('tbody tr').length;return (ch>c||b>bl||r>rw)?{page:i+1,level:lv,chars:ch+'/'+c,blocks:b+'/'+bl,rows:r+'/'+rw}:null}).filter(Boolean)}''')
-    print('density(권장 분량보다 많음, 참고):',dens)
-    ovl=pg.evaluate('''()=>{const out=[];document.querySelectorAll('.sheet').forEach((s,i)=>{const m=s.querySelector('main');if(!m)return;m.querySelectorAll('*').forEach(par=>{const k=[...par.children].filter(c=>{const cs=getComputedStyle(c);return cs.position!=='absolute'&&cs.position!=='fixed'&&cs.display!=='none'&&cs.display!=='inline'&&!c.closest('svg')&&c.getBoundingClientRect().width>0&&!c.matches('.notes')});for(let a=0;a<k.length;a++)for(let b=a+1;b<k.length;b++){const r=k[a].getBoundingClientRect(),q=k[b].getBoundingClientRect();const w=Math.min(r.right,q.right)-Math.max(r.left,q.left),h=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(w>3&&h>3)out.push({p:i+1,a:k[a].className||k[a].tagName,b:k[b].className||k[b].tagName})}})});return out}''')
-    print('overlap(나란한 개체 겹침):',ovl)
-    for i,s in enumerate(pg.locator('.sheet').all()): s.screenshot(path=f'check-{i+1:02d}.png')   # 쪽별 확인용 이미지
-    pg.emulate_media(media='print'); pg.pdf(path='deck.pdf',width='297mm',height='210mm',print_background=True)  # 선택한 크기의 --sw·--sh 값으로
-    b.close()
+```
+python scripts/deck_qa.py deck.html          # 스토리라인 · 고칠 것 · 볼 것, 쪽별 그림과 전체 한 장(deck-qa/)
+python scripts/deck_qa.py deck.html --pdf    # PDF도 함께
+python scripts/deck_qa.py deck.html --json   # 결과를 JSON으로(고칠 것이 있으면 끝 상태 1)
 ```
 
-- `fill(60~95% 밖):` 항목은 "레이아웃 설계 4"대로 고친다(60% 미만: `v-center`·`v-spread` → 더 큰 유형 → 쪽 합치기). `[]`가 목표다. 표지·목차·간지·감사 쪽, 핵심 메시지 쪽, 무대 쪽, `v-center`·`v-spread`로 여백을 고르게 나눈 쪽은 측정에서 빠진다.
-- `density(권장 분량보다 많음, 참고):` 항목은 고칠 의무가 없다. `overflow`가 `[]`이면 그대로 두고, 사용자가 크게 보이기를 원한 덱이면 "콘텐츠 밀도"대로 단계를 올리거나 문장을 정리한다.
-- `overlap(나란한 개체 겹침):`이 `[]`이면 통과. 항목이 있으면 두 개체가 같은 자리를 차지한 것이다(덱 CSS와 같은 클래스 이름을 부품 안에 쓴 경우가 흔하다 — `.side`·`.bar`·`.ask`·`.next`). 클래스 이름을 바꾸거나 배치를 고친다.
-- `overflow:`가 `[]`이면 통과. 항목이 있으면 그 쪽을 줄인다: 문장 줄이기 → 항목 수 줄이기 → 표 행 줄이기 → 주석 삭제 → 쪽 나누기 순. 글자 크기·여백을 임의로 줄이지 않는다.
-- `check-NN.png`를 열어 한 번 눈으로 본다: 글자 잘림, 카드 높이 불균형, 비어 있는 쪽 아래 절반, 표지·감사 쪽의 배경. 확인이 끝나면 `check-*.png`는 사용자에게 보내지 않는다(요청하면 `deck.pdf`만 전달).
+- **고칠 것**(넘침·겹침·제목의 한 글자 줄과 세 줄 제목·8.5pt 미만 글자·대비 3:1 미만·화면보다 작은 그림)은 0건이 될 때까지 고친다. 넘치면 문장 줄이기 → 항목 수 줄이기 → 표 행 줄이기 → 주석 삭제 → 쪽 나누기 순. 글자 크기·여백을 임의로 줄이지 않는다.
+- **볼 것**(본문 채움 60~95% 밖·권장 분량·본문의 한 글자 줄·대비 4.5:1 미만·1~4px 어긋난 정렬·인쇄용으로 작은 그림·개조식·상투어·차트 강조·`?plan` 점검)은 하나씩 보고 고치거나 의도한 것이면 둔다. 항목마다 고치는 법은 `references/review.md` 1.
+- 대비는 글자를 숨기고 찍은 실제 화면의 바탕색으로 잰다(그라데이션·사진 바탕 포함).
+- 결과 폴더의 `check-NN.png`·`qa-sheet.png`로 시각 비평을 한다(`references/review.md` 2). 그림은 사용자에게 보내지 않는다(요청하면 PDF만 전달).
 - **브라우저 자동화를 쓸 수 없는 환경**이면 검수를 건너뛰지 말고 보수적으로 만든다: 표 행 4개 이하, 카드 설명 두 줄 이내, 쪽당 주요 블록 3개 이하, 주석 한 줄. 그리고 답변에 "자동 넘침 검사를 하지 못했으니 브라우저에서 인쇄 미리보기로 잘림을 확인해 달라"고 알린다.
 - **흑백 인쇄 확인**: 인쇄 배포용이면 `check-NN.png` 몇 장을 흑백으로 바꿔 보고(`PIL.ImageOps.grayscale`) 확정·예상·진행중이 선 모양과 글자로 구별되는지 본다.
 - **배포 파일 확인**: 최종 HTML을 새로 열어 한글 표시(UTF-8), 글꼴·이미지 로딩, 발표 보기·인쇄 미리보기에서 쪽이 겹치거나 잘리지 않는지 본다. 스크립트가 꺼진 환경에서도 본문 쪽이 겹치지 않아야 한다.
@@ -1976,6 +1962,7 @@ with sync_playwright() as p:
 - [ ] 발표 효과·Chart.js·ECharts 차트·QR 코드는 사용자가 고르거나 요청한 것만 들어갔고, 차트 값·계산기 산식이 자료와 맞다
 - [ ] QR 코드를 휴대폰으로 찍어 사용자가 준 주소가 열리는지 확인했고, QR 옆에 같은 주소 글자가 있다
 - [ ] 자료에 없는 기관명·수치·날짜가 들어가지 않았다
+- [ ] `deck_qa.py`의 "고칠 것"이 0건이고, 시각 비평에서 모든 쪽이 평균 4점 이상·2점 이하 항목 없음(못 미친 쪽은 이유를 답변에 적었다)
 - [ ] 최종 공유 파일을 열어 한글·글꼴·이미지·쪽·발표 기능을 확인했다
 
 ## 하지 않는 것

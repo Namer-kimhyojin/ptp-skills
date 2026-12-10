@@ -48,9 +48,14 @@ def block(md, head, lang):
 def main():
     seen, out = set(), []
 
-    def add(name, text, v):
+    def add(name, text, v, force=False):
         s = text.rstrip()
-        if len(s) < 2 * H or (name, s) in seen: return
+        if len(s) < 2 * H: return
+        if (name, s) in seen:
+            if force:  # 지금 파일과 같은 내용이면 지금 버전으로 적는다(배포본은 이 값으로 버전을 안다)
+                for e in out:
+                    if e['f'] == name and e['n'] == len(s) and e['h'] == s[:H] and e['t'] == s[-H:]: e['v'] = v
+            return
         seen.add((name, s)); out.append({'f': name, 'v': v, 'n': len(s), 'h': s[:H], 't': s[-H:]})
 
     for name, rels in FILES.items():
@@ -61,7 +66,7 @@ def main():
     cur = re.search(r'^version:\s*(\S+)', (ROOT / SK / 'catalog.yaml').read_text(encoding='utf-8'), re.M).group(1)
     for name, rels in FILES.items():  # 아직 커밋하지 않은 지금 파일
         f = ROOT / SK / rels[0]
-        if f.exists(): add(name, f.read_bytes().decode('utf-8').replace('\r\n', '\n'), cur)
+        if f.exists(): add(name, f.read_bytes().decode('utf-8').replace('\r\n', '\n'), cur, True)
     for p in SKILL_PATHS:
         for c in git('log', '--all', '--format=%H', '--', p).decode().split():
             md = show(c, p)
