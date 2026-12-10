@@ -1,0 +1,197 @@
+<!-- ptp-deck 레이아웃 자산뱅크 (scripts/deck_layout.py가 읽는다, 설명은 references/layouts.md)
+  배치 하나 = template 하나. 속성:
+    data-id      배치 이름(영문, 덱의 section에 data-layout으로 남는다)
+    data-name    한글 이름
+    data-struct  구조: 하나 · 수치 · 나열 · 대조 · 과정 · 확장 · 설명
+    data-n       알맞은 항목 수(예 3-5)
+    data-frame   뼈대(section.sheet에 붙는 클래스): 없음=제목 위 · ly-side · ly-band · ly-cap · ly-center · ly-foot · ly-media
+    data-orient  both(가로·세로 모두) | landscape(가로만)
+    data-use     언제 쓰나(한 줄)
+  안쪽: 첫 script는 예시 값(JSON, 갤러리와 deck_layout.py fill의 본보기), 나머지는 h2 다음에 들어가는 마크업 틀.
+  틀 문법: {{x}} 글자(특수문자 바꿈) · {{{x}}} 마크업 허용(<b>·<em>) · {{#items}}…{{/items}} 되풀이 또는 값이 있을 때만 ·
+          {{^x}}…{{/x}} 값이 없을 때만 · 되풀이 안에서 {{@i}} 1부터 번호, {{@i0}} 0부터 번호 · {{items@n}} 항목 수
+  예시 값은 모두 가상의 자료다. -->
+
+<!-- ===== 하나: 한 덩어리를 크게 ===== -->
+<template data-id="hero-number" data-name="큰 숫자 + 근거 세 줄" data-struct="하나" data-n="1" data-frame="" data-orient="both" data-use="정점의 숫자 하나와 그 숫자를 받치는 근거 2~4줄">
+<script type="application/json">{"section":"02","name":"성과","h2":"생산성이 <em>21.4%</em> 올랐습니다","v":"21.4","u":"%","items":[{"t":"구축 기업 41개사 평균, 도입 전 6개월 대비"},{"t":"불량률 <b>2.6% → 1.9%</b>"},{"t":"설비 가동률 <b>78% → 86%</b>"}]}</script>
+<main class="v-center"><div class="ly-hero"><span class="ly-v">{{v}}<small>{{u}}</small></span><ul>{{#items}}<li>{{{t}}}</li>{{/items}}</ul></div></main>
+</template>
+
+<template data-id="center-quote" data-name="가운데 인용" data-struct="하나" data-n="1" data-frame="ly-center" data-orient="both" data-use="참여자·수요자의 말 한마디, 평가 의견">
+<script type="application/json">{"section":"03","name":"현장의 목소리","h2":"현장은 <em>데이터로 일하는 법</em>을 배웠습니다","q":"불량이 왜 생기는지 이제는 화면을 보고 먼저 압니다. 작업 지시도 감이 아니라 숫자로 합니다.","cite":"참여기업 생산팀장 면담, 2026. 10."}</script>
+<main><blockquote class="ly-quote"><p>{{q}}</p><cite>{{cite}}</cite></blockquote></main>
+</template>
+
+<template data-id="foot-hero" data-name="아래 제목 + 큰 숫자" data-struct="하나" data-n="1" data-frame="ly-foot" data-orient="both" data-use="표지 다음의 첫 인상, 섹션의 결론 숫자(잡지식)">
+<script type="application/json">{"section":"01","name":"한눈에","h2":"올해 <em>43개사</em>가 데이터로 일하는 공장이 됐습니다","v":"43","u":"개사","items":[{"t":"목표 40개사 대비 107.5%"},{"t":"구축 완료 41개사, 진행 2개사"}]}</script>
+<main class="v-center"><div class="ly-hero"><span class="ly-v">{{v}}<small>{{u}}</small></span><ul>{{#items}}<li>{{{t}}}</li>{{/items}}</ul></div></main>
+</template>
+
+<!-- ===== 수치: 숫자를 비교하고 읽힌다 ===== -->
+<template data-id="kpi-strip" data-name="숫자 띠" data-struct="수치" data-n="3-5" data-frame="" data-orient="both" data-use="핵심 숫자 3~5개를 상자 없이 한 줄로, 아래에 해석 두 칸">
+<script type="application/json">{"section":"02","name":"성과","h2":"목표 네 가지를 모두 넘겼습니다","items":[{"l":"선정","v":"43","u":"개사","p":"목표 40개사"},{"l":"구축 완료","v":"41","u":"개사","p":"집행률 96.3%"},{"l":"생산성","v":"21.4","u":"%","p":"도입 전 대비"},{"l":"불량률","v":"-27","u":"%","p":"2.6% → 1.9%"}],"a":"구축을 끝낸 41개사 모두 6개월 이상 데이터를 쌓았습니다.","b":"진행 중인 2개사는 12월 완료 예정입니다(일정 변경 없음)."}</script>
+<main class="v-center"><div class="ly-kpi">{{#items}}<div><span class="ly-l">{{l}}</span><span class="ly-v">{{v}}<small>{{u}}</small></span><p class="ly-p">{{p}}</p></div>{{/items}}</div>
+<div class="ly-g c2" style="height:auto;margin-top:7mm"><p class="ly-p">{{a}}</p><p class="ly-p">{{b}}</p></div></main>
+</template>
+
+<template data-id="bars-rank" data-name="가로 막대 순위" data-struct="수치" data-n="4-7" data-frame="ly-side" data-orient="both" data-use="항목·업종·지역을 크기 순으로(값이 0~100으로 환산되면 --v에 그대로)">
+<script type="application/json">{"section":"02","name":"성과","h2":"업종마다 효과가 <em>다르게</em> 나타났습니다","lede":"생산성 향상률, 업종별 평균(구축 완료 41개사)","items":[{"t":"금속 가공","v":"31.2%","w":"100"},{"t":"자동차 부품","v":"24.8%","w":"79"},{"t":"화학·소재","v":"19.5%","w":"62"},{"t":"식품","v":"14.1%","w":"45"},{"t":"기타","v":"9.6%","w":"31","cls":"mute"}]}</script>
+<main><div class="ly-bars" style="height:100%">{{#items}}<div class="{{cls}}" style="--v:{{w}}"><span>{{t}}</span><i></i><b>{{v}}</b></div>{{/items}}</div></main>
+{{#lede}}<p class="ly-lede">{{lede}}</p>{{/lede}}
+</template>
+
+<template data-id="ring-trio" data-name="달성 고리 셋" data-struct="수치" data-n="2-4" data-frame="" data-orient="both" data-use="목표 대비 달성률·참여율처럼 0~100% 값 2~4개">
+<script type="application/json">{"section":"02","name":"성과","h2":"세 지표 모두 목표를 넘었습니다","items":[{"v":"107","w":"100","t":"선정 달성률","p":"43개사 / 목표 40개사"},{"v":"96","w":"96","t":"예산 집행률","p":"23.1억 / 24억"},{"v":"88","w":"88","t":"만족도","p":"5점 척도 4.4점"}]}</script>
+<main class="v-center"><div class="ly-g c3" style="height:auto">{{#items}}<div class="ly-card ghost"><div class="ly-ring" style="--v:{{w}}"><span class="ly-v">{{v}}<small>%</small></span></div><span class="ly-t" style="text-align:center;margin-top:4mm">{{t}}</span><p class="ly-p" style="text-align:center">{{p}}</p></div>{{/items}}</div></main>
+</template>
+
+<template data-id="table-aside" data-name="표 + 해설 단" data-struct="수치" data-n="4-7" data-frame="" data-orient="both" data-use="정확한 대조가 필요한 표와, 표에서 읽어야 할 한 가지">
+<script type="application/json">{"section":"02","name":"성과","h2":"예산은 계획대로, 설비 구축비가 가장 컸습니다","cols":["항목","계획","집행","집행률"],"rows":[{"c":["설비 구축","15.0억","14.6억","97.3%"]},{"c":["컨설팅","4.0억","3.9억","97.5%"]},{"c":["교육","2.5억","2.3억","92.0%"]},{"c":["운영","2.5억","2.3억","92.0%"]},{"c":["합계","24.0억","23.1억","96.3%"]}],"v":"96.3","u":"%","t":"전체 집행률","p":"남은 0.9억은 진행 중인 2개사 잔금(12월 집행)"}</script>
+<main><div class="ly-aside"><table><thead><tr>{{#cols}}<th>{{.}}</th>{{/cols}}</tr></thead><tbody>{{#rows}}<tr>{{#c}}<td>{{.}}</td>{{/c}}</tr>{{/rows}}</tbody></table>
+<aside><span class="ly-l">읽을 것</span><span class="ly-v">{{v}}<small>{{u}}</small></span><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></aside></div></main>
+</template>
+
+<template data-id="bento-kpi" data-name="벤토 숫자" data-struct="수치" data-n="4" data-frame="" data-orient="both" data-use="가장 큰 숫자 하나 + 보조 숫자 셋(크기로 순위를 보여 줌)">
+<script type="application/json">{"section":"02","name":"성과","h2":"가장 큰 변화는 <em>생산성</em>이었습니다","main":{"l":"생산성 향상","v":"21.4","u":"%","p":"구축 완료 41개사 평균, 도입 전 6개월 대비"},"items":[{"l":"불량률","v":"-27","u":"%"},{"l":"가동률","v":"+8","u":"%p"},{"l":"납기 준수","v":"98","u":"%"}]}</script>
+<main><div class="ly-g c13">{{#main}}<div class="ly-card fill"><span class="ly-l">{{l}}</span><span class="ly-v" style="font-size:max(20pt,calc(84pt*var(--k,1)))">{{v}}<small>{{u}}</small></span><p class="ly-p">{{p}}</p></div>{{/main}}{{#items}}<div class="ly-card"><span class="ly-l">{{l}}</span><span class="ly-v">{{v}}<small>{{u}}</small></span></div>{{/items}}</div></main>
+</template>
+
+<template data-id="cap-cards" data-name="머리 띠 + 숫자 카드 넷" data-struct="수치" data-n="3-4" data-frame="ly-cap" data-orient="both" data-use="보고 첫 쪽의 숫자 요약(제목이 띠 안에 들어가 무게가 실림)">
+<script type="application/json">{"section":"01","name":"요약","h2":"올해 사업은 목표를 모두 달성했습니다","items":[{"l":"선정","v":"43","u":"개사","p":"목표 40개사, 107.5%"},{"l":"집행","v":"23.1","u":"억","p":"24억 중 96.3%"},{"l":"생산성","v":"21.4","u":"%","p":"구축 완료 41개사 평균"},{"l":"만족도","v":"4.4","u":"점","p":"5점 척도, 응답 39개사"}]}</script>
+<main class="v-center"><div class="ly-g c4" style="height:auto">{{#items}}<div class="ly-card line"><span class="ly-l">{{l}}</span><span class="ly-v">{{v}}<small>{{u}}</small></span><p class="ly-p">{{p}}</p></div>{{/items}}</div></main>
+</template>
+
+<!-- ===== 나열: 같은 무게의 항목 ===== -->
+<template data-id="side-num" data-name="왼쪽 제목 + 큰 번호 목록" data-struct="나열" data-n="3-5" data-frame="ly-side" data-orient="both" data-use="과제·원칙·요청 사항 3~5개를 순서대로(번호가 무게를 준다)">
+<script type="application/json">{"section":"04","name":"내년 계획","h2":"내년에는 세 가지를 바꿉니다","lede":"올해 참여기업 39개사 설문과 면담에서 나온 요구","items":[{"t":"구축 뒤 6개월 사후관리","p":"데이터가 쌓이기 전에 손을 떼는 문제를 막는다"},{"t":"업종별 표준 화면 제공","p":"금속·부품·식품 세 업종부터, 구축 기간 30% 단축"},{"t":"현장 담당자 교육 의무화","p":"기업당 2명, 16시간 과정 수료 후 구축 시작"}]}</script>
+<main class="v-center"><div class="ly-num">{{#items}}<div><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}</div></main>
+{{#lede}}<p class="ly-lede">{{lede}}</p>{{/lede}}
+</template>
+
+<template data-id="line-three" data-name="선 머리 세 칸" data-struct="나열" data-n="3" data-frame="" data-orient="both" data-use="같은 무게의 세 항목(상자 없이 위 선만, 가볍고 단정)">
+<script type="application/json">{"section":"01","name":"사업 개요","h2":"공장마다 필요한 것을 세 단계로 지원합니다","items":[{"l":"진단","t":"공정 데이터 진단","p":"전문가가 2주간 현장을 보고 데이터가 나오는 곳을 찾는다"},{"l":"구축","t":"설비 연결과 화면","p":"센서·설비를 연결하고 현장이 쓰는 화면을 만든다"},{"l":"정착","t":"사후관리 6개월","p":"데이터로 작업 지시를 내릴 때까지 함께 점검한다"}]}</script>
+<main class="v-center"><div class="ly-g c3" style="height:auto">{{#items}}<div class="ly-card line"><span class="ly-l">{{l}}</span><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}</div></main>
+</template>
+
+<template data-id="grid-four" data-name="네 칸(2×2)" data-struct="나열" data-n="4" data-frame="" data-orient="both" data-use="네 가지 개선·추진 항목(첫 칸을 주색으로 강조할 수 있음)">
+<script type="application/json">{"section":"03","name":"개선","h2":"운영에서 고친 네 가지","items":[{"l":"모집","t":"업종별 설명회","p":"신청 기업 58개사, 전년보다 21개사 늘었다","cls":"fill"},{"l":"선정","t":"현장 실사 추가","p":"서류만 보던 심사에 2시간 현장 점검을 더했다"},{"l":"구축","t":"표준 계약서","p":"공급기업과의 분쟁 0건"},{"l":"사후","t":"월간 점검표","p":"구축 뒤 6개월간 매달 가동 데이터를 받는다"}]}</script>
+<main><div class="ly-g c22">{{#items}}<div class="ly-card {{cls}}"><span class="ly-l">{{l}}</span><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}</div></main>
+</template>
+
+<template data-id="cap-check" data-name="머리 띠 + 확인 목록" data-struct="나열" data-n="4-8" data-frame="ly-cap" data-orient="both" data-use="점검 결과·준비물·조건처럼 된 것과 할 것(todo)을 한눈에">
+<script type="application/json">{"section":"03","name":"현장 점검","h2":"현장 점검 여덟 항목 중 여섯을 마쳤습니다","items":[{"t":"설비 연결 상태","p":"41개사 전 설비 연결 확인"},{"t":"데이터 수집 주기","p":"1분 단위 수집 확인"},{"t":"화면 사용 기록","p":"하루 평균 접속 12회"},{"t":"작업자 교육","p":"82명 수료"},{"t":"보안 점검","p":"외부 접속 차단 확인"},{"t":"백업","p":"주 1회 자동 백업"},{"t":"성과 측정 기준","p":"12월 확정 예정","cls":"todo"},{"t":"사후관리 계약","p":"2개사 협의 중","cls":"todo"}]}</script>
+<main class="v-center"><ul class="ly-check">{{#items}}<li class="{{cls}}"><b>{{t}}</b><span class="ly-p">{{p}}</span></li>{{/items}}</ul></main>
+</template>
+
+<template data-id="media-num" data-name="반쪽 그림 + 번호 목록" data-struct="나열" data-n="3-4" data-frame="ly-media" data-orient="both" data-use="사진·그림이 있는 소개 쪽(그림이 없으면 도형 무늬)">
+<script type="application/json">{"section":"01","name":"사업 개요","h2":"스마트공장 고도화 지원사업","items":[{"t":"대상","p":"포항 소재 제조 중소기업"},{"t":"기간","p":"2026. 3. – 2026. 12."},{"t":"규모","p":"43개사, 총 24억 원"}],"pattern":"pattern"}</script>
+<figure class="ly-visual {{pattern}}">{{#img}}<img src="{{img}}" alt="{{alt}}">{{/img}}{{#cap}}<figcaption>{{cap}}</figcaption>{{/cap}}</figure>
+<main class="v-center"><div class="ly-num">{{#items}}<div><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}</div></main>
+</template>
+
+<template data-id="side-qa" data-name="왼쪽 제목 + 묻고 답하기" data-struct="나열" data-n="2-4" data-frame="ly-side" data-orient="both" data-use="청중이 물을 질문에 먼저 답하기(설명회·교육·질의 대비)">
+<script type="application/json">{"section":"04","name":"참여 안내","h2":"자주 묻는 세 가지","lede":"설명회 질문 112건 중 많이 나온 순서","items":[{"t":"우리 회사도 신청할 수 있나요?","p":"포항에 공장이 있는 제조 중소기업이면 업종 제한 없이 신청할 수 있습니다."},{"t":"기업이 내는 돈은 얼마인가요?","p":"총 사업비의 30%입니다. 현금 10%, 나머지는 인건비 등 현물로 낼 수 있습니다."},{"t":"이미 시스템이 있으면요?","p":"기존 시스템과 연결하는 고도화 과제로 신청합니다."}]}</script>
+<main><div class="ly-qa">{{#items}}<div><b>Q</b><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}</div></main>
+{{#lede}}<p class="ly-lede">{{lede}}</p>{{/lede}}
+</template>
+
+<!-- ===== 대조: 같은 기준으로 견주기 ===== -->
+<template data-id="vs" data-name="맞대기(전·후, 현행·개선)" data-struct="대조" data-n="2" data-frame="" data-orient="both" data-use="바뀌기 전과 후, 두 대안을 같은 순서로(오른쪽이 결론)">
+<script type="application/json">{"section":"03","name":"변화","h2":"작업 지시가 <em>감에서 숫자로</em> 바뀌었습니다","a":{"l":"도입 전","t":"작업자의 경험","items":[{"t":"불량 원인은 사후에 회의로 찾음"},{"t":"설비 점검은 정해진 날짜에"},{"t":"생산 실적은 다음 날 수기 집계"}]},"b":{"l":"도입 후","t":"화면의 데이터","items":[{"t":"불량 징후를 공정 중에 알림"},{"t":"가동 데이터로 점검 시점 결정"},{"t":"실적이 실시간으로 화면에"}]}}</script>
+<main><div class="ly-vs">{{#a}}<div><span class="ly-l">{{l}}</span><span class="ly-t">{{t}}</span><ul>{{#items}}<li>{{t}}</li>{{/items}}</ul></div>{{/a}}<span class="vs">→</span>{{#b}}<div><span class="ly-l">{{l}}</span><span class="ly-t">{{t}}</span><ul>{{#items}}<li>{{t}}</li>{{/items}}</ul></div>{{/b}}</div></main>
+</template>
+
+<template data-id="side-quad" data-name="왼쪽 제목 + 사분면" data-struct="대조" data-n="4" data-frame="ly-side" data-orient="both" data-use="두 기준(가로·세로)으로 넷을 나눠 우선순위를 보이기(on이 선택)">
+<script type="application/json">{"section":"04","name":"내년 계획","h2":"효과 크고 빨리 되는 곳부터","lede":"과제 후보 4개를 효과와 소요 기간으로 나눔","x":"빨리 된다 →","y":"효과가 크다 →","items":[{"t":"사후관리 6개월","p":"효과 큼 · 3개월 안","cls":"on"},{"t":"업종별 표준 화면","p":"효과 큼 · 6개월"},{"t":"교육 의무화","p":"효과 보통 · 즉시"},{"t":"공급기업 인증","p":"효과 보통 · 1년"}]}</script>
+<main><div class="ly-quad">{{#items}}<div class="{{cls}}"><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}<span class="ax x">{{x}}</span><span class="ax y">{{y}}</span></div></main>
+{{#lede}}<p class="ly-lede">{{lede}}</p>{{/lede}}
+</template>
+
+<template data-id="venn" data-name="겹치는 두 원" data-struct="대조" data-n="2" data-frame="ly-center" data-orient="landscape" data-use="두 주체·두 영역이 만나는 곳(협력·융합 제안)">
+<script type="application/json">{"section":"02","name":"협력","h2":"두 기관이 만나는 곳에서 과제가 나옵니다","a":{"t":"테크노파크","p":"기업 발굴 · 구축 지원 · 사후관리"},"b":{"t":"대학 연구소","p":"데이터 분석 · 인력 양성 · 실증"},"mid":"공동 실증 과제 3건"}</script>
+<main><div class="ly-venn">{{#a}}<div><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/a}}{{#b}}<div><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/b}}<b>{{mid}}</b></div></main>
+</template>
+
+<template data-id="split-21" data-name="큰 칸 + 작은 칸(2:1)" data-struct="대조" data-n="2" data-frame="" data-orient="both" data-use="주인공 하나(목록·설명)와 그것을 받치는 숫자 하나">
+<script type="application/json">{"section":"02","name":"성과","h2":"구축 기업 41개사, 한 곳도 멈추지 않았습니다","t":"운영 현황","items":[{"t":"설비 연결 412대, 하루 데이터 1,800만 건"},{"t":"화면 하루 평균 접속 12회(작업자 82명)"},{"t":"장애 신고 9건, 평균 4시간 안에 복구"}],"v":"100","u":"%","l":"가동 유지","p":"구축 완료 41개사 모두 3개월 이상 연속 가동"}</script>
+<main><div class="ly-g c21"><div class="ly-card ghost"><span class="ly-t">{{t}}</span><div class="ly-num">{{#items}}<div><p class="ly-p" style="color:var(--ink)">{{t}}</p></div>{{/items}}</div></div><div class="ly-card fill"><span class="ly-l">{{l}}</span><span class="ly-v" style="font-size:max(20pt,calc(64pt*var(--k,1)))">{{v}}<small>{{u}}</small></span><p class="ly-p">{{p}}</p></div></div></main>
+</template>
+
+<!-- ===== 과정: 순서가 있는 단계 ===== -->
+<template data-id="chevron" data-name="화살 단계" data-struct="과정" data-n="3-5" data-frame="" data-orient="both" data-use="절차·추진 단계(지금 단계를 on으로)">
+<script type="application/json">{"section":"01","name":"추진 절차","h2":"신청부터 정착까지 다섯 단계","items":[{"l":"3월","t":"모집","p":"설명회 4회"},{"l":"4월","t":"선정","p":"서류·현장 심사"},{"l":"5–9월","t":"구축","p":"설비 연결·화면","cls":"on"},{"l":"10–11월","t":"점검","p":"가동 데이터 확인"},{"l":"12월~","t":"정착","p":"사후관리 6개월"}],"note":"올해는 구축 기간을 4개월에서 5개월로 늘려 공급기업 일정 지연을 줄였습니다."}</script>
+<main class="v-center"><div class="ly-chev">{{#items}}<div class="{{cls}}"><span class="ly-l">{{l}}</span><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}</div>{{#note}}<p class="note">{{note}}</p>{{/note}}</main>
+</template>
+
+<template data-id="cap-timeline" data-name="머리 띠 + 가로 연표" data-struct="과정" data-n="4-6" data-frame="ly-cap" data-orient="both" data-use="연혁·주요 일정(지금 시점을 on으로)">
+<script type="application/json">{"section":"01","name":"추진 경과","h2":"4년 동안 단계를 밟아 왔습니다","items":[{"l":"2023","t":"기초 구축","p":"12개사 시범"},{"l":"2024","t":"확산","p":"28개사, 업종 3개"},{"l":"2025","t":"고도화 착수","p":"데이터 연결 표준"},{"l":"2026","t":"고도화","p":"43개사 선정","cls":"on"},{"l":"2027","t":"자립","p":"사후관리 체계"}]}</script>
+<main class="v-center"><div class="ly-tl">{{#items}}<div class="{{cls}}"><span class="ly-l">{{l}}</span><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}</div></main>
+</template>
+
+<template data-id="media-steps" data-name="반쪽 그림 + 세로 단계" data-struct="과정" data-n="3-4" data-frame="ly-media left" data-orient="both" data-use="참여 방법·신청 절차처럼 따라 하는 단계(그림이 왼쪽)">
+<script type="application/json">{"section":"04","name":"참여 방법","h2":"이렇게 신청합니다","items":[{"t":"온라인 신청","p":"3. 2.–3. 20., 누리집 공고 확인"},{"t":"서류 제출","p":"사업계획서·공장 등록증"},{"t":"현장 심사","p":"2시간, 공정과 설비 확인"},{"t":"협약","p":"4월 말, 기업 부담금 납부"}],"pattern":"pattern lines"}</script>
+<figure class="ly-visual {{pattern}}">{{#img}}<img src="{{img}}" alt="{{alt}}">{{/img}}{{#cap}}<figcaption>{{cap}}</figcaption>{{/cap}}</figure>
+<main><div class="ly-steps" style="height:100%">{{#items}}<div><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}</div></main>
+</template>
+
+<template data-id="gantt" data-name="막대 일정" data-struct="과정" data-n="3-6" data-frame="" data-orient="landscape" data-use="여러 과제의 기간이 겹치는 일정(점선 plan은 계획)">
+<script type="application/json">{"section":"04","name":"일정","h2":"구축과 교육을 나란히 진행합니다","cols":6,"heads":["과제","7월","8월","9월","10월","11월","12월"],"rows":[{"t":"설비 연결","s":2,"w":3,"x":"41개사"},{"t":"화면 개발","s":3,"w":3,"x":"업종별 3종"},{"t":"현장 교육","s":4,"w":2,"x":"82명"},{"t":"성과 측정","s":6,"w":2,"x":"12월 확정","cls":"plan"}]}</script>
+<main class="v-center"><div class="ly-gantt" style="--cols:{{cols}}">{{#heads}}<span class="hd">{{.}}</span>{{/heads}}{{#rows}}<div class="row"><b>{{t}}</b><i class="{{cls}}" style="--s:{{s}};--w:{{w}}">{{x}}</i></div>{{/rows}}</div></main>
+</template>
+
+<template data-id="cycle" data-name="순환 네 단계" data-struct="과정" data-n="4" data-frame="" data-orient="landscape" data-use="되풀이되는 운영(점검 → 개선 → 실행 → 측정), 가운데에 목적">
+<script type="application/json">{"section":"03","name":"운영 방식","h2":"매달 한 바퀴씩 돌며 나아집니다","core":"데이터로 일하는 공장","items":[{"t":"측정","p":"가동·불량 데이터 수집"},{"t":"분석","p":"월간 점검표로 원인 찾기"},{"t":"개선","p":"작업 기준 바꾸기"},{"t":"확인","p":"다음 달 수치로 효과 보기"}]}</script>
+<main><div class="ly-cycle">{{#items}}<div><span class="ly-t">{{@i}}. {{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}<span class="core">{{core}}</span><i>→</i><i>↓</i><i>←</i><i>↑</i></div></main>
+</template>
+
+<template data-id="side-steps" data-name="왼쪽 제목 + 세로 단계" data-struct="과정" data-n="3-5" data-frame="ly-side" data-orient="both" data-use="단계가 글로 설명돼야 할 때(단계마다 두 줄)">
+<script type="application/json">{"section":"03","name":"사후관리","h2":"구축 뒤 6개월을 이렇게 챙깁니다","lede":"올해 처음 도입, 내년부터 모든 기업에 적용","items":[{"t":"1개월: 가동 확인","p":"설비 연결과 데이터 수집 주기를 다시 점검한다"},{"t":"3개월: 첫 개선","p":"쌓인 데이터로 작업 기준 하나를 바꾼다"},{"t":"6개월: 성과 측정","p":"생산성·불량률을 도입 전과 같은 기준으로 잰다"}]}</script>
+<main><div class="ly-steps" style="height:100%">{{#items}}<div><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}</div></main>
+{{#lede}}<p class="ly-lede">{{lede}}</p>{{/lede}}
+</template>
+
+<template data-id="journey-route" data-name="여정 길(마디 엇갈림)" data-struct="과정" data-n="4-6" data-frame="" data-orient="both" data-use="참여자가 거쳐 가는 여정·경험 단계(지금 마디를 on으로). 예전 여정형 언어의 대표 배치">
+<script type="application/json">{"section":"01","name":"참여 여정","h2":"기업이 걷는 길, 다섯 마디","items":[{"t":"알게 됨","p":"설명회·누리집"},{"t":"신청","p":"온라인 20분"},{"t":"진단","p":"전문가 2주 방문","cls":"on"},{"t":"구축","p":"설비 연결·화면"},{"t":"정착","p":"6개월 함께 점검"}]}</script>
+<main><div class="ly-route">{{#items}}<div class="{{cls}}"><i>{{@i}}</i><div class="ly-rt"><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div></div>{{/items}}</div></main>
+</template>
+
+<!-- ===== 확장: 하나가 여럿으로, 여럿이 하나로 ===== -->
+<template data-id="tree" data-name="퍼지는 갈래" data-struct="확장" data-n="3-4" data-frame="" data-orient="both" data-use="하나의 목표·주관이 여러 과제·참여기관으로 나뉨">
+<script type="application/json">{"section":"01","name":"추진체계","h2":"한 목표 아래 세 기관이 나눠 맡습니다","root":{"t":"포항테크노파크","p":"총괄 · 기업 선정 · 사후관리"},"items":[{"t":"공급기업 협의체","p":"설비 연결과 화면 개발"},{"t":"대학 연구소","p":"데이터 분석과 교육"},{"t":"업종 협회","p":"수요 발굴과 성과 확산"}]}</script>
+<main><div class="ly-tree">{{#root}}<div class="root"><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/root}}<i></i><div class="kids" style="--n:{{items@n}}">{{#items}}<div><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}</div></div></main>
+</template>
+
+<template data-id="hub" data-name="가운데 모임" data-struct="확장" data-n="4-6" data-frame="" data-orient="landscape" data-use="여러 주체·자원이 하나의 목적(가운데)으로 모임">
+<script type="application/json">{"section":"02","name":"협력","h2":"네 주체가 한 공장에 모입니다","core":"참여기업","items":[{"t":"테크노파크","p":"선정·총괄"},{"t":"공급기업","p":"설비·화면"},{"t":"대학","p":"분석·교육"},{"t":"금융기관","p":"설비 융자"}]}</script>
+<main><div class="ly-hub"><span class="core">{{core}}</span>{{#items}}<div><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}</div></main>
+</template>
+
+<template data-id="band-stack" data-name="색 띠 + 층 쌓기" data-struct="확장" data-n="3-4" data-frame="ly-band" data-orient="both" data-use="위로 갈수록 좁아지는 단계(기반 → 확산 → 자립), 수준·성숙도">
+<script type="application/json">{"section":"04","name":"중장기","h2":"기반 위에 자립을 쌓습니다","lede":"2027–2030 단계 목표","items":[{"t":"자립","p":"기업이 스스로 개선"},{"t":"고도화","p":"데이터로 작업 지시"},{"t":"확산","p":"업종별 표준 화면"},{"t":"기반","p":"설비 연결과 수집"}]}</script>
+<main><div class="ly-stack">{{#items}}<div style="--i:{{@i0}}"><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}</div></main>
+{{#lede}}<p class="ly-lede">{{lede}}</p>{{/lede}}
+</template>
+
+<!-- ===== 설명: 대상 하나와 그 특징·근거 ===== -->
+<template data-id="zigzag" data-name="엇갈린 숫자 줄" data-struct="설명" data-n="3" data-frame="" data-orient="both" data-use="숫자 하나마다 설명이 붙는 근거 3개(좌우로 엇갈려 리듬)">
+<script type="application/json">{"section":"02","name":"근거","h2":"숫자 세 개가 변화를 말해 줍니다","items":[{"v":"412","u":"대","t":"연결된 설비","p":"41개사 생산 설비의 87%가 데이터를 보낸다"},{"v":"1,800","u":"만 건","t":"하루 데이터","p":"1분 단위로 쌓여 불량 원인을 찾는 근거가 된다"},{"v":"82","u":"명","t":"교육 수료 작업자","p":"화면을 보고 작업 기준을 바꾸는 사람들"}]}</script>
+<main><div class="ly-zig" style="height:100%">{{#items}}<div><span class="ly-v">{{v}}<small>{{u}}</small></span><div><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div></div>{{/items}}</div></main>
+</template>
+
+<template data-id="media-text" data-name="반쪽 그림 + 설명과 확인" data-struct="설명" data-n="2-4" data-frame="ly-media" data-orient="both" data-use="현장·제품 사진 한 장과 그 설명(사진이 주인공)">
+<script type="application/json">{"section":"03","name":"현장","h2":"A사는 화면을 보고 금형을 바꿉니다","t":"금속 가공 · 직원 48명","p":"프레스 6대의 압력 데이터를 1분마다 모아, 불량이 늘기 전에 금형 교체 시점을 알려 준다.","items":[{"t":"불량률 3.1% → 1.7%"},{"t":"금형 교체 주기 18% 연장"},{"t":"작업자 4명이 화면으로 지시"}],"pattern":"pattern grid","cap":"사진 자리: 현장 사진을 주면 넣는다"}</script>
+<figure class="ly-visual {{pattern}}">{{#img}}<img src="{{img}}" alt="{{alt}}">{{/img}}{{#cap}}<figcaption>{{cap}}</figcaption>{{/cap}}</figure>
+<main class="v-center"><span class="ly-l">{{t}}</span><p class="ly-p" style="color:var(--ink);font-size:max(9pt,calc(16pt*var(--k,1)));margin-bottom:7mm">{{p}}</p><ul class="ly-check" style="grid-template-columns:1fr">{{#items}}<li>{{t}}</li>{{/items}}</ul></main>
+</template>
+
+<template data-id="foot-cards" data-name="아래 제목 + 숫자 카드" data-struct="설명" data-n="3" data-frame="ly-foot" data-orient="both" data-use="섹션 마무리: 근거 숫자를 먼저 보이고 결론을 아래에 크게">
+<script type="application/json">{"section":"02","name":"성과","h2":"그래서 내년에도 <em>같은 방식</em>으로 갑니다","items":[{"l":"생산성","v":"21.4","u":"%","p":"구축 완료 41개사 평균","cls":"fill"},{"l":"불량률","v":"-27","u":"%","p":"2.6% → 1.9%"},{"l":"만족도","v":"4.4","u":"점","p":"5점 척도, 39개사 응답"}]}</script>
+<main><div class="ly-g c3">{{#items}}<div class="ly-card {{cls}}"><span class="ly-l">{{l}}</span><span class="ly-v">{{v}}<small>{{u}}</small></span><p class="ly-p">{{p}}</p></div>{{/items}}</div></main>
+</template>
+
+<template data-id="band-num" data-name="색 띠 + 번호 목록" data-struct="설명" data-n="3-4" data-frame="ly-band" data-orient="both" data-use="결정·요청 사항처럼 무게가 실려야 하는 목록(마지막 내용 쪽)">
+<script type="application/json">{"section":"04","name":"요청","h2":"세 가지를 결정해 주십시오","lede":"결정 기한: 2026. 12. 20.","items":[{"t":"사후관리 예산 2.4억 원 반영","p":"2027년 본예산, 기업당 600만 원"},{"t":"업종별 표준 화면 공동 개발","p":"공급기업 협의체와 협약, 1월 착수"},{"t":"현장 교육 의무화","p":"2027년 공고부터 선정 조건에 넣기"}]}</script>
+<main><div class="ly-num">{{#items}}<div><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}</div></main>
+{{#lede}}<p class="ly-lede">{{lede}}</p>{{/lede}}
+</template>

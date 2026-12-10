@@ -31,14 +31,14 @@ LOOP = ('attr', r'\sdata-loop=')
 PARTS = {
     'css': [('deck', 'deck.css', None), ('languages', 'extras/languages.css', ('class', LANG)),
             ('motion-kit', 'extras/motion-kit.css', MOTION), ('bg-loop', 'extras/bg-loop.css', LOOP),
-            ('scenes', 'extras/scenes.css', ('class', r'\bsc-[a-z]'))],
+            ('scenes', 'extras/scenes.css', ('class', r'\bsc-[a-z]')), ('layouts', 'extras/layouts.css', ('class', r'\bly-[a-z]'))],
     'js': [('deck', 'deck.js', None), ('motion-kit', 'extras/motion-kit.js', MOTION),
            ('bg-loop', 'extras/bg-loop.js', LOOP), ('story-kit', 'extras/story-kit.js', None),
            ('presenter', 'extras/presenter.js', ('attr', r'<aside class="notes"'))],
     'qr': [('qrcode', 'vendor/qrcode.js', ('class', r'(?:^|\s)qr(?:\s|$)'))],
 }
 FP = {'deck.css': ('deck', 'css'), 'languages.css': ('languages', 'css'), 'motion-kit.css': ('motion-kit', 'css'),
-      'bg-loop.css': ('bg-loop', 'css'), 'scenes.css': ('scenes', 'css'), 'deck.js': ('deck', 'js'),
+      'bg-loop.css': ('bg-loop', 'css'), 'scenes.css': ('scenes', 'css'), 'layouts.css': ('layouts', 'css'), 'deck.js': ('deck', 'js'),
       'motion-kit.js': ('motion-kit', 'js'), 'bg-loop.js': ('bg-loop', 'js'), 'story-kit.js': ('story-kit', 'js'),
       'presenter.js': ('presenter', 'js'), 'qrcode.js': ('qrcode', 'qr')}
 MARK = re.compile(r'/\*ptp-engine:(css|js|qr) (\S+) ([^*]*)\*/\n(.*?)\n/\*/ptp-engine\*/', re.S)
@@ -149,9 +149,13 @@ def md_block(title, lang):
 def build_mockup(h, src, out):
     for k, f in MOCK.items(): h = h.replace(k, rd(f))
     h = h.replace('/*CMP_CSS*/', md_block('시안 CSS:', 'css')).replace('/*CMP_JS*/', md_block('시안 JS:', 'js'))
-    if 'data-loop=' in h and 'bg-loop' not in h.split('<body', 1)[0]:  # 배경 루프를 쓴 시안: 자리표시 없이도 붙인다
+    m, head = markup(h), h.split('<body', 1)[0]
+    if wanted(LOOP, m) and 'bg-loop' not in head:  # 배경 루프·장면 부품·레이아웃 자산을 쓴 시안: 자리표시 없이도 붙인다
         i = h.index('</style>'); h = h[:i] + '\n' + rd('extras/bg-loop.css') + h[i:]
         j = h.rindex('</script>'); h = h[:j] + '\n' + rd('extras/bg-loop.js') + h[j:]
+    for name, f, cond in PARTS['css'][1:]:
+        if name not in ('bg-loop', 'motion-kit') and wanted(cond, m) and rd(f)[:60] not in h:
+            i = h.index('</style>'); h = h[:i] + '\n' + rd(f) + h[i:]
     left = sorted(set(re.findall(r'/\*[A-Z_]+\*/', h)))
     save(out or src, h)
     print('시안 조립 %s → %s%s' % (version(), out or src, '\n  남은 자리표시: ' + ' '.join(left) if left else ''))

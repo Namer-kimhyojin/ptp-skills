@@ -1,0 +1,50 @@
+{
+ "_설명": "ptp-deck 컨셉 4종. 컨셉 = 쪽 문법(디자인 언어 하나) + 즐겨 쓰는 뼈대·배치 + 바탕 + 기본 타이포·밀도. 색·글꼴 값은 시안마다 따로 뽑는다(deck_pick.py). deck_pick.py·deck_layout.py가 읽는다. 설명은 references/design-languages.md '컨셉 4종'.",
+ "concepts": {
+  "report": {
+   "name": "보고형",
+   "feel": "단정하고 믿음직한 공공 보고. 숫자와 표가 먼저 보인다",
+   "langs": {"lg-policy": "공공 정책형(머리 띠·캡슐·원 그림)", "lg-dash": "대시보드(흰 패널·숫자 타일)"},
+   "bg": "밝음·회색 판",
+   "frames": ["", "ly-cap", "ly-band", "ly-side"],
+   "layouts": ["cap-cards", "kpi-strip", "table-aside", "bars-rank", "ring-trio", "chevron", "gantt", "vs", "band-num", "cap-check", "tree", "side-steps"],
+   "type": "std",
+   "density": [2, 3],
+   "best": "성과·중간보고, 정책·예산, 현장방문"
+  },
+  "magazine": {
+   "name": "잡지형",
+   "feel": "여백과 큰 글자로 읽히는 이야기. 먹선과 숫자 하나가 주인공",
+   "langs": {"lg-edit": "에디토리얼(가는 먹선·큰 숫자·명조)", "lg-swiss": "스위스 타이포(굵은 선·극단적 크기 대비)"},
+   "bg": "밝음",
+   "frames": ["ly-side", "ly-foot", "ly-center", "ly-media", ""],
+   "layouts": ["foot-hero", "hero-number", "center-quote", "side-num", "zigzag", "media-text", "line-three", "side-quad", "side-qa", "foot-cards", "bars-rank", "vs"],
+   "type": "bold",
+   "density": [1, 2],
+   "best": "기획·제안, 교육, 사업 소개"
+  },
+  "stage": {
+   "name": "무대형",
+   "feel": "어두운 무대 위 한 장면씩. 행사장 큰 화면에서 힘이 난다",
+   "langs": {"lg-cine": "시네마틱 다크(원근 무대·초점)"},
+   "bg": "어두움",
+   "frames": ["ly-center", "", "ly-foot", "ly-media", "ly-band"],
+   "layouts": ["hero-number", "center-quote", "foot-hero", "kpi-strip", "venn", "cycle", "hub", "cap-timeline", "journey-route", "zigzag", "vs", "split-21"],
+   "type": "bold",
+   "density": [1],
+   "best": "행사·홍보·모집, 비전 선포, 제안 발표"
+  },
+  "tile": {
+   "name": "타일형",
+   "feel": "회색 판 위 둥근 타일. 여러 항목을 한눈에, 친근하게",
+   "langs": {"lg-bento": "벤토 카드(둥근 흰 타일·크기로 순위)"},
+   "bg": "회색 판",
+   "frames": ["", "ly-cap", "ly-media"],
+   "layouts": ["bento-kpi", "grid-four", "ring-trio", "cap-check", "tree", "hub", "split-21", "journey-route", "media-num", "line-three", "side-qa", "chevron"],
+   "type": "std",
+   "density": [2],
+   "best": "교육·안내, 모집, 사업 소개, 서비스 설명"
+  }
+ },
+ "legacy": {"lg-journey": "여정형 언어는 컨셉에서 빠지고, 대표 배치는 자산뱅크의 journey-route(여정 길)로 옮겼다. 사용자가 이름으로 원하면 --fix lang=lg-journey로 그대로 쓸 수 있다."}
+}

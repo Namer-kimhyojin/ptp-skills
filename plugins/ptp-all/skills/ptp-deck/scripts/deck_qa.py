@@ -41,7 +41,7 @@ S.forEach((s,i)=>{const p=i+1,k=scaleOf(s),m=s.querySelector('main'),h=s.querySe
  // 넘침·채움·분량·겹침 (기존 검수)
  if(s.scrollHeight>s.clientHeight+1||(m&&m.scrollHeight>m.clientHeight+1))add('must',p,'넘침','쪽 또는 본문이 넘칩니다 — 문장·항목·행을 줄이거나 쪽을 나눈다');
  if(m&&m.children.length&&!skip(s)&&!m.matches('.v-center,.v-spread')&&!m.querySelector('.statement')){const r=m.getBoundingClientRect(),cs=[...m.children].map(c=>c.getBoundingClientRect()).filter(c=>c.height>0);
-  if(cs.length){const f=Math.round((Math.max(...cs.map(c=>c.bottom))-Math.min(...cs.map(c=>c.top)))/r.height*100);if(f<60||f>95)add('look',p,'채움','본문 채움 '+f+'% (60~95%가 알맞음)')}}
+  if(cs.length){const f=Math.round((Math.max(...cs.map(c=>c.bottom))-Math.min(...cs.map(c=>c.top)))/r.height*100);const ly=[...m.children].some(c=>/(^|\s)ly-/.test(c.className));if(f<60&&!s.matches('.ly-band,.ly-center')||f>95&&!ly)add('look',p,'채움','본문 채움 '+f+'% (60~95%가 알맞음)')}}
  if(m&&!skip(s)){const L={1:[100,2,0],2:[200,3,4],3:[350,4,7],4:[600,6,12]},lv=+s.closest('[data-density]')?.dataset.density||2,[c,bl,rw]=L[lv]||L[2],ch=m.innerText.replace(/\s+/g,'').length,b=m.children.length,r=m.querySelectorAll('tbody tr').length;
   if(ch>c||b>bl||r>rw)(R.dens=R.dens||[]).push(p+'쪽('+ch+'자)');R.lv=lv}
  if(m)m.querySelectorAll('*').forEach(par=>{const kids=[...par.children].filter(c=>{const cs=getComputedStyle(c);return cs.position!=='absolute'&&cs.position!=='fixed'&&cs.display!=='none'&&cs.display!=='inline'&&!c.closest('svg')&&c.getBoundingClientRect().width>0&&!c.matches('.notes')});
@@ -56,7 +56,8 @@ S.forEach((s,i)=>{const p=i+1,k=scaleOf(s),m=s.querySelector('main'),h=s.querySe
  s.querySelectorAll('*').forEach(e=>{if(e.closest('.notes,svg,.dens,canvas,[aria-hidden=true]')||!isBlockLeaf(e)||!visible(e))return;
   const cs=getComputedStyle(e),fs=parseFloat(cs.fontSize),txt=(e.innerText||'').trim();if(!txt)return;
   const ln=lines(e),isTitle=e.matches('h1,h2');
-  if(ln.length>=2&&ln[ln.length-1].n<=1&&/[가-힣]/.test(txt))add(isTitle?'must':'look',p,'줄바꿈','"'+short(e)+'…" 마지막 줄에 한 글자만 남음 — 문장을 줄이거나 줄을 나눈다');
+  const rot=/^matrix\((?!1, 0, 0, 1,)/.test(cs.transform)||cs.writingMode.startsWith('vertical');  // 돌리거나 세로로 쓴 글은 줄 세기에서 뺀다
+  if(!rot&&ln.length>=2&&ln[ln.length-1].n<=1&&/[가-힣]/.test(txt))add(isTitle?'must':'look',p,'줄바꿈','"'+short(e)+'…" 마지막 줄에 한 글자만 남음 — 문장을 줄이거나 줄을 나눈다');
   if(isTitle&&e.tagName==='H2'&&ln.length>2)add('must',p,'제목','제목이 '+ln.length+'줄 — 두 줄 안으로');
   if(fs<11.3)add('must',p,'글자 크기','"'+short(e)+'" '+(fs*.75).toFixed(1)+'pt — 8.5pt 이상');
   const fill=cs.webkitTextFillColor||cs.color;if(rgba(fill)[3]>0){const bg=bgOf(e),c=rgba(fill),big=fs>=24||(fs>=18.66&&+cs.fontWeight>=700);let ratio=99;

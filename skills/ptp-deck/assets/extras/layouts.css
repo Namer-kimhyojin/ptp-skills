@@ -1,0 +1,257 @@
+/* ===== 레이아웃 자산뱅크 ly-* (references/layouts.md · scripts/deck_layout.py) =====
+   두 겹으로 고른다. ① 뼈대: section.sheet에 붙여 제목이 놓이는 자리를 바꾼다(ly-side·ly-band·ly-cap·ly-center·ly-foot·ly-media).
+   ② 배치: main 안의 부품으로 내용의 구조(하나·나열·대조·과정·확장·설명·수치)를 그린다.
+   글자는 밀도 배율(--k)을 따르고, 색은 덱 색 변수(--blue·--accent·--pale…)만 쓴다. 세로형(data-orient="portrait")에서는 위아래로 쌓는다. */
+.sheet{--ly-gap:7mm;--ly-r:8px}
+
+/* ---------- 1. 뼈대 ---------- */
+/* 왼쪽 제목 단: 제목이 왼쪽 위, 한 줄 설명(ly-lede)이 왼쪽 아래, 본문이 오른쪽 */
+.sheet.ly-side{display:grid;grid-template-columns:30% 1fr;grid-template-rows:auto 1fr auto;column-gap:11mm}
+.sheet.ly-side>header,.sheet.ly-side>footer{grid-column:1/-1}
+.sheet.ly-side>h2{grid-column:1;grid-row:2;align-self:start;margin:9mm 0 0;font-size:max(9pt,calc(29pt*var(--k,1)))}
+.sheet.ly-side>main{grid-column:2;grid-row:2;margin-top:9mm;min-height:0}
+.sheet.ly-side>.ly-lede{grid-column:1;grid-row:2;align-self:end}
+.ly-lede{margin:0 0 2mm;padding-top:4mm;border-top:3px solid var(--accent);font-size:max(9pt,calc(14pt*var(--k,1)));line-height:1.55;color:var(--muted)}
+/* 색 띠 단: 왼쪽 30%가 주색 면, 그 안에 섹션 표시와 제목 */
+.sheet.ly-band{display:grid;grid-template-columns:calc(var(--sw)*.3 - 24mm) 1fr;grid-template-rows:auto 1fr auto;column-gap:24mm}
+.sheet.ly-band::before{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--sw)*.3);background:var(--blue);z-index:0}
+.sheet.ly-band>header{grid-column:1;grid-row:1;border-bottom-color:#ffffff66;color:#fff}
+.sheet.ly-band>header .page-context{display:none}
+.sheet.ly-band>header .section-number{background:#fff;color:var(--blue)}
+.sheet.ly-band>header .section-name{color:#fff}
+.sheet.ly-band>h2{grid-column:1;grid-row:2;align-self:end;margin:0 0 4mm;color:#fff;font-size:max(9pt,calc(28pt*var(--k,1)))}
+.sheet.ly-band>h2 em{color:#fff;box-shadow:inset 0 -.2em 0 var(--accent)}
+.sheet.ly-band>main{grid-column:2;grid-row:1/3;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.sheet.ly-band>footer{grid-column:2;grid-row:3}
+.sheet.ly-band>.ly-lede{grid-column:1;grid-row:3;align-self:end;border-top-color:#ffffff88;color:#ffffffde;margin:0}
+/* 머리 띠: 제목이 쪽 너비 가득한 주색 띠 안에 */
+.sheet.ly-cap>h2{margin:3mm -14mm 7mm;padding:6mm 14mm 6.5mm;background:var(--blue);color:#fff}
+.sheet.ly-cap>h2 em{color:#fff;box-shadow:inset 0 -.2em 0 var(--accent)}
+.sheet.ly-cap>header{border-bottom:0}
+/* 가운데 정렬: 제목과 본문이 가운데로 모인다(선언·질문·하나의 숫자) */
+.sheet.ly-center>h2{text-align:center;max-width:82%;margin-left:auto;margin-right:auto;margin-top:8mm}
+.sheet.ly-center>main{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+/* 아래 제목: 그림·숫자가 위, 큰 제목이 아래(잡지식) */
+.sheet.ly-foot>header{order:1}.sheet.ly-foot>main{order:2;margin-top:6mm}
+.sheet.ly-foot>h2{order:3;margin:6mm 0 0;padding-top:5mm;border-top:3px solid var(--ink);font-size:max(9pt,calc(32pt*var(--k,1)))}
+.sheet.ly-foot>footer{order:4}
+/* 반쪽 그림: 오른쪽(또는 .left면 왼쪽) 44%를 그림이 끝까지 채운다. 그림이 없으면 ly-visual.pattern(도형 무늬) */
+.sheet.ly-media{padding-right:calc(var(--sw)*.44 + 12mm)}
+.sheet.ly-media.left{padding-right:14mm;padding-left:calc(var(--sw)*.44 + 12mm)}
+.sheet.ly-media>.ly-visual{position:absolute;top:0;right:0;bottom:0;width:calc(var(--sw)*.44);z-index:0;margin:0;overflow:hidden}
+.ly-visual{background:var(--pale)}
+.sheet.ly-media.left>.ly-visual{right:auto;left:0}
+.ly-visual>img{width:100%;height:100%;object-fit:cover;display:block}
+.ly-visual>figcaption{position:absolute;left:6mm;bottom:5mm;right:6mm;font-size:max(9pt,calc(11pt*var(--k,1)));color:#fff;text-shadow:0 1px 3px #0008}
+.ly-visual.pattern{background:
+  radial-gradient(circle at 72% 30%,var(--accent) 0 9%,transparent 9.4%),
+  radial-gradient(circle at 72% 30%,transparent 0 22%,color-mix(in srgb,var(--blue) 35%,transparent) 22.3% 22.9%,transparent 23.2%),
+  radial-gradient(circle at 72% 30%,transparent 0 36%,color-mix(in srgb,var(--blue) 22%,transparent) 36.2% 36.7%,transparent 37%),
+  linear-gradient(160deg,var(--sky) 0 55%,color-mix(in srgb,var(--blue) 85%,#000) 55.2% 100%)}
+.ly-visual.pattern.grid{background:
+  linear-gradient(var(--blue) 0 0) 18% 62%/34% 30% no-repeat,
+  linear-gradient(var(--accent) 0 0) 58% 30%/22% 22% no-repeat,
+  repeating-linear-gradient(0deg,transparent 0 11.5mm,color-mix(in srgb,var(--blue) 18%,transparent) 11.5mm 11.8mm),
+  repeating-linear-gradient(90deg,transparent 0 11.5mm,color-mix(in srgb,var(--blue) 18%,transparent) 11.5mm 11.8mm),var(--pale)}
+.ly-visual.pattern.lines{background:
+  repeating-linear-gradient(115deg,transparent 0 7mm,color-mix(in srgb,var(--blue) 30%,transparent) 7mm 7.4mm),
+  linear-gradient(115deg,var(--sky),color-mix(in srgb,var(--blue) 14%,#fff))}
+
+/* ---------- 2. 배치 부품 ---------- */
+/* 공통 글자 */
+.ly-t{display:block;font-weight:800;font-size:max(9pt,calc(17pt*var(--k,1)));line-height:1.3;margin:0 0 2mm;color:var(--ink)}
+.ly-p{margin:0;font-size:max(9pt,calc(13.5pt*var(--k,1)));line-height:1.55;color:var(--muted)}
+.ly-v{display:block;font-family:var(--font-head);font-weight:800;font-size:max(14pt,calc(40pt*var(--k,1)));line-height:1.05;letter-spacing:-1px;color:var(--blue);font-variant-numeric:tabular-nums}
+.ly-v small{font-size:.45em;letter-spacing:0;margin-left:2px}
+.ly-l{display:block;font-size:max(9pt,calc(12pt*var(--k,1)));font-weight:700;color:var(--accent-ink);margin-bottom:2mm}
+/* 옅은 면 위의 작은 라벨은 한 단계 짙게(대비 4.5:1) */
+:is(.ly-card:not(.line,.ghost,.fill),.ly-chev>div:not(.on),.ly-vs>div:first-child,.ly-quad>div:not(.on),.ly-cycle>div,.ly-tree>.kids>div,.ly-aside>aside) .ly-l{color:color-mix(in srgb,var(--accent-ink) 78%,#000)}
+.ly-src{margin-top:auto;padding-top:3mm;font-size:max(9pt,calc(11pt*var(--k,1)));color:var(--muted)}
+
+/* 격자: c2 c3 c4(같은 칸) · c12 c21(1:2, 2:1) · c22(2×2) · c13(큰 칸 하나 + 작은 칸 셋, 벤토) */
+.ly-g{display:grid;gap:var(--ly-gap);height:100%;min-height:0}
+.ly-g.c2{grid-template-columns:1fr 1fr}.ly-g.c3{grid-template-columns:repeat(3,1fr)}.ly-g.c4{grid-template-columns:repeat(4,1fr)}
+.ly-g.c12{grid-template-columns:1fr 2fr}.ly-g.c21{grid-template-columns:2fr 1fr}
+.ly-g.c22{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.ly-g.c13{grid-template-columns:1.25fr 1fr;grid-template-rows:repeat(3,1fr)}.ly-g.c13>:first-child{grid-row:1/-1}
+.ly-g.r2{grid-template-rows:auto 1fr}
+/* 카드: 기본(옅은 면) · line(위 선만) · fill(주색 면) · ghost(테두리만) */
+.ly-card{display:flex;flex-direction:column;gap:1mm;padding:6mm 6mm 5mm;background:var(--pale);border-radius:var(--ly-r);min-height:0}
+.ly-card.line{background:none;border-radius:0;border-top:3px solid var(--ink);padding:4mm 0 0}
+.ly-card.line:first-child{border-top-color:var(--accent)}
+.ly-card.fill{background:var(--blue);color:#fff}.ly-card.fill :is(.ly-t,.ly-v,.ly-p,.ly-l,.ly-src){color:#fff}.ly-card.fill .ly-p{opacity:.9}
+.ly-card.ghost{background:none;border:1.5px solid var(--line-card)}
+.ly-card .ly-v{margin:auto 0 1mm}
+
+/* 하나: 큰 숫자 + 맥락(ly-hero) · 인용(ly-quote) */
+.ly-hero{display:grid;grid-template-columns:auto 1fr;gap:12mm;align-items:center;height:100%}
+.ly-hero>.ly-v{font-size:max(20pt,calc(120pt*var(--k,1)));letter-spacing:-4px}
+.ly-hero ul{margin:0;padding:0;list-style:none;display:grid;gap:4mm;border-left:3px solid var(--accent);padding-left:7mm}
+.ly-hero li{font-size:max(9pt,calc(15pt*var(--k,1)));line-height:1.45;color:var(--ink)}.ly-hero li b{color:var(--blue)}
+.ly-quote{position:relative;margin:auto 0;padding:0 6mm 0 22mm;max-width:88%}
+.ly-quote::before{content:"\201C";position:absolute;left:0;top:-14mm;font-family:Georgia,serif;font-size:max(30pt,calc(120pt*var(--k,1)));line-height:1;color:var(--accent)}
+.ly-quote p{margin:0;font-family:var(--font-head);font-size:max(12pt,calc(26pt*var(--k,1)));font-weight:700;line-height:1.45;color:var(--ink)}
+.ly-quote cite{display:block;margin-top:6mm;font-style:normal;font-size:max(9pt,calc(13pt*var(--k,1)));color:var(--muted)}
+.ly-center .ly-quote{padding:0;max-width:80%}.ly-center .ly-quote::before{position:static;display:block;height:.5em}
+
+/* 수치: 숫자 띠(ly-kpi, 상자 없이 세로선) · 가로 막대 순위(ly-bars) · 달성 고리(ly-ring) */
+.ly-kpi{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:end;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:7mm 0 6mm}
+.ly-kpi>div{padding:0 6mm;border-left:1px solid var(--line)}.ly-kpi>div:first-child{border-left:0;padding-left:0}
+.ly-kpi .ly-v{font-size:max(14pt,calc(46pt*var(--k,1)))}
+.ly-bars{display:grid;gap:3.5mm;align-content:center}
+.ly-bars>div{display:grid;grid-template-columns:26% 1fr 5.5em;align-items:center;gap:4mm;font-size:max(9pt,calc(13.5pt*var(--k,1)))}
+.ly-bars>div>i{display:block;height:max(10px,calc(9mm*var(--k,1)));width:calc(var(--v,50)*1%);background:var(--blue);border-radius:0 4px 4px 0}
+.ly-bars>div.mute>i{background:color-mix(in srgb,var(--blue) 28%,#fff)}
+.ly-bars>div>b{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink)}
+.ly-ring{--v:60;display:grid;place-items:center;aspect-ratio:1;width:min(100%,62mm);margin:0 auto;border-radius:50%;
+  background:radial-gradient(closest-side,#fff 74%,transparent 75%),conic-gradient(var(--blue) calc(var(--v)*1%),var(--line) 0)}
+.ly-ring>.ly-v,.ly-card .ly-ring>.ly-v{margin:0;font-size:max(14pt,calc(34pt*var(--k,1)))}
+.ly-ring+.ly-t{text-align:center;margin-top:4mm}
+.ly-card.fill .ly-ring{background:radial-gradient(closest-side,var(--blue) 74%,transparent 75%),conic-gradient(#fff calc(var(--v)*1%),#ffffff40 0)}
+
+/* 나열: 큰 번호 목록(ly-num) · 확인 목록(ly-check) · 묻고 답하기(ly-qa) */
+.ly-num{display:grid;align-content:start}
+.ly-num>div{display:grid;grid-template-columns:auto 1fr;gap:0 8mm;padding:4.5mm 0;border-top:1px solid var(--line)}
+.ly-num>div:first-child{border-top:2px solid var(--ink)}
+.ly-num>div::before{content:counter(lyn,decimal-leading-zero);counter-increment:lyn;grid-row:1/3;font-family:var(--font-head);font-weight:800;font-size:max(12pt,calc(30pt*var(--k,1)));line-height:1;color:var(--accent)}
+.ly-num{counter-reset:lyn}
+.ly-num .ly-t{margin:0 0 1mm}
+.ly-check{display:grid;grid-template-columns:1fr 1fr;gap:5mm 10mm;align-content:center;margin:0;padding:0;list-style:none}
+.ly-check>li{position:relative;padding-left:11mm;font-size:max(9pt,calc(15pt*var(--k,1)));line-height:1.45}
+.ly-check>li::before{content:"";position:absolute;left:0;top:.1em;width:7mm;height:7mm;border-radius:50%;background:var(--blue)}
+.ly-check>li::after{content:"";position:absolute;left:2.2mm;top:calc(.1em + 1.6mm);width:2.4mm;height:3.6mm;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ly-check>li.todo::before{background:none;border:2px dashed var(--blue);box-sizing:border-box}.ly-check>li.todo::after{display:none}
+.ly-check>li b{display:block}
+.ly-qa{display:grid;gap:8mm;align-content:center;height:100%}
+.ly-qa>div{display:grid;grid-template-columns:9mm 1fr;gap:1.5mm 5mm}
+.ly-qa>div>b{grid-row:1/3;display:grid;place-items:center;height:9mm;border-radius:50%;background:var(--blue);color:#fff;font-size:max(9pt,calc(14pt*var(--k,1)))}
+
+/* 대조: 맞대기(ly-vs) · 사분면(ly-quad) · 겹치는 원(ly-venn) */
+.ly-vs{display:grid;grid-template-columns:1fr auto 1fr;gap:6mm;align-items:stretch;height:100%}
+.ly-vs>.vs{align-self:center;display:grid;place-items:center;width:15mm;height:15mm;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:max(9pt,calc(14pt*var(--k,1)))}
+.ly-vs>div:not(.vs){display:flex;flex-direction:column;gap:2.5mm;padding:6mm;border-radius:var(--ly-r);background:var(--pale)}
+.ly-vs>div:last-child{background:var(--blue);color:#fff}.ly-vs>div:last-child :is(.ly-t,.ly-l,.ly-v,.ly-p,li){color:#fff}
+.ly-vs ul{margin:0;padding-left:1.1em;display:grid;gap:2mm;font-size:max(9pt,calc(14pt*var(--k,1)));line-height:1.45}
+.ly-quad{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3mm;height:100%;padding:0 0 8mm 9mm}
+.ly-quad>div{padding:5mm;background:var(--pale);border-radius:var(--ly-r)}
+.ly-quad>div.on{background:var(--blue);color:#fff}.ly-quad>div.on :is(.ly-t,.ly-p){color:#fff}
+.ly-quad>.ax{position:absolute;padding:0;background:none;white-space:nowrap;font-size:max(9pt,calc(11.5pt*var(--k,1)));font-weight:700;color:var(--muted)}
+.ly-quad>.ax.x{left:9mm;right:0;bottom:0;text-align:right;border-top:2px solid var(--ink);padding-top:1.5mm}
+.ly-quad>.ax.y{left:3.5mm;top:calc(50% - 4mm);transform:translate(-50%,-50%) rotate(-90deg)}
+.ly-quad::before{content:"";position:absolute;left:7mm;top:0;bottom:8mm;border-left:2px solid var(--ink)}
+.ly-venn{position:relative;width:100%;height:100%;min-height:90mm;max-width:220mm;margin:0 auto}
+.ly-venn>div{position:absolute;top:50%;width:min(50%,118mm);aspect-ratio:1;transform:translateY(-50%);display:grid;place-content:center;border-radius:50%;padding:12mm 24% 12mm 9mm;text-align:center;background:color-mix(in srgb,var(--blue) 14%,transparent);border:2px solid var(--blue);box-sizing:border-box}
+.ly-venn>div:nth-child(1){left:10%}.ly-venn>div:nth-child(2){right:10%;padding:12mm 9mm 12mm 24%;background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent)}
+.ly-venn>b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:22%;white-space:normal!important;text-align:center;line-height:1.35;padding:2mm 4mm;background:var(--ink);color:#fff;border-radius:4px;font-size:max(9pt,calc(13pt*var(--k,1)));white-space:nowrap}
+
+/* 과정: 화살 단계(ly-chev) · 가로 연표(ly-tl) · 세로 단계(ly-steps) · 막대 일정(ly-gantt) · 순환(ly-cycle) */
+.ly-chev{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2mm;align-content:center}
+.ly-chev>div{position:relative;padding:6mm 9mm 6mm 12mm;background:var(--pale);clip-path:polygon(0 0,calc(100% - 7mm) 0,100% 50%,calc(100% - 7mm) 100%,0 100%,7mm 50%)}
+.ly-chev>div:first-child{clip-path:polygon(0 0,calc(100% - 7mm) 0,100% 50%,calc(100% - 7mm) 100%,0 100%);padding-left:7mm}
+.ly-chev>div.on{background:var(--blue)}.ly-chev>div.on :is(.ly-t,.ly-p,.ly-l){color:#fff}
+.ly-chev+.ly-g,.ly-chev+.ly-p{margin-top:6mm}
+.ly-tl{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5mm;align-content:center;padding-top:2mm}
+.ly-tl::before{content:"";position:absolute;left:0;right:0;top:calc(2mm + 18pt*var(--k,1) + 7mm);height:3px;background:var(--line-card)}
+.ly-tl>div{position:relative;display:grid;align-content:start;gap:2mm}
+.ly-tl>div>.ly-l{margin:0;font-size:max(9pt,calc(18pt*var(--k,1)));font-family:var(--font-head);font-weight:800;color:var(--blue)}
+.ly-tl>div::after{content:"";order:1;width:5mm;height:5mm;margin:1mm 0 3mm;border-radius:50%;background:#fff;border:3px solid var(--blue);box-sizing:border-box;position:relative;z-index:1}
+.ly-tl>div.on::after{background:var(--accent);border-color:var(--accent)}
+.ly-tl>div>:not(.ly-l){order:2}
+.ly-steps{display:grid;align-content:center;gap:0}
+.ly-steps>div{position:relative;display:grid;grid-template-columns:12mm 1fr;gap:0 6mm;padding-bottom:5mm}
+.ly-steps>div::before{content:counter(lys);counter-increment:lys;grid-row:1/3;display:grid;place-items:center;width:12mm;height:12mm;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:max(9pt,calc(15pt*var(--k,1)));position:relative;z-index:1}
+.ly-steps>div:not(:last-child)::after{content:"";position:absolute;left:calc(6mm - 1px);top:12mm;bottom:0;width:2px;background:var(--line-card)}
+.ly-steps{counter-reset:lys}
+.ly-gantt{display:grid;grid-template-columns:30% repeat(var(--cols,6),1fr);align-content:center;row-gap:3mm;font-size:max(9pt,calc(13pt*var(--k,1)))}
+.ly-gantt>.hd{font-weight:700;color:var(--muted);text-align:center;border-bottom:2px solid var(--ink);padding-bottom:2mm}
+.ly-gantt>.hd:first-child{text-align:left}
+.ly-gantt>.row{display:contents}
+.ly-gantt>.row>b{grid-column:1;font-weight:700;align-self:center}
+.ly-gantt>.row>i{grid-column:var(--s,2)/span var(--w,1);height:max(12px,calc(9mm*var(--k,1)));border-radius:4px;background:var(--blue);display:flex;align-items:center;padding:0 3mm;color:#fff;font-style:normal;font-size:.9em;white-space:nowrap;overflow:hidden}
+.ly-gantt>.row>i.plan{background:none;border:2px dashed var(--blue);color:var(--blue)}
+.ly-cycle{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:1fr auto 1fr;gap:3mm 6mm;height:100%;align-items:center}
+.ly-cycle>div{padding:5mm;border-radius:var(--ly-r);background:var(--pale)}
+.ly-cycle>div:nth-of-type(1){grid-area:1/1}.ly-cycle>div:nth-of-type(2){grid-area:1/3}.ly-cycle>div:nth-of-type(3){grid-area:3/3}.ly-cycle>div:nth-of-type(4){grid-area:3/1}
+.ly-cycle>.core{grid-area:1/2/4/3;display:grid;place-items:center;width:42mm;aspect-ratio:1;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;text-align:center;padding:6mm;font-size:max(9pt,calc(15pt*var(--k,1)))}
+.ly-cycle>i{font-style:normal;font-weight:800;color:var(--accent-ink);font-size:max(10pt,calc(22pt*var(--k,1)));text-align:center}
+.ly-cycle>i:nth-of-type(1){grid-area:1/2;align-self:start}.ly-cycle>i:nth-of-type(2){grid-area:2/3}.ly-cycle>i:nth-of-type(3){grid-area:3/2;align-self:end}.ly-cycle>i:nth-of-type(4){grid-area:2/1}
+
+/* 확장: 퍼짐(ly-tree) · 모임(ly-hub) · 층(ly-stack) */
+.ly-tree{display:grid;grid-template-rows:auto auto 1fr;justify-items:center;height:100%}
+.ly-tree>.root{padding:5mm 10mm;border-radius:var(--ly-r);background:var(--blue);color:#fff;text-align:center}.ly-tree>.root :is(.ly-t,.ly-p){color:#fff}
+.ly-tree>.root+i{display:block;width:2px;height:8mm;background:var(--ink)}
+.ly-tree>.kids{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5mm;width:100%;position:relative;padding-top:8mm;align-self:start}
+.ly-tree>.kids::before{content:"";position:absolute;top:0;left:calc(50%/var(--n,3));right:calc(50%/var(--n,3));height:8mm;border:2px solid var(--ink);border-bottom:0}
+.ly-tree>.kids>div{padding:5mm;border-radius:var(--ly-r);background:var(--pale);position:relative}
+.ly-hub{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr auto 1fr;gap:5mm;height:100%;align-items:center;justify-items:stretch}
+.ly-hub>.core{grid-area:2/2;justify-self:center;display:grid;place-items:center;width:46mm;aspect-ratio:1;border-radius:50%;background:var(--blue);color:#fff;text-align:center;padding:5mm;font-weight:800;font-size:max(9pt,calc(16pt*var(--k,1)));box-shadow:0 0 0 4mm color-mix(in srgb,var(--blue) 14%,transparent)}
+.ly-hub>div:not(.core){padding:4mm 5mm;border-radius:var(--ly-r);border:1.5px solid var(--line-card);background:#fff}
+.ly-hub>div:nth-of-type(1){grid-area:1/1}.ly-hub>div:nth-of-type(2){grid-area:1/3}.ly-hub>div:nth-of-type(3){grid-area:3/1}.ly-hub>div:nth-of-type(4){grid-area:3/3}
+.ly-hub>div:nth-of-type(5){grid-area:2/1}.ly-hub>div:nth-of-type(6){grid-area:2/3}
+.ly-hub::before{content:"";grid-area:1/1/4/4;align-self:stretch;margin:12% 16%;border:2px dashed var(--line-card);border-radius:50%;z-index:0}
+.ly-hub>*{position:relative;z-index:1}
+.ly-stack{display:grid;align-content:center;gap:2.5mm;justify-items:center}
+.ly-stack>div{width:calc(52% + var(--i,0)*16%);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6mm;padding:4.5mm 7mm;border-radius:6px;background:color-mix(in srgb,var(--blue) calc(100% - var(--i,0)*28%),#fff)}
+.ly-stack>div :is(.ly-t,.ly-p){margin:0;color:#fff}.ly-stack>div:nth-child(n+3) :is(.ly-t,.ly-p){color:var(--ink)}
+.ly-stack>div>.ly-t{min-width:8em}
+
+/* 설명: 본문 + 옆 해설 단(ly-aside) · 엇갈림 줄(ly-zig) */
+.ly-aside{display:grid;grid-template-columns:1fr 31%;gap:8mm;height:100%;min-height:0}
+.ly-aside>aside{display:flex;flex-direction:column;gap:3mm;padding:6mm;background:var(--sky);border-top:4px solid var(--accent)}
+.ly-aside>aside .ly-v{font-size:max(14pt,calc(36pt*var(--k,1)))}
+.ly-aside table{width:100%;border-collapse:collapse;font-size:max(9pt,calc(13pt*var(--k,1)))}
+.ly-aside th{text-align:left;padding:2.5mm 3mm;border-bottom:2px solid var(--ink);font-weight:700}
+.ly-aside td{padding:2.5mm 3mm;border-bottom:1px solid var(--line)}
+.ly-aside td.n,.ly-aside th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ly-zig{display:grid;gap:5mm;align-content:center}
+.ly-zig>div{display:grid;grid-template-columns:38% 1fr;gap:8mm;align-items:center}
+.ly-zig>div:nth-child(even){grid-template-columns:1fr 38%}.ly-zig>div:nth-child(even)>.ly-v{order:2;text-align:right}
+.ly-zig>div>.ly-v{padding:4mm 0;border-bottom:3px solid var(--accent)}
+
+/* 여정: 굽은 길 위의 마디(ly-route) — 마디 글이 길 위아래로 엇갈린다. 지금 마디는 .on */
+.ly-route{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:100%;min-height:80mm}
+.ly-route::before{content:"";position:absolute;left:4%;right:4%;top:50%;height:16mm;transform:translateY(-50%);border:3px dashed var(--line-card);border-left:0;border-right:0;border-radius:999px}
+.ly-route>div{display:grid;grid-template-rows:1fr auto 1fr;min-width:0}  /* 마디마다 제 칸 안에서 번호·글을 맞춘다 */
+.ly-route>div>i{grid-row:2;justify-self:center;display:grid;place-items:center;width:13mm;height:13mm;border-radius:50%;background:#fff;border:3px solid var(--blue);font-style:normal;font-weight:800;color:var(--blue);font-size:max(9pt,calc(14pt*var(--k,1)));position:relative;z-index:1}
+.ly-route>div.on>i{background:var(--accent);border-color:var(--accent);color:#111;box-shadow:0 0 0 3mm color-mix(in srgb,var(--accent) 22%,transparent)}
+.ly-route>div>.ly-rt{grid-row:1;align-self:end;text-align:center;padding:0 2mm 5mm}
+.ly-route>div:nth-child(even)>.ly-rt{grid-row:3;align-self:start;padding:5mm 2mm 0}
+.lg-cine .ly-route>div>i{background:color-mix(in srgb,var(--blue),#000 40%);border-color:#fff;color:#fff}.lg-cine .ly-route::before{border-color:#ffffff40}
+[data-orient="portrait"] .ly-route{grid-auto-flow:row;grid-auto-columns:auto;grid-auto-rows:1fr}
+[data-orient="portrait"] .ly-route>div{grid-template-rows:none;grid-template-columns:1fr auto 1fr}
+[data-orient="portrait"] .ly-route::before{left:50%;right:auto;top:3%;bottom:3%;height:auto;width:14mm;transform:translateX(-50%);border:3px dashed var(--line-card);border-top:0;border-bottom:0}
+[data-orient="portrait"] .ly-route>div>i{grid-row:1;grid-column:2;align-self:center}
+[data-orient="portrait"] .ly-route>div>.ly-rt,[data-orient="portrait"] .ly-route>div:nth-child(even)>.ly-rt{grid-row:1;grid-column:1;align-self:center;text-align:right;padding:0 5mm 0 0}
+[data-orient="portrait"] .ly-route>div:nth-child(even)>.ly-rt{grid-column:3;text-align:left;padding:0 0 0 5mm}
+
+/* ---------- 3. 세로형: 나란한 칸을 쌓고, 뼈대는 위아래로 ---------- */
+[data-orient="portrait"] .sheet.ly-side{grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr auto}
+[data-orient="portrait"] .sheet.ly-side>h2{grid-row:2;margin:6mm 0 3mm}
+[data-orient="portrait"] .sheet.ly-side>.ly-lede{grid-row:3;grid-column:1;margin-bottom:5mm}
+[data-orient="portrait"] .sheet.ly-side>main{grid-column:1;grid-row:4;margin-top:0}
+[data-orient="portrait"] .sheet.ly-side>footer{grid-row:5}
+[data-orient="portrait"] .sheet.ly-band{grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr auto;column-gap:0}
+[data-orient="portrait"] .sheet.ly-band::before{width:auto;right:0;bottom:auto;height:var(--band-h,30%)}
+[data-orient="portrait"] .sheet.ly-band>h2{grid-row:2;align-self:start;margin:10mm 0 3mm}
+[data-orient="portrait"] .sheet.ly-band>.ly-lede{grid-row:3;grid-column:1}
+[data-orient="portrait"] .sheet.ly-band>main{grid-column:1;grid-row:4;margin-top:12mm}
+[data-orient="portrait"] .sheet.ly-band>footer{grid-column:1;grid-row:5}
+[data-orient="portrait"] .sheet.ly-media,[data-orient="portrait"] .sheet.ly-media.left{padding:calc(var(--sh)*.34 + 8mm) 14mm 10mm}
+[data-orient="portrait"] .sheet.ly-media>.ly-visual{left:0;right:0;width:auto;bottom:auto;height:calc(var(--sh)*.34)}
+[data-orient="portrait"] :is(.ly-g.c2,.ly-g.c12,.ly-g.c21,.ly-hero,.ly-aside,.ly-zig>div,.ly-zig>div:nth-child(even),.ly-check){grid-template-columns:1fr}
+[data-orient="portrait"] .ly-g.c4,[data-orient="portrait"] .ly-g.c13{grid-template-columns:1fr 1fr;grid-template-rows:none}
+[data-orient="portrait"] .ly-g.c13>:first-child{grid-row:auto;grid-column:1/-1}
+[data-orient="portrait"] .ly-g.c3{grid-template-columns:1fr}
+[data-orient="portrait"] .ly-g.c3:has(.ly-ring){grid-template-columns:repeat(3,1fr);gap:3mm}
+[data-orient="portrait"] .ly-g.c3:has(.ly-ring)>.ly-card{padding:4mm 3mm}
+[data-orient="portrait"] .ly-vs{grid-template-columns:1fr;grid-template-rows:1fr auto 1fr}
+[data-orient="portrait"] :is(.ly-chev,.ly-tl,.ly-kpi){grid-auto-flow:row}
+[data-orient="portrait"] .ly-chev>div,[data-orient="portrait"] .ly-chev>div:first-child{clip-path:polygon(0 0,100% 0,100% calc(100% - 4mm),50% 100%,0 calc(100% - 4mm));padding:5mm 6mm 8mm}
+[data-orient="portrait"] .ly-tl::before{left:calc(2.5mm - 1.5px);right:auto;top:0;bottom:0;width:3px;height:auto}
+[data-orient="portrait"] .ly-tl>div{grid-template-columns:auto 1fr;padding-left:9mm}
+[data-orient="portrait"] .ly-tl>div::after{position:absolute;left:0;top:1mm;margin:0}
+[data-orient="portrait"] .ly-kpi>div{border-left:0;border-top:1px solid var(--line);padding:4mm 0}
+[data-orient="portrait"] .ly-kpi>div:first-child{border-top:0}
+[data-orient="portrait"] .ly-zig>div:nth-child(even)>.ly-v{order:0;text-align:left}
+[data-orient="portrait"] .ly-hero>.ly-v{font-size:max(20pt,calc(96pt*var(--k,1)))}
+@media print{.sheet.ly-band::before,.sheet.ly-cap>h2,.ly-visual{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
