@@ -68,16 +68,17 @@ EXTRACT = r"""
   {const c=clipOf(t.parentElement);if(c){let cut=false;for(let i=0;i<txt.length&&!cut;i++){if(/\s/.test(txt[i]))continue;rg.setStart(t,i);rg.setEnd(t,i+1);const q=rg.getBoundingClientRect();if(q.width||q.height)cut=q.left<c.l-1||q.right>c.r+1||q.top<c.t-1||q.bottom>c.b+1}if(cut)continue}}  // 잘려 보이는 글(말줄임·넘침 감춤)은 바탕에 남긴다
 const b=blockOf(t);let B=blocks.get(b);
   if(!B){const cs=getComputedStyle(b);B={el:b,align:cs.textAlign,lh:cs.lineHeight,lines:[],space:false};blocks.set(b,B);order.push(B)}
-  const st=styleOf(t.parentElement);let any=false;
+  const st=styleOf(t.parentElement);let any=false;const pre=/^(pre|pre-wrap|break-spaces)$/.test(getComputedStyle(t.parentElement).whiteSpace);  // 코드처럼 빈칸을 그대로 두는 글
   for(let i=0,n=1;i<txt.length;i+=n){
    n=txt.codePointAt(i)>0xffff?2:1;const ch=txt.slice(i,i+n);  // 이모지·확장 한자는 두 칸(서로게이트 쌍)을 한 글자로
-   if(/\s/.test(ch)){if(B.lines.length)B.space=st;continue}
+   if(/\s/.test(ch)){if(B.lines.length){if(B.space===false)B.n=0;B.space=st;B.n+=ch==='\t'?4:/[\n\r]/.test(ch)?0:1}continue}
    rg.setStart(t,i);rg.setEnd(t,i+n);const rs=rg.getClientRects();if(!rs.length)continue;const r=rs[0];if(r.width===0&&r.height===0)continue;
    any=true;let L=B.lines[B.lines.length-1];
    const same=L&&(Math.min(L.bottom,r.bottom)-Math.max(L.top,r.top))>Math.min(L.bottom-L.top,r.height)*.5&&r.left>=L.right-r.width*.6;
    if(!same){L={top:r.top,bottom:r.bottom,left:r.left,right:r.right,runs:[]};B.lines.push(L);B.space=false}
    else{const gap=r.left-L.right,em=r.height*.8;let k=B.space!==false?1:0;
-    if(gap>em*(k?.9:.22))k=Math.max(k,Math.min(8,Math.round(gap/(em*.28))));  // 실제 빈칸 뒤면 고정폭 글꼴의 넓은 빈칸은 하나로  // 여백(margin·gap)으로 띄운 자리는 빈칸으로
+    if(pre&&k)k=Math.max(1,B.n);  // 코드 글은 실제 빈칸 수 그대로
+    else if(gap>em*(k?.9:.22))k=Math.max(k,Math.min(8,Math.round(gap/(em*.28))));  // 실제 빈칸 뒤면 고정폭 글꼴의 넓은 빈칸은 하나로  // 여백(margin·gap)으로 띄운 자리는 빈칸으로
     if(k){const sp=B.space!==false?B.space:L.runs[L.runs.length-1].s;const last=L.runs[L.runs.length-1];const sps=' '.repeat(k);if(last&&last.s===sp)last.t+=sps;else L.runs.push({t:sps,s:sp})}
     B.space=false}
    L.top=Math.min(L.top,r.top);L.bottom=Math.max(L.bottom,r.bottom);L.left=Math.min(L.left,r.left);L.right=Math.max(L.right,r.right);
