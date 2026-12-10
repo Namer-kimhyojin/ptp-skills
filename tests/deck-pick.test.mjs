@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -81,4 +81,23 @@ test('세로형: ratio=a4p·9:16이면 크기가 세로이고 data-orient="portr
   for (const v of b.variants) { assert.equal(v.orient, 'portrait'); assert.equal(v.size, '--sw:190mm;--sh:338mm'); }
   const c = pick('--type', 'report', '--seed', '4');
   assert.ok(c.variants.every((v) => v.orient === 'landscape' && !/data-orient/.test(v.attrs)));
+});
+
+test('컨셉 4종: 세 안은 컨셉이 서로 다르고(여정형은 빠짐), 안마다 그 컨셉의 뼈대·배치를 알려 준다', { skip }, () => {
+  const C = JSON.parse(readFileSync(join('skills', 'ptp-deck', 'assets', 'concepts.json'), 'utf8')).concepts;
+  for (let s = 1; s <= 20; s++) {
+    const r = pick('--type', 'pitch', '--seed', String(s));
+    const K = r.variants.map((v) => v.concept);
+    assert.equal(new Set(K).size, 3, 'seed ' + s);
+    for (const v of r.variants) {
+      assert.ok(C[v.concept], v.concept); assert.ok(v.lang in C[v.concept].langs, v.lang);
+      assert.notEqual(v.lang, 'lg-journey'); assert.ok(v.layouts.length >= 3);
+    }
+  }
+  const t = pick('--type', 'report', '--fix', 'concept=무대형', '--seed', '2');
+  assert.equal(t.variants[0].concept, 'stage'); assert.equal(t.variants[0].lang, 'lg-cine');
+  const p = pick('--fix', 'concept=stage', '--fix', 'ratio=9:16', '--seed', '2').variants[0];
+  assert.equal(p.orient, 'portrait');
+  for (const x of ['venn', 'cycle', 'hub', 'gantt']) assert.ok(!p.layouts.includes(x), '세로형에는 가로 전용 배치를 권하지 않는다: ' + x);
+  assert.equal(pick('--type', 'report', '--fix', 'lang=lg-journey', '--seed', '2').variants[0].lang, 'lg-journey', '이름으로 고르면 여정형도 쓴다');
 });

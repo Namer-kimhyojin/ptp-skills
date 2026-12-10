@@ -10,6 +10,9 @@
                                                                           내용(JSON, {"layout":"vs",…} 하나 또는 목록)을 채워 sheet-wrap을 만든다
   python deck_layout.py gallery [-o layouts.html] [--orient portrait] [--style "--blue:#2E7D4F;--accent:#E8A33D"] [--density 1]
                                                                           모든 배치를 예시 값으로 채운 모음(시안 화면)
+  python deck_layout.py concepts [-o concepts.html] [--style ...]        컨셉 4종(보고형·잡지형·무대형·타일형) 미리보기
+  --concept report|magazine|stage|tile(또는 보고형 등)  pick은 그 컨셉의 배치·뼈대를 앞에, gallery는 그 컨셉의 언어로 그 배치만
+  --lang lg-swiss 등                                       fill·gallery에서 쪽에 디자인 언어 클래스를 붙인다
   python deck_layout.py doc                                               references/layouts.md의 배치 표를 다시 쓴다
 
 쪽 JSON의 키는 배치마다 다르다(show로 예시를 본다). 모든 배치에 공통: h2(결론 문장, <em> 허용), section(섹션 번호),
@@ -20,6 +23,7 @@ import html, json, pathlib, random, re, sys
 sys.dont_write_bytecode = True
 SK = pathlib.Path(__file__).resolve().parent.parent
 BANK = SK / 'assets' / 'layouts' / 'bank.html'
+CONCEPTS = json.loads((SK / 'assets' / 'concepts.json').read_text(encoding='utf-8'))['concepts']
 STRUCTS = ['하나', '수치', '나열', '대조', '과정', '확장', '설명']
 FRAMES = {'': '제목 위', 'ly-side': '왼쪽 제목 단', 'ly-band': '색 띠 단', 'ly-cap': '머리 띠', 'ly-center': '가운데',
           'ly-foot': '아래 제목', 'ly-media': '반쪽 그림(오른쪽)', 'ly-media left': '반쪽 그림(왼쪽)'}
@@ -76,9 +80,9 @@ def render(t, stack):
 def text(s): return re.sub(r'<[^>]+>', '', s or '').strip()
 
 
-def sheet(b, d, page=1, total=None, org='포항테크노파크 · 자료 제목'):
+def sheet(b, d, page=1, total=None, org='포항테크노파크 · 자료 제목', lang=''):
     d = {**d}
-    cls = ' '.join(x for x in ['sheet', b.get('frame', '')] if x)
+    cls = ' '.join(x for x in ['sheet', d.get('lang', lang), b.get('frame', '')] if x)
     attrs = ' data-layout="%s"' % b['id'] + (' data-density="%s"' % d['density'] if d.get('density') else '')
     head = '<header><div class="section-lockup"><b class="section-number">%s</b><span class="section-name">%s</span></div>%s</header>' % (
         html.escape(str(d.get('section', ''))), html.escape(d.get('name', '')),
@@ -123,6 +127,7 @@ def used(deck):
 def cmd_pick(bank, a):
     st, n, ori = opt(a, '--struct'), opt(a, '--n'), opt(a, '--orient', 'landscape')
     k, seed, deck, page = int(opt(a, '-k', 3)), opt(a, '--seed'), opt(a, '--deck'), opt(a, '--page')
+    cc = concept(opt(a, '--concept'))
     rnd = random.Random(seed)
     seen, prev = set(), None
     if deck:
@@ -137,6 +142,7 @@ def cmd_pick(bank, a):
         s = rnd.random()
         if n: s += 2 if b['lo'] <= int(n) <= b['hi'] else -3
         if b['id'] in seen: s -= 2.5
+        if cc: s += (1.5 if b['id'] in cc['layouts'] else 0) + (.8 if b['frame'].split(' ')[0] in cc['frames'] else -1)
         if prev is not None and b['frame'].split(' ')[0] == prev: s -= 1.5
         cand.append((s, b))
     cand.sort(key=lambda x: -x[0])
@@ -156,7 +162,7 @@ def cmd_fill(bank, a):
     for i, d in enumerate(pages):
         if 'layout' not in d: sys.exit('%d번째 쪽에 "layout"이 없습니다' % (i + 1))
         b = get(bank, d['layout'])
-        out.append(sheet(b, d, start + i, int(total) if total else None, **({'org': org} if org else {})))
+        out.append(sheet(b, d, start + i, int(total) if total else None, lang=opt(a, '--lang', ''), **({'org': org} if org else {})))
     h = '\n'.join(out)
     o = opt(a, '-o')
     if o: pathlib.Path(o).write_text(h + '\n', encoding='utf-8', newline='\n'); print('쪽 %d장 → %s' % (len(out), o))
@@ -176,21 +182,22 @@ def cmd_gallery(bank, a):
     style = '--sw:%s;--sh:%s;%s' % (sw, sh, (opt(a, '--style') or '').replace('"', "'"))
     dens = opt(a, '--density')
     pv = ' data-orient="portrait"' if ori == 'portrait' else ''
+    cc = concept(opt(a, '--concept')); lang = opt(a, '--lang') or (next(iter(cc['langs'])) if cc else '')
     parts, n = [], 0
     for s in STRUCTS:
-        rows = [b for b in bank if b['struct'] == s and fits(b, ori)]
+        rows = [b for b in bank if b['struct'] == s and fits(b, ori) and (not cc or b['id'] in cc['layouts'])]
         if not rows: continue
         parts.append('<h2 class="lb-sec">%s<small>%d개</small></h2><div class="lb-grid%s">' % (s, len(rows), ' portrait' if pv else ''))
         for b in rows:
             n += 1
             d = dict(b['sample']); d.setdefault('density', dens) if dens else None
             parts.append('<section class="variant"%s style="%s"><div class="variant-head"><b>%s</b><span>%s · 뼈대 %s · 항목 %s</span><span>%s</span></div><div class="variant-sheets">%s</div></section>'
-                         % (pv, style, b['id'], b['name'], FRAMES.get(b['frame'], b['frame']), b['n'], b['use'], sheet(b, d, n)))
+                         % (pv, style, b['id'], b['name'], FRAMES.get(b['frame'], b['frame']), b['n'], b['use'], sheet(b, d, n, lang=lang)))
         parts.append('</div>')
     o = pathlib.Path(opt(a, '-o', 'layouts.html'))
     h = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>레이아웃 자산뱅크</title>\n'
          '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">\n'
-         '<style>/*DECK_CSS*/\n/*CMP_CSS*/\n%s</style></head>\n<body class="compare">\n<header class="cmp-top"><h1>레이아웃 자산뱅크 — %d가지 배치%s</h1>'
+         '<style>/*DECK_CSS*/\n/*LANG_CSS*/\n/*CMP_CSS*/\n%s</style></head>\n<body class="compare">\n<header class="cmp-top"><h1>레이아웃 자산뱅크 — %d가지 배치%s</h1>'
          '<p>구조(하나·수치·나열·대조·과정·확장·설명)별 배치입니다. 카드 위 이름(예: vs)으로 고르고 deck_layout.py fill로 채웁니다. 쪽을 누르면 크게 보입니다(Esc로 닫기).</p></header>\n%s\n'
          '<script>/*CMP_JS*/</script></body></html>') % (CSS, n, ' (세로형)' if pv else '', '\n'.join(parts))
     o.write_text(h, encoding='utf-8', newline='\n')
@@ -198,6 +205,50 @@ def cmd_gallery(bank, a):
     import deck_build
     deck_build.build(str(o))
     print('배치 %d가지 → %s' % (n, o))
+
+
+def concept(c):
+    if not c: return None
+    for k, v in CONCEPTS.items():
+        if c in (k, v['name']): return v
+    sys.exit('컨셉은 %s 중 하나입니다' % ' · '.join('%s(%s)' % (k, v['name']) for k, v in CONCEPTS.items()))
+
+
+def cmd_concepts(bank, a):
+    """컨셉 미리보기: 컨셉마다(언어가 둘이면 둘 다) 대표 배치 세 장을 뼈대가 다르게 골라 나란히."""
+    ori = opt(a, '--orient', 'landscape'); sw, sh = SIZE[ori]
+    style = '--sw:%s;--sh:%s;%s' % (sw, sh, (opt(a, '--style') or '').replace('"', "'"))
+    pv = ' data-orient="portrait"' if ori == 'portrait' else ''
+    by = {b['id']: b for b in bank}
+    rows, n = [], 0
+    for key, c in CONCEPTS.items():
+        for j, (lang, lname) in enumerate(c['langs'].items()):
+            pick, frames = [], set()
+            for strict in (True, False):  # 뼈대가 다르고, 되도록 구조도 다르게
+                for i in c['layouts'][j * 3:] + c['layouts']:
+                    b = by.get(i)
+                    if len(pick) == 3 or not b or b in pick or not fits(b, ori) or b['frame'].split(' ')[0] in frames: continue
+                    if strict and b['struct'] in {x['struct'] for x in pick}: continue
+                    pick.append(b); frames.add(b['frame'].split(' ')[0])
+            dens = c['density'][0]
+            sheets = ''
+            for b in pick:
+                n += 1; d = dict(b['sample']); d['density'] = dens
+                sheets += sheet(b, d, n, lang=lang)
+            rows.append('<section class="variant"%s%s style="%s"><div class="variant-head"><b>%s · %s</b><span>%s · %s 바탕 · 밀도 %d · 뼈대 %s</span><span>%s</span></div><div class="variant-sheets">%s</div></section>'
+                        % (pv, ' data-type="bold"' if c['type'] == 'bold' else '', style, c['name'], lname.split('(')[0], c['feel'], c['bg'], dens,
+                           ' · '.join(FRAMES.get(x, x) for x in c['frames'][:4]), '어울리는 자료: ' + c['best'], sheets))
+    o = pathlib.Path(opt(a, '-o', 'concepts.html'))
+    h = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>컨셉 4종 미리보기</title>\n'
+         '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">\n'
+         '<style>/*DECK_CSS*/\n/*LANG_CSS*/\n/*CMP_CSS*/</style></head>\n<body class="compare">\n<header class="cmp-top"><h1>컨셉 4종 — 보고형 · 잡지형 · 무대형 · 타일형</h1>'
+         '<p>컨셉은 쪽 문법(디자인 언어)과 즐겨 쓰는 뼈대·배치의 묶음입니다. 색·글꼴·밀도는 시안마다 따로 고릅니다. 쪽을 누르면 크게 보입니다(Esc로 닫기).</p></header>\n%s\n'
+         '<script>/*CMP_JS*/</script></body></html>') % '\n'.join(rows)
+    o.write_text(h, encoding='utf-8', newline='\n')
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import deck_build
+    deck_build.build(str(o))
+    print('컨셉 %d줄 → %s' % (len(rows), o))
 
 
 def cmd_doc(bank, a):
@@ -223,8 +274,8 @@ def main(a):
     except Exception: pass
     if not a or a[0] in ('-h', '--help'): print(__doc__); return
     bank = load()
-    f = {'list': cmd_list, 'show': cmd_show, 'pick': cmd_pick, 'fill': cmd_fill, 'gallery': cmd_gallery, 'doc': cmd_doc}.get(a[0])
-    if not f: sys.exit('명령은 list · show · pick · fill · gallery · doc 중 하나입니다')
+    f = {'list': cmd_list, 'show': cmd_show, 'pick': cmd_pick, 'fill': cmd_fill, 'gallery': cmd_gallery, 'concepts': cmd_concepts, 'doc': cmd_doc}.get(a[0])
+    if not f: sys.exit('명령은 list · show · pick · fill · gallery · concepts · doc 중 하나입니다')
     f(bank, a[1:])
 
 

@@ -330,3 +330,100 @@
 .lg-journey :is(.colchart i,.bar span,.funnel .bx i){background:var(--blue);border-radius:999px 999px 0 0}
 .lg-journey :is(.colchart div:first-child i){background:var(--accent)}
 .lg-journey :is(.bar){border:0;background:var(--sky);border-radius:999px;overflow:hidden}
+
+/* ========== 9. 배치 겉옷 — 레이아웃 자산뱅크(ly-*, extras/layouts.css)를 언어 모양으로 ==========
+   쪽에 언어 클래스와 뼈대 클래스를 함께 줄 수 있다(예: class="sheet lg-swiss ly-side"). 판(카드)·채운 판·띠·숫자가 언어를 따른다. */
+.sheet[class*=lg-]:is(.ly-side,.ly-band,.ly-cap,.ly-center,.ly-foot,.ly-media){padding-top:12mm;padding-bottom:10mm}
+.sheet.lg-policy:is(.ly-side,.ly-band,.ly-cap,.ly-center,.ly-foot,.ly-media){padding-left:14mm;padding-right:14mm}
+.lg-policy.lg-policy:is(.ly-side,.ly-band,.ly-cap,.ly-center,.ly-foot,.ly-media)>*:not(.pl-band){margin-left:0;margin-right:0}
+.sheet.lg-policy:is(.ly-side,.ly-band,.ly-cap,.ly-foot,.ly-media)>h2{text-align:left}
+.sheet.lg-policy.ly-media{padding-right:calc(var(--sw)*.44 + 12mm)}.sheet.lg-policy.ly-media.left{padding-left:calc(var(--sw)*.44 + 12mm);padding-right:14mm}
+.lg-policy.lg-policy.lg-policy.ly-cap>h2{margin-left:-14mm;margin-right:-14mm}
+/* 1. 공공 정책형: 흰 판 + 위 굵은 띠, 채운 판은 주색 */
+.lg-policy :is(.ly-card,.ly-vs>div:not(.vs),.ly-quad>div:not(.ax),.ly-cycle>div,.ly-tree>.kids>div,.ly-hub>div:not(.core)){background:#fff;border:1.5px solid var(--line-card);border-top:6px solid var(--blue);border-radius:0 0 10px 10px}
+.lg-policy :is(.ly-card.line){border-width:0;border-top:6px solid var(--blue);border-radius:0;padding-top:4mm}
+.lg-policy :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on){background:var(--blue);border-color:var(--blue)}
+.lg-policy .ly-kpi{border-top:6px solid var(--blue)}
+.lg-policy .ly-num>div::before{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--blue);color:#fff;font-size:max(10pt,calc(18pt*var(--k,1)))}
+/* 2. 에디토리얼: 판 없이 먹선, 채운 판도 선으로, 숫자는 가늘게, 색 띠는 옅은 면 */
+.lg-edit :is(.ly-card,.ly-vs>div:not(.vs),.ly-quad>div:not(.ax),.ly-cycle>div,.ly-tree>.kids>div,.ly-hub>div:not(.core),.ly-aside>aside){background:none;border:0;border-top:1px solid var(--ink);border-radius:0;padding-left:0;padding-right:0}
+.lg-edit :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on){background:none;border-top:3px solid var(--blue)}
+.lg-edit :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on) :is(.ly-t,.ly-v,.ly-p,.ly-l,.ly-src,li){color:var(--ink)}
+.lg-edit :is(.ly-card.fill,.ly-vs>div:last-child) .ly-v{color:var(--blue)}
+.lg-edit .ly-v{font-weight:300;letter-spacing:-.03em}
+.sheet.lg-edit.ly-cap>h2{background:none;color:var(--ink);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+.sheet.lg-edit.ly-cap>h2 em,.sheet.lg-edit.ly-band>h2 em{color:var(--blue);box-shadow:none}
+.sheet.lg-edit.ly-band::before{background:var(--pale)}
+.sheet.lg-edit.ly-band>:is(h2,header,header .section-name){color:var(--ink)}.sheet.lg-edit.ly-band>header{border-bottom-color:var(--ink)}
+.sheet.lg-edit.ly-band>header .section-number{background:var(--blue);color:#fff}.sheet.lg-edit.ly-band>.ly-lede{color:var(--muted);border-top-color:var(--accent)}
+.lg-edit :is(.ly-hub>.core,.ly-cycle>.core,.ly-tree>.root){background:var(--ink)}
+.lg-edit :is(.ly-bars>div>i){background:var(--ink);border-radius:0}.lg-edit .ly-bars>div:first-child>i{background:var(--blue)}
+/* 3. 시네마틱 다크: 반투명 판, 채운 판은 포인트 색(검은 글자), 색 띠는 더 어둡게 */
+.lg-cine :is(.ly-card,.ly-vs>div:not(.vs),.ly-quad>div:not(.ax),.ly-cycle>div,.ly-tree>.kids>div,.ly-hub>div:not(.core),.ly-aside>aside){background:#ffffff10;border:1px solid #ffffff2e}
+.lg-cine :is(.ly-card.line){background:none;border:0;border-top:3px solid #ffffff59}.lg-cine .ly-card.line:first-child{border-top-color:var(--accent)}
+.lg-cine :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on,.ly-chev>div.on,.ly-tree>.root,.ly-hub>.core,.ly-cycle>.core){background:var(--accent);border-color:var(--accent)}
+.lg-cine :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on,.ly-chev>div.on,.ly-tree>.root,.ly-hub>.core,.ly-cycle>.core) :is(.ly-t,.ly-v,.ly-p,.ly-l,.ly-src,li,*){color:#111!important}
+.lg-cine .ly-hub>.core,.lg-cine .ly-cycle>.core{color:#111;box-shadow:0 0 0 4mm #ffffff14}
+.lg-cine :is(.ly-v,.ly-t,.ly-quote p){color:#fff}.lg-cine :is(.ly-p,.ly-lede,.ly-quote cite){color:var(--muted)}
+.lg-cine :is(.ly-l){color:var(--accent)}
+.lg-cine :is(.ly-card:not(.line,.ghost,.fill),.ly-chev>div:not(.on),.ly-vs>div:first-child,.ly-quad>div:not(.on),.ly-cycle>div,.ly-tree>.kids>div,.ly-aside>aside) .ly-l{color:var(--accent)}
+.lg-cine .ly-chev>div:not(.on){background:#ffffff14}
+.lg-cine .ly-ring{background:radial-gradient(closest-side,color-mix(in srgb,var(--blue),#000 35%) 74%,transparent 75%),conic-gradient(var(--accent) calc(var(--v)*1%),#ffffff26 0)}
+.lg-cine :is(.ly-bars>div>i){background:var(--accent)}.lg-cine .ly-bars>div.mute>i{background:#ffffff40}.lg-cine .ly-bars>div>b{color:#fff}
+.lg-cine :is(.ly-kpi){border-top-color:#ffffffb3;border-bottom-color:#ffffff2e}.lg-cine .ly-kpi>div{border-left-color:#ffffff2e}
+.lg-cine :is(.ly-num>div,.ly-num>div:first-child){border-top-color:#ffffff2e}.lg-cine .ly-num>div:first-child{border-top-color:#ffffffb3}
+.lg-cine .ly-num>div::before,.lg-cine .ly-zig>div>.ly-v{color:var(--accent)}.lg-cine .ly-zig>div>.ly-v{border-bottom-color:var(--accent)}
+.lg-cine .ly-tl::before,.lg-cine .ly-steps>div:not(:last-child)::after{background:#ffffff40}
+.lg-cine .ly-tl>div::after{background:transparent;border-color:#fff}.lg-cine .ly-tl>div>.ly-l{color:var(--accent)}
+.lg-cine .ly-steps>div::before,.lg-cine .ly-qa>div>b,.lg-cine .ly-check>li::before{background:var(--accent);color:#111}
+.lg-cine .ly-check>li::after{border-color:#111}.lg-cine .ly-check>li.todo::before{background:none;border-color:var(--accent)}
+.lg-cine .ly-vs>.vs{background:#fff;color:#111}
+.lg-cine .ly-tree>.root+i,.lg-cine .ly-tree>.kids::before{background:#ffffffb3;border-color:#ffffffb3}
+.lg-cine .ly-stack>div{background:color-mix(in srgb,#fff calc(26% - var(--i,0)*6%),transparent)}.lg-cine .ly-stack>div:first-child{background:var(--accent)}
+.lg-cine .ly-stack>div :is(.ly-t,.ly-p){color:#fff}.lg-cine .ly-stack>div:first-child :is(.ly-t,.ly-p){color:#111}
+.lg-cine .ly-venn>div{background:#ffffff14;border-color:#ffffffb3}.lg-cine .ly-venn>div:nth-child(2){border-color:var(--accent)}.lg-cine .ly-venn>b{background:var(--accent);color:#111}
+.lg-cine .ly-gantt>.hd{border-bottom-color:#ffffffb3}.lg-cine .ly-gantt>.row>i{background:var(--accent);color:#111}.lg-cine .ly-gantt>.row>i.plan{background:none;border-color:var(--accent);color:var(--accent)}
+.lg-cine .ly-quad>.ax{color:var(--muted)}.lg-cine .ly-quad>.ax.x{border-top-color:#ffffffb3}.lg-cine .ly-quad::before{border-left-color:#ffffffb3}
+.lg-cine .ly-cycle>i{color:var(--accent)}
+.sheet.lg-cine.ly-band::before{background:#00000059}.sheet.lg-cine.ly-cap>h2{background:#00000059;box-shadow:inset 0 -3px 0 var(--accent)}
+.sheet.lg-cine.ly-foot>h2{border-top-color:#ffffffb3}
+.lg-cine .ly-visual.pattern{filter:saturate(.8) brightness(.8)}
+/* 4. 벤토 카드: 회색 판 위 둥근 흰 타일, 채운 타일은 주색 */
+.lg-bento :is(.ly-card,.ly-card.line,.ly-card.ghost,.ly-vs>div:not(.vs),.ly-quad>div:not(.ax),.ly-cycle>div,.ly-tree>.kids>div,.ly-hub>div:not(.core),.ly-aside>aside){background:#fff;border:0;border-radius:16px;padding:6mm}
+.lg-bento :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on){background:var(--blue)}
+.lg-bento :is(.ly-kpi){background:#fff;border:0;border-radius:16px;padding:7mm 8mm}
+.lg-bento :is(.ly-chev>div){background:#fff}.lg-bento .ly-chev>div.on{background:var(--blue)}
+.lg-bento :is(.ly-num){background:#fff;border-radius:16px;padding:2mm 7mm}.lg-bento .ly-num>div:first-child{border-top:0}
+.lg-bento :is(.ly-bars>div>i){border-radius:999px}
+.sheet.lg-bento.ly-cap>h2{margin-left:0;margin-right:0;border-radius:16px;padding-left:8mm}
+.lg-bento .ly-tree>.root{border-radius:16px}
+/* 5. 대시보드: 가는 선의 흰 패널, 숫자는 고정폭 주색 */
+.lg-dash :is(.ly-card,.ly-card.line,.ly-card.ghost,.ly-vs>div:not(.vs),.ly-quad>div:not(.ax),.ly-cycle>div,.ly-tree>.kids>div,.ly-hub>div:not(.core),.ly-aside>aside){background:#fff;border:1px solid var(--line-card);border-radius:12px;padding:5mm}
+.lg-dash :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on){background:var(--blue);border-color:var(--blue)}
+.lg-dash :is(.ly-kpi){background:#fff;border:1px solid var(--line-card);border-radius:12px;padding:6mm 7mm}
+.lg-dash :is(.ly-num,.ly-bars,.ly-steps,.ly-qa,.ly-check){background:#fff;border:1px solid var(--line-card);border-radius:12px;padding:5mm 7mm}
+.lg-dash :is(.ly-chev>div){background:#fff}.lg-dash .ly-chev>div.on{background:var(--blue)}
+.lg-dash .ly-v{font-variant-numeric:tabular-nums}
+.sheet.lg-dash.ly-cap>h2{margin-left:0;margin-right:0;border-radius:12px;padding-left:8mm}
+/* 6. 스위스 타이포: 판 대신 굵은 위 선, 채운 판도 선으로, 색 띠는 먹색 */
+.lg-swiss :is(.ly-card,.ly-card.line,.ly-vs>div:not(.vs),.ly-quad>div:not(.ax),.ly-cycle>div,.ly-tree>.kids>div,.ly-hub>div:not(.core),.ly-aside>aside){background:none;border:0;border-top:1.2mm solid var(--ink);border-radius:0;padding-left:0;padding-right:0}
+.lg-swiss :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on){background:none;border-top-color:var(--blue)}
+.lg-swiss :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on) :is(.ly-t,.ly-p,.ly-l,.ly-src,li){color:var(--ink)}
+.lg-swiss :is(.ly-card.fill,.ly-vs>div:last-child) .ly-v{color:var(--blue)}
+.lg-swiss .ly-v{font-family:var(--font-head);letter-spacing:-.04em;color:var(--ink)}.lg-swiss :is(.ly-hero,.ly-kpi>div:first-child,.ly-zig>div:first-child) .ly-v{color:var(--blue)}
+.lg-swiss .ly-kpi{border-top:1.2mm solid var(--ink)}
+.lg-swiss .ly-num>div:first-child{border-top:1.2mm solid var(--ink)}.lg-swiss .ly-num>div::before{color:var(--blue)}
+.lg-swiss :is(.ly-bars>div>i){background:var(--ink);border-radius:0}.lg-swiss .ly-bars>div:first-child>i{background:var(--blue)}
+.lg-swiss :is(.ly-chev>div){background:var(--line-card)}.lg-swiss .ly-chev>div.on{background:var(--ink)}
+.sheet.lg-swiss.ly-band::before,.sheet.lg-swiss.ly-cap>h2{background:var(--ink)}
+.lg-swiss :is(.ly-hub>.core,.ly-cycle>.core,.ly-tree>.root){background:var(--ink)}
+.sheet.lg-swiss[class*=" ly-"]>h2{font-size:max(9pt,calc(34pt*var(--k,1)));letter-spacing:-1.4px}
+.sheet.lg-swiss:is(.ly-side,.ly-band):not(:has(main>[class*="sw-"]))>h2{font-size:max(9pt,calc(24pt*var(--k,1)));letter-spacing:-1px}
+/* 7. 여정형: 둥근 테두리 판 */
+.lg-journey :is(.ly-card,.ly-vs>div:not(.vs),.ly-quad>div:not(.ax),.ly-cycle>div,.ly-tree>.kids>div,.ly-hub>div:not(.core)){background:#fff;border:1.5px solid var(--line-card);border-radius:14px}
+.lg-journey :is(.ly-card.fill,.ly-vs>div:last-child,.ly-quad>div.on){background:var(--blue);border-color:var(--blue)}
+/* 왼쪽 단 뼈대는 제목 단이 좁다: 언어의 큰 제목을 한 단계 줄인다 */
+.sheet[class*=lg-]:is(.ly-side,.ly-band)>h2{font-size:max(9pt,calc(26pt*var(--k,1)))}
+.sheet.lg-edit.ly-band>header .section-name{color:var(--ink)}
+/* 회색 판 바탕(대시보드·벤토)에서는 작은 라벨을 한 단계 진하게 */
+.sheet:is(.lg-dash,.lg-bento) .ly-l{color:color-mix(in srgb,var(--accent-ink) 78%,#000)}

@@ -56,3 +56,25 @@ test('pick은 구조를 지키고 덱에서 쓴 배치를 뒤로 미루며, gall
   assert.match(p, /배치 \d+가지/);
   assert.ok(readFileSync(join(dir, 'p.html'), 'utf8').includes('data-orient="portrait"'));
 });
+
+test('컨셉: concepts.json의 배치·언어가 실제로 있고, concepts·--concept·--lang이 동작한다', { skip }, () => {
+  const C = JSON.parse(readFileSync(join(SK, 'assets', 'concepts.json'), 'utf8')).concepts;
+  const lang = readFileSync(join(SK, 'assets', 'extras', 'languages.css'), 'utf8');
+  const ids = new Set([...bank.matchAll(/data-id="([^"]+)"/g)].map((m) => m[1]));
+  assert.deepEqual(Object.keys(C), ['report', 'magazine', 'stage', 'tile']);
+  for (const [k, c] of Object.entries(C)) {
+    for (const l of c.layouts) assert.ok(ids.has(l), `${k}: ${l}`);
+    for (const l of Object.keys(c.langs)) assert.ok(lang.includes('.' + l), `${k}: ${l}`);
+    for (const f of c.frames) assert.ok(f === '' || css.includes('.sheet.' + f), `${k}: ${f}`);
+  }
+  assert.ok(ids.has('journey-route'), '여정형의 대표 배치');
+  assert.match(css, /\.ly-route>div\{display:grid/, '여정 길: 마디마다 제 칸(번호와 글이 같은 칸)');
+  const o = join(dir, 'c.html'); run('concepts', '-o', o);
+  const h = readFileSync(o, 'utf8');
+  assert.equal((h.match(/<section class="variant"/g) || []).length, 6, '컨셉 넷, 언어 여섯');
+  for (const l of ['lg-policy', 'lg-dash', 'lg-edit', 'lg-swiss', 'lg-cine', 'lg-bento']) assert.ok(h.includes('class="sheet ' + l), l);
+  const g = join(dir, 'g.html'); run('gallery', '-o', g, '--concept', 'stage');
+  const gh = readFileSync(g, 'utf8');
+  assert.ok(gh.includes('class="sheet lg-cine') && !gh.includes('data-layout="bento-kpi"'), '그 컨셉의 배치만, 그 언어로');
+  assert.match(run('pick', '--struct', '하나', '--concept', '잡지형', '-k', '1'), /foot-hero|hero-number|center-quote/);
+});

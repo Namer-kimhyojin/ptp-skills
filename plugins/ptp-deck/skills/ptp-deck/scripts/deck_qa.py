@@ -56,7 +56,8 @@ S.forEach((s,i)=>{const p=i+1,k=scaleOf(s),m=s.querySelector('main'),h=s.querySe
  s.querySelectorAll('*').forEach(e=>{if(e.closest('.notes,svg,.dens,canvas,[aria-hidden=true]')||!isBlockLeaf(e)||!visible(e))return;
   const cs=getComputedStyle(e),fs=parseFloat(cs.fontSize),txt=(e.innerText||'').trim();if(!txt)return;
   const ln=lines(e),isTitle=e.matches('h1,h2');
-  if(ln.length>=2&&ln[ln.length-1].n<=1&&/[가-힣]/.test(txt))add(isTitle?'must':'look',p,'줄바꿈','"'+short(e)+'…" 마지막 줄에 한 글자만 남음 — 문장을 줄이거나 줄을 나눈다');
+  const rot=/^matrix\((?!1, 0, 0, 1,)/.test(cs.transform)||cs.writingMode.startsWith('vertical');  // 돌리거나 세로로 쓴 글은 줄 세기에서 뺀다
+  if(!rot&&ln.length>=2&&ln[ln.length-1].n<=1&&/[가-힣]/.test(txt))add(isTitle?'must':'look',p,'줄바꿈','"'+short(e)+'…" 마지막 줄에 한 글자만 남음 — 문장을 줄이거나 줄을 나눈다');
   if(isTitle&&e.tagName==='H2'&&ln.length>2)add('must',p,'제목','제목이 '+ln.length+'줄 — 두 줄 안으로');
   if(fs<11.3)add('must',p,'글자 크기','"'+short(e)+'" '+(fs*.75).toFixed(1)+'pt — 8.5pt 이상');
   const fill=cs.webkitTextFillColor||cs.color;if(rgba(fill)[3]>0){const bg=bgOf(e),c=rgba(fill),big=fs>=24||(fs>=18.66&&+cs.fontWeight>=700);let ratio=99;

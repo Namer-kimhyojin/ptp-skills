@@ -137,7 +137,8 @@
 .ly-quad>div.on{background:var(--blue);color:#fff}.ly-quad>div.on :is(.ly-t,.ly-p){color:#fff}
 .ly-quad>.ax{position:absolute;padding:0;background:none;white-space:nowrap;font-size:max(9pt,calc(11.5pt*var(--k,1)));font-weight:700;color:var(--muted)}
 .ly-quad>.ax.x{left:9mm;right:0;bottom:0;text-align:right;border-top:2px solid var(--ink);padding-top:1.5mm}
-.ly-quad>.ax.y{left:0;top:0;bottom:8mm;writing-mode:vertical-rl;text-orientation:sideways;transform:rotate(180deg);text-align:right;border-right:2px solid var(--ink);padding-right:1.5mm}
+.ly-quad>.ax.y{left:3.5mm;top:calc(50% - 4mm);transform:translate(-50%,-50%) rotate(-90deg)}
+.ly-quad::before{content:"";position:absolute;left:7mm;top:0;bottom:8mm;border-left:2px solid var(--ink)}
 .ly-venn{position:relative;width:100%;height:100%;min-height:90mm;max-width:220mm;margin:0 auto}
 .ly-venn>div{position:absolute;top:50%;width:min(50%,118mm);aspect-ratio:1;transform:translateY(-50%);display:grid;place-content:center;border-radius:50%;padding:12mm 24% 12mm 9mm;text-align:center;background:color-mix(in srgb,var(--blue) 14%,transparent);border:2px solid var(--blue);box-sizing:border-box}
 .ly-venn>div:nth-child(1){left:10%}.ly-venn>div:nth-child(2){right:10%;padding:12mm 9mm 12mm 24%;background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent)}
@@ -206,6 +207,22 @@
 .ly-zig>div{display:grid;grid-template-columns:38% 1fr;gap:8mm;align-items:center}
 .ly-zig>div:nth-child(even){grid-template-columns:1fr 38%}.ly-zig>div:nth-child(even)>.ly-v{order:2;text-align:right}
 .ly-zig>div>.ly-v{padding:4mm 0;border-bottom:3px solid var(--accent)}
+
+/* 여정: 굽은 길 위의 마디(ly-route) — 마디 글이 길 위아래로 엇갈린다. 지금 마디는 .on */
+.ly-route{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:100%;min-height:80mm}
+.ly-route::before{content:"";position:absolute;left:4%;right:4%;top:50%;height:16mm;transform:translateY(-50%);border:3px dashed var(--line-card);border-left:0;border-right:0;border-radius:999px}
+.ly-route>div{display:grid;grid-template-rows:1fr auto 1fr;min-width:0}  /* 마디마다 제 칸 안에서 번호·글을 맞춘다 */
+.ly-route>div>i{grid-row:2;justify-self:center;display:grid;place-items:center;width:13mm;height:13mm;border-radius:50%;background:#fff;border:3px solid var(--blue);font-style:normal;font-weight:800;color:var(--blue);font-size:max(9pt,calc(14pt*var(--k,1)));position:relative;z-index:1}
+.ly-route>div.on>i{background:var(--accent);border-color:var(--accent);color:#111;box-shadow:0 0 0 3mm color-mix(in srgb,var(--accent) 22%,transparent)}
+.ly-route>div>.ly-rt{grid-row:1;align-self:end;text-align:center;padding:0 2mm 5mm}
+.ly-route>div:nth-child(even)>.ly-rt{grid-row:3;align-self:start;padding:5mm 2mm 0}
+.lg-cine .ly-route>div>i{background:color-mix(in srgb,var(--blue),#000 40%);border-color:#fff;color:#fff}.lg-cine .ly-route::before{border-color:#ffffff40}
+[data-orient="portrait"] .ly-route{grid-auto-flow:row;grid-auto-columns:auto;grid-auto-rows:1fr}
+[data-orient="portrait"] .ly-route>div{grid-template-rows:none;grid-template-columns:1fr auto 1fr}
+[data-orient="portrait"] .ly-route::before{left:50%;right:auto;top:3%;bottom:3%;height:auto;width:14mm;transform:translateX(-50%);border:3px dashed var(--line-card);border-top:0;border-bottom:0}
+[data-orient="portrait"] .ly-route>div>i{grid-row:1;grid-column:2;align-self:center}
+[data-orient="portrait"] .ly-route>div>.ly-rt,[data-orient="portrait"] .ly-route>div:nth-child(even)>.ly-rt{grid-row:1;grid-column:1;align-self:center;text-align:right;padding:0 5mm 0 0}
+[data-orient="portrait"] .ly-route>div:nth-child(even)>.ly-rt{grid-column:3;text-align:left;padding:0 0 0 5mm}
 
 /* ---------- 3. 세로형: 나란한 칸을 쌓고, 뼈대는 위아래로 ---------- */
 [data-orient="portrait"] .sheet.ly-side{grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr auto}
