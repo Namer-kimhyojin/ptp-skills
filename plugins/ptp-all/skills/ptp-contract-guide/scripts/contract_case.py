@@ -26,6 +26,14 @@ def off(d, n):
     return (d + dt.timedelta(n)).isoformat()
 
 
+def back_work(d, n):
+    """d에서 거꾸로 세어 n번째 근무일"""
+    while n > 0:
+        d -= dt.timedelta(1)
+        n -= is_work(d)
+    return d.isoformat()
+
+
 def notice_days(route, kind, est, fund=None):
     v = lambda k: load('criteria.json')['값'][k]['값']
     if route == '견적':
@@ -51,7 +59,7 @@ def plan(route, kind, est, notice, sign, done, fund, review):
         pre = 6 if est >= 5 * 10 ** 7 and kind != '공사' and comp else 1
         approve = off(base, -(pre + 1))
         if est >= 4545455 or est * 11 // 10 >= 5 * 10 ** 6:
-            add('일상감사', '일상감사 요청서 발송(늦어도)', off(D(approve), -7), '발주부서', '내부감사규정 별표 1. 처리 보통 7일 이내(실무)', (3, 1))
+            add('일상감사', '일상감사 요청서 발송(늦어도)', back_work(D(approve), 7), '발주부서', '내부감사규정 별표 1. 감사팀 접수 다음 날부터 근무일 7일', (3, 1))
         add('품의', '품의 결재 완료(늦어도)', approve, '발주부서·전결권자', '직제 및 책임규정 별표 3. 집행·발주 요청 전', (3, 1))
         if pre == 6:
             add('사전공개', '구매규격 사전공개 시작(늦어도)', off(base, -6), '발주부서·재무회계팀', '붙임1 5일. 공고 전날까지 5일을 채움' + (' · 2인 견적은 생략 가능 여부 확인' if route == '견적' else ''), (3, 1))

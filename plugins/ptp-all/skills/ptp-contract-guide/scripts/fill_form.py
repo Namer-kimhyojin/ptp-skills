@@ -76,12 +76,16 @@ def cost(d, kind, warn):
         exp_items = {k: v for k, v in g.items() if k not in S['mat'] + S['lab'] + ['작업설부산물'] and k not in calc_keys}
         exp = sum(exp_items.values())
         if kind == 'work':
-            ga = rate(d, '일반관리비율', 6, 6, 8, '일반관리비', warn)
+            ga = rate(d, '일반관리비율', 8, 8, 8, '일반관리비', warn)
             pr = rate(d, '이윤율', 15, 15, 15, '이윤', warn)
+            if ga > 6:
+                warn.append(f'공사 일반관리비 {ga:g}%: 양식 표시는 6% 이내지만 재단은 8%를 적용합니다(재무회계팀 답 2026-12-10).')
         else:
             cap = float(d.get('일반관리비상한', 14))
             ga = rate(d, '일반관리비율', 6, 11, cap, '일반관리비', warn)
-            pr = rate(d, '이윤율', 10, 10, 25, '이윤', warn)
+            pr = rate(d, '이윤율', 25, 25, 25, '이윤', warn)
+            if pr > 10:
+                warn.append(f'제조 이윤 {pr:g}%: 양식 표시는 10% 이내지만 재단은 25%를 적용합니다(재무회계팀 답 2026-12-10).')
         gaa = int((mat + lab + exp) * ga / 100 + 1e-6)
         excl = g.get('기술료', 0) + g.get('외주가공비', 0)
         if excl:
