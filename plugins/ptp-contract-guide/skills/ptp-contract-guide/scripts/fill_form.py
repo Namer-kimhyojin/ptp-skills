@@ -14,7 +14,7 @@ BLANK = {'d': '0000년 00월 00일', 'p': '0000. 00. 00.', 'q': '0000.00.00.', '
          'wonk': '금000,000원(금○○○원, 부가세 포함)', 'wonh': '금000,000원(금○○○원)', 'wonh0': '금000,000원(금○○○원)'}
 
 
-KNOWN = {'과세', '행', '인건비', '재료비', '목적물', '물품구분', '재원', '업체구분', '하자보증률', '선금률', '일반관리비상한', '단가부가세포함', '기초',
+KNOWN = {'구분', '계약방법', '수신', '조치', '과세', '행', '인건비', '재료비', '목적물', '물품구분', '재원', '업체구분', '하자보증률', '선금률', '일반관리비상한', '단가부가세포함', '기초',
          '일반관리비율', '이윤율', '손해보험료율'}
 
 
@@ -76,12 +76,16 @@ def cost(d, kind, warn):
         exp_items = {k: v for k, v in g.items() if k not in S['mat'] + S['lab'] + ['작업설부산물'] and k not in calc_keys}
         exp = sum(exp_items.values())
         if kind == 'work':
-            ga = rate(d, '일반관리비율', 6, 6, 8, '일반관리비', warn)
+            ga = rate(d, '일반관리비율', 8, 8, 8, '일반관리비', warn)
             pr = rate(d, '이윤율', 15, 15, 15, '이윤', warn)
+            if ga > 6:
+                warn.append(f'공사 일반관리비 {ga:g}%: 양식 표시는 6% 이내지만 재단은 8%를 적용합니다(2026-12-11 현행화).')
         else:
             cap = float(d.get('일반관리비상한', 14))
             ga = rate(d, '일반관리비율', 6, 11, cap, '일반관리비', warn)
-            pr = rate(d, '이윤율', 10, 10, 25, '이윤', warn)
+            pr = rate(d, '이윤율', 25, 25, 25, '이윤', warn)
+            if pr > 10:
+                warn.append(f'제조 이윤 {pr:g}%: 양식 표시는 10% 이내지만 재단은 25%를 적용합니다(2026-12-11 현행화).')
         gaa = int((mat + lab + exp) * ga / 100 + 1e-6)
         excl = g.get('기술료', 0) + g.get('외주가공비', 0)
         if excl:
@@ -160,8 +164,38 @@ def items(d, rows, kind):
         tot.update({'공급가액': sup, '부가세': vat, '총계': sup + vat})
 
 
+def audit(d, warn):
+    """일상감사 서식: 목록 값을 칸 번호로 나누고 예산 합계를 맞춰 본다"""
+    d.setdefault('수신', '감사팀장') if d else None
+    m = d.get('계약방법')
+    if isinstance(m, (str, list)):
+        d['계약방법'] = m = {k: '예' for k in ([m] if isinstance(m, str) else m)}
+    if m and '일반경쟁' in m:
+        warn.append('이 서식에는 일반경쟁입찰 칸이 없습니다. 전자결재 화면에서 일반경쟁입찰을 체크하세요.')
+    for key, n in (('개요', 5), ('쟁점', 3), ('첨부', 4)):
+        v = d.get(key) or []
+        v = [v] if isinstance(v, str) else v
+        for i, x in enumerate(v[:n - 1] + ['\n'.join(v[n - 1:])] if len(v) >= n else v, 1):
+            d[f'{key}{i}'] = x
+    rows = d.get('조치') or []     # 서식의 본문 칸은 한 행이라 모든 항목을 거기에 차례로 적는다
+    for k, mark in (('항목', '{}. '), ('의견', '({}) '), ('조치', '({}) ')):
+        if rows:
+            d[k + '칸'] = '\n\n'.join(('' if n == 1 else mark.format(n)) + str(r.get(k, '')) for n, r in enumerate(rows, 1))
+    d.pop('조치', None)
+    b = d.get('예산') or {}
+    if b.get('합계') not in (None, ''):
+        total = to_int(b['합계'])
+        if d.get('금회집행액') not in (None, '') and to_int(d['금회집행액']) != total:
+            warn.append(f'예산구성 합계({total:,}천원)와 금회집행액이 다릅니다.')
+        parts = sum(to_int(v) for k, v in b.items() if k != '합계' and v not in (None, '', '-'))
+        if parts and parts != total:
+            warn.append(f'예산구성의 재원별 합({parts:,}천원)이 합계({total:,}천원)와 다릅니다.')
+
+
 def calc(form, d, warn):
     kind = form.get('calc')
+    if kind == 'audit':
+        return audit(d, warn)
     amt = num(d, '계약금액')
     if amt is not None:
         sup, vat, exact = split_vat(amt, d.get('과세', '과세'))
@@ -305,7 +339,7 @@ def render(fid, form, d):
         keys = [k for k, _ in toks if not k.startswith('@')]
         ats = [k for k, _ in toks if k.startswith('@')]
         present = [k for k in keys if has(k)]
-        missing += [k for k in keys if not has(k) and not re.match(r'(행\d|비고\.|구성비\.|내역\.|금액\.|합계\.|인건비\d|재료비\d)', k)]
+        missing += [k for k in keys if not has(k) and not re.match(r'(행\d|비고\.|구성비\.|내역\.|금액\.|합계\.|인건비\d|재료비\d|개요\d|쟁점\d|첨부\d|항목칸|의견칸|조치칸)', k)]
         if keys and not present and not ats and not example:
             continue
         if not keys and ats == ['@삭제'] and not anyval:
@@ -323,6 +357,8 @@ def render(fid, form, d):
                 return '[√] 용역' if f.get('목적물') == '용역' else '[  ] 용역'
             if k == '@체크.법인':
                 return '√' if f.get('업체구분') == '법인' else '  '
+            if has(k) and ft in ('lines', 'br'):
+                return ('<hp:lineBreak/>   - ' if ft == 'lines' else '<hp:lineBreak/>').join(html.escape(x, quote=False) for x in str(f[k]).split('\n'))
             if has(k):
                 return html.escape(fmt(f[k], ft), quote=False)
             return BLANK.get(ft, '' if '@수의사유' in ats else '○○○')
@@ -407,9 +443,44 @@ def fill(fid, data, outdir, force=False):
             '직접_기재할_것': form.get('never', []), '주의': form.get('note', '')}
 
 
+def draft(data, outdir):
+    """공식 양식이 없는 문서(과업지시서 등)의 HWPX 초안: {"제목": "...", "본문": ["줄", ...]}"""
+    title, body = str(data.get('제목') or '').strip(), data.get('본문') or []
+    if not title or not body:
+        raise Stop('초안에는 "제목"과 "본문"(줄 목록)이 필요합니다.')
+    body = body.split('\n') if isinstance(body, str) else body
+    src = zipfile.ZipFile(os.path.join(FORMS_DIR, 'audit_request.hwpx'))   # 글꼴·쪽 설정만 빌린다
+    x = src.read('Contents/section0.xml').decode('utf-8')
+    start = x.index('<hp:p ')
+    paras = re.findall(r'<hp:p .*?</hp:p>', x[start:x.index('<hp:tbl')], re.S)
+    pick = lambda word: next(p for p in paras[1:] if word in p)
+
+    def line(p, text):
+        done = []
+        return TRE.sub(lambda m: (m[2] or m[1] + '>') + ('' if done else (done.append(1), html.escape(str(text), quote=False))[1]) + '</hp:t>', p)
+    plain = pick('발신 :')
+    out = [line(paras[0], ''), line(pick('일상감사 요청서</hp:t>'), title), line(plain, '※ 재단 공식 양식 아님(초안)'), line(plain, '')]
+    out += [line(plain, t) for t in body]
+    sec = x[:start] + ''.join(out) + '</hs:sec>'
+    os.makedirs(outdir, exist_ok=True)
+    base = os.path.join(outdir, re.sub(r'[\\/:*?"<>|\r\n]', ' ', title)[:60])
+    path, k = base + '.hwpx', 2
+    while os.path.exists(path):
+        path, k = f'{base}({k}).hwpx', k + 1
+    with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as o:
+        for n in src.namelist():
+            b = src.read(n)
+            if n == 'Contents/section0.xml':
+                b = sec.encode('utf-8')
+            elif n == 'Preview/PrvText.txt':
+                b = '\r\n'.join([title] + [str(t) for t in body]).encode('utf-8')
+            o.writestr(n, b, zipfile.ZIP_STORED if n == 'mimetype' else zipfile.ZIP_DEFLATED)
+    return {'파일': path, '알림': ['재단 공식 양식이 아닌 초안입니다.']}
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['list', 'fields', 'fill', 'text'])
+    ap.add_argument('cmd', choices=['list', 'fields', 'fill', 'draft', 'text'])
     ap.add_argument('ids', nargs='*')
     ap.add_argument('--data')
     ap.add_argument('--out', default='.')
@@ -419,6 +490,13 @@ def main():
     if a.cmd == 'list':
         for k, f in forms.items():
             print(f"{k:18} {f['title']} | {f['source']} | 작성 {f['by']} | {f['when']}")
+        return
+    if a.cmd == 'draft':
+        try:
+            with open(a.data, encoding='utf-8-sig') as fp:
+                print(json.dumps(draft(json.load(fp), a.out), ensure_ascii=False, indent=1))
+        except Stop as e:
+            sys.exit(str(e))
         return
     if a.cmd == 'text':
         for p in a.ids:

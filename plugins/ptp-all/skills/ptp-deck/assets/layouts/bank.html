@@ -86,7 +86,7 @@
 
 <template data-id="media-num" data-name="반쪽 그림 + 번호 목록" data-struct="나열" data-n="3-4" data-frame="ly-media" data-orient="both" data-use="사진·그림이 있는 소개 쪽(그림이 없으면 도형 무늬)">
 <script type="application/json">{"section":"01","name":"사업 개요","h2":"스마트공장 고도화 지원사업","items":[{"t":"대상","p":"포항 소재 제조 중소기업"},{"t":"기간","p":"2026. 3. – 2026. 12."},{"t":"규모","p":"43개사, 총 24억 원"}],"pattern":"pattern"}</script>
-<figure class="ly-visual {{pattern}}">{{#img}}<img src="{{img}}" alt="{{alt}}">{{/img}}{{#cap}}<figcaption>{{cap}}</figcaption>{{/cap}}</figure>
+<figure class="ly-visual {{pattern}}">{{{visual}}}{{#img}}<img src="{{img}}" alt="{{alt}}">{{/img}}{{#cap}}<figcaption>{{cap}}</figcaption>{{/cap}}</figure>
 <main class="v-center"><div class="ly-num">{{#items}}<div><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}</div></main>
 </template>
 
@@ -131,7 +131,7 @@
 
 <template data-id="media-steps" data-name="반쪽 그림 + 세로 단계" data-struct="과정" data-n="3-4" data-frame="ly-media left" data-orient="both" data-use="참여 방법·신청 절차처럼 따라 하는 단계(그림이 왼쪽)">
 <script type="application/json">{"section":"04","name":"참여 방법","h2":"이렇게 신청합니다","items":[{"t":"온라인 신청","p":"3. 2.–3. 20., 누리집 공고 확인"},{"t":"서류 제출","p":"사업계획서·공장 등록증"},{"t":"현장 심사","p":"2시간, 공정과 설비 확인"},{"t":"협약","p":"4월 말, 기업 부담금 납부"}],"pattern":"pattern lines"}</script>
-<figure class="ly-visual {{pattern}}">{{#img}}<img src="{{img}}" alt="{{alt}}">{{/img}}{{#cap}}<figcaption>{{cap}}</figcaption>{{/cap}}</figure>
+<figure class="ly-visual {{pattern}}">{{{visual}}}{{#img}}<img src="{{img}}" alt="{{alt}}">{{/img}}{{#cap}}<figcaption>{{cap}}</figcaption>{{/cap}}</figure>
 <main><div class="ly-steps" style="height:100%">{{#items}}<div><span class="ly-t">{{t}}</span><p class="ly-p">{{p}}</p></div>{{/items}}</div></main>
 </template>
 
@@ -181,7 +181,7 @@
 
 <template data-id="media-text" data-name="반쪽 그림 + 설명과 확인" data-struct="설명" data-n="2-4" data-frame="ly-media" data-orient="both" data-use="현장·제품 사진 한 장과 그 설명(사진이 주인공)">
 <script type="application/json">{"section":"03","name":"현장","h2":"A사는 화면을 보고 금형을 바꿉니다","t":"금속 가공 · 직원 48명","p":"프레스 6대의 압력 데이터를 1분마다 모아, 불량이 늘기 전에 금형 교체 시점을 알려 준다.","items":[{"t":"불량률 3.1% → 1.7%"},{"t":"금형 교체 주기 18% 연장"},{"t":"작업자 4명이 화면으로 지시"}],"pattern":"pattern grid","cap":"사진 자리: 현장 사진을 주면 넣는다"}</script>
-<figure class="ly-visual {{pattern}}">{{#img}}<img src="{{img}}" alt="{{alt}}">{{/img}}{{#cap}}<figcaption>{{cap}}</figcaption>{{/cap}}</figure>
+<figure class="ly-visual {{pattern}}">{{{visual}}}{{#img}}<img src="{{img}}" alt="{{alt}}">{{/img}}{{#cap}}<figcaption>{{cap}}</figcaption>{{/cap}}</figure>
 <main class="v-center"><span class="ly-l">{{t}}</span><p class="ly-p" style="color:var(--ink);font-size:max(9pt,calc(16pt*var(--k,1)));margin-bottom:7mm">{{p}}</p><ul class="ly-check" style="grid-template-columns:1fr">{{#items}}<li>{{t}}</li>{{/items}}</ul></main>
 </template>
 

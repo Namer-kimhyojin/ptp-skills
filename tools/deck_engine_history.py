@@ -14,7 +14,7 @@ SK = 'skills/ptp-deck'
 FILES = {  # 지문 이름: 저장소 경로(지금 경로, 예전 경로)
     'deck.css': ['assets/deck.css'], 'deck.js': ['assets/deck.js'],
     'languages.css': ['assets/extras/languages.css'], 'motion-kit.css': ['assets/extras/motion-kit.css'],
-    'bg-loop.css': ['assets/extras/bg-loop.css'], 'scenes.css': ['assets/extras/scenes.css'], 'layouts.css': ['assets/extras/layouts.css'],
+    'bg-loop.css': ['assets/extras/bg-loop.css'], 'scenes.css': ['assets/extras/scenes.css'], 'layouts.css': ['assets/extras/layouts.css'], 'visuals.css': ['assets/extras/visuals.css'],
     'motion-kit.js': ['assets/extras/motion-kit.js'], 'bg-loop.js': ['assets/extras/bg-loop.js'],
     'story-kit.js': ['assets/extras/story-kit.js'], 'presenter.js': ['assets/extras/presenter.js'],
     'qrcode.js': ['assets/vendor/qrcode.js'],

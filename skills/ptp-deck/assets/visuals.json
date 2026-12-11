@@ -1,0 +1,21 @@
+{
+ "_설명": "ptp-deck 비주얼 소재 10종. 컨셉(쪽 문법)과 별개로, 표지·간지·반쪽 그림(ly-visual)·정점 쪽의 '주인공 그림'을 무엇으로 채울지 정한다. code는 deck_visual.py가 코드로 그려 파일 안에 넣고(인터넷·외부 도구 없이), image는 사용자 사진이나 Gemini(ptp-image 스킬)로 만든 그림을 넣는다. deck_visual.py·deck_pick.py가 읽는다. 설명은 references/visuals.md.",
+ "places": {
+  "cover":   {"name": "표지·간지 배경", "ratio": "deck", "space": "주인공은 오른쪽 3분의 1, 가운데보다 조금 위. 왼쪽 3분의 2(제목 자리)와 오른쪽 아래 모서리(로고·발표자 자리)는 비운다"},
+  "media":   {"name": "반쪽 그림(ly-media)", "ratio": "3:4", "space": "주인공은 가운데, 사방에 여유. 아래 5분의 1은 설명 글이 얹힐 수 있게 조용히"},
+  "hero":    {"name": "정점 쪽 큰 그림", "ratio": "deck", "space": "주인공은 가운데 아래쪽, 위 3분의 1은 제목 자리로 비운다"},
+  "spot":    {"name": "카드 속 작은 삽화", "ratio": "1:1", "space": "주인공 하나를 가운데에, 흰 바탕, 사방 여유"}
+ },
+ "visuals": {
+  "type":   {"name": "타이포", "kind": "code", "how": "큰 숫자·낱말 하나를 윤곽선과 채움으로 겹쳐 그림처럼 쓴다", "best": "핵심 수치가 분명한 자료, 짧은 메시지", "fit": {"report": 1, "magazine": 3, "stage": 3, "tile": 1}, "types": {"report": 2, "policy": 1, "pitch": 2, "event": 2}},
+  "geo":    {"name": "도형·선", "kind": "code", "how": "원·호·선·점으로 짠 기하 구성(주색·포인트 색)", "best": "추상적인 주제, 어떤 자료에나 무난", "fit": {"report": 2, "magazine": 2, "stage": 2, "tile": 2}, "types": {"policy": 2, "pitch": 2, "intro": 2}},
+  "plane":  {"name": "색면 구성", "kind": "code", "how": "큰 색 면·사선 띠를 겹친 구성(바우하우스·스위스 포스터 느낌)", "best": "격식 있는 대외 발표, 제안", "fit": {"report": 1, "magazine": 3, "stage": 1, "tile": 2}, "types": {"pitch": 2, "intro": 2, "policy": 1}},
+  "data":   {"name": "데이터 그래픽", "kind": "code", "how": "실제 수치로 그린 점 그림(단위 그림)·막대 무늬. 숫자가 곧 그림", "best": "성과·실적, 숫자 하나가 결론인 쪽", "fit": {"report": 3, "magazine": 1, "stage": 1, "tile": 2}, "types": {"report": 3, "policy": 2, "visit": 2}, "needs": "값(--value 43/50 등)"},
+  "photo":  {"name": "실사 사진", "kind": "image", "source": "user", "how": "사용자가 준 현장·제품 사진. 생성하는 경우는 사람·기관이 드러나지 않는 분위기 사진만(현장 사진처럼 쓰지 않고 '생성 이미지'라고 적는다)", "style": "35mm 렌즈로 찍은 보도 사진 느낌, 실제 재질의 흠과 결, 한 방향의 자연광, 얕은 심도", "best": "현장방문, 사례, 행사", "fit": {"report": 2, "magazine": 3, "stage": 3, "tile": 1}, "types": {"visit": 3, "event": 2, "intro": 2}},
+  "flat":   {"name": "평면 일러스트", "kind": "image", "source": "gemini", "how": "단색 면으로 그린 평면 벡터 일러스트", "style": "단색 면으로 구성한 평면 벡터 일러스트, 외곽선 없음, 그라데이션과 그림자 최소", "best": "교육·안내, 사업 소개", "fit": {"report": 2, "magazine": 1, "stage": 1, "tile": 3}, "types": {"edu": 3, "intro": 2, "event": 2}},
+  "iso":    {"name": "등각 일러스트", "kind": "image", "source": "gemini", "how": "등각 투영으로 그린 설비·공간·체계", "style": "등각 투영 일러스트, 같은 크기의 모듈 블록, 가는 균일한 선, 옅은 단면 음영", "best": "설비·공정·추진체계, 기술 사업", "fit": {"report": 3, "magazine": 1, "stage": 2, "tile": 2}, "types": {"report": 2, "pitch": 2, "intro": 2, "visit": 1}},
+  "clay":   {"name": "무광 입체", "kind": "image", "source": "gemini", "how": "외곽선 없는 무광 3D 사물(사람 없이)", "style": "외곽선 없는 무광 3D 일러스트, 둥근 모서리, 매끈하지만 반사 없는 표면, 왼쪽 위에서 오는 부드러운 빛과 옅은 접지 그림자", "best": "행사·모집, 제안 표지", "fit": {"report": 1, "magazine": 1, "stage": 3, "tile": 3}, "types": {"event": 3, "pitch": 2, "intro": 2}},
+  "char2d": {"name": "캐릭터 2D", "kind": "image", "source": "gemini", "how": "같은 인물(캐릭터)이 쪽마다 다른 행동을 하는 평면 그림", "style": "단순한 형태의 2D 캐릭터 일러스트, 둥근 얼굴과 짧은 팔다리, 굵기가 고른 외곽선, 평면 채색", "best": "교육생·시민 대상, 절차 안내", "fit": {"report": 0, "magazine": 1, "stage": 1, "tile": 3}, "types": {"edu": 3, "event": 2}, "series": "같은 캐릭터를 여러 장에 쓰려면 첫 장을 참조 이미지로 함께 넣고 '같은 캐릭터, 옷·색 그대로'라고 쓴다"},
+  "char3d": {"name": "캐릭터 3D", "kind": "image", "source": "gemini", "how": "점토처럼 부드러운 3D 캐릭터", "style": "점토 인형처럼 부드러운 무광 3D 캐릭터, 큰 머리와 작은 몸, 둥근 형태, 부드러운 스튜디오 조명과 옅은 그림자", "best": "행사·홍보·모집, 대중 대상", "fit": {"report": 0, "magazine": 0, "stage": 2, "tile": 3}, "types": {"event": 3, "edu": 2}, "series": "같은 캐릭터를 여러 장에 쓰려면 첫 장을 참조 이미지로 함께 넣고 '같은 캐릭터, 옷·색 그대로'라고 쓴다"}
+ }
+}
