@@ -239,7 +239,8 @@ def main():
                 flags.append(f"{day[5:]}: {p}의 같은 날 외근 예산이 달라 {pick[0]['no']}의 예산({pick[0]['budget']})으로 지급")
             else:
                 pick = ts
-            blocks[ts[0]['dept']][p].append((pick[0]['budget'], ts, amount(sum(t['hours'] for t in ts))))
+            h = sum(t['hours'] for t in ts)
+            blocks[ts[0]['dept']][p].append((pick[0]['budget'], ts, amount(h), h >= rules['threshold_hours']))
 
     wb = openpyxl.load_workbook(a.template); ws = wb.active
     # 양식 4~13행은 행 종류별 서식 견본
@@ -272,13 +273,13 @@ def main():
     p1, p2 = month_label(datetime.fromisoformat(a.start), datetime.fromisoformat(a.end))
     ws['A1'] = f"[{'·'.join(blocks)} {p1} 시내출장비 상세내역]"; ws['A2'] = p2
     r, subs, bud, report, total = 4, [], defaultdict(list), [], 0
-    people, budsum = defaultdict(int), defaultdict(int)
+    people, budsum = [], defaultdict(int)
     for di, (dept, persons) in enumerate(blocks.items()):
         top = r
         for person, days in persons.items():
             days.sort(key=lambda d: (not d[0].startswith(ORG), d[0], d[1][0]['s']))
             start = h0 = r; prev = None; psum = n = 0
-            for budget, ts, won in days:
+            for budget, ts, won, _ in days:
                 f0 = r
                 for t in ts:
                     row(r, 'first' if r == start else 'mid')
@@ -298,7 +299,9 @@ def main():
             ws.cell(start, 2, person); merge('B', start, 'B', r - 1)
             row(r, 'sub'); ws.cell(r, 2, '소    계'); ws.cell(r, 6, f'=SUM(F{start}:F{r - 1})'); merge('B', r, 'E', r)
             subs.append(f'F{r}'); r += 1
-            report.append(f'{person}: {n}행 {psum:,}원'); total += psum; people[person] += psum
+            report.append(f'{person}: {n}행 {psum:,}원'); total += psum
+            over = sum(d[3] for d in days)
+            people.append(dict(dept=dept, name=person, under=len(days) - over, over=over, amount=psum))
         if di == len(blocks) - 1:
             row(r, 'total'); ws.cell(r, 2, '합    계'); ws.cell(r, 6, '=' + '+'.join(subs)); merge('B', r, 'E', r); r += 1
         ws.cell(top, 1)._style = copy(style['first'][0][0]); ws.cell(top, 1, dept); merge('A', top, 'A', r - 1)
@@ -318,8 +321,10 @@ def main():
     ws.print_area = f'A1:H{r}'; ws.print_title_rows = '3:3'
     wb.save(a.out)
     if a.summary:
-        Path(a.summary).write_text(json.dumps(dict(team='·'.join(blocks), start=a.start, end=a.end, total=total,
-            people=list(people.items()), budgets=list(budsum.items())), ensure_ascii=False, indent=1), encoding='utf-8')
+        Path(a.summary).write_text(json.dumps(dict(
+            team='·'.join(blocks) if len(blocks) < 3 else f'{next(iter(blocks))} 외 {len(blocks) - 1}개 부서', start=a.start, end=a.end, total=total,
+            rate=dict(hours=rules['threshold_hours'], under=amount(0), over=amount(rules['threshold_hours'])),
+            people=people, budgets=[dict(name=k, amount=v) for k, v in budsum.items()]), ensure_ascii=False, indent=1), encoding='utf-8')
 
     for name in dict.fromkeys(budgets.final.values()):
         raw = {budgets.raw[no] for no, v in budgets.final.items() if v == name}

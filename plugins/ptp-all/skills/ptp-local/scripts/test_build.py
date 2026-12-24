@@ -1,5 +1,6 @@
 """python -m unittest scripts/test_build.py (ptp-local 폴더에서 실행)"""
-import json, subprocess, sys, tempfile, unittest
+import json, subprocess, sys, tempfile, unittest, zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 import openpyxl
 
@@ -36,12 +37,53 @@ class BuildTest(unittest.TestCase):
             d = Path(t)
             self.run_build(d, '--passengers', '○○팀-5=김철수')
             s = json.loads((d / 's.json').read_text(encoding='utf-8'))
-            self.assertEqual(dict(s['people']), {'김철수': 50000, '홍길동': 20000})
-            self.assertEqual(s['budgets'], [[O, 70000]])
+            self.assertEqual([(p['name'], p['under'], p['over'], p['amount']) for p in s['people']], [('김철수', 1, 2, 50000), ('홍길동', 2, 0, 20000)])
+            self.assertEqual(s['budgets'], [{'name': O, 'amount': 70000}])
             ws = openpyxl.load_workbook(d / 'o.xlsx').active
             self.assertIn('10월 시내출장비 상세내역', ws['A1'].value)
-            r = subprocess.run([sys.executable, str(HERE / 'make_draft.py'), str(d / 's.json'), str(d / 'o.hwp')], capture_output=True, text=True, encoding='utf-8')
-            self.assertIn('금70,000원(금칠만원)', r.stdout, r.stderr)
+            out = self.draft(d, s)[0]
+            self.assertIn('금70,000원(금칠만원)', out)
+            self.assertIn('1 | 김철수 | 1 | 2 | 50,000', out)
+            self.assertIn('합  계 (2명) | 3 | 2 | 70,000', out)
+
+    def draft(self, d, s, ok=True):
+        (d / 's.json').write_text(json.dumps(s, ensure_ascii=False), encoding='utf-8')
+        r = subprocess.run([sys.executable, str(HERE / 'make_draft.py'), str(d / 's.json'), str(d / 'o.hwpx')], capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+        if not ok:
+            return r.stderr, []
+        with zipfile.ZipFile(d / 'o.hwpx') as z:
+            self.assertEqual((z.infolist()[0].filename, z.infolist()[0].compress_type), ('mimetype', 0))
+            xml = z.read('Contents/section0.xml').decode('utf-8')
+        self.assertNotIn('{{', xml)
+        q = '{http://www.hancom.co.kr/hwpml/2011/paragraph}'
+        tables = list(ET.fromstring(xml).iter(q + 'tbl'))
+        for t in tables[-2:]:  # 칸이 빠지거나 겹치지 않고 폭이 맞는지
+            seen, width = set(), {}
+            for c in t.iter(q + 'tc'):
+                a, sp, sz = c.find(q + 'cellAddr'), c.find(q + 'cellSpan'), c.find(q + 'cellSz')
+                for y in range(int(sp.get('rowSpan'))):
+                    for x in range(int(sp.get('colSpan'))):
+                        k = int(a.get('rowAddr')) + y, int(a.get('colAddr')) + x
+                        self.assertNotIn(k, seen); seen.add(k)
+                    width[int(a.get('rowAddr')) + y] = width.get(int(a.get('rowAddr')) + y, 0) + int(sz.get('width'))
+            self.assertEqual(len(seen), int(t.get('rowCnt')) * int(t.get('colCnt')))
+            self.assertEqual(set(width.values()), {int(t.find(q + 'sz').get('width'))})
+        return r.stdout, tables[-2:]
+
+    def test_draft_many_people(self):
+        people = [dict(dept='○○팀' if i < 20 else '△△팀', name=f'직원{i}', under=i % 3, over=i % 4, amount=10000 * (i % 3) + 20000 * (i % 4)) for i in range(45)]
+        total = sum(p['amount'] for p in people)
+        s = dict(team='○○팀·△△팀', start='2026-11-01', end='2027-01-31', total=total, rate=dict(hours=4, under=10000, over=20000), people=people,
+                 budgets=[dict(name=P('A&B <공동> 연구개발사업 아주 긴 이름의 수탁사업 실증 지원'), amount=total - 10000), dict(name=O, amount=10000)])
+        with tempfile.TemporaryDirectory() as t:
+            out, (tbl, _) = self.draft(Path(t), s)
+            self.assertEqual((tbl.get('rowCnt'), tbl.get('repeatHeader')), ('47', '1'))
+            self.assertIn('45 | △△팀 | 직원44 | 2 | - | 20,000', out)
+            self.assertIn('2026년 11월~2027년 1월', out)
+            self.assertIn('A&B <공동>', out)
+            people[0]['amount'] += 10000
+            self.assertIn('지급액이 다름', self.draft(Path(t), s, ok=False)[0])
 
     def test_no_passenger(self):
         with tempfile.TemporaryDirectory() as t:
@@ -79,7 +121,7 @@ class BuildTest(unittest.TestCase):
             with tempfile.TemporaryDirectory() as t:
                 out = self.run_build(Path(t), *extra, ok=ok)
                 f = Path(t) / 's.json'
-                return out, json.loads(f.read_text(encoding='utf-8'))['budgets'] if f.exists() else None
+                return out, [[b['name'], b['amount']] for b in json.loads(f.read_text(encoding='utf-8'))['budgets']] if f.exists() else None
         finally:
             ROWS[:] = old
 
@@ -114,7 +156,7 @@ class BuildTest(unittest.TestCase):
                 self.assertIn('같은 날 예산이 다른 외근: 1건', self.run_build(Path(t), '--check'))
                 self.assertIn('--pay-from', self.run_build(Path(t), ok=False))
                 self.run_build(Path(t), '--pay-from', '○○팀-2')
-                self.assertEqual(json.loads((Path(t) / 's.json').read_text(encoding='utf-8'))['budgets'], [[P('로봇 실증사업'), 20000]])
+                self.assertEqual(json.loads((Path(t) / 's.json').read_text(encoding='utf-8'))['budgets'], [{'name': P('로봇 실증사업'), 'amount': 20000}])
         finally:
             ROWS[:] = old
 
