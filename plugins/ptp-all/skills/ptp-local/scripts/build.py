@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """extract.js 결과(rows.txt)로 시내출장비 상세내역 엑셀을 만든다."""
-import argparse, json, re, sys
+import argparse, json, math, re, sys
 from collections import defaultdict
 from copy import copy
 from datetime import datetime
 from pathlib import Path
 import openpyxl
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from budget import ORG, Budgets
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTSIDE = re.compile('경주|안동|대구|서울|경산|영덕|영천|울산|구미|부산|울진|대전|세종|김천|상주|문경')
@@ -48,7 +51,17 @@ def choices(text):
     return out
 
 
-def parse(line, rules, who, riders):
+def pairs(text):
+    out = {}
+    for part in filter(None, (x.strip() for x in (text or '').split(';'))):
+        if '=' not in part:
+            sys.exit(f'형식 오류: {part} (사업명=통일할 사업명)')
+        k, v = part.split('=', 1)
+        out[k.strip()] = v.strip()
+    return out
+
+
+def parse(line, who, riders, budgets):
     f = line.split('|')
     if len(f) != 9:
         sys.exit(f'항목 수가 9개가 아닌 줄: {line}')
@@ -101,14 +114,10 @@ def parse(line, rules, who, riders):
     if OUTSIDE.search(where):
         flags.append(f'{no}({d1[5:]}): 장소가 시외로 보임({where}). 관내로 처리')
 
-    seg = [x.strip() for x in re.split(r'\s*[-–—_]\s*', budget) if x.strip()]
-    item = rules['budget_item']
-    if not seg:
-        flags.append(f'{no}: 예산명이 비어 있어 재단운영비로 처리'); seg = ['재단운영비', item]
-    if item not in seg[-1]:
-        flags.append(f'{no}({d1[5:]}): 예산명 {seg[-1]} → {item}로 변경'); seg.append(item)
+    if budgets.other.get(no):
+        flags.append(f'{no}({d1[5:]}): 예산계정 {budgets.other[no]} → {budgets.item}로 변경')
     return dict(no=no, title=title, t_names=t_names, body_people=body_people, mismatch=mismatch, marked=marked, dept=dept, people=people, payees=payees, by=by, day=d1, s=s, e=e, hours=hours,
-                when=f'{d1}({g[3]}) ~ {d2}({g[7]})', budget='-'.join(dict.fromkeys((seg[0], seg[-1]))),
+                when=f'{d1}({g[3]}) ~ {d2}({g[7]})', budget=budgets.label(no) if no in budgets.final else '',
                 text=f"[외근]{','.join(people)}({d1.replace('-', '.')}/{where}),{content}")
 
 
@@ -130,6 +139,8 @@ def main():
     ap.add_argument('--dept', help='포함할 소속(본문 기준). 여러 개면 쉼표로. 다른 팀 외근이 섞여 있을 때 사용')
     ap.add_argument('--people', help='제목·본문 인원이 다른 건의 출장자 지정: "문서번호=이름,이름; ..."')
     ap.add_argument('--passengers', help='동승 건의 동승자: "문서번호=이름; 문서번호=없음" 또는 default(기본 판정대로)')
+    ap.add_argument('--budget', help='예산 사업명 통일: "사업명=통일할 사업명; 사업명=별개; 사업명=연도통합|연도별; 문서번호=사업명 또는 재단운영비"')
+    ap.add_argument('--pay-from', help='같은 날 외근의 예산이 서로 다를 때 지급할 예산의 문서번호(쉼표로 구분)')
     ap.add_argument('--summary', help='기안문용 요약 JSON 저장 경로')
     ap.add_argument('--rules', default=str(ROOT / 'assets/rules.json'))
     ap.add_argument('--template', default=str(ROOT / 'assets/template.xlsx'))
@@ -156,8 +167,10 @@ def main():
         sys.exit('소속이 여러 개임: ' + ', '.join(f'{k} {v}건' for k, v in depts.items()) + '. 사용자에게 확인해 --dept로 넘길 것')
     who = choices(a.people)
     riders = {} if a.passengers == 'default' else choices(a.passengers)
-    trips = [parse(l, rules, who, riders) for l in lines]
-    unknown = (set(who) | set(riders)) - {t['no'] for t in trips}
+    budgets = Budgets({l.split('|')[0].strip(): l.split('|')[7].strip() for l in lines if l.count('|') == 8}, pairs(a.budget), rules['budget_item'], rules['budget_label'])
+    pay_from = {x.strip() for x in (a.pay_from or '').split(',') if x.strip()}
+    trips = [parse(l, who, riders, budgets) for l in lines]
+    unknown = (set(who) | set(riders) | pay_from) - {t['no'] for t in trips}
     if unknown:
         sys.exit(f"없는 문서번호: {', '.join(unknown)}")
     outside = [t['no'] for t in trips if not a.start <= t['day'] <= a.end]
@@ -175,7 +188,18 @@ def main():
         print(f'[2] 동승 기안: {len(shared)}건')
         for t in shared:
             print(f"- {t['no']} | {t['when']} | 출장자: {','.join(t['people'])} | 기본 동승자: {','.join(p for p in t['people'] if p not in t['payees'])} | 근거: {'본문 표시' if t['marked'] else '표시 없음, 신청인을 운전자로 추정'}")
+        print(budgets.report())
+        same = defaultdict(list)
+        for t in trips:
+            for p in t['people']:
+                same[p, t['day']].append(t)
+        clash = {k: v for k, v in same.items() if len({t['budget'] for t in v}) > 1 and any(k[0] in t['payees'] for t in v)}
+        print(f'[4] 같은 날 예산이 다른 외근: {len(clash)}건')
+        for (p, day), v in clash.items():
+            print(f"- {p} {day} | " + ' / '.join(f"{t['no']}: {t['budget'] or '미정'}" for t in v))
         return
+    if budgets.pending():
+        sys.exit('예산 사업명 확인이 끝나지 않음. 사용자에게 확인해 --budget으로 넘길 것\n' + budgets.report())
     if a.passengers != 'default':
         left = [t['no'] for t in shared if t['no'] not in riders]
         if left:
@@ -209,8 +233,13 @@ def main():
                 if y['s'] < x['e']:
                     flags.append(f"{x['no']}·{y['no']}({day[5:]}): {p}의 외근 시간이 겹침. 단순 합산했으니 확인 필요")
             if len({t['budget'] for t in ts}) > 1:
-                flags.append(f'{day[5:]}: {p}의 같은 날 외근 예산명이 달라 첫 건 예산으로 처리')
-            blocks[ts[0]['dept']][p].append((ts[0]['budget'], ts, amount(sum(t['hours'] for t in ts))))
+                pick = [t for t in ts if t['no'] in pay_from]
+                if len({t['budget'] for t in pick}) != 1:
+                    sys.exit(f"{p} {day}: 같은 날 외근의 예산이 다름(" + ', '.join(f"{t['no']} {t['budget']}" for t in ts) + '). 사용자에게 확인해 --pay-from으로 넘길 것')
+                flags.append(f"{day[5:]}: {p}의 같은 날 외근 예산이 달라 {pick[0]['no']}의 예산({pick[0]['budget']})으로 지급")
+            else:
+                pick = ts
+            blocks[ts[0]['dept']][p].append((pick[0]['budget'], ts, amount(sum(t['hours'] for t in ts))))
 
     wb = openpyxl.load_workbook(a.template); ws = wb.active
     # 양식 4~13행은 행 종류별 서식 견본
@@ -232,6 +261,14 @@ def main():
         if (c1, r1) != (c2, r2):
             ws.merge_cells(f'{c1}{r1}:{c2}{r2}')
 
+    def budget_cells(r1, r2, text):
+        """예산명 칸을 합치고, 글이 칸보다 길면 행 높이를 늘린다."""
+        merge('H', r1, 'H', r2)
+        lines = math.ceil(sum(2 if ord(ch) > 0x2000 else 1 for ch in text) * 1.05 / ws.column_dimensions['H'].width)
+        have = sum(ws.row_dimensions[i].height for i in range(r1, r2 + 1))
+        if lines * 14 + 4 > have:
+            ws.row_dimensions[r1].height += lines * 14 + 4 - have
+
     p1, p2 = month_label(datetime.fromisoformat(a.start), datetime.fromisoformat(a.end))
     ws['A1'] = f"[{'·'.join(blocks)} {p1} 시내출장비 상세내역]"; ws['A2'] = p2
     r, subs, bud, report, total = 4, [], defaultdict(list), [], 0
@@ -239,7 +276,7 @@ def main():
     for di, (dept, persons) in enumerate(blocks.items()):
         top = r
         for person, days in persons.items():
-            days.sort(key=lambda d: (d[0] != '재단운영비-' + rules['budget_item'], d[0], d[1][0]['s']))
+            days.sort(key=lambda d: (not d[0].startswith(ORG), d[0], d[1][0]['s']))
             start = h0 = r; prev = None; psum = n = 0
             for budget, ts, won in days:
                 f0 = r
@@ -249,7 +286,7 @@ def main():
                     ws.cell(r, 5, t['text']); ws.cell(r, 7, t['no'])
                     if budget != prev:
                         if prev:
-                            merge('H', h0, 'H', r - 1); bud[prev].append(f'SUM(F{h0}:F{r - 1})')
+                            budget_cells(h0, r - 1, prev); bud[prev].append(f'SUM(F{h0}:F{r - 1})')
                             ws.cell(r, 8)._style = copy(style['newbudget'][0][7])
                         ws.cell(r, 8, budget); h0, prev = r, budget
                     r += 1; n += 1
@@ -257,7 +294,7 @@ def main():
                 if len(ts) > 1:
                     al = copy(ws.cell(f0, 6).alignment); al.vertical = 'center'; ws.cell(f0, 6).alignment = al
                     merge('F', f0, 'F', r - 1)
-            merge('H', h0, 'H', r - 1); bud[prev].append(f'SUM(F{h0}:F{r - 1})')
+            budget_cells(h0, r - 1, prev); bud[prev].append(f'SUM(F{h0}:F{r - 1})')
             ws.cell(start, 2, person); merge('B', start, 'B', r - 1)
             row(r, 'sub'); ws.cell(r, 2, '소    계'); ws.cell(r, 6, f'=SUM(F{start}:F{r - 1})'); merge('B', r, 'E', r)
             subs.append(f'F{r}'); r += 1
@@ -283,6 +320,11 @@ def main():
     if a.summary:
         Path(a.summary).write_text(json.dumps(dict(team='·'.join(blocks), start=a.start, end=a.end, total=total,
             people=list(people.items()), budgets=list(budsum.items())), ensure_ascii=False, indent=1), encoding='utf-8')
+
+    for name in dict.fromkeys(budgets.final.values()):
+        raw = {budgets.raw[no] for no, v in budgets.final.items() if v == name}
+        if name != ORG and len(raw) > 1:
+            flags.append(f'예산 사업명 {len(raw)}가지 표기를 "{name}" 하나로 통일')
 
     print(f'기안 {len(trips)}건'); print('\n'.join(report)); print(f'합계: {total:,}원'); print('확인사항:')
     print('\n'.join('- ' + f for f in dict.fromkeys(flags)) or '- 없음')

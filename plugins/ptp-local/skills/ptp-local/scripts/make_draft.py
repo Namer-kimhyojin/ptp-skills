@@ -94,6 +94,14 @@ def cell(src, col, row, text=None, width=None, height=None, rowspan=None):
     return c
 
 
+def two_lines(c, h):
+    """칸 높이를 두 줄로 늘리고 줄 위치 정보를 비워 한글이 열 때 다시 계산하게 한다."""
+    p32(c[0][2], 20, h)
+    k = next(i for i, r in enumerate(c) if r[0] == SEG)
+    p16(c[k - 3][2], 16, 0); assert c[k - 3][0] == PARA
+    del c[k]
+
+
 def rebuild(recs, c, t, e, new, rows):
     old = recs[t][2]; n = u16(old, 4)
     body = bytearray(old[:18] + struct.pack(f'<{len(rows)}H', *rows) + old[18 + 2 * n:])
@@ -138,15 +146,22 @@ def fill(recs, s):
     # 3. 예산과목: 예산 수만큼 행을 늘리거나 줄인다
     c, t, e = table_span(recs, find_text(recs, '3. 예산과목')); g = cells_of(recs, t, e)
     lr = max(y for _, y in g); bud = s['budgets']; m = len(bud); h = u32(g[1, 1][0][2], 20)
-    new, rows = [g[0, 0], g[1, 0], g[2, 0]], [3]
+    new, rows, hs = [g[0, 0], g[1, 0], g[2, 0]], [3], []
     for i, (name, amount) in enumerate(bud, 1):
         r = [cell(g[1, 1], 1, i, name), cell(g[2, 1], 2, i, won(amount))]
+        if len(name) > 20:  # 긴 사업명은 양식의 작은 글자 모양(11번)
+            p32(next(x for x in r[0] if x[0] == SHAPE)[2], 4, 11)
+        hs.append(h)
+        if sum(2 if ord(ch) > 0x2000 else 1 for ch in name) > 42:  # 한 줄에 안 들어가면 두 줄 높이
+            hs[-1] = h * 18 // 10
+            two_lines(r[0], hs[-1]); p32(r[1][0][2], 20, hs[-1])
         if i == 1:
-            r.insert(0, cell(g[0, 1], 0, 1, None, None, h * m, m))
+            r.insert(0, cell(g[0, 1], 0, 1, None, None, h * m, m)); label = r[0]
         new += r; rows.append(len(r))
+    p32(label[0][2], 20, sum(hs))
     new += [cell(g[0, lr], 0, m + 1), cell(g[2, lr], 2, m + 1, won(total))]; rows.append(2)
     rebuild(recs, c, t, e, new, rows)
-    delta = h * (m - (lr - 1))
+    delta = sum(hs) - h * (lr - 1)
     if delta:  # 표 높이가 바뀐 만큼 줄 위치 정보를 맞춘다
         p32(recs[c][2], 20, u32(recs[c][2], 20) + delta)
         seg = next(k for k in range(c, 0, -1) if recs[k][0] == SEG)
