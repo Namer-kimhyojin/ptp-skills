@@ -4,5 +4,9 @@
   "over_amount": 20000,
   "daily_max": 20000,
   "budget_item": "여비교통비",
+  "budget_label": {
+    "org": "재단운영비 - 일반운영비 - 여비교통비",
+    "project": "수탁사업 - {사업명} - 직접비 - 여비교통비"
+  },
   "count_passenger_same_day": true
 }
