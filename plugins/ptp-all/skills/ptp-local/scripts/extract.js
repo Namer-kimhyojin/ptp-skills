@@ -1,6 +1,7 @@
 // 그룹웨어 탭(gw.ptp.or.kr)에서 실행. 조회 전용. 마지막 줄의 날짜만 바꾼다.
+// 출처: 전자결재 > 문서함 > 부서 문서 > 부서 내부문서 (부서에서 결재가 끝나 등록된 문서)
 window.__trip = (() => {
-  const S = { rows: {}, docs: [], failed: [], pending: [], excluded: 0, done: false, error: '' };
+  const S = { rows: {}, docs: [], failed: [], excluded: 0, done: false, error: '' };
   const shift = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
   const ymd = d => d.replace(/-/g, '');
   const clean = s => String(s || '').replace(/[\s\u00a0\ufeff]+/g, ' ').replace(/\|/g, '/').trim();
@@ -8,8 +9,8 @@ window.__trip = (() => {
   async function list(from, to) {
     let out = [], page = 1, total = 1;
     while (out.length < total && page < 50) {
-      const body = new URLSearchParams({ page, pageSize: 100, skip: (page - 1) * 100, take: 100, c_dititle: '', fromDate: ymd(from), toDate: ymd(to), selectStatus: '', docflag_select: '', selectSearchType: '', searchSts: '' });
-      const r = await fetch('/ea/neos/edoc/eapproval/reportstoragebox/getReportDocList.do', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' }, body });
+      const body = new URLSearchParams({ page, pageSize: 100, skip: (page - 1) * 100, take: 100, c_dititle: '', fromDate: ymd(from), toDate: ymd(to) });
+      const r = await fetch('/ea/neos/edoc/document/record/board/common/getRecordInnerDocList.do', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' }, body });
       let j; try { j = JSON.parse(await r.text()); } catch (e) { throw new Error('목록 조회 실패: 로그인 상태 확인 필요'); }
       if (!j.list) throw new Error('목록 형식이 바뀜');
       total = Number(j.totalCount) || 0;
@@ -27,6 +28,7 @@ window.__trip = (() => {
   async function load(d) {
     const id = d.C_DIKEYCODE, f = document.createElement('iframe');
     f.style.cssText = 'position:absolute;left:-5000px;width:1200px;height:900px';
+    // 이 메뉴의 기본 보기(multiViewYN=N)는 PC 뷰어 앱을 띄우므로 웹 보기 주소를 쓴다.
     f.src = '/ea/edoc/eapproval/docCommonDraftView.do?' + new URLSearchParams({ multiViewYN: 'Y', diSeqNum: 'undefined', miSeqNum: 'undefined', diKeyCode: id, tiFormGb: '0', diStatus: '008', socketList: 'Y' });
     document.body.appendChild(f);
     let text = ''; const t0 = Date.now();
@@ -38,7 +40,7 @@ window.__trip = (() => {
     f.remove();
     const p = parse(text);
     if (!p.when || !p.name) { S.failed.push(d); return; }
-    S.rows[id] = [d.C_RIDOCFULLNUM, d.C_DITITLE, p.dept, p.name, p.when, p.note, p.place, p.budget, p.by].map(clean).join('|');
+    S.rows[id] = [d.DOCNUMFORUSER, d.C_DITITLE, p.dept, p.name, p.when, p.note, p.place, p.budget, p.by].map(clean).join('|');
   }
   async function run(q) {
     S.done = false; q = [...q];
@@ -53,18 +55,16 @@ window.__trip = (() => {
     async start(start, end) {
       S.start = start; S.end = end;
       try {
-        // 외근일과 기안일이 다를 수 있어 앞뒤 30일을 더 조회한 뒤 외근일로 거른다.
+        // 목록은 결재가 끝난 등록일 기준이라 앞뒤 30일을 더 조회한 뒤 외근일로 거른다.
         const all = (await list(shift(start, -30), shift(end, 30))).filter(d => /^\s*\[외근\]/.test(d.C_DITITLE));
-        const dead = d => d.C_RIDELETEOPT === 'd' || d.C_DISTATUS === 'd' || /회수|삭제|반려/.test(d.DOCSTSNAME);
-        const ok = d => !dead(d) && /결재완료/.test(d.DOCSTSNAME);
+        const dead = d => d.C_RIDELETEOPT === 'd';
         S.excluded = all.filter(dead).length;
-        S.pending = all.filter(d => !dead(d) && !ok(d)).map(d => clean(d.C_DITITLE) + ' / ' + clean(d.DOCSTSNAME));
-        S.docs = all.filter(ok).sort((a, b) => a.C_DIKEYCODE - b.C_DIKEYCODE);
+        S.docs = all.filter(d => !dead(d)).sort((a, b) => a.C_DIKEYCODE - b.C_DIKEYCODE);
         await run(S.docs);
       } catch (e) { S.error = String(e.message || e); S.done = true; }
     },
     retry() { const q = S.failed; S.failed = []; run(q); return 'started'; },
-    status() { const l = lines(); return { done: S.done, error: S.error, read: Object.keys(S.rows).length + '/' + S.docs.length, count: l.length, checksum: sum(l), failed: S.failed.map(d => d.C_RIDOCFULLNUM + ' ' + clean(d.C_DITITLE)), pending: S.pending, excluded_recalled_or_deleted: S.excluded }; },
+    status() { const l = lines(); return { done: S.done, error: S.error, read: Object.keys(S.rows).length + '/' + S.docs.length, count: l.length, checksum: sum(l), failed: S.failed.map(d => d.DOCNUMFORUSER + ' ' + clean(d.C_DITITLE)), drafters: S.docs.reduce((o, d) => (o[d.USERNAME] = (o[d.USERNAME] || 0) + 1, o), {}), excluded_deleted: S.excluded }; },
     rows(a, b) { return lines().slice(a, b); }
   };
 })();
