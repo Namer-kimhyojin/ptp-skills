@@ -1,0 +1,8 @@
+{
+  "threshold_hours": 4,
+  "under_amount": 10000,
+  "over_amount": 20000,
+  "daily_max": 20000,
+  "budget_item": "여비교통비",
+  "count_passenger_same_day": true
+}
