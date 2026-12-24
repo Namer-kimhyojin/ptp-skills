@@ -1,5 +1,5 @@
-// 그룹웨어 탭(gw.ptp.or.kr)에서 실행. 조회 전용. 마지막 줄의 날짜만 바꾼다.
-// 출처: 전자결재 > 문서함 > 부서 문서 > 부서 내부문서 (부서에서 결재가 끝나 등록된 문서)
+// https://gw.ptp.or.kr 에서 전자결재 > 문서함 > 부서 문서 > 부서 내부문서 화면을 연 뒤 실행한다.
+// 조회 전용. 마지막 줄의 날짜만 바꾼다. 화면의 기간·쪽 번호와 관계없이 전체를 읽는다.
 window.__trip = (() => {
   const S = { rows: {}, docs: [], failed: [], excluded: 0, done: false, error: '' };
   const shift = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
@@ -54,6 +54,8 @@ window.__trip = (() => {
   return {
     async start(start, end) {
       S.start = start; S.end = end;
+      const open = [...Array(window.frames.length).keys()].some(i => { try { return /RecordInnerBoardCommonList/.test(window.frames[i].location.pathname); } catch (e) { return false; } });
+      if (!open) { S.error = '부서 내부문서 화면이 아님: 전자결재 > 문서함 > 부서 문서 > 부서 내부문서로 들어간 뒤 다시 실행'; S.done = true; return; }
       try {
         // 목록은 결재가 끝난 등록일 기준이라 앞뒤 30일을 더 조회한 뒤 외근일로 거른다.
         const all = (await list(shift(start, -30), shift(end, 30))).filter(d => /^\s*\[외근\]/.test(d.C_DITITLE));
