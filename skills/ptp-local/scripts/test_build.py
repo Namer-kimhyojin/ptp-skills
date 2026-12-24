@@ -14,7 +14,7 @@ def row(no, title, name, day, a, b, place='포항시청', budget=B, note='업무
 ROWS = [
     row(1, '김철수', '김철수', '10.06', '10:00', '13:59'),
     row(2, '김철수', '김철수', '10.07', '10:00', '14:00'),            # 점심 포함 4시간
-    row(3, '김철수', '김철수', '10.08', '09:00', '11:00'),            # 같은 날 합산 4시간
+    row(3, '김철수', '김철수', '10.08', '09:00', '11:00', budget='재단운영비_여비교통비'),            # 같은 날 합산 4시간
     row(4, '김철수', '김철수', '10.08', '14:00', '16:00'),
     row(5, '김철수,홍길동', '김철수 / 홍길동', '10.12', '14:00', '16:00'),
     row(6, '김철수', '홍길동', '10.13', '14:00', '16:00', budget=B.replace('여비교통비', '업무추진비')),
@@ -56,6 +56,19 @@ class BuildTest(unittest.TestCase):
             out = self.run_build(Path(t), '--check')
             self.assertIn('인원이 다른 기안: 1건', out)
             self.assertIn('동승 기안: 1건', out)
+
+    def test_dept_filter(self):
+        other = row(9, '이영희', '이영희', '10.14', '14:00', '16:00').replace('|○○팀|', '|△△팀|')
+        ROWS.append(other)
+        try:
+            with tempfile.TemporaryDirectory() as t:
+                self.assertIn('소속이 여러 개임', self.run_build(Path(t), '--passengers', 'default', ok=False))
+                self.assertIn('[0] 소속이 여러 개임', self.run_build(Path(t), '--check'))
+                self.run_build(Path(t), '--passengers', 'default', '--dept', '△△팀')
+                s = json.loads((Path(t) / 's.json').read_text(encoding='utf-8'))
+                self.assertEqual((s['team'], s['total']), ('△△팀', 10000))
+        finally:
+            ROWS.pop()
 
 
 if __name__ == '__main__':
