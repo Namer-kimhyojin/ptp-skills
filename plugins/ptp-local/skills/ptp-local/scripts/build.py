@@ -101,14 +101,14 @@ def parse(line, rules, who, riders):
     if OUTSIDE.search(where):
         flags.append(f'{no}({d1[5:]}): 장소가 시외로 보임({where}). 관내로 처리')
 
-    seg = [x.strip() for x in re.split(r'\s*[-–—]\s*', budget) if x.strip()]
+    seg = [x.strip() for x in re.split(r'\s*[-–—_]\s*', budget) if x.strip()]
     item = rules['budget_item']
     if not seg:
         flags.append(f'{no}: 예산명이 비어 있어 재단운영비로 처리'); seg = ['재단운영비', item]
     if item not in seg[-1]:
         flags.append(f'{no}({d1[5:]}): 예산명 {seg[-1]} → {item}로 변경'); seg.append(item)
     return dict(no=no, title=title, t_names=t_names, body_people=body_people, mismatch=mismatch, marked=marked, dept=dept, people=people, payees=payees, by=by, day=d1, s=s, e=e, hours=hours,
-                when=f'{d1}({g[3]}) ~ {d2}({g[7]})', budget=f'{seg[0]}-{seg[-1]}',
+                when=f'{d1}({g[3]}) ~ {d2}({g[7]})', budget='-'.join(dict.fromkeys((seg[0], seg[-1]))),
                 text=f"[외근]{','.join(people)}({d1.replace('-', '.')}/{where}),{content}")
 
 
@@ -127,6 +127,7 @@ def main():
     ap.add_argument('--count', type=int); ap.add_argument('--checksum', type=int)
     ap.add_argument('--manual', action='store_true', help='그룹웨어 추출 없이 사용자가 준 내용으로 rows.txt를 만든 경우')
     ap.add_argument('--check', action='store_true', help='엑셀을 만들지 않고 사용자 확인 대상만 출력')
+    ap.add_argument('--dept', help='포함할 소속(본문 기준). 여러 개면 쉼표로. 다른 팀 외근이 섞여 있을 때 사용')
     ap.add_argument('--people', help='제목·본문 인원이 다른 건의 출장자 지정: "문서번호=이름,이름; ..."')
     ap.add_argument('--passengers', help='동승 건의 동승자: "문서번호=이름; 문서번호=없음" 또는 default(기본 판정대로)')
     ap.add_argument('--summary', help='기안문용 요약 JSON 저장 경로')
@@ -143,6 +144,16 @@ def main():
         sys.exit(f'옮겨 적기 오류: 건수 {len(lines)}/{a.count}, 체크섬 {checksum(lines)}/{a.checksum}. rows.txt를 원본과 대조할 것')
     if not lines:
         sys.exit('해당 기간에 외근 기안이 없음')
+    depts = defaultdict(int)
+    for l in lines:
+        depts[(l.split('|') + [''] * 3)[2].strip()] += 1
+    if a.dept:
+        want = {x.strip() for x in a.dept.split(',') if x.strip()}
+        if want - set(depts):
+            sys.exit(f"없는 소속: {', '.join(want - set(depts))}. 있는 소속: {', '.join(depts)}")
+        lines = [l for l in lines if l.split('|')[2].strip() in want]
+    elif len(depts) > 1 and not a.check:
+        sys.exit('소속이 여러 개임: ' + ', '.join(f'{k} {v}건' for k, v in depts.items()) + '. 사용자에게 확인해 --dept로 넘길 것')
     who = choices(a.people)
     riders = {} if a.passengers == 'default' else choices(a.passengers)
     trips = [parse(l, rules, who, riders) for l in lines]
@@ -155,6 +166,8 @@ def main():
 
     shared = [t for t in trips if len(t['people']) > 1]
     if a.check:
+        if len(depts) > 1 and not a.dept:
+            print('[0] 소속이 여러 개임: ' + ', '.join(f'{k} {v}건' for k, v in depts.items()))
         print(f"[1] 제목과 본문의 인원이 다른 기안: {sum(t['mismatch'] for t in trips)}건")
         for t in trips:
             if t['mismatch']:
@@ -186,9 +199,8 @@ def main():
     def amount(h):
         return min(rules['over_amount'] if h >= rules['threshold_hours'] else rules['under_amount'], rules['daily_max'])
 
-    drafters = {t['by'] for t in trips}
     blocks = defaultdict(lambda: defaultdict(list))  # 소속 → 출장자 → 하루 묶음
-    for p in sorted(paid, key=lambda n: (n in drafters, n)):
+    for p in sorted(paid, key=lambda n: (-len(paid[n]), n)):
         days = defaultdict(list)
         for t in sorted(paid[p], key=lambda t: t['s']):
             days[t['day']].append(t)
