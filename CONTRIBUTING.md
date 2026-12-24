@@ -27,6 +27,7 @@ skills/
 | 사업비 관리·정산 | `ptp-budget` |
 | 보고서 자동 작성 | `ptp-report` |
 | RCMS 집행 등록 | `ptp-rcms` |
+| 시내출장비 정산 | `ptp-local` |
 
 ## 방법 1. 웹에서 폴더 올리기
 
