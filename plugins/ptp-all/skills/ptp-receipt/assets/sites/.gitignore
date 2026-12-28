@@ -1,0 +1,9 @@
+node_modules/
+dist/
+worker/generated-assets.js
+.env*
+*.log
+*.sqlite*
+.dev.vars*
+.wrangler/
+.sites-checkout/

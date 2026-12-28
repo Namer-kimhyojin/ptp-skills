@@ -56,6 +56,11 @@
       "source": "./plugins/ptp-rcms"
     },
     {
+      "name": "ptp-receipt",
+      "description": "영수증 대장 설치: 설치 위치와 팀명만 정하면 업무추진비·급량비 영수증을 팀이 함께 관리하는 웹 대장을 ChatGPT Sites나 Cloudflare 무료 플랜에 설치. 사진 판독, 한도 검수, 월간·연간 엑셀과 카드전표 제출서(HWPX) 출력",
+      "source": "./plugins/ptp-receipt"
+    },
+    {
       "name": "ptp-report",
       "description": "보고서 자동 작성: 회의록·예산서 등 자료를 주면 일반 보고서 서식에 맞춰 내용을 자동 작성해 편집 가능한 HTML과 HWPX로 제공",
       "source": "./plugins/ptp-report"
