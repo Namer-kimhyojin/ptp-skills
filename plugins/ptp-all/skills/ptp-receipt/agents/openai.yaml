@@ -1,0 +1,4 @@
+interface:
+  display_name: "영수증 대장 · 팀별 설치"
+  short_description: "설치 위치와 팀명을 확인하고 ChatGPT Sites 또는 Cloudflare 패스키로 설치합니다"
+  default_prompt: "$ptp-receipt로 팀 영수증 대장을 설치해 줘. 설치할 곳과 팀명 중 빠진 내용을 물어보고 선택한 곳에 설치해 줘."
