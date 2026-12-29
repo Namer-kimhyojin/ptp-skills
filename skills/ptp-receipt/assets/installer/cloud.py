@@ -17,6 +17,13 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def has_token():
+    try:
+        return bool(token())
+    except ValueError:
+        return False
+
+
 def token():
     key=os.getenv("CLOUDFLARE_API_TOKEN","").strip()
     if not key and CLI.exists():
@@ -29,22 +36,29 @@ def token():
     return key
 
 
+class HttpError(ValueError):
+    def __init__(self,status,path,detail=''):
+        super().__init__('Cloudflare HTTP '+str(status)+' · '+path.split('?')[0].split('/')[-1]+
+                         ' · 권한, 한도, 기존 리소스를 확인하세요.')
+        self.status=status
+        self.detail=detail
+
+
 class API:
     def __init__(self):
         self.token=token()
         self.http=urllib.request.build_opener(NoRedirect)
         self.base=''
 
-    def request(self,path,body=None):
+    def request(self,path,body=None,method=None):
         url='https://api.cloudflare.com/client/v4'+path
-        request=urllib.request.Request(url,data=json.dumps(body).encode() if body is not None else None,
+        request=urllib.request.Request(url,data=json.dumps(body).encode() if body is not None else None,method=method,
                   headers={"Authorization":"Bearer "+self.token,"Content-Type":"application/json"})
         try:
             with self.http.open(request,timeout=55) as response:
                 data=json.load(response)
         except urllib.error.HTTPError as ex:
-            raise ValueError('Cloudflare HTTP '+str(ex.code)+' · '+path.split('?')[0].split('/')[-1]+
-                             ' · 권한, 한도, 기존 리소스를 확인하세요.') from None
+            raise HttpError(ex.code,path,ex.read(4000).decode('utf8','replace')) from None
         except OSError:
             raise ValueError("연결 중단. 원격 상태를 조회한 뒤 재개하세요.") from None
         require(data.get('success') is True and data.get('result') is not None,"Cloudflare 응답 확인 실패")
@@ -76,27 +90,19 @@ class API:
         account=z['account']['id']
         require(re.fullmatch('[a-f0-9]{32}',account) and os.getenv('CLOUDFLARE_ACCOUNT_ID',account)==account,
                 "선택한 계정과 호스트의 소유 계정이 다릅니다.")
-        self.base='/accounts/'+account
-        self.account=account
+        self.use(account)
         return z
 
-    def free_host(self,worker):
-        wanted=os.getenv('CLOUDFLARE_ACCOUNT_ID')
-        found=[a['id'] for a in self.many('/accounts',root=True) if wanted in (None,'',a['id'])]
-        require(len(found)==1 and re.fullmatch('[a-f0-9]{32}',found[0]),
-                "계정을 하나로 정할 수 없습니다. CLOUDFLARE_ACCOUNT_ID와 Account Settings Read 권한을 확인하세요.")
-        self.account=found[0]
-        self.base='/accounts/'+self.account
-        name=self.read('/workers/subdomain').get('subdomain') or ''
-        require(re.fullmatch('[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?',name),
-                "Cloudflare 대시보드의 Workers & Pages에서 계정의 workers.dev 이름을 먼저 정하세요.")
-        return worker+'.'+name+'.workers.dev'
+    def use(self,account):
+        require(re.fullmatch('[a-f0-9]{32}',account),"계정 ID 확인 실패")
+        self.account=account
+        self.base='/accounts/'+account
 
     def read(self,path):
         return self.request(self.base+path)['result']
 
-    def create(self,path,body):
-        return self.request(self.base+path,body)['result']
+    def create(self,path,body,method=None):
+        return self.request(self.base+path,body,method)['result']
 
     def sql(self,database_id):
         require(re.fullmatch('[a-f0-9-]{36}',database_id),"잘못된 D1 ID")
@@ -107,7 +113,7 @@ class API:
         return execute
 
 
-def check_free(subscriptions):
+def check_free(subscriptions,need=('workers','access')):
     require(isinstance(subscriptions,list),"요금제 확인 실패")
     confirmed=set()
     for sub in subscriptions:
@@ -121,13 +127,14 @@ def check_free(subscriptions):
             'workers':['workers','serverless','workerbundle'],
             'access':['teams','access','zerotrust','cloudflareone']
         }.items() if any(p in desc for p in keys)}
+        related&=set(need)
         if not related:continue
         require('free' in desc and state in ('provisioned','active','paid','free') and
                 not any(word in desc for word in ['paid','trial','enterprise','premium','standard','paygo','payasyougo','bundled','unbound','business','proplan']) and
                 float(sub.get('price') or 0)==0 and not any(float(i.get('price') or 0)>0 for i in sub.get('component_values') or []),
                 "Workers 또는 Zero Trust가 유료·체험·유료 부가서비스 상태입니다. 설치를 중단합니다.")
         confirmed.update(related)
-    require(confirmed=={'workers','access'},"Workers Free와 Zero Trust Free를 모두 확인할 수 없습니다. Billing Read 및 구독 상태를 확인하세요.")
+    require(confirmed==set(need),"Workers Free와 Zero Trust Free를 모두 확인할 수 없습니다. Billing Read 및 구독 상태를 확인하세요.")
 
 
 def team_url(org):
@@ -167,36 +174,7 @@ def covers(host,pattern):
     return bool(re.fullmatch(re.escape(pattern).replace(r'\*','.*'),host,re.I))
 
 
-def plan(api,site,state):
-    free=is_free_host(site['host'])
-    if not free:
-        zone=api.zone(site['host'])
-        require(zone.get('plan',{}).get('name','').lower().startswith('free'),"무료 DNS 영역만 지원합니다.")
-    require(state.get('account',api.account)==api.account,"계정 불일치")
-    check_free(api.many('/subscriptions'))
-    host=site['host']
-    org=api.read('/access/organizations')
-    # Scope this app to an existing Passkeys provider; shared provider settings stay account-owned.
-    providers=api.many('/access/identity_providers')
-    keys=[item.get('id') for item in providers if item.get('type')=='passkeys']
-    require(len(keys)==1 and isinstance(keys[0],str) and keys[0].strip(),
-            'Zero Trust → Integrations → Identity providers에서 Passkeys를 먼저 설정하세요.')
-    require(state.get('passkeys',keys[0])==keys[0],'패스키 제공자가 변경됐습니다.')
-    state['passkeys']=keys[0]
-    issuer=team_url(org)
-    if not free:
-        zid=zone['id']
-        dns=api.many('/zones/'+zid+'/dns_records?name='+host,root=True)
-        domains=api.many('/workers/domains')
-        routes=api.many('/zones/'+zid+'/workers/routes',root=True)
-        require(not dns and not any(d['hostname']==host for d in domains) and
-                not any(covers(host,x['pattern'].split('://')[-1].split('/')[0]) for x in routes),
-                "도메인·경로 충돌. 기존 연결을 덮어쓰지 않습니다.")
-    require(all(s['id']!=site['worker'] for s in api.many('/workers/scripts')),"Worker 이름 중복. 기존 서비스는 갱신하지 않습니다.")
-    apps=api.many('/access/apps')
-    for a in apps:
-        if a.get('id')!=state.get('app'):
-            require(not any(covers(host,h) for h in addresses(a)),"중복 또는 광범위한 Access 앱이 있습니다.")
+def d1_usage(api,site,state):
     databases=api.many('/d1/database')
     existing=[b for b in databases if b['name']==site['database']]
     if state.get('db'):
@@ -209,7 +187,39 @@ def plan(api,site,state):
         require(isinstance(detail.get('file_size'),int),'D1 사용량 조회 실패')
         total+=detail['file_size']
     require(total<4_900_000_000,'계정 D1 무료 보관 공간 부족')
-    return issuer,total
+    return total
+
+
+def plan(api,site,state):
+    require(state.get('account',api.account)==api.account,"계정 불일치")
+    require(all(s['id']!=site['worker'] for s in api.many('/workers/scripts')),"Worker 이름 중복. 기존 서비스는 갱신하지 않습니다.")
+    if is_free_host(site['host']):
+        return None,d1_usage(api,site,state)
+    zone=api.zone(site['host'])
+    require(zone.get('plan',{}).get('name','').lower().startswith('free'),"무료 DNS 영역만 지원합니다.")
+    check_free(api.many('/subscriptions'))
+    host=site['host']
+    org=api.read('/access/organizations')
+    # Scope this app to an existing Passkeys provider; shared provider settings stay account-owned.
+    providers=api.many('/access/identity_providers')
+    keys=[item.get('id') for item in providers if item.get('type')=='passkeys']
+    require(len(keys)==1 and isinstance(keys[0],str) and keys[0].strip(),
+            'Zero Trust → Integrations → Identity providers에서 Passkeys를 먼저 설정하세요.')
+    require(state.get('passkeys',keys[0])==keys[0],'패스키 제공자가 변경됐습니다.')
+    state['passkeys']=keys[0]
+    issuer=team_url(org)
+    zid=zone['id']
+    dns=api.many('/zones/'+zid+'/dns_records?name='+host,root=True)
+    domains=api.many('/workers/domains')
+    routes=api.many('/zones/'+zid+'/workers/routes',root=True)
+    require(not dns and not any(d['hostname']==host for d in domains) and
+            not any(covers(host,x['pattern'].split('://')[-1].split('/')[0]) for x in routes),
+            "도메인·경로 충돌. 기존 연결을 덮어쓰지 않습니다.")
+    apps=api.many('/access/apps')
+    for a in apps:
+        if a.get('id')!=state.get('app'):
+            require(not any(covers(host,h) for h in addresses(a)),"중복 또는 광범위한 Access 앱이 있습니다.")
+    return issuer,d1_usage(api,site,state)
 
 
 def access(api,site,state,save):

@@ -1,4 +1,5 @@
 import {freeStore} from './free-store.mjs';
+import {authRoute,sessionUser} from './auth.mjs';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 import app from './worker/index.js';
 import {assets} from './worker/generated-assets.js';
@@ -28,8 +29,15 @@ export default {
  async fetch(request,env){
   const url=new URL(request.url);
   if(url.protocol!=='https:'||url.host!==env.LEDGER_HOST)return deny(403);
-  const user=await identity(request,env).catch(()=>null);
-  if(!user)return deny(401);
+  // Exactly one login: passkeys stored in this D1, or Cloudflare Access when it is configured.
+  const own=env.LOGIN==='passkey';
+  if(own&&!env.LEDGER_DB)return deny(503);
+  if(own){
+    const page=await authRoute(request,env,url).catch(()=>deny(503));
+    if(page)return page;
+  }
+  const user=await (own?sessionUser:identity)(request,env).catch(()=>null);
+  if(!user)return own&&request.method==='GET'&&url.pathname==='/'?Response.redirect(url.origin+'/auth/',302):deny(401);
   const allowed=(env.ALLOWED_EMAILS||'').split(',').filter(Boolean);
   if(!allowed.includes(user.email.trim().toLowerCase()))return deny(403);
   if(!env.LEDGER_DB||!env.ASSETS)return deny(503);

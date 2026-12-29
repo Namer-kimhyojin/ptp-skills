@@ -13,6 +13,7 @@ from zipfile import ZipFile
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 # Marker for the account's free workers.dev address; the real host is resolved at deploy time.
 FREE_HOST = "workers.dev"
+SHORT_NAME = "rct"
 
 
 def team_name(team):
@@ -22,7 +23,7 @@ def team_name(team):
     return team
 
 
-def settings(team, host, emails):
+def settings(team, host, emails, name=None):
     team=team_name(team)
     host = host.strip().lower().removesuffix("/")
     host = host.removeprefix("https://")
@@ -38,8 +39,15 @@ def settings(team, host, emails):
         if (not re.fullmatch(r"[a-z0-9_+-][a-z0-9_.+-]{0,63}",local) or '..' in local
                 or local.endswith('.') or len(email)>254 or not re.fullmatch(r"(?:"+label+r"\.)+[a-z]{2,63}",domain)):
             raise ValueError("허용 목록에는 개인 이메일 주소만 입력하세요.")
-    # Teams share one free suffix, so the team name keeps their Workers and databases apart.
-    key = hashlib.sha256((host+"/"+team if host==FREE_HOST else host).encode()).hexdigest()[:12]
+    if host==FREE_HOST:
+        # The Worker name is the first part of the address, so keep it short and readable.
+        name=(name or SHORT_NAME).strip().lower()
+        if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,18}[a-z0-9])?",name):
+            raise ValueError("주소 이름은 영문 소문자·숫자·하이픈 20자 이내로 정하세요.")
+        return dict(team=team,host=host,emails=addresses,worker=name,database=name+'-d1')
+    if name:
+        raise ValueError("주소 이름은 무료 기본 주소에서만 정합니다.")
+    key = hashlib.sha256(host.encode()).hexdigest()[:12]
     return dict(team=team,host=host,emails=addresses,worker='ledger-'+key,database='ledger-'+key+'-d1')
 
 
@@ -54,10 +62,12 @@ def config(site, issuer, aud, uuid):
         "no_bundle":True,"workers_dev":free,"preview_urls":False,"observability":{"enabled":False},
         "assets":{"directory":"./public","binding":"ASSETS","run_worker_first":True},
         "d1_databases":[{"binding":"LEDGER_DB","database_name":site["database"],"database_id":uuid}],
-        "vars":{"LEDGER_HOST":site["host"],"ALLOWED_EMAILS":",".join(site["emails"]),
-                "ACCESS_ISSUER":issuer,"ACCESS_AUD":aud}
+        "vars":{"LEDGER_HOST":site["host"],"ALLOWED_EMAILS":",".join(site["emails"])}
     }
-    if not free:
+    if free:
+        result["vars"]["LOGIN"]="passkey"
+    else:
+        result["vars"].update(ACCESS_ISSUER=issuer,ACCESS_AUD=aud)
         result["routes"]=[{"pattern":site["host"],"custom_domain":True}]
     return result
 
@@ -129,7 +139,7 @@ def prepare(site,target,platform="cloudflare"):
             dry=config(sample,'https://test-team.cloudflareaccess.com','a'*64,'00000000-0000-0000-0000-000000000001')
             (folder/'install.json').write_text(json.dumps(site,ensure_ascii=False,indent=2),encoding='utf8')
             (folder/'wrangler-check.json').write_text(json.dumps(dry,indent=2),encoding='utf8')
-            (folder/'.gitignore').write_text('node_modules/\n.wrangler/\ndist/\npublic/\nworker/generated-assets.js\n*.log\n.env*\n.dev.vars*\nwrangler*.json\ninstall.json\n.install*.json\n*.sqlite*\nbackup*/\n__pycache__/\n',encoding="utf8")
+            (folder/'.gitignore').write_text('node_modules/\n.runtime/\n.wrangler/\ndist/\npublic/\nworker/generated-assets.js\n*.log\n.env*\n.dev.vars*\nwrangler*.json\ninstall.json\n.install*.json\n*.sqlite*\nbackup*/\ninvites.txt\n__pycache__/\n',encoding="utf8")
             shutil.copyfile(Path(__file__),folder/'prepare.py')
         folder.rename(target)
     return target
@@ -142,10 +152,11 @@ if __name__=='__main__':
     p.add_argument('--team',required=True)
     p.add_argument('--host',required=True)
     p.add_argument('--emails',nargs='+',required=True)
+    p.add_argument('--name')
     p.add_argument('--out',type=Path)
     opts=p.parse_args()
     try:
-        setup=settings(opts.team,opts.host,' '.join(opts.emails))
+        setup=settings(opts.team,opts.host,' '.join(opts.emails),opts.name)
         print(prepare(setup,(opts.out or Path(setup['worker'])).resolve()))
     except (ValueError,OSError) as exc:
         raise SystemExit(str(exc))

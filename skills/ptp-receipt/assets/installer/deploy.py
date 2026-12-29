@@ -1,11 +1,15 @@
 """Account preflight -> Cloudflare Access -> D1 -> Worker. Never edits a subscription."""
 import argparse
+import getpass
 import hashlib
 import json
 import os
 import re
+import secrets
 import sqlite3
 import subprocess
+import sys
+import time
 import urllib.error
 import urllib.request
 import urllib.parse
@@ -14,7 +18,8 @@ from pathlib import Path
 import check
 import transfer
 from prepare import FREE_HOST,settings,config,is_free_host
-from cloud import API,NoRedirect,check_free,plan,access
+from cloud import API,NoRedirect,access,check_free,has_token,plan
+from onboard import Pending,answer,login,login_step,prerequisites
 from transfer import require,ROOT
 
 STATE=ROOT/'.install-state.json'
@@ -22,7 +27,7 @@ STATE=ROOT/'.install-state.json'
 
 def info():
     saved=json.loads((ROOT/'install.json').read_text(encoding='utf8'))
-    verified=settings(saved["team"],saved["host"],','.join(saved["emails"]))
+    verified=settings(saved["team"],saved["host"],','.join(saved["emails"]),saved['worker'] if saved['host']==FREE_HOST else None)
     require(verified==saved,"대상 정보가 변경되었습니다. 새 폴더에서 준비하세요.")
     return verified
 
@@ -38,19 +43,61 @@ def load_state(site):
     return state,persist
 
 
-def verify_anonymous(site,issuer,aud):
+def fetch_anonymous(url):
     http=urllib.request.build_opener(NoRedirect)
-    for path in ['/','/api/ledger','/api/install-status','/api/ledger/image?id=denied','/ocr/worker.js','/ledger-ui.js']:
-        try:
-            with http.open('https://'+site['host']+path,timeout=20) as resp:
-                code,h=resp.status,resp.headers
-        except urllib.error.HTTPError as err:
-            code,h=err.code,err.headers
+    try:
+        with http.open(url,timeout=20) as resp:
+            return resp.status,resp.headers
+    except urllib.error.HTTPError as err:
+        return err.code,err.headers
+
+
+def verify_anonymous(site,issuer,aud):
+    base='https://'+site['host']
+    paths=['/','/api/ledger','/api/install-status','/api/ledger/image?id=denied','/ocr/worker.js','/ledger-ui.js']
+    if is_free_host(site['host']):
+        # A first workers.dev address can take a while to answer.
+        for wait in (0,5,10,20,30,45,60):
+            time.sleep(wait)
+            try:
+                if fetch_anonymous(base+'/auth/')[0]==200:break
+            except OSError:
+                pass
+        else:
+            raise ValueError("배포했지만 새 주소가 아직 응답하지 않습니다. 잠시 뒤 python deploy.py --check로 확인하세요.")
+        code,h=fetch_anonymous(base+paths[0])
+        require(code==302 and h.get('Location')==base+'/auth/' and all(fetch_anonymous(base+p)[0]==401 for p in paths[1:]),
+                "비로그인 차단 확인 실패. 주소를 공유하지 마세요.")
+        print("비로그인 6개 경로 차단 확인")
+        return
+    for path in paths:
+        code,h=fetch_anonymous(base+path)
         dest=urllib.parse.urlsplit(h.get('Location',''))
         require(code in (301,302,303,307,308) and 'https://'+dest.netloc==issuer
                 and dest.path.startswith('/cdn-cgi/access/login/')
                 and urllib.parse.parse_qs(dest.query).get('kid')==[aud],"Access 로그인 이동 또는 앱 AUD 검증 실패. 운영 전환 중지.")
     print("비로그인 6개 경로에서 동일한 Access 앱으로 이동 확인")
+
+
+def run_schema(query,name):
+    for stmt in (ROOT/name).read_text(encoding='utf8').split(';'):
+        if stmt.strip():query(stmt)
+
+
+def invite(query,site,emails):
+    """Each link adds one passkey for one person within 7 days. Only its hash reaches the database."""
+    lines=[]
+    for email in emails:
+        require(email in site['emails'],"허용 목록에 없는 이메일입니다.")
+        link=secrets.token_urlsafe(32)
+        query('DELETE FROM auth_invites WHERE email=? AND used IS NULL',[email])
+        query('INSERT INTO auth_invites(hash,email,expires) VALUES(?,?,?)',
+              [hashlib.sha256(link.encode()).hexdigest(),email,int(time.time())+7*86400])
+        lines.append(email+'  https://'+site['host']+'/auth/#'+link)
+    target=ROOT/'invites.txt'
+    target.touch(mode=0o600)
+    target.write_text('본인에게만 전달하세요. 7일 안에 한 번만 쓸 수 있습니다.\n'+'\n'.join(lines)+'\n',encoding='utf8')
+    print('초대 링크',len(lines),'개 저장:',target)
 
 
 def verify_binding(api,site,state):
@@ -75,50 +122,76 @@ def source_data(args):
     return transfer.empty()
 
 
+def installed(api,site,state):
+    """Address and account recorded by the installation, for everything after the first deployment."""
+    require(state.get('host') and state.get('account'),"설치 이력이 있는 폴더에서 실행하세요.")
+    if site['host']==FREE_HOST:
+        api.use(state['account'])
+        return dict(site,host=state['host'],worker=state['worker'],database=state['worker']+'-d1')
+    api.zone(site['host'])
+    return site
+
+
 def remote(api,args,site):
     state,persist=load_state(site)
-    if site['host']==FREE_HOST:
-        site=dict(site,host=api.free_host(site['worker']))
-        require(state.setdefault('host',site['host'])==site['host'],"계정의 workers.dev 이름이 바뀌었습니다.")
-        locate=lambda:None
+    free=site['host']==FREE_HOST
+    existing=args.export or args.verify or args.invite or args.check
+    if existing:
+        site=installed(api,site,state)
     else:
-        locate=lambda:api.zone(site['host'])
+        require(not state.get('published'),"기존 사이트입니다. 새 설치를 중단합니다.")
+        site,planned=prerequisites(api,site,args,state)
+        for item in planned:print('완료' if args.apply else '자동 처리 예정',item)
+        if not free and planned and not args.apply:
+            print('나머지 사전 확인은 --apply에서 위 항목을 처리한 뒤 이어집니다.')
+            return
+        require(state.get('host',site['host'])==site['host'],"설치 주소가 바뀌었습니다.")
     def saved_db():
         require(state.get('db') and state.get('account')==api.account,"대상 계정과 설치 이력 필요")
-        check_free(api.many('/subscriptions'))
+        require(not free or state.get('free_plan')==api.account,"무료 요금제 확인 필요")
+        if not free:check_free(api.many('/subscriptions'))
         require(any(r['name']==site['database'] and r['uuid']==state['db'] for r in api.many('/d1/database')),
                 "대상 DB 불일치")
         return api.sql(state['db'])
-    if args.export or args.verify:
-        locate()
+    if existing:
+        if args.check:
+            verify_binding(api,site,state)
+            verify_anonymous(site,state.get('issuer'),state.get('audience'))
+            return
         q=saved_db()
+        if args.invite:
+            require(free,"자체 도메인 설치는 첫 접속 때 직접 패스키를 등록합니다.")
+            invite(q,site,[args.invite.strip().lower()])
+            return
         if args.export:
             stats=transfer.backup(q,args.export)
         else:
             stats=transfer.migrate(q,transfer.source(args.verify),True)
         print(transfer.summary(stats))
         return
-    require(not state.get('published'),"기존 사이트입니다. 새 설치를 중단합니다.")
     files=source_data(args)
     stats=transfer.audit(files)
     require(state.get('snapshot',stats['fingerprint'])==stats['fingerprint'],
             "중단 전 백업과 다른 자료입니다. 원본 자료를 바꾸지 마세요.")
     issuer,storage=plan(api,site,state)
     require(storage+stats['bytes']*1.13<4_900_000_000,'계정 무료 공간 부족')
-    print('Free 사전 확인 통과',site['host'],site['worker'],site['database'],'대상',transfer.summary(stats))
+    print('사전 확인 통과 https://'+site['host'],site['database'],'대상',transfer.summary(stats))
     if not args.apply:
         return
-    state.update(account=api.account,snapshot=stats['fingerprint'])
+    state.update(account=api.account,host=site['host'],snapshot=stats['fingerprint'])
     persist()
-    audience=access(api,site,state,persist)
+    audience=None if free else access(api,site,state,persist)
+    state.update(issuer=issuer,audience=audience)
     if not state.get('db'):
         state['db']=api.create('/d1/database',{'name':site['database']})['uuid']
         persist()
     query=saved_db()
     created=api.read('/d1/database/'+state['db'])
     require(created['name']==site['database'] and created['file_size']<490_000_000,'D1 크기 또는 소유권 오류')
-    for stmt in (ROOT/'free-schema.sql').read_text(encoding='utf8').split(';'):
-        if stmt.strip():query(stmt)
+    run_schema(query,'free-schema.sql')
+    if free:
+        run_schema(query,'auth-schema.sql')
+        query("INSERT INTO auth_config(name,value) VALUES('challenge',?) ON CONFLICT(name) DO NOTHING",[secrets.token_urlsafe(32)])
     report=transfer.migrate(query,files)
     require(report==stats,"대조 결과 불일치")
     print("D1 대조 완료",transfer.summary(report))
@@ -137,11 +210,12 @@ def remote(api,args,site):
     argv=[check.tool('node'),str(check.CLI),'deploy','--config','wrangler.json']
     subprocess.run(argv+['--dry-run','--outdir','dist/checked'],check=True,cwd=ROOT,env=env,stdout=subprocess.DEVNULL)
     issuer2,_=plan(api,site,state)
-    require(issuer2==issuer and audience==access(api,site,state,persist),"Access 구성이 변경되었습니다.")
+    require(issuer2==issuer and (free or audience==access(api,site,state,persist)),"Access 구성이 변경되었습니다.")
     require((ROOT/'wrangler.json').read_text(encoding='utf8')==body,'최종 구성 변경 감지')
     subprocess.run(argv,check=True,cwd=ROOT,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL)
     state['published']=True
     persist()
+    if free:invite(query,site,site['emails'])
     verify_binding(api,site,state)
     verify_anonymous(site,issuer,audience)
     print('설치 주소 https://'+site['host']+' · 허용 이메일',len(site['emails']),'개 · 실제 본인 로그인 검수 필요')
@@ -154,20 +228,55 @@ def main():
     modes.add_argument('--apply',action='store_true',help='신규 배포')
     modes.add_argument('--export',type=Path,help='이 설치에서 새 로컬 폴더로 읽기 전용 백업')
     modes.add_argument('--verify',type=Path,help='백업과 운영 D1 읽기 전용 대조')
+    modes.add_argument('--login',action='store_true',help='브라우저에서 Cloudflare 로그인 승인')
+    modes.add_argument('--check',action='store_true',help='배포된 사이트의 연결과 비로그인 차단 재확인')
+    modes.add_argument('--invite',metavar='이메일',help='패스키를 새로 등록할 초대 링크 다시 만들기')
+    p.add_argument('--account',help='여러 계정 중 설치할 계정 ID')
+    p.add_argument('--subdomain',help='아직 없을 때 등록할 계정의 workers.dev 이름')
+    p.add_argument('--confirm-free',action='store_true',help='사용자가 Workers Free 요금제임을 확인함')
+    p.add_argument('--allow-shared-passkeys',action='store_true',help='기존 공용 로그인 앱에도 패스키가 보이는 것을 허용')
     p.add_argument('--source',type=Path,help='이미 승인된 기존 대장의 백업')
     args=p.parse_args()
-    require(not args.source or not any([args.export,args.verify,args.test_one]),'시험/대조/백업에 --source를 함께 사용할 수 없습니다.')
+    require(not args.source or not any([args.export,args.verify,args.test_one,args.login,args.check,args.invite]),'시험/대조/백업에 --source를 함께 사용할 수 없습니다.')
     if args.test_one:
         transfer.trial()
         return
     site=info()
+    check.ensure_node()
+    if args.login:
+        require(site['host']==FREE_HOST,"자체 도메인 설치는 안내된 권한의 토큰을 사용합니다.")
+        check.install_tools()
+        login()
+        return
+    if not has_token():
+        sign_in(site)
     if args.apply:check.build()
-    remote(API(),args,site)
+    api=API()
+    while True:
+        try:
+            return remote(api,args,site)
+        except Pending as pending:
+            if not answer(pending,args):raise
+
+
+def sign_in(site):
+    step=login_step(site['host'])
+    if not sys.stdin.isatty():
+        raise Pending(manual=[step])
+    if site['host']==FREE_HOST:
+        check.install_tools()
+        login()
+        return
+    print('아래 링크에서 토큰을 만든 뒤 붙여 넣으세요. 화면과 파일에 남기지 않습니다.',step['url'],sep='\n')
+    os.environ['CLOUDFLARE_API_TOKEN']=getpass.getpass('토큰: ').strip()
 
 
 if __name__=='__main__':
     try:
         main()
+    except Pending as pending:
+        print(pending.report())
+        raise SystemExit(2)
     except (ValueError,OSError,KeyError,TypeError,sqlite3.Error,subprocess.CalledProcessError) as exc:
         print("중단:",str(exc) if isinstance(exc,ValueError) and not isinstance(exc,json.JSONDecodeError)
               else type(exc).__name__,"· 기존 서비스와 원본을 유지하세요.")

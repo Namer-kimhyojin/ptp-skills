@@ -30,7 +30,8 @@ const db={
   }
 };
 if(!sampleDb)raw.exec(await readFile(new URL("free-schema.sql",root),"utf8"));
-const env={...spec.vars,LEDGER_DB:db,ALLOWED_EMAILS:'test@example.invalid',ASSETS:{fetch:async input=>{
+// This file covers Cloudflare Access; auth-test.mjs covers the built-in passkeys.
+const env={...spec.vars,LOGIN:undefined,ACCESS_ISSUER:'https://test-team.cloudflareaccess.com',ACCESS_AUD:'a'.repeat(64),LEDGER_DB:db,ALLOWED_EMAILS:'test@example.invalid',ASSETS:{fetch:async input=>{
   const path=new URL(input.url||input).pathname;
   return new Response(await readFile(new URL('public'+path,root)));
 }}};
@@ -59,7 +60,7 @@ for(const path of ['/','/api/ledger','/api/install-status','/ocr/worker.js','/ap
 }
 assert.equal((await call('/',await sign('other-app'))).status,401);
 assert.equal((await call('/',await sign(env.ACCESS_AUD,1))).status,401);
-assert.equal((await call('/',valid,{base:'https://example.workers.dev'})).status,403);
+assert.equal((await call('/',valid,{base:'https://other.example.workers.dev'})).status,403);
 assert.equal((await call('/api/ledger/save',valid,{origin:'https://other.invalid',body:'{}'})).status,403);
 if(sampleDb){
   const migrated=await call('/api/ledger');
