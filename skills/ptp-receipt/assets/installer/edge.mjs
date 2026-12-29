@@ -1,10 +1,13 @@
 import {freeStore} from './free-store.mjs';
+import {authRoute,sessionUser} from './auth.mjs';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 import app from './worker/index.js';
 import {assets} from './worker/generated-assets.js';
 import {kordocAssetPath,kordocAssets} from './worker/kordoc-assets.js';
 
+// LEDGER_ENGINE is filled in by browser-build.mjs.
 const staticRoutes=new Set([
+  ...(typeof LEDGER_ENGINE==='string'?[LEDGER_ENGINE]:[]),
   '/ledger-ui/'+assets.uiVersion+'.js',
   ...['worker.js','core.wasm.js','eng.traineddata.gz','kor.traineddata.gz'].map(name=>'/ocr/'+name),
   ...['engine.js','ort-wasm-simd-threaded.mjs',...Object.keys(kordocAssets)].map(name=>kordocAssetPath+name)
@@ -28,8 +31,15 @@ export default {
  async fetch(request,env){
   const url=new URL(request.url);
   if(url.protocol!=='https:'||url.host!==env.LEDGER_HOST)return deny(403);
-  const user=await identity(request,env).catch(()=>null);
-  if(!user)return deny(401);
+  // Exactly one login: passkeys stored in this D1, or Cloudflare Access when it is configured.
+  const own=env.LOGIN==='passkey';
+  if(own&&!env.LEDGER_DB)return deny(503);
+  if(own){
+    const page=await authRoute(request,env,url).catch(()=>deny(503));
+    if(page)return page;
+  }
+  const user=await (own?sessionUser:identity)(request,env).catch(()=>null);
+  if(!user)return own&&request.method==='GET'&&url.pathname==='/'?Response.redirect(url.origin+'/auth/',302):deny(401);
   const allowed=(env.ALLOWED_EMAILS||'').split(',').filter(Boolean);
   if(!allowed.includes(user.email.trim().toLowerCase()))return deny(403);
   if(!env.LEDGER_DB||!env.ASSETS)return deny(503);
@@ -40,6 +50,14 @@ export default {
       if(!await env.LEDGER_DB.head('ledger/v1.json'))return deny(503);
       return Response.json({ready:true,build:assets.uiVersion},{headers:{'cache-control':'no-store'}});
     }catch{return deny(503)}
+  }
+  if(request.method==='GET'&&url.pathname==='/api/ledger-file'){
+    // Everyone on the list already sees the whole ledger; only its own files can be named here.
+    const name=url.searchParams.get('name')||'';
+    if(name!=='ledger/v1.json'&&!/^ledger\/images\/[0-9a-f]{64}$/.test(name))return deny(404);
+    const file=await env.LEDGER_DB.get(name).catch(()=>undefined);
+    if(file===undefined)return deny(503);
+    return file?new Response(file.body,{headers:{'content-type':'application/octet-stream','cache-control':'private, no-store','x-content-type-options':'nosniff'}}):deny(404);
   }
   let res;
   if(['GET','HEAD'].includes(request.method)&&(staticRoutes.has(url.pathname)||url.pathname==='/ledger-ui.js')){

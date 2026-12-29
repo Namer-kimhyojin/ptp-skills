@@ -1,7 +1,7 @@
 title: 영수증 대장 설치
 summary: 설치 위치와 팀명만 정하면 업무추진비·급량비 영수증을 팀이 함께 관리하는 웹 대장을 ChatGPT Sites나 Cloudflare 무료 플랜에 설치. 사진 판독, 한도 검수, 월간·연간 엑셀과 카드전표 제출서(HWPX) 출력
 category: 회의·행정
-version: 1.0.0
+version: 1.1.0
 owner: 포항테크노파크
 outputs: [xlsx, hwpx]
 tags: [영수증, 영수증 대장, 업무추진비, 급량비, 카드전표, 법인카드, 웹 대장, 팀 공유, 설치, Cloudflare, ChatGPT Sites, 패스키]
@@ -14,9 +14,9 @@ process:
   - { title: 두 가지 질문, desc: "설치 위치(ChatGPT Sites·Cloudflare)와 팀명 확인" }
   - { title: 소스 준비, desc: "팀 전용 폴더에 빈 대장 소스 생성" }
   - { title: 점검, desc: "요금제·주소 충돌 확인, 가상 영수증 1건 시험" }
-  - { title: 설치, desc: "허용한 사람만 들어오는 비공개 대장 배포" }
+  - { title: 설치, desc: "짧은 무료 주소에 허용한 사람만 들어오는 비공개 대장 배포" }
   - { title: 확인, desc: "본인 로그인, 영수증 사진, 엑셀 출력 확인" }
 compat:
-  claude:  { level: partial, note: "Cloudflare 설치·이관까지 (내 PC에 Python 3.10+, Node.js 24+, 팀 도메인 필요). ChatGPT Sites 설치는 ChatGPT에서" }
+  claude:  { level: partial, note: "Cloudflare 설치·이관까지 (내 PC에 Python 3.10+, Node.js 24+, 무료 Cloudflare 계정만 있으면 됨). ChatGPT Sites 설치는 ChatGPT에서" }
   chatgpt: { level: full,    note: "Codex 화면에서 ChatGPT Sites·Cloudflare 설치까지 (Python·Node.js 필요)" }
   gemini:  { level: partial, note: 설치 순서 안내까지. 실제 설치는 빠짐 }

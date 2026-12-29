@@ -4,8 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from cloud import check_access,check_free,policy_for,plan,access
+from cloud import API,HttpError,check_access,check_free,policy_for,plan,access
 from prepare import settings,config
+from onboard import Pending,prerequisites,suggestions
 from transfer import Local,MAIN,migrate,synthetic,audit,backup,source,empty
 
 
@@ -90,6 +91,121 @@ class InstallTest(unittest.TestCase):
                         [{'type':'passkeys','id':'device'},{'type':'passkeys','id':'other'}]):
             rows['/access/identity_providers']=missing
             with self.assertRaises(ValueError):plan(api,self.site,state)
+
+    def test_free_address(self):
+        from types import SimpleNamespace
+        site=settings('테스트팀','workers.dev','a@example.org')
+        self.assertEqual((site['worker'],site['database']),('rct','rct-d1'))
+        self.assertEqual(settings(site['team'],site['host'],'a@example.org',site['worker']),site)
+        for bad in ['-a','a_b','A b','a'*21,'a.b']:
+            with self.assertRaises(ValueError):settings('팀','workers.dev','a@example.org',bad)
+        with self.assertRaises(ValueError):settings('팀','rct.example.org','a@example.org','rct')
+        args=lambda **kw:SimpleNamespace(**{**dict(account=None,subdomain=None,confirm_free=False,allow_shared_passkeys=False,apply=False),**kw})
+        denied=HttpError(403,'/subscriptions')
+        class Fake(API):
+            def __init__(self):
+                self.calls=[]
+                self.rows={'/accounts':[{'id':'b'*32,'name':'우리 팀'}],'/subscriptions':denied,'/workers/scripts':[],'/d1/database':[]}
+                self.name=None
+            def many(self,path,root=False):
+                if isinstance(self.rows[path],Exception):raise self.rows[path]
+                return self.rows[path]
+            def read(self,path):
+                if path!='/workers/subdomain':raise AssertionError(path)
+                if isinstance(self.name,Exception):raise self.name
+                if not self.name:raise HttpError(404,path)
+                return {'subdomain':self.name}
+            def create(self,path,body,method=None):
+                self.calls.append((method,path,body))
+                return body
+        api=Fake()
+        with self.assertRaises(Pending) as got:prerequisites(api,site,args(apply=True),{})
+        self.assertEqual([q['option'] for q in got.exception.questions],['--confirm-free','--subdomain'])
+        self.assertEqual(got.exception.questions[1]['choices'][0]['label'],'https://rct.example.workers.dev')
+        live,planned=prerequisites(api,site,args(subdomain='PTP.workers.dev',confirm_free=True),{})
+        self.assertEqual((live['host'],len(planned),api.calls),('rct.ptp.workers.dev',1,[]))
+        state={}
+        prerequisites(api,site,args(subdomain='ptp',confirm_free=True,apply=True),state)
+        self.assertEqual(api.calls,[('PUT','/workers/subdomain',{'subdomain':'ptp'})])
+        self.assertEqual((state['worker'],state['free_plan']),('rct','b'*32))
+        api.name='ptp'
+        api.rows['/workers/scripts']=[{'id':'rct'},{'id':'rct2'}]
+        live,_=prerequisites(api,site,args(),{'free_plan':'b'*32})
+        self.assertEqual((live['host'],live['database']),('rct3.ptp.workers.dev','rct3-d1'))
+        # The free address never touches Zero Trust, DNS or billing changes.
+        self.assertEqual(plan(api,live,{}),(None,0))
+        cfg=config(live,None,None,'x')
+        self.assertTrue(cfg['workers_dev'])
+        self.assertFalse(cfg['preview_urls'] or 'routes' in cfg)
+        self.assertEqual(cfg['vars'],{'LEDGER_HOST':live['host'],'ALLOWED_EMAILS':'a@example.org','LOGIN':'passkey'})
+        api.rows['/subscriptions']=[{'state':'Paid','price':5,'rate_plan':{'id':'workers_paid'}}]
+        with self.assertRaises(ValueError):prerequisites(api,site,args(confirm_free=True),{})
+        api.rows['/subscriptions']=[{'state':'Provisioned','price':0,'rate_plan':{'id':'workers_free'}}]
+        prerequisites(api,site,args(),{})
+        api.name=HttpError(403,'/workers/subdomain')
+        with self.assertRaises(HttpError):prerequisites(api,site,args(),{})
+        api.rows['/accounts'].append({'id':'c'*32,'name':'다른 계정'})
+        with self.assertRaises(Pending) as got:prerequisites(api,site,args(),{})
+        self.assertEqual(len(got.exception.questions[0]['choices']),2)
+        self.assertEqual(suggestions(settings('Test 팀','workers.dev','a@'+'gmail.com'))[0],'test')
+        self.assertTrue(suggestions(settings('기획팀','workers.dev','a@'+'naver.com'))[0].startswith('team'))
+
+    def test_invite(self):
+        import deploy
+        from unittest.mock import patch
+        site=dict(settings('팀','workers.dev','a@example.org'),host='rct.ptp.workers.dev')
+        calls=[]
+        with tempfile.TemporaryDirectory() as td, patch.object(deploy,'ROOT',Path(td)):
+            deploy.invite(lambda sql,params=():calls.append(params),site,['a@example.org'])
+            text=(Path(td)/'invites.txt').read_text(encoding='utf8')
+            with self.assertRaises(ValueError):deploy.invite(None,site,['b@example.org'])
+        link=text.split('/auth/#')[1].strip()
+        self.assertNotIn(link,str(calls))
+        import hashlib
+        self.assertEqual(calls[1][0],hashlib.sha256(link.encode()).hexdigest())
+
+    def test_update_members(self):
+        import deploy
+        import json
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        base=settings('팀','workers.dev','a@example.org,b@example.org')
+        site=dict(base,host='rct.ptp.workers.dev')
+        state={'install':deploy.stamp(base),'db':'x'}
+        order,sent=[],[]
+        with tempfile.TemporaryDirectory() as td, patch.object(deploy,'ROOT',Path(td)), patch.object(deploy,'STATE',Path(td)/'.install-state.json'), \
+             patch.object(deploy,'verify_binding'), patch.object(deploy,'verify_anonymous'), \
+             patch.object(deploy,'publish',lambda api,site,*a:order.append(site['emails'])), \
+             patch.object(deploy,'invite',lambda q,site,emails:sent.extend(emails)):
+            (Path(td)/'install.json').write_text(json.dumps(base),encoding='utf8')
+            gone=[]
+            query=lambda sql,params=():gone.append(params[0])
+            deploy.update(None,SimpleNamespace(members='b@example.org c@example.org'),site,state,query)
+            saved=json.loads((Path(td)/'install.json').read_text(encoding='utf8'))
+            self.assertEqual((order,sent,set(gone)),([['b@example.org','c@example.org']],['c@example.org'],{'a@example.org'}))
+            self.assertEqual(deploy.stamp(settings('팀','workers.dev',','.join(saved['emails']),saved['worker'])),state['install'])
+            deploy.load_state(saved)
+            with self.assertRaises(ValueError):deploy.update(None,SimpleNamespace(members='x'),site,state,query)
+            with self.assertRaises(ValueError):deploy.update(None,SimpleNamespace(members=None),dict(site,host='rct.example.org'),state,query)
+
+    def test_own_domain(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        api=Mock()
+        args=SimpleNamespace(apply=True,allow_shared_passkeys=False)
+        api.read.side_effect=HttpError(404,'/access/organizations')
+        with self.assertRaises(Pending) as got:prerequisites(api,self.site,args,{})
+        self.assertEqual(len(got.exception.manual),1)
+        api.read.side_effect=None
+        api.read.return_value={'auth_domain':'teamtest.cloudflareaccess.com'}
+        rows={'/subscriptions':[{'state':'Provisioned','rate_plan':{'id':k},'price':0} for k in ['workers_free','teams_free_base']],
+              '/access/apps':[{'name':'기존 앱','type':'self_hosted','allowed_idps':[]}]}
+        api.many.side_effect=lambda path,**kw:rows.get(path,[])
+        with self.assertRaises(Pending):prerequisites(api,self.site,args,{})
+        api.create.assert_not_called()
+        args.allow_shared_passkeys=True
+        prerequisites(api,self.site,args,{})
+        self.assertFalse(api.create.call_args[0][1]['config']['login_page_auto_prompt'])
 
     def test_transfer(self):
         files=synthetic()
