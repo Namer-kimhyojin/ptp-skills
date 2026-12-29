@@ -54,6 +54,11 @@ def login():
                    check=True,cwd=check.ROOT,env=check.environment())
 
 
+def logout():
+    """Forget the browser sign-in saved on this computer; the deployed site keeps working."""
+    subprocess.run([check.tool('node'),str(check.CLI),'logout'],check=True,cwd=check.ROOT,env=check.environment())
+
+
 def optional(api,path):
     """None only when Cloudflare says the resource is not set up; permission errors still stop."""
     try:

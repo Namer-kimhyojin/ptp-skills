@@ -5,7 +5,9 @@ import app from './worker/index.js';
 import {assets} from './worker/generated-assets.js';
 import {kordocAssetPath,kordocAssets} from './worker/kordoc-assets.js';
 
+// LEDGER_ENGINE is filled in by browser-build.mjs.
 const staticRoutes=new Set([
+  ...(typeof LEDGER_ENGINE==='string'?[LEDGER_ENGINE]:[]),
   '/ledger-ui/'+assets.uiVersion+'.js',
   ...['worker.js','core.wasm.js','eng.traineddata.gz','kor.traineddata.gz'].map(name=>'/ocr/'+name),
   ...['engine.js','ort-wasm-simd-threaded.mjs',...Object.keys(kordocAssets)].map(name=>kordocAssetPath+name)
@@ -48,6 +50,14 @@ export default {
       if(!await env.LEDGER_DB.head('ledger/v1.json'))return deny(503);
       return Response.json({ready:true,build:assets.uiVersion},{headers:{'cache-control':'no-store'}});
     }catch{return deny(503)}
+  }
+  if(request.method==='GET'&&url.pathname==='/api/ledger-file'){
+    // Everyone on the list already sees the whole ledger; only its own files can be named here.
+    const name=url.searchParams.get('name')||'';
+    if(name!=='ledger/v1.json'&&!/^ledger\/images\/[0-9a-f]{64}$/.test(name))return deny(404);
+    const file=await env.LEDGER_DB.get(name).catch(()=>undefined);
+    if(file===undefined)return deny(503);
+    return file?new Response(file.body,{headers:{'content-type':'application/octet-stream','cache-control':'private, no-store','x-content-type-options':'nosniff'}}):deny(404);
   }
   let res;
   if(['GET','HEAD'].includes(request.method)&&(staticRoutes.has(url.pathname)||url.pathname==='/ledger-ui.js')){

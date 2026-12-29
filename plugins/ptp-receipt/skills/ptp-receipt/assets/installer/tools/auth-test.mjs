@@ -104,6 +104,12 @@ assert.equal((await (await call('/api/install-status',{cookie})).json()).ready,t
 const form=await app.fetch(new Request(origin+'/api/ledger/save',{method:'POST',headers:{cookie,origin:'https://other.invalid'},body:'{}'}),env);
 assert.equal(form.status,403);
 
+// The browser engine can read ledger files only, and only when signed in.
+const fileAt=name=>'/api/ledger-file?name='+encodeURIComponent(name);
+assert.equal((await call(fileAt('ledger/v1.json'))).status,401);
+assert.equal(await (await call(fileAt('ledger/v1.json'),{cookie})).text(),'{"revision":0,"records":[]}');
+for(const name of ['','pending','auth_config','ledger/../x','ledger/images/x'])assert.equal((await call(fileAt(name),{cookie})).status,404);
+
 // A signed-in person can add a device for themselves only.
 const {link}=await (await call('/auth/device',{body:{},cookie})).json();
 assert(link.startsWith(origin+'/auth/#'));

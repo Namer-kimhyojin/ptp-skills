@@ -164,6 +164,30 @@ class InstallTest(unittest.TestCase):
         import hashlib
         self.assertEqual(calls[1][0],hashlib.sha256(link.encode()).hexdigest())
 
+    def test_update_members(self):
+        import deploy
+        import json
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        base=settings('팀','workers.dev','a@example.org,b@example.org')
+        site=dict(base,host='rct.ptp.workers.dev')
+        state={'install':deploy.stamp(base),'db':'x'}
+        order,sent=[],[]
+        with tempfile.TemporaryDirectory() as td, patch.object(deploy,'ROOT',Path(td)), patch.object(deploy,'STATE',Path(td)/'.install-state.json'), \
+             patch.object(deploy,'verify_binding'), patch.object(deploy,'verify_anonymous'), \
+             patch.object(deploy,'publish',lambda api,site,*a:order.append(site['emails'])), \
+             patch.object(deploy,'invite',lambda q,site,emails:sent.extend(emails)):
+            (Path(td)/'install.json').write_text(json.dumps(base),encoding='utf8')
+            gone=[]
+            query=lambda sql,params=():gone.append(params[0])
+            deploy.update(None,SimpleNamespace(members='b@example.org c@example.org'),site,state,query)
+            saved=json.loads((Path(td)/'install.json').read_text(encoding='utf8'))
+            self.assertEqual((order,sent,set(gone)),([['b@example.org','c@example.org']],['c@example.org'],{'a@example.org'}))
+            self.assertEqual(deploy.stamp(settings('팀','workers.dev',','.join(saved['emails']),saved['worker'])),state['install'])
+            deploy.load_state(saved)
+            with self.assertRaises(ValueError):deploy.update(None,SimpleNamespace(members='x'),site,state,query)
+            with self.assertRaises(ValueError):deploy.update(None,SimpleNamespace(members=None),dict(site,host='rct.example.org'),state,query)
+
     def test_own_domain(self):
         from types import SimpleNamespace
         from unittest.mock import Mock

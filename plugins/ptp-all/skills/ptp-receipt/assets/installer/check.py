@@ -4,9 +4,13 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parent
+# Windows pipes default to a local code page, which garbles the Korean questions and results.
+for stream in (sys.stdout,sys.stderr):
+    if hasattr(stream,'reconfigure'):stream.reconfigure(encoding='utf-8')
 CLI=ROOT/'tools/node_modules/wrangler/bin/wrangler.js'
 
 
@@ -55,10 +59,10 @@ def build():
     node=tool("node")
     env=environment()
     install_tools()
-    for main in ['scripts/build.mjs','static-ocr.mjs','scripts/test-layout.mjs','scripts/test-photo-upload.mjs',
-                 'tools/free-check.mjs','tools/d1-test.mjs','tools/auth-test.mjs']:
+    for main in ['scripts/build.mjs','browser-build.mjs','static-ocr.mjs','scripts/test-layout.mjs','scripts/test-photo-upload.mjs',
+                 'tools/free-check.mjs','tools/d1-test.mjs','tools/auth-test.mjs',
+                 'tools/browser-test.mjs']:
         subprocess.run([node,main],check=True,cwd=ROOT,env=env)
-    import sys
     subprocess.run([sys.executable,'-X','utf8','verify.py'],check=True,cwd=ROOT,env=env)
     paths=[f for f in (ROOT/'public').rglob('*') if f.is_file()]
     if len(paths)>20000 or any(f.is_symlink() or f.stat().st_size>25*1024*1024 for f in paths):

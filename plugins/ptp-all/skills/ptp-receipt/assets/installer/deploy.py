@@ -19,7 +19,7 @@ import check
 import transfer
 from prepare import FREE_HOST,settings,config,is_free_host
 from cloud import API,NoRedirect,access,check_free,has_token,plan
-from onboard import Pending,answer,login,login_step,prerequisites
+from onboard import Pending,answer,login,login_step,logout,prerequisites
 from transfer import require,ROOT
 
 STATE=ROOT/'.install-state.json'
@@ -32,15 +32,20 @@ def info():
     return verified
 
 
+def stamp(site):
+    return hashlib.sha256(json.dumps(site,sort_keys=True).encode()).hexdigest()
+
+
+def save_state(state):
+    temp=STATE.with_suffix('.tmp')
+    temp.write_text(json.dumps(state,indent=2),encoding='utf8')
+    temp.replace(STATE)
+
+
 def load_state(site):
     state=json.loads(STATE.read_text(encoding='utf8')) if STATE.exists() else {}
-    stamp=hashlib.sha256(json.dumps(site,sort_keys=True).encode()).hexdigest()
-    require(state.setdefault('install',stamp)==stamp,"설치 폴더의 소유 팀 또는 호스트가 다릅니다.")
-    def persist():
-        temp=STATE.with_suffix('.tmp')
-        temp.write_text(json.dumps(state,indent=2),encoding='utf8')
-        temp.replace(STATE)
-    return state,persist
+    require(state.setdefault('install',stamp(site))==stamp(site),"설치 폴더의 소유 팀 또는 호스트가 다릅니다.")
+    return state,lambda:save_state(state)
 
 
 def fetch_anonymous(url):
@@ -137,7 +142,7 @@ def installed(api,site,state):
 def remote(api,args,site):
     state,persist=load_state(site)
     free=site['host']==FREE_HOST
-    existing=args.export or args.verify or args.invite or args.check
+    existing=args.export or args.verify or args.invite or args.check or args.update or args.members
     if existing:
         site=installed(api,site,state)
     else:
@@ -155,6 +160,9 @@ def remote(api,args,site):
         require(any(r['name']==site['database'] and r['uuid']==state['db'] for r in api.many('/d1/database')),
                 "대상 DB 불일치")
         return api.sql(state['db'])
+    if args.update or args.members:
+        update(api,args,site,state,saved_db())
+        return
     if existing:
         if args.check:
             verify_binding(api,site,state)
@@ -198,6 +206,20 @@ def remote(api,args,site):
     require(report==stats,"대조 결과 불일치")
     print("D1 대조 완료",transfer.summary(report))
     require(not args.source or transfer.audit(transfer.source(args.source))==stats,"백업이 변경되었습니다.")
+    def recheck():
+        issuer2,_=plan(api,site,state)
+        require(issuer2==issuer and (free or audience==access(api,site,state,persist)),"Access 구성이 변경되었습니다.")
+    publish(api,site,state,issuer,audience,recheck)
+    state['published']=True
+    persist()
+    if free:invite(query,site,site['emails'])
+    verify_binding(api,site,state)
+    verify_anonymous(site,issuer,audience)
+    print('설치 주소 https://'+site['host']+' · 허용 이메일',len(site['emails']),'개 · 실제 본인 로그인 검수 필요')
+
+
+def publish(api,site,state,issuer,audience,before=lambda:None):
+    """Dry-run, then deploy exactly the configuration that was checked."""
     opts=config(site,issuer,audience,state['db'])
     require(opts["name"]==site["worker"] and opts['workers_dev'] is is_free_host(site['host']) and not opts['preview_urls']
           and not any(k in opts for k in ['r2_buckets','ai','images','services','triggers','queues','durable_objects']),
@@ -207,20 +229,39 @@ def remote(api,args,site):
     env=check.environment()
     # Never deploy a developer's .env, extra routes, provisioned storage or paid services.
     require(not list(ROOT.glob('.env*')) and not list(ROOT.glob('.dev.vars*')),'설치 경로의 별도 환경 파일을 정리하세요.')
-    env.update(WRANGLER_SEND_METRICS='false')
     env.update(CLOUDFLARE_ACCOUNT_ID=api.account,CLOUDFLARE_API_TOKEN=api.token)
     argv=[check.tool('node'),str(check.CLI),'deploy','--config','wrangler.json']
     subprocess.run(argv+['--dry-run','--outdir','dist/checked'],check=True,cwd=ROOT,env=env,stdout=subprocess.DEVNULL)
-    issuer2,_=plan(api,site,state)
-    require(issuer2==issuer and (free or audience==access(api,site,state,persist)),"Access 구성이 변경되었습니다.")
+    before()
     require((ROOT/'wrangler.json').read_text(encoding='utf8')==body,'최종 구성 변경 감지')
     subprocess.run(argv,check=True,cwd=ROOT,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL)
-    state['published']=True
-    persist()
-    if free:invite(query,site,site['emails'])
+
+
+def update(api,args,site,state,query):
+    """Redeploy the installed Worker with new program files or a new member list. Ledger data stays in place."""
+    require(is_free_host(site['host']),"자체 도메인 설치의 허용자는 Cloudflare Access 정책과 함께 바꿔야 해 이 명령을 지원하지 않습니다.")
     verify_binding(api,site,state)
-    verify_anonymous(site,issuer,audience)
-    print('설치 주소 https://'+site['host']+' · 허용 이메일',len(site['emails']),'개 · 실제 본인 로그인 검수 필요')
+    old=site['emails']
+    if args.members:
+        site=dict(site,emails=settings(site['team'],FREE_HOST,args.members)['emails'])
+    added=[e for e in site['emails'] if e not in old]
+    removed=[e for e in old if e not in site['emails']]
+    publish(api,site,state,None,None)
+    # Removed people lose access with the new list; clearing their sign-ins keeps a later re-invite clean.
+    for email in removed:
+        query('DELETE FROM auth_sessions WHERE passkey IN (SELECT id FROM auth_passkeys WHERE email=?)',[email])
+        query('DELETE FROM auth_passkeys WHERE email=?',[email])
+        query('DELETE FROM auth_invites WHERE email=?',[email])
+    if args.members:
+        saved=json.loads((ROOT/'install.json').read_text(encoding='utf8'))
+        saved['emails']=site['emails']
+        (ROOT/'install.json').write_text(json.dumps(saved,ensure_ascii=False,indent=2),encoding='utf8')
+        state['install']=stamp(saved)
+        save_state(state)
+    if added:invite(query,site,added)
+    verify_binding(api,site,state)
+    verify_anonymous(site,None,None)
+    print('갱신 완료 https://'+site['host'],'· 추가',len(added),'명 · 제외',len(removed),'명 · 전체',len(site['emails']),'명')
 
 
 def main():
@@ -232,6 +273,9 @@ def main():
     modes.add_argument('--verify',type=Path,help='백업과 운영 D1 읽기 전용 대조')
     modes.add_argument('--login',action='store_true',help='브라우저에서 Cloudflare 로그인 승인')
     modes.add_argument('--check',action='store_true',help='배포된 사이트의 연결과 비로그인 차단 재확인')
+    modes.add_argument('--update',action='store_true',help='설치된 대장을 이 폴더의 프로그램으로 갱신')
+    modes.add_argument('--members',metavar='이메일목록',help='허용할 사람 전체 목록으로 바꾸고 새 사람의 초대 링크 만들기')
+    modes.add_argument('--logout',action='store_true',help='이 컴퓨터에 저장된 Cloudflare 로그인 지우기')
     modes.add_argument('--invite',metavar='이메일',help='패스키를 새로 등록할 초대 링크 다시 만들기')
     p.add_argument('--account',help='여러 계정 중 설치할 계정 ID')
     p.add_argument('--subdomain',help='아직 없을 때 등록할 계정의 workers.dev 이름')
@@ -239,7 +283,7 @@ def main():
     p.add_argument('--allow-shared-passkeys',action='store_true',help='기존 공용 로그인 앱에도 패스키가 보이는 것을 허용')
     p.add_argument('--source',type=Path,help='이미 승인된 기존 대장의 백업')
     args=p.parse_args()
-    require(not args.source or not any([args.export,args.verify,args.test_one,args.login,args.check,args.invite]),'시험/대조/백업에 --source를 함께 사용할 수 없습니다.')
+    require(not args.source or not any([args.export,args.verify,args.test_one,args.login,args.logout,args.check,args.invite,args.update,args.members]),'시험/대조/백업에 --source를 함께 사용할 수 없습니다.')
     if args.test_one:
         transfer.trial()
         return
@@ -247,13 +291,16 @@ def main():
     check.ensure_node()
     # Signing in and reading an existing sign-in both need the bundled CLI.
     if not check.CLI.exists():check.install_tools()
+    if args.logout:
+        logout()
+        return
     if args.login:
         require(site['host']==FREE_HOST,"자체 도메인 설치는 안내된 권한의 토큰을 사용합니다.")
         login()
         return
     if not has_token():
         sign_in(site)
-    if args.apply:check.build()
+    if args.apply or args.update or args.members:check.build()
     api=API()
     while True:
         try:
