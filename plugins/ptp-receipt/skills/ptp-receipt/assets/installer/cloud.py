@@ -8,6 +8,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 from check import ROOT, CLI, tool
+from prepare import is_free_host
 from transfer import require
 
 
@@ -78,6 +79,18 @@ class API:
         self.base='/accounts/'+account
         self.account=account
         return z
+
+    def free_host(self,worker):
+        wanted=os.getenv('CLOUDFLARE_ACCOUNT_ID')
+        found=[a['id'] for a in self.many('/accounts',root=True) if wanted in (None,'',a['id'])]
+        require(len(found)==1 and re.fullmatch('[a-f0-9]{32}',found[0]),
+                "계정을 하나로 정할 수 없습니다. CLOUDFLARE_ACCOUNT_ID와 Account Settings Read 권한을 확인하세요.")
+        self.account=found[0]
+        self.base='/accounts/'+self.account
+        name=self.read('/workers/subdomain').get('subdomain') or ''
+        require(re.fullmatch('[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?',name),
+                "Cloudflare 대시보드의 Workers & Pages에서 계정의 workers.dev 이름을 먼저 정하세요.")
+        return worker+'.'+name+'.workers.dev'
 
     def read(self,path):
         return self.request(self.base+path)['result']
@@ -155,8 +168,10 @@ def covers(host,pattern):
 
 
 def plan(api,site,state):
-    zone=api.zone(site['host'])
-    require(zone.get('plan',{}).get('name','').lower().startswith('free'),"무료 DNS 영역만 지원합니다.")
+    free=is_free_host(site['host'])
+    if not free:
+        zone=api.zone(site['host'])
+        require(zone.get('plan',{}).get('name','').lower().startswith('free'),"무료 DNS 영역만 지원합니다.")
     require(state.get('account',api.account)==api.account,"계정 불일치")
     check_free(api.many('/subscriptions'))
     host=site['host']
@@ -169,13 +184,14 @@ def plan(api,site,state):
     require(state.get('passkeys',keys[0])==keys[0],'패스키 제공자가 변경됐습니다.')
     state['passkeys']=keys[0]
     issuer=team_url(org)
-    zid=zone['id']
-    dns=api.many('/zones/'+zid+'/dns_records?name='+host,root=True)
-    domains=api.many('/workers/domains')
-    routes=api.many('/zones/'+zid+'/workers/routes',root=True)
-    require(not dns and not any(d['hostname']==host for d in domains) and
-            not any(covers(host,x['pattern'].split('://')[-1].split('/')[0]) for x in routes),
-            "도메인·경로 충돌. 기존 연결을 덮어쓰지 않습니다.")
+    if not free:
+        zid=zone['id']
+        dns=api.many('/zones/'+zid+'/dns_records?name='+host,root=True)
+        domains=api.many('/workers/domains')
+        routes=api.many('/zones/'+zid+'/workers/routes',root=True)
+        require(not dns and not any(d['hostname']==host for d in domains) and
+                not any(covers(host,x['pattern'].split('://')[-1].split('/')[0]) for x in routes),
+                "도메인·경로 충돌. 기존 연결을 덮어쓰지 않습니다.")
     require(all(s['id']!=site['worker'] for s in api.many('/workers/scripts')),"Worker 이름 중복. 기존 서비스는 갱신하지 않습니다.")
     apps=api.many('/access/apps')
     for a in apps:

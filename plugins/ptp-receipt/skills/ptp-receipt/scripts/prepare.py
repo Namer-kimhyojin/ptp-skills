@@ -11,6 +11,8 @@ from pathlib import Path
 from zipfile import ZipFile
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
+# Marker for the account's free workers.dev address; the real host is resolved at deploy time.
+FREE_HOST = "workers.dev"
 
 
 def team_name(team):
@@ -25,9 +27,9 @@ def settings(team, host, emails):
     host = host.strip().lower().removesuffix("/")
     host = host.removeprefix("https://")
     label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
-    if (len(host)>253 or not re.fullmatch(r"(?:"+label+r"\.){2,}[a-z]{2,63}",host)
+    if host!=FREE_HOST and (len(host)>253 or not re.fullmatch(r"(?:"+label+r"\.){2,}[a-z]{2,63}",host)
             or host.endswith((".workers.dev",".pages.dev",".cloudflareaccess.com"))):
-        raise ValueError("경로가 없는 전용 하위 도메인을 사용하세요.")
+        raise ValueError("경로가 없는 전용 하위 도메인을 쓰거나, 도메인이 없으면 workers.dev를 입력하세요.")
     addresses = sorted(set(x.lower() for x in re.split(r"[,;\s]+", emails.strip()) if x))
     if not 1 <= len(addresses) <= 50:
         raise ValueError("한 팀의 허용 주소를 1~50개 입력하세요. Free 좌석은 계정 전체에서 공유합니다.")
@@ -36,21 +38,28 @@ def settings(team, host, emails):
         if (not re.fullmatch(r"[a-z0-9_+-][a-z0-9_.+-]{0,63}",local) or '..' in local
                 or local.endswith('.') or len(email)>254 or not re.fullmatch(r"(?:"+label+r"\.)+[a-z]{2,63}",domain)):
             raise ValueError("허용 목록에는 개인 이메일 주소만 입력하세요.")
-    key = hashlib.sha256(host.encode()).hexdigest()[:12]
+    # Teams share one free suffix, so the team name keeps their Workers and databases apart.
+    key = hashlib.sha256((host+"/"+team if host==FREE_HOST else host).encode()).hexdigest()[:12]
     return dict(team=team,host=host,emails=addresses,worker='ledger-'+key,database='ledger-'+key+'-d1')
 
 
+def is_free_host(host):
+    return host.endswith("."+FREE_HOST)
+
+
 def config(site, issuer, aud, uuid):
-    return {
+    free=is_free_host(site["host"])
+    result={
         "name":site["worker"],"main":"dist/worker.mjs","compatibility_date":"2026-01-15",
-        "no_bundle":True,"workers_dev":False,"preview_urls":False,"observability":{"enabled":False},
-        "routes":[{"pattern":site["host"],"custom_domain":True}],
+        "no_bundle":True,"workers_dev":free,"preview_urls":False,"observability":{"enabled":False},
         "assets":{"directory":"./public","binding":"ASSETS","run_worker_first":True},
         "d1_databases":[{"binding":"LEDGER_DB","database_name":site["database"],"database_id":uuid}],
         "vars":{"LEDGER_HOST":site["host"],"ALLOWED_EMAILS":",".join(site["emails"]),
                 "ACCESS_ISSUER":issuer,"ACCESS_AUD":aud}
     }
-
+    if not free:
+        result["routes"]=[{"pattern":site["host"],"custom_domain":True}]
+    return result
 
 
 def setup_sites(folder):
@@ -116,7 +125,7 @@ def prepare(site,target,platform="cloudflare"):
             setup_sites(folder)
         else:
             # Operational account settings are obtained later. Dry-run files must never be deployed.
-            sample=dict(site,host='receipts.example.invalid',emails=['test@example.invalid'])
+            sample=dict(site,host='receipts.example.workers.dev' if site['host']==FREE_HOST else 'receipts.example.invalid',emails=['test@example.invalid'])
             dry=config(sample,'https://test-team.cloudflareaccess.com','a'*64,'00000000-0000-0000-0000-000000000001')
             (folder/'install.json').write_text(json.dumps(site,ensure_ascii=False,indent=2),encoding='utf8')
             (folder/'wrangler-check.json').write_text(json.dumps(dry,indent=2),encoding='utf8')

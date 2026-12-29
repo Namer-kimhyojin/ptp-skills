@@ -13,7 +13,7 @@ from pathlib import Path
 
 import check
 import transfer
-from prepare import settings,config
+from prepare import FREE_HOST,settings,config,is_free_host
 from cloud import API,NoRedirect,check_free,plan,access
 from transfer import require,ROOT
 
@@ -56,12 +56,14 @@ def verify_anonymous(site,issuer,aud):
 def verify_binding(api,site,state):
     base='/workers/scripts/'+site['worker']
     sub=api.read(base+'/subdomain')
-    require(sub.get('enabled') is False and sub.get('previews_enabled') is False,"개발/미리보기 주소를 확인하세요.")
+    free=is_free_host(site['host'])
+    require(sub.get('enabled') is free and sub.get('previews_enabled') is False,"개발/미리보기 주소를 확인하세요.")
     binds=api.read(base+'/settings')['bindings']
     require(all(x['type'] in ('plain_text','assets','d1') for x in binds)
       and [(x['name'],x.get('id')) for x in binds if x['type']=='d1']==[('LEDGER_DB',state['db'])],
       "D1 연결 또는 과금 가능 바인딩 오류")
-    require(any(x.get('hostname')==site['host'] and x.get('service')==site['worker'] for x in api.many('/workers/domains')),
+    hosts=[x.get('hostname') for x in api.many('/workers/domains') if x.get('service')==site['worker']]
+    require(hosts==([] if free else [site['host']]),
             "전용 호스트 연결 확인 필요")
 
 
@@ -75,6 +77,12 @@ def source_data(args):
 
 def remote(api,args,site):
     state,persist=load_state(site)
+    if site['host']==FREE_HOST:
+        site=dict(site,host=api.free_host(site['worker']))
+        require(state.setdefault('host',site['host'])==site['host'],"계정의 workers.dev 이름이 바뀌었습니다.")
+        locate=lambda:None
+    else:
+        locate=lambda:api.zone(site['host'])
     def saved_db():
         require(state.get('db') and state.get('account')==api.account,"대상 계정과 설치 이력 필요")
         check_free(api.many('/subscriptions'))
@@ -82,7 +90,7 @@ def remote(api,args,site):
                 "대상 DB 불일치")
         return api.sql(state['db'])
     if args.export or args.verify:
-        api.zone(site['host'])
+        locate()
         q=saved_db()
         if args.export:
             stats=transfer.backup(q,args.export)
@@ -116,7 +124,7 @@ def remote(api,args,site):
     print("D1 대조 완료",transfer.summary(report))
     require(not args.source or transfer.audit(transfer.source(args.source))==stats,"백업이 변경되었습니다.")
     opts=config(site,issuer,audience,state['db'])
-    require(opts["name"]==site["worker"] and not opts['workers_dev'] and not opts['preview_urls']
+    require(opts["name"]==site["worker"] and opts['workers_dev'] is is_free_host(site['host']) and not opts['preview_urls']
           and not any(k in opts for k in ['r2_buckets','ai','images','services','triggers','queues','durable_objects']),
           "무료 전용 구성 위반")
     body=json.dumps(opts,indent=2,ensure_ascii=False)+'\n'

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from cloud import check_access,check_free,policy_for,plan,access
+from cloud import API,check_access,check_free,policy_for,plan,access
 from prepare import settings,config
 from transfer import Local,MAIN,migrate,synthetic,audit,backup,source,empty
 
@@ -90,6 +90,35 @@ class InstallTest(unittest.TestCase):
                         [{'type':'passkeys','id':'device'},{'type':'passkeys','id':'other'}]):
             rows['/access/identity_providers']=missing
             with self.assertRaises(ValueError):plan(api,self.site,state)
+
+    def test_free_address(self):
+        from unittest.mock import Mock
+        site=settings('테스트팀','workers.dev','a@example.org')
+        self.assertEqual(settings(site['team'],site['host'],'a@example.org'),site)
+        self.assertNotEqual(site['worker'],settings('다른 팀','workers.dev','a@example.org')['worker'])
+        api=API.__new__(API)
+        rows={'/accounts':[{'id':'b'*32}]}
+        api.many=lambda path,**kwargs:rows.get(path,[])
+        api.read=lambda path:{'subdomain':'myteam'}
+        host=api.free_host(site['worker'])
+        self.assertEqual(host,site['worker']+'.myteam.workers.dev')
+        api.read=lambda path:{'subdomain':None}
+        with self.assertRaises(ValueError):api.free_host(site['worker'])
+        rows['/accounts'].append({'id':'c'*32})
+        with self.assertRaises(ValueError):api.free_host(site['worker'])
+        live=dict(site,host=host)
+        cfg=config(live,'https://example.cloudflareaccess.com','a'*64,'x')
+        self.assertTrue(cfg['workers_dev'])
+        self.assertFalse(cfg['preview_urls'] or 'routes' in cfg)
+        remote=Mock(account='b'*32)
+        remote.read.return_value={'auth_domain':'teamtest.cloudflareaccess.com'}
+        found={'/subscriptions':[{'state':'Provisioned','rate_plan':{'id':k},'price':0} for k in ['workers_free','teams_free_base']],
+               '/access/identity_providers':[{'type':'passkeys','id':'device'}]}
+        remote.many.side_effect=lambda path,**kwargs:found.get(path,[])
+        self.assertEqual(plan(remote,live,{}),('https://teamtest.cloudflareaccess.com',0))
+        remote.zone.assert_not_called()
+        found['/access/apps']=[{'domain':'*.myteam.workers.dev','id':'other'}]
+        with self.assertRaises(ValueError):plan(remote,live,{})
 
     def test_transfer(self):
         files=synthetic()
