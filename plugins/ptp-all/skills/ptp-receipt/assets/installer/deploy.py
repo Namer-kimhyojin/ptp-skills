@@ -44,6 +44,8 @@ def load_state(site):
 
 
 def fetch_anonymous(url):
+    # Cloudflare rejects Python's default client name before the Worker sees the request.
+    url=urllib.request.Request(url,headers={'User-Agent':'receipt-ledger-check/1.0'})
     http=urllib.request.build_opener(NoRedirect)
     try:
         with http.open(url,timeout=20) as resp:
@@ -243,9 +245,10 @@ def main():
         return
     site=info()
     check.ensure_node()
+    # Signing in and reading an existing sign-in both need the bundled CLI.
+    if not check.CLI.exists():check.install_tools()
     if args.login:
         require(site['host']==FREE_HOST,"자체 도메인 설치는 안내된 권한의 토큰을 사용합니다.")
-        check.install_tools()
         login()
         return
     if not has_token():
@@ -264,7 +267,6 @@ def sign_in(site):
     if not sys.stdin.isatty():
         raise Pending(manual=[step])
     if site['host']==FREE_HOST:
-        check.install_tools()
         login()
         return
     print('아래 링크에서 토큰을 만든 뒤 붙여 넣으세요. 화면과 파일에 남기지 않습니다.',step['url'],sep='\n')
