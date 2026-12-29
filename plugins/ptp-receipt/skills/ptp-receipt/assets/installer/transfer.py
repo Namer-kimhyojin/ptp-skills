@@ -41,7 +41,7 @@ def audit(files):
         if len(dict(items))!=len(items):raise ValueError("대장에 중복 필드가 있습니다.")
         return dict(items)
     doc=json.loads(files[MAIN],parse_constant=reject,object_pairs_hook=unique)
-    require(isinstance(doc,dict) and isinstance(doc.get('records'),list),"영수증 대장 전체 백업만 지원합니다.")
+    require(isinstance(doc,dict) and isinstance(doc.get('records'),list),"업추비 대장 전체 백업만 지원합니다.")
     rows=doc['records']
     require(type(doc.get('revision')) is int and doc['revision']>=0,"대장 버전(revision) 누락")
     require(len(rows)<=5000 and all(isinstance(x,dict) and

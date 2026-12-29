@@ -85,7 +85,7 @@ async function action(request,env,url){
     const invite=await invitation(env,input.invite);
     if(!invite)return fail('초대 링크가 만료되었거나 이미 사용되었습니다. 관리자에게 새 링크를 요청하세요.',403);
     const known=await db.prepare('SELECT id FROM auth_passkeys WHERE email=?').bind(invite.email).run();
-    return reply(await generateRegistrationOptions({rpName:'영수증 대장',rpID,userName:invite.email,
+    return reply(await generateRegistrationOptions({rpName:'업추비 대장',rpID,userName:invite.email,
       userID:encoder.encode((await hash('ledger-user:'+invite.email)).slice(0,32)),challenge:await issue(db,'register:'+invite.id),attestationType:'none',
       excludeCredentials:known.results.map(x=>({id:x.id})),authenticatorSelection:{residentKey:'required',userVerification:'required'}}));
   }

@@ -57,8 +57,8 @@ export function authPage(email){
   const body=email?`<p>${escape(email)} 계정으로 로그인했습니다.</p><a class="go" href="/">대장 열기</a>
 <button class="sub" id="device">다른 기기 추가</button><input id="link" readonly hidden aria-label="기기 추가 링크"><button class="sub" id="logout">로그아웃</button>`:
 `<p id="lead">등록한 패스키로 로그인합니다. 처음이라면 관리자에게 받은 초대 링크로 여세요.</p><button id="login">패스키로 로그인</button><button id="join" hidden>이 기기에 패스키 등록</button>`;
-  return new Response(`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>영수증 대장 로그인</title>
-<style nonce="${nonce}">${style}</style><main><h1>영수증 대장</h1>${body}<p id="note" role="status"></p></main><script nonce="${nonce}">${script}</script></html>`,{headers:{
+  return new Response(`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>업추비 대장 로그인</title>
+<style nonce="${nonce}">${style}</style><main><h1>업추비 대장</h1>${body}<p id="note" role="status"></p></main><script nonce="${nonce}">${script}</script></html>`,{headers:{
     'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer',
     'content-security-policy':`default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`}});
 }
