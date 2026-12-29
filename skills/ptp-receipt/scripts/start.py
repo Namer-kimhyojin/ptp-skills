@@ -8,7 +8,7 @@ from prepare import prepare, settings, team_name
 QUESTIONS = {
     'platform': '어디에 설치할까요?  1. ChatGPT Sites  2. Cloudflare(패스키)',
     'team': '대장에 표시할 팀명은 무엇인가요?',
-    'host': 'Cloudflare에 연결할 팀 전용 주소는 무엇인가요?',
+    'host': 'Cloudflare에 연결할 팀 전용 주소는 무엇인가요? 도메인이 없으면 workers.dev를 입력하세요(무료 기본 주소).',
     'emails': '대장에 접속을 허용할 이메일은 무엇인가요? 여러 명은 쉼표로 구분하세요.',
 }
 
