@@ -1,7 +1,7 @@
 {
   "name": "ptp-receipt",
-  "version": "1.1.0+9c7c713a",
-  "description": "영수증 대장 설치: 설치 위치와 팀명만 정하면 업무추진비·급량비 영수증을 팀이 함께 관리하는 웹 대장을 ChatGPT Sites나 Cloudflare 무료 플랜에 설치. 사진 판독, 한도 검수, 월간·연간 엑셀과 카드전표 제출서(HWPX) 출력",
+  "version": "1.1.1+5a9ddaaa",
+  "description": "업추비 대장 설치: 설치 위치와 팀명만 정하면 업무추진비·급량비 영수증을 팀이 함께 관리하는 웹 대장을 ChatGPT Sites나 Cloudflare 무료 플랜에 설치. 사진 판독, 한도 검수, 월간·연간 엑셀과 카드전표 제출서(HWPX) 출력",
   "author": {
     "name": "포항테크노파크"
   }

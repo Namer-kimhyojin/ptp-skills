@@ -68,7 +68,7 @@ def prompt(args):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description='팀 영수증 대장 설치 시작')
+    parser=argparse.ArgumentParser(description='팀 업추비 대장 설치 시작')
     parser.add_argument('--questions',action='store_true',help='누락된 항목만 출력하고 입력을 기다리지 않습니다.')
     for name in QUESTIONS:
         parser.add_argument('--'+name,type=str.strip)
